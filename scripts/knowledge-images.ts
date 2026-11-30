@@ -68,24 +68,44 @@ const attributeNames = new Set(['xmlns', 'width', 'height', 'viewBox', 'role', '
   'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'font-family', 'font-size',
   'font-weight', 'text-anchor', 'dominant-baseline', 'letter-spacing', 'transform', 'opacity', 'fill-opacity', 'stroke-opacity']);
 
+interface SvgElement {
+  name: string;
+  attributes: ReadonlyMap<string, string>;
+  children: SvgElement[];
+  text: string;
+}
+
+function invalidSvg(file: string): never {
+  throw new Error(`Unsupported or malformed static SVG: ${file}`);
+}
+
 export function validateFigure(file: string, bytes: Buffer) {
-  const fail = () => { throw new Error(`Unsupported or malformed static SVG: ${file}`); };
-  if (!imageFiles.has(file)) fail();
+  if (!imageFiles.has(file)) invalidSvg(file);
+  parseStaticSvg(file, bytes);
+}
+
+export function parseStaticSvg(file: string, bytes: Buffer): SvgElement {
+  const fail = (): never => invalidSvg(file);
   const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/u.test(decoded)) fail();
   const text = decoded.replace(/^<\?xml version="1\.0"(?: encoding="UTF-8")?\?>\s*/, '');
-  const stack: string[] = [];
+  const stack: SvgElement[] = [];
   let cursor = 0;
-  let rootCount = 0;
+  let root: SvgElement | undefined;
   for (const match of text.matchAll(/<([^<>]*)>/g)) {
     const between = text.slice(cursor, match.index);
+    const parent = stack.at(-1);
     if (between.includes('<') || between.includes('>')
-      || (between.trim() && !['title', 'desc', 'text', 'tspan'].includes(stack.at(-1) || ''))
+      || (between.trim() && !['title', 'desc', 'text', 'tspan'].includes(parent?.name ?? ''))
       || /&(?!(?:amp|lt|gt|quot|apos);)/.test(between)) fail();
+    if (parent) {
+      parent.text += between.replace(/&(?:amp|lt|gt|quot|apos);/g, entity =>
+        ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'" })[entity] ?? entity);
+    }
     const tag = match[1]!;
     const closing = tag.match(/^\/([a-z]+)\s*$/);
     if (closing) {
-      if (stack.pop() !== closing[1]) fail();
+      if (stack.pop()?.name !== closing[1]) fail();
     } else {
       const opening = tag.match(/^([a-z]+)([\s\S]*?)(\/?)$/);
       if (!opening || !elementNames.has(opening[1]!)) fail();
@@ -101,17 +121,22 @@ export function validateFigure(file: string, bytes: Buffer) {
         attributes.set(attribute![1]!, value);
         remainder = remainder.slice(attribute![0].length);
       }
-      if (!stack.length) {
-        rootCount += 1;
-        if (name !== 'svg' || rootCount !== 1 || attributes.get('xmlns') !== 'http://www.w3.org/2000/svg') fail();
+      const element = { name, attributes, children: [], text: '' };
+      if (!parent) {
+        if (name !== 'svg' || root || attributes.get('xmlns') !== 'http://www.w3.org/2000/svg') fail();
         const positive = (value: string | undefined) => !!value && /^\d+(?:\.\d+)?(?:px)?$/.test(value) && parseFloat(value) > 0;
         const viewBox = attributes.get('viewBox')?.trim().split(/[\s,]+/).map(Number);
         const dimensions = positive(attributes.get('width')) && positive(attributes.get('height'));
         if (!dimensions && !(viewBox?.length === 4 && viewBox.every(Number.isFinite) && viewBox[2]! > 0 && viewBox[3]! > 0)) fail();
-      } else if (name === 'svg') fail();
-      if (!opening![3]) stack.push(name);
+        root = element;
+      } else {
+        if (name === 'svg') fail();
+        parent.children.push(element);
+      }
+      if (!opening![3]) stack.push(element);
     }
     cursor = match.index! + match[0].length;
   }
-  if (rootCount !== 1 || stack.length || text.slice(cursor).trim()) fail();
+  if (!root || stack.length || text.slice(cursor).trim()) return fail();
+  return root;
 }

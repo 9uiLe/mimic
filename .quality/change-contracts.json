@@ -283,6 +283,29 @@
         "使いやすさと実際の読み上げ、知識の原典妥当性は自動検査だけでは保証しない。",
         "公開は利用者の確認と許可後に実施する。"
       ]
+    },
+    {
+      "id": "published-svg-layout",
+      "paths": [
+        "scripts/svg-layout.ts",
+        "scripts/knowledge-images.ts",
+        "tests/svg-layout.test.ts",
+        "tests/published-svg-layout.test.ts",
+        "tests/fixtures/svg-layout/*.svg"
+      ],
+      "purpose": "公開するSVGの描画外形、矢印の通り道、主経路の方向を毎回検査する。",
+      "basis_status": "confirmed",
+      "basis": [
+        "guideline/README.md#説明に図を添える判断"
+      ],
+      "validation": [
+        "bun run test",
+        "bun run test:effectiveness",
+        "Pages本文の掲載幅でChrome描画を確認する。"
+      ],
+      "unresolved": [
+        "静的検査の対応は既存図で使う図形と平行移動に限る。文字外形は書体と描画環境により変わる。"
+      ]
     }
   ]
 }
