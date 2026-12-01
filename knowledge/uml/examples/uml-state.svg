@@ -24,12 +24,14 @@
 <circle cx="340" cy="220" r="13" fill="#20333a" stroke="#20333a" stroke-width="3"/>
 <polyline points="340,233 340.0,354.0" fill="none" stroke="#20333a" stroke-width="3"/>
 <polygon points="348.0,354.0 340.0,372.0 332.0,354.0" fill="#20333a" stroke="none" stroke-width="2"/>
+<g id="return-payment-declined">
 <polyline points="470,405 550,405 550,300 405,300 405.0,354.0" fill="none" stroke="#20333a" stroke-width="3"/>
 <polygon points="413.0,354.0 405.0,372.0 397.0,354.0" fill="#20333a" stroke="none" stroke-width="2"/>
 <text x="520" y="215.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">決済拒否</text>
 <text x="520" y="255.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">/ 理由を記録</text>
+</g>
 <polyline points="210,425 75,425 75,1195 184.0,1195.0" fill="none" stroke="#20333a" stroke-width="3"/>
 <polygon points="184.0,1187.0 202.0,1195.0 184.0,1203.0" fill="#20333a" stroke="none" stroke-width="2"/>
 <text x="180" y="585.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
@@ -44,12 +46,14 @@
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">応答待ち</text>
 <text x="435" y="645.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">期限超過</text>
+<g id="return-confirm-unpaid">
 <polyline points="470,845 630,845 630,450 496.0,450.0" fill="none" stroke="#20333a" stroke-width="3"/>
 <polygon points="496.0,458.0 478.0,450.0 496.0,442.0" fill="#20333a" stroke="none" stroke-width="2"/>
 <text x="540" y="715.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">照会で</text>
 <text x="540" y="755.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">未決済確定</text>
+</g>
 <polyline points="340,890 340.0,1124.0" fill="none" stroke="#20333a" stroke-width="3"/>
 <polygon points="348.0,1124.0 340.0,1142.0 332.0,1124.0" fill="#20333a" stroke="none" stroke-width="2"/>
 <text x="475" y="970.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"

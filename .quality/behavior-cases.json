@@ -205,87 +205,30 @@
       },
       "supportingFileSets": ["pages-build-inputs", "pages-font-assets"]
     },
-    {
-      "id": "pages-reader-source-paths",
-      "requirement": "各本文・例・出典の内容と版を保ち、関連資料をHTMLで読める。",
-      "oracle": {
-        "status": "confirmed",
-        "source": "guideline/knowledge-view.md",
-        "section": "Pagesの読書経路",
-        "quotation": "本文を一つのページへ取り込まず、概念・関連概念・例・出典をそれぞれのページで読みます。",
-        "reasoning": "概念の独立性と関連資料を辿る読書経路は表示規約と利用者の改善依頼に基づく。期待hrefは固定した入出力パスから記載し、実装を呼んで計算しない。"
-      },
-      "input": {"concepts": 47, "supplements": 76},
-      "expected": {"htmlReaders": 123, "sourcesHref": "references/sources.html", "relatedHref": "../visual-hierarchy/index.html"},
-      "assumptions": ["全文ブロック保持と版・リンクを機械で検査する。知識の妥当性や利用者への効果の検証ではない。"],
-      "implementation": "scripts/build-knowledge.ts", "test": "tests/pages-output.test.ts",
-      "supportingFiles": ["scripts/knowledge-images.ts"],
-      "testName": "HTML readers retain every source block, concept version, and paths to related knowledge and supplements",
-      "mutation": {
-        "description": "Pagesの概念HTMLだけ対応表の利用を止め、出典・例・関連概念をMarkdownへ戻す。",
-        "find": "const target = views ? readerHref",
-        "replace": "const target = views && false ? readerHref",
-        "assertionMessage": "sources must open in the reader"
-      },
-      "supportingFileSets": ["pages-build-inputs", "pages-font-assets"]
-    },
-    {
-      "id": "pages-reader-safe-links",
-      "requirement": "危険なprotocolを持つ概念リンクはPages生成前に拒否し既存成果物を変更しない。",
-      "oracle": {
-        "status": "confirmed",
-        "source": "guideline/knowledge-view.md",
-        "section": "編集元と生成",
-        "quotation": "HTTP・HTTPS以外の外部リンクを拒否します。",
-        "reasoning": "閲覧先への変換を追加しても、既存の埋め込み・外部protocol制約を維持する。拒否を確認してから成果物の全バイトが不変であることを確認する。"
-      },
-      "input": {"concept": "knowledge/grouping/KNOWLEDGE.md", "href": "javascript:alert(1)"},
-      "expected": {"rejection": "unsupported link protocol", "existingOutput": "unchanged"},
-      "assumptions": ["ローカル生成器のprotocol拒否と出力保全を確認する。Web全体の安全性を証明するものではない。"],
-      "implementation": "scripts/build-knowledge.ts", "test": "tests/pages-output.test.ts",
-      "supportingFiles": ["scripts/knowledge-images.ts"],
-      "testName": "unsafe concept links fail before existing Pages output is changed",
-      "mutation": {
-        "description": "概念リンクのprotocol検証を迂回し、危険なリンクをHTMLへ通す。",
-        "find": "const canonicalTarget = resolveLink(href, sourcePath, outDir);",
-        "replace": "const canonicalTarget = href;",
-        "assertionMessage": "unsafe concept links must reject before Pages output changes"
-      },
-      "supportingFileSets": ["pages-build-inputs", "pages-font-assets"]
-    },
-    {
-      "id": "pages-decision-topic-reader",
-      "requirement": "Pages一覧の2題目別案内から全文を読み、それぞれの関連概念のHTMLへ進める。",
-      "oracle": {
-        "status": "confirmed",
-        "source": "guideline/knowledge-view.md",
-        "section": "Pagesの読書経路",
-        "quotation": "題目別案内も専用HTMLから、それぞれの正本が参照する概念のHTMLへ進めます。",
-        "reasoning": "題目別案内と概念を同じPages読書経路で結ぶ表示規約。7件と4件は案内のrelatedメタデータと本文のリンクを照合し、期待hrefは入出力パスから固定する。"
-      },
-      "input": {
-        "sources": ["topics/decision-material-selection.md", "topics/scenario-to-screen.md"],
-        "relatedConcepts": [
-          7,
-          4
-        ]
-      },
-      "expected": {
+    { "id": "pages-reader-source-paths", "requirement": "各本文・例・出典の内容と版を保ち、関連資料をHTMLで読める。", "oracle": { "status": "confirmed", "source": "guideline/knowledge-view.md",
+        "section": "Pagesの読書経路", "quotation": "本文を一つのページへ取り込まず、概念・関連概念・例・出典をそれぞれのページで読みます。", "reasoning": "概念の独立性と関連資料を辿る読書経路は表示規約と利用者の改善依頼に基づく。期待hrefは固定した入出力パスから記載し、実装を呼んで計算しない。" },
+      "input": {"concepts": 47, "supplements": 76}, "expected": {"htmlReaders": 123, "sourcesHref": "references/sources.html", "relatedHref": "../visual-hierarchy/index.html"},
+      "assumptions": ["全文ブロック保持と版・リンクを機械で検査する。知識の妥当性や利用者への効果の検証ではない。"], "implementation": "scripts/build-knowledge.ts", "test": "tests/pages-output.test.ts",
+      "supportingFiles": ["scripts/knowledge-images.ts"], "testName": "HTML readers retain every source block, concept version, and paths to related knowledge and supplements", "mutation": {
+        "description": "Pagesの概念HTMLだけ対応表の利用を止め、出典・例・関連概念をMarkdownへ戻す。", "find": "const target = views ? readerHref", "replace": "const target = views && false ? readerHref",
+        "assertionMessage": "sources must open in the reader" }, "supportingFileSets": ["pages-build-inputs", "pages-font-assets"] },
+    { "id": "pages-reader-safe-links", "requirement": "危険なprotocolを持つ概念リンクはPages生成前に拒否し既存成果物を変更しない。", "oracle": { "status": "confirmed", "source": "guideline/knowledge-view.md",
+        "section": "編集元と生成", "quotation": "HTTP・HTTPS以外の外部リンクを拒否します。", "reasoning": "閲覧先への変換を追加しても、既存の埋め込み・外部protocol制約を維持する。拒否を確認してから成果物の全バイトが不変であることを確認する。" },
+      "input": {"concept": "knowledge/grouping/KNOWLEDGE.md", "href": "javascript:alert(1)"}, "expected": {"rejection": "unsupported link protocol", "existingOutput": "unchanged"},
+      "assumptions": ["ローカル生成器のprotocol拒否と出力保全を確認する。Web全体の安全性を証明するものではない。"], "implementation": "scripts/build-knowledge.ts", "test": "tests/pages-output.test.ts",
+      "supportingFiles": ["scripts/knowledge-images.ts"], "testName": "unsafe concept links fail before existing Pages output is changed", "mutation": {
+        "description": "概念リンクのprotocol検証を迂回し、危険なリンクをHTMLへ通す。", "find": "const canonicalTarget = resolveLink(href, sourcePath, outDir);", "replace": "const canonicalTarget = href;",
+        "assertionMessage": "unsafe concept links must reject before Pages output changes" }, "supportingFileSets": ["pages-build-inputs", "pages-font-assets"] },
+    { "id": "pages-decision-topic-reader", "requirement": "Pages一覧の2題目別案内から全文を読み、それぞれの関連概念のHTMLへ進める。", "oracle": { "status": "confirmed", "source": "guideline/knowledge-view.md",
+        "section": "Pagesの読書経路", "quotation": "題目別案内も専用HTMLから、それぞれの正本が参照する概念のHTMLへ進めます。", "reasoning": "題目別案内と概念を同じPages読書経路で結ぶ表示規約。7件と4件は案内のrelatedメタデータと本文のリンクを照合し、期待hrefは入出力パスから固定する。" },
+      "input": { "sources": ["topics/decision-material-selection.md", "topics/scenario-to-screen.md"], "relatedConcepts": [ 7, 4 ] }, "expected": {
         "readers": ["topics/decision-material-selection.html", "topics/scenario-to-screen.html"],
-        "firstConceptHrefs": ["../knowledge/ecological-interface-design/index.html", "../knowledge/scenario-based-design/index.html"]
-      },
-      "assumptions": ["題目別案内の表示・関連リンクを機械で確認する。案内本文の意味や知識の妥当性は、この閲覧テストでは保証しない。"],
-      "implementation": "scripts/pages-catalog.ts",
-      "test": "tests/pages-output.test.ts",
-      "supportingFiles": [], "testName": "topics retain their text and open every explicitly related concept reader",
-      "mutation": {
-        "description": "判断材料の案内の追加2概念とシナリオ案内のHTML変換を省き、リンクを正本Markdownへ戻す。",
-        "find": "const destination = views[target] ?? target;",
+        "firstConceptHrefs": ["../knowledge/ecological-interface-design/index.html", "../knowledge/scenario-based-design/index.html"] },
+      "assumptions": ["題目別案内の表示・関連リンクを機械で確認する。案内本文の意味や知識の妥当性は、この閲覧テストでは保証しない。"], "implementation": "scripts/pages-catalog.ts", "test": "tests/pages-output.test.ts",
+      "supportingFiles": [], "testName": "topics retain their text and open every explicitly related concept reader", "mutation": {
+        "description": "判断材料の案内の追加2概念とシナリオ案内のHTML変換を省き、リンクを正本Markdownへ戻す。", "find": "const destination = views[target] ?? target;",
         "replace": "const destination = /aesthetic-and-minimalist-design|layout-spacing|scenario-to-screen/.test(sourceFile + target) ? target : views[target] ?? target;",
-        "assertionMessage": "topic must open the concept reader"
-      },
-      "supportingFileSets": ["pages-build-inputs", "pages-font-assets"]
-    },
+        "assertionMessage": "topic must open the concept reader" }, "supportingFileSets": ["pages-build-inputs", "pages-font-assets"] },
     {
       "id": "guideline-html-navigation",
       "requirement": "利用ガイドのMarkdown相互リンクを、生成した人向けHTMLの閲覧先へ変換する。",
@@ -795,6 +738,61 @@
       "implementation": "knowledge/edge-to-edge/KNOWLEDGE.md", "test": "tests/knowledge-output.test.ts", "supportingFiles": [ "tests/fixtures/knowledge-display.md" ], "supportingFileSets": [
         "pages-build-inputs" ], "testName": "each concept has a matching fixed entry, resolvable support links, and metadata preserved by generation", "mutation": {
         "description": "追加した知識の入口idを誤変更してディレクトリ名との不一致を作る。", "find": "id: edge-to-edge", "replace": "id: mismatched-edge-to-edge",
-        "assertionMessage": "edge-to-edge: entry id must match concept directory" } }
+        "assertionMessage": "edge-to-edge: entry id must match concept directory" } },
+    {
+      "id": "svg-final-run", "requirement": "折れ曲がった矢印の先端まで最小長を確保する。", "oracle": { "status": "confirmed", "source": "guideline/README.md", "section": "説明に図を添える判断",
+        "quotation": "最後の曲がり角から先端まで **24単位以上**", "reasoning": "図形と矢印の座標は入力で固定し、方針に定めた外形と向きに照らす。" }, "input": { "svg": "tests/fixtures/svg-layout/weekly-loop.svg" }, "expected": {
+        "finalRun": 10, "minimum": 24 }, "assumptions": [ "入力は説明図の回帰検査用。描画の視認性と配線の意味は掲載幅でも確認する。" ], "implementation": "scripts/svg-layout.ts", "test": "tests/svg-layout.test.ts",
+      "supportingFiles": [ "scripts/knowledge-images.ts", "tests/fixtures/svg-layout/weekly-loop.svg", "tests/fixtures/svg-layout/factory.svg",
+        "tests/fixtures/svg-layout/screen-flow-before.svg", "tests/fixtures/svg-layout/stroked-transform.svg" ],
+      "testName": "weekly review loop detects the short straight run and tight corridor", "mutation": { "description": "折れ曲がった矢印の先端まで最小長を確保する。 に反する結果を見逃す。", "find": "if (run < required)",
+        "replace": "if (run < 8)", "assertionMessage": "weekly loop must reject the 10-unit approach" }
+    },
+    {
+      "id": "svg-node-gap", "requirement": "矢印と途中のノードの間を空ける。", "oracle": { "status": "confirmed", "source": "guideline/README.md", "section": "説明に図を添える判断",
+        "quotation": "矢印と途中のノードは **12単位以上** 離し", "reasoning": "図形と矢印の座標は入力で固定し、方針に定めた外形と向きに照らす。" }, "input": { "svg": "tests/fixtures/svg-layout/weekly-loop.svg" }, "expected": {
+        "minimum": 12, "result": "reject" }, "assumptions": [ "入力は説明図の回帰検査用。描画の視認性と配線の意味は掲載幅でも確認する。" ], "implementation": "scripts/svg-layout.ts", "test": "tests/svg-layout.test.ts",
+      "supportingFiles": [ "scripts/knowledge-images.ts", "tests/fixtures/svg-layout/weekly-loop.svg", "tests/fixtures/svg-layout/factory.svg",
+        "tests/fixtures/svg-layout/screen-flow-before.svg", "tests/fixtures/svg-layout/stroked-transform.svg" ],
+      "testName": "weekly review loop detects the short straight run and tight corridor", "mutation": { "description": "矢印と途中のノードの間を空ける。 に反する結果を見逃す。", "find": "if (gap < NODE_GAP)",
+        "replace": "if (gap < 0)", "assertionMessage": "weekly loop must reject the tight node corridor" }
+    },
+    {
+      "id": "svg-upward-flow", "requirement": "主経路が上向きの矢印を検出する。", "oracle": { "status": "confirmed", "source": "guideline/README.md", "section": "説明に図を添える判断",
+        "quotation": "段を上から下へ、同じ段を左から右へ進めます", "reasoning": "図形と矢印の座標は入力で固定し、方針に定めた外形と向きに照らす。" }, "input": { "svg": "tests/fixtures/svg-layout/factory.svg" }, "expected": { "upwardTip": [
+          320, 188 ], "result": "reject" }, "assumptions": [ "入力は説明図の回帰検査用。描画の視認性と配線の意味は掲載幅でも確認する。" ], "implementation": "scripts/svg-layout.ts", "test": "tests/svg-layout.test.ts",
+      "supportingFiles": [ "scripts/knowledge-images.ts", "tests/fixtures/svg-layout/weekly-loop.svg", "tests/fixtures/svg-layout/factory.svg",
+        "tests/fixtures/svg-layout/screen-flow-before.svg", "tests/fixtures/svg-layout/stroked-transform.svg" ], "testName": "factory flow detects both unmarked reverse arrows",
+      "mutation": { "description": "主経路が上向きの矢印を検出する。 に反する結果を見逃す。", "find": "return Math.abs(y) > 1 ? y < -1 : x < 0;", "replace": "return Math.abs(y) > 1 ? false : x < 0;",
+        "assertionMessage": "factory must reject the unmarked upward control arrow" }
+    },
+    {
+      "id": "svg-leftward-flow", "requirement": "同じ段で主経路が左向きの矢印を検出する。", "oracle": { "status": "confirmed", "source": "guideline/README.md", "section": "説明に図を添える判断",
+        "quotation": "段を上から下へ、同じ段を左から右へ進めます", "reasoning": "図形と矢印の座標は入力で固定し、方針に定めた外形と向きに照らす。" }, "input": { "svg": "tests/fixtures/svg-layout/factory.svg" }, "expected": { "leftwardTip": [
+          432, 274 ], "result": "reject" }, "assumptions": [ "入力は説明図の回帰検査用。描画の視認性と配線の意味は掲載幅でも確認する。" ], "implementation": "scripts/svg-layout.ts", "test": "tests/svg-layout.test.ts",
+      "supportingFiles": [ "scripts/knowledge-images.ts", "tests/fixtures/svg-layout/weekly-loop.svg", "tests/fixtures/svg-layout/factory.svg",
+        "tests/fixtures/svg-layout/screen-flow-before.svg", "tests/fixtures/svg-layout/stroked-transform.svg" ], "testName": "factory flow detects both unmarked reverse arrows",
+      "mutation": { "description": "同じ段で主経路が左向きの矢印を検出する。 に反する結果を見逃す。", "find": "return Math.abs(y) > 1 ? y < -1 : x < 0;", "replace": "return Math.abs(y) > 1 ? y < -1 : false;",
+        "assertionMessage": "factory must reject the unmarked leftward engineer arrow" }
+    },
+    {
+      "id": "svg-original-approval", "requirement": "変更前の画面遷移図の承認が左向きであることを検出する。", "oracle": { "status": "confirmed", "source": "guideline/README.md", "section": "説明に図を添える判断",
+        "quotation": "段を上から下へ、同じ段を左から右へ進めます", "reasoning": "図形と矢印の座標は入力で固定し、方針に定めた外形と向きに照らす。" }, "input": { "svg": "tests/fixtures/svg-layout/screen-flow-before.svg" }, "expected": {
+        "leftwardTip": [ 302, 860 ], "result": "reject" }, "assumptions": [ "入力は説明図の回帰検査用。描画の視認性と配線の意味は掲載幅でも確認する。" ], "implementation": "scripts/svg-layout.ts",
+      "test": "tests/svg-layout.test.ts", "supportingFiles": [ "scripts/knowledge-images.ts", "tests/fixtures/svg-layout/weekly-loop.svg", "tests/fixtures/svg-layout/factory.svg",
+        "tests/fixtures/svg-layout/screen-flow-before.svg", "tests/fixtures/svg-layout/stroked-transform.svg" ], "testName": "the original screen flow detects the leftward approval",
+      "mutation": { "description": "変更前の画面遷移図の承認が左向きであることを検出する。 に反する結果を見逃す。", "find": "return Math.abs(y) > 1 ? y < -1 : x < 0;", "replace": "return Math.abs(y) > 1 ? y < -1 : false;",
+        "assertionMessage": "original screen flow must reject the leftward approval" }
+    },
+    {
+      "id": "svg-painted-margin", "requirement": "グループ変換と継承した線幅を外周余白の計測に含める。", "oracle": { "status": "confirmed", "source": "guideline/README.md", "section": "説明に図を添える判断",
+        "quotation": "各辺まで **8単位以上** 空けます", "reasoning": "図形と矢印の座標は入力で固定し、方針に定めた外形と向きに照らす。" }, "input": { "svg": "tests/fixtures/svg-layout/stroked-transform.svg" }, "expected": {
+        "leftMargin": 7, "minimum": 8 }, "assumptions": [ "入力は説明図の回帰検査用。描画の視認性と配線の意味は掲載幅でも確認する。" ], "implementation": "scripts/svg-layout.ts", "test": "tests/svg-layout.test.ts",
+      "supportingFiles": [ "scripts/knowledge-images.ts", "tests/fixtures/svg-layout/weekly-loop.svg", "tests/fixtures/svg-layout/factory.svg",
+        "tests/fixtures/svg-layout/screen-flow-before.svg", "tests/fixtures/svg-layout/stroked-transform.svg" ],
+      "testName": "outer margin includes inherited stroke and nested group translations", "mutation": { "description": "グループ変換と継承した線幅を外周余白の計測に含める。 に反する結果を見逃す。",
+        "find": "bounds = decoratedBounds(paths, stroke, tag, style)", "replace": "bounds = decoratedBounds(paths, 0, tag, style)",
+        "assertionMessage": "the translated painted stroke must leave only seven units" }
+    }
   ]
 }

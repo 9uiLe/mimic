@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 440">
+  <title>依頼からアプリの配布まで</title>
+  <rect x="170" y="105" width="300" height="233" fill="none" stroke="#346c6e" stroke-width="2"/>
+  <rect x="220" y="20" width="200" height="44" fill="#e1f0ee" stroke="#346c6e" stroke-width="2"/>
+  <text x="320" y="48" text-anchor="middle">PM</text>
+  <line x1="320" y1="70" x2="320" y2="90" stroke="#20333a" stroke-width="2"/>
+  <polygon points="320,104 312,90 328,90" fill="#20333a"/>
+  <rect x="220" y="132" width="200" height="44" fill="#e1f0ee" stroke="#346c6e" stroke-width="2"/>
+  <text x="320" y="159" text-anchor="middle">AI</text>
+  <rect x="220" y="252" width="200" height="44" fill="#e1f0ee" stroke="#346c6e" stroke-width="2"/>
+  <text x="320" y="279" text-anchor="middle">ハーネス</text>
+  <line x1="320" y1="240" x2="320" y2="202" stroke="#20333a" stroke-width="2"/>
+  <polygon points="320,188 312,202 328,202" fill="#20333a"/>
+  <rect x="510" y="252" width="140" height="44" fill="#e1f0ee" stroke="#346c6e" stroke-width="2"/>
+  <text x="580" y="279" text-anchor="middle">エンジニア</text>
+  <line x1="498" y1="274" x2="446" y2="274" stroke="#20333a" stroke-width="2"/>
+  <polygon points="432,274 446,266 446,282" fill="#20333a"/>
+  <line x1="320" y1="350" x2="320" y2="366" stroke="#20333a" stroke-width="2"/>
+  <polygon points="320,380 312,366 328,366" fill="#20333a"/>
+  <rect x="220" y="392" width="200" height="28" fill="#e1f0ee" stroke="#346c6e" stroke-width="2"/>
+  <text x="320" y="412" text-anchor="middle">アプリ</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400">
+  <title>週ごとの見直しを繰り返す</title>
+  <rect x="30" y="30" width="620" height="340" fill="none" stroke="#346c6e" stroke-width="2"/>
+  <rect x="49" y="60" width="420" height="44" rx="8" fill="#e1f0ee" stroke="#346c6e" stroke-width="2"/>
+  <rect x="49" y="116" width="420" height="44" rx="8" fill="#e1f0ee" stroke="#346c6e" stroke-width="2"/>
+  <rect x="49" y="172" width="420" height="44" rx="8" fill="#e1f0ee" stroke="#346c6e" stroke-width="2"/>
+  <rect x="49" y="228" width="420" height="44" rx="8" fill="#e1f0ee" stroke="#346c6e" stroke-width="2"/>
+  <rect x="49" y="284" width="420" height="44" rx="8" fill="#e1f0ee" stroke="#346c6e" stroke-width="2"/>
+  <g id="return-review">
+    <polyline points="48,306 38,306 38,82 34,82" fill="none" stroke="#20333a" stroke-width="2.4"/>
+    <polygon points="48,82 34,74 34,90" fill="#20333a"/>
+    <text x="500" y="210" font-size="18">次の週へ</text>
+  </g>
+</svg>

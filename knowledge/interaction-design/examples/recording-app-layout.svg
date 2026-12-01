@@ -4,7 +4,7 @@
   <g fill="#202020" font-size="16" font-weight="400" letter-spacing="0"
     font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif">
   <rect width="960" height="690" fill="#fff"/>
-  <text x="20" y="27" font-size="20" font-weight="700">保存結果を理解して、後で読み返す</text>
+  <text x="20" y="30" font-size="20" font-weight="700">保存結果を理解して、後で読み返す</text>
   <text x="20" y="55" fill="#555" font-size="14">個人用モバイル / 日付＋本文 / 端末内保存を目指す仮案</text>
   <text x="20" y="88" fill="#555" font-size="14">初めは記録0件。一覧の図は、保存して戻った時点を示す。</text>
 

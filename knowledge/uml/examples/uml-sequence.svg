@@ -40,18 +40,20 @@
 <rect x="280.0" y="369.0" width="120" height="40" fill="#ffffff" stroke="none" stroke-width="3"/>
 <text x="340.0" y="389.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">決済要求</text>
-<rect x="30" y="460" width="620" height="1100" fill="none" stroke="#346c6e" stroke-width="3"/>
+<rect x="30" y="460" width="620" height="1104" fill="none" stroke="#346c6e" stroke-width="3"/>
 <rect x="30" y="460" width="60" height="40" fill="#e1f0ee" stroke="#346c6e" stroke-width="3"/>
 <text x="60" y="480" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">alt</text>
 <rect x="230.0" y="465.0" width="280" height="40" fill="#ffffff" stroke="none" stroke-width="3"/>
 <text x="370" y="485.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">[金額が一致する承認]</text>
+<g id="response-560">
 <polyline points="425,560 255,560" fill="none" stroke="#20333a" stroke-width="3" stroke-dasharray="9 6"/>
 <polyline points="273.0,568.0 255,560 273.0,552.0" fill="none" stroke="#20333a" stroke-width="3"/>
 <rect x="305.0" y="514.0" width="70" height="40" fill="#ffffff" stroke="none" stroke-width="3"/>
 <text x="340.0" y="534.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">承認</text>
+</g>
 <polyline points="255,660 577.0,660.0" fill="none" stroke="#20333a" stroke-width="3"/>
 <polygon points="577.0,652.0 595,660 577.0,668.0" fill="#20333a" stroke="none" stroke-width="2"/>
 <rect x="315.0" y="574.0" width="220" height="80" fill="#ffffff" stroke="none" stroke-width="3"/>
@@ -59,25 +61,31 @@
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">支払済み・承認ID</text>
 <text x="425.0" y="634.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">を保存</text>
+<g id="response-730">
 <polyline points="595,730 255,730" fill="none" stroke="#20333a" stroke-width="3" stroke-dasharray="9 6"/>
 <polyline points="273.0,738.0 255,730 273.0,722.0" fill="none" stroke="#20333a" stroke-width="3"/>
 <rect x="365.0" y="684.0" width="120" height="40" fill="#ffffff" stroke="none" stroke-width="3"/>
 <text x="425.0" y="704.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">保存完了</text>
+</g>
+<g id="response-800">
 <polyline points="255,800 85,800" fill="none" stroke="#20333a" stroke-width="3" stroke-dasharray="9 6"/>
 <polyline points="103.0,808.0 85,800 103.0,792.0" fill="none" stroke="#20333a" stroke-width="3"/>
 <rect x="110.0" y="754.0" width="120" height="40" fill="#ffffff" stroke="none" stroke-width="3"/>
 <text x="170.0" y="774.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">支払完了</text>
+</g>
 <line x1="30" y1="840" x2="650" y2="840" stroke="#20333a" stroke-width="3" stroke-dasharray="9 6"/>
 <rect x="290.0" y="850.0" width="100" height="40" fill="#ffffff" stroke="none" stroke-width="3"/>
 <text x="340" y="870.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">[拒否]</text>
+<g id="response-950">
 <polyline points="425,950 255,950" fill="none" stroke="#20333a" stroke-width="3" stroke-dasharray="9 6"/>
 <polyline points="273.0,958.0 255,950 273.0,942.0" fill="none" stroke="#20333a" stroke-width="3"/>
 <rect x="305.0" y="904.0" width="70" height="40" fill="#ffffff" stroke="none" stroke-width="3"/>
 <text x="340.0" y="924.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">拒否</text>
+</g>
 <polyline points="255,1050 577.0,1050.0" fill="none" stroke="#20333a" stroke-width="3"/>
 <polygon points="577.0,1042.0 595,1050 577.0,1058.0" fill="#20333a" stroke="none" stroke-width="2"/>
 <rect x="320.0" y="964.0" width="210" height="80" fill="#ffffff" stroke="none" stroke-width="3"/>
@@ -85,11 +93,14 @@
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">支払待ちを維持</text>
 <text x="425.0" y="1024.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">拒否理由を記録</text>
+<g id="response-1120">
 <polyline points="595,1120 255,1120" fill="none" stroke="#20333a" stroke-width="3" stroke-dasharray="9 6"/>
 <polyline points="273.0,1128.0 255,1120 273.0,1112.0" fill="none" stroke="#20333a" stroke-width="3"/>
 <rect x="365.0" y="1074.0" width="120" height="40" fill="#ffffff" stroke="none" stroke-width="3"/>
 <text x="425.0" y="1094.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">保存完了</text>
+</g>
+<g id="response-1220">
 <polyline points="255,1220 85,1220" fill="none" stroke="#20333a" stroke-width="3" stroke-dasharray="9 6"/>
 <polyline points="103.0,1228.0 85,1220 103.0,1212.0" fill="none" stroke="#20333a" stroke-width="3"/>
 <rect x="100.0" y="1134.0" width="140" height="80" fill="#ffffff" stroke="none" stroke-width="3"/>
@@ -97,6 +108,7 @@
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">支払待ち /</text>
 <text x="170.0" y="1194.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">拒否理由</text>
+</g>
 <line x1="30" y1="1260" x2="650" y2="1260" stroke="#20333a" stroke-width="3" stroke-dasharray="9 6"/>
 <rect x="210.0" y="1270.0" width="260" height="40" fill="#ffffff" stroke="none" stroke-width="3"/>
 <text x="340" y="1290.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
@@ -109,11 +121,14 @@
 <rect x="310.0" y="1384.0" width="230" height="40" fill="#ffffff" stroke="none" stroke-width="3"/>
 <text x="425.0" y="1404.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">結果確認中を保存</text>
+<g id="response-1490">
 <polyline points="595,1490 255,1490" fill="none" stroke="#20333a" stroke-width="3" stroke-dasharray="9 6"/>
 <polyline points="273.0,1498.0 255,1490 273.0,1482.0" fill="none" stroke="#20333a" stroke-width="3"/>
 <rect x="365.0" y="1444.0" width="120" height="40" fill="#ffffff" stroke="none" stroke-width="3"/>
 <text x="425.0" y="1464.0" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">保存完了</text>
+</g>
+<g id="response-1550">
 <polyline points="255,1550 85,1550" fill="none" stroke="#20333a" stroke-width="3" stroke-dasharray="9 6"/>
 <polyline points="103.0,1558.0 85,1550 103.0,1542.0" fill="none" stroke="#20333a" stroke-width="3"/>
 <rect x="100.0" y="1504.0" width="140" height="40" fill="#ffffff" stroke="none" stroke-width="3"/>
@@ -129,4 +144,5 @@
  font-size="22" font-weight="400" text-anchor="start" dominant-baseline="central">altの各領域は、いずれか一つの経路。</text>
 <text x="24" y="1757" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="22" font-weight="400" text-anchor="start" dominant-baseline="central">縦の距離は時間量ではない。</text>
+</g>
 </svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 100 100">
+  <title>変換した図形の外形</title>
+  <rect x="-20" y="-20" width="100" height="100" fill="white"/>
+  <g transform="translate(-6 0)" stroke="#20333a" stroke-width="4">
+    <g transform="translate(-5 10)">
+      <rect x="0" y="0" width="32" height="24" fill="none"/>
+    </g>
+  </g>
+</svg>

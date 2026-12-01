@@ -35,15 +35,18 @@
  font-size="24" font-weight="400" text-anchor="end">注文内容・</text>
 <text x="244" y="422" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="end">注文ID</text>
-<line x1="410" y1="458" x2="410.0" y2="350.0" stroke="#20333a" stroke-width="2.5"/>
+<g id="response-order-status">
+<line x1="410" y1="458" x2="410.0" y2="350.0" stroke="#20333a" stroke-width="2.5" stroke-dasharray="8 6"/>
 <polygon points="410.00,332.00 403.00,350.00 417.00,350.00" fill="#20333a" stroke="none"/>
 <text x="436" y="407" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="start">注文状態</text>
+</g>
 <line x1="270" y1="632" x2="270.0" y2="760.0" stroke="#20333a" stroke-width="2.5"/>
 <polygon points="270.00,778.00 277.00,760.00 263.00,760.00" fill="#20333a" stroke="none"/>
 <text x="244" y="713" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="end">決済要求</text>
-<line x1="410" y1="778" x2="410.0" y2="650.0" stroke="#20333a" stroke-width="2.5"/>
+<g id="response-payment-result">
+<line x1="410" y1="778" x2="410.0" y2="650.0" stroke="#20333a" stroke-width="2.5" stroke-dasharray="8 6"/>
 <polygon points="410.00,632.00 403.00,650.00 417.00,650.00" fill="#20333a" stroke="none"/>
 <text x="436" y="713" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
  font-size="24" font-weight="400" text-anchor="start">決済結果</text>
@@ -57,4 +60,5 @@
  font-size="20" font-weight="400" text-anchor="start">長方形＝外部実体　角丸＝処理</text>
 <text x="36" y="1093" fill="#485d64" font-family="Noto Sans CJK JP, sans-serif"
  font-size="20" font-weight="400" text-anchor="start">矢印＝データの移動。処理順序・時間は表さない。</text>
+</g>
 </svg>
