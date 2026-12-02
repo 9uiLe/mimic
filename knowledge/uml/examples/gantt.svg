@@ -97,10 +97,12 @@
 <polygon points="270.0,441.0 284,450 270.0,459.0" fill="#20333a" stroke="none" stroke-width="2.4"/>
 <polyline points="308,330 336,330 336,410 228,410 228,570 270.0,570.0" fill="none" stroke="#20333a" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="7 5"/>
 <polygon points="270.0,561.0 284,570 270.0,579.0" fill="#20333a" stroke="none" stroke-width="2.4"/>
-<polyline points="440,450 510,450 510,638 432,638 432,690 446.0,690.0" fill="none" stroke="#20333a" stroke-width="2.4" stroke-linejoin="round"/>
-<polygon points="446.0,681.0 460,690 446.0,699.0" fill="#20333a" stroke="none" stroke-width="2.4"/>
-<polyline points="484,570 484.0,643.0" fill="none" stroke="#20333a" stroke-width="2.4" stroke-linejoin="round"/>
+<polyline points="440,450 510,450 510,610 484,610" fill="none" stroke="#20333a" stroke-width="2.4" stroke-linejoin="round"/>
+<polyline points="484,570 484,643" fill="none" stroke="#20333a" stroke-width="2.4"/>
+<circle cx="484" cy="610" r="3.5" fill="#20333a"/>
 <polygon points="493.0,643.0 484,657 475.0,643.0" fill="#20333a" stroke="none" stroke-width="2.4"/>
+<text x="520" y="610" fill="#20333a" font-family="Noto Sans CJK JP, sans-serif"
+ font-size="22" font-weight="400" text-anchor="start" dominant-baseline="central">両方完了</text>
 <polyline points="572,690 630,690 630,758 520,758 520,810 534.0,810.0" fill="none" stroke="#20333a" stroke-width="2.4" stroke-linejoin="round"/>
 <polygon points="534.0,801.0 548,810 534.0,819.0" fill="#20333a" stroke="none" stroke-width="2.4"/>
 <polyline points="604,843 604.0,890.0" fill="none" stroke="#20333a" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="7 5"/>
