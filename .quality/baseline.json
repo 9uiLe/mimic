@@ -110,12 +110,6 @@
     "length_caps": {},
     "long_lines": [
       {
-        "path": ".agents/skills/moletta/scripts/policy.py",
-        "line": 254,
-        "codepoints": 214,
-        "text": "            pending.append({\"observation_id\": item.started.id, \"code\": \"NEGATIVE_EVIDENCE\", \"message\": \"Resolve the failed or inconclusive capability with an explicitly linked later separate passing observation.\"})"
-      },
-      {
         "path": "scripts/build-guideline.ts",
         "line": 35,
         "codepoints": 208,
@@ -158,18 +152,7 @@
         "text": "<details id=\"source-provenance\"><summary>生成情報・編集元との対応</summary><p>このページとMarkdownは、表示している編集元の内容だけから生成しています。リンク先の概念・出典・例は取り込まないため、必要な参照先も読んでください。生成物を直接編集せず、編集元または表示方法を更新して再生成してください。</p><dl class=\"metadata\">"
       }
     ],
-    "naming": [
-      {
-        "path": ".agents/skills/moletta/scripts/devices.py",
-        "line": 333,
-        "name": "data",
-        "kind": "variable",
-        "declaration_text": "Assign(targets=[Tuple(elts=[Name(id='avd_home', ctx=Store()), Name(id='data', ctx=Store())], ctx=Store())], value=Tuple(elts=[BinOp(left=Name(id='resource', ctx=Load()), op=Div(), right=Constant(value='avd')), BinOp(left=Name(id='resource', ctx=Load()), op=Div(), right=Constant(value='data.avd'))], ctx=Load()))",
-        "scope": "allocate"
-      }
-    ],
-    "origins": {
-      ".agents/skills/moletta/scripts/devices.py": ".agents/skills/moletta/scripts/devices.py"
-    }
+    "naming": [],
+    "origins": {}
   }
 }
