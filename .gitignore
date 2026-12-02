@@ -1,6 +1,3 @@
-# Local Moletta execution records
-/.moletta-runs/
-
 # Python bytecode
 __pycache__/
 *.py[cod]

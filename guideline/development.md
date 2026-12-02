@@ -81,7 +81,7 @@ bun run relations:check
 
 [公開ファイルの組み立て](../scripts/build-pages.ts)と[概念・閲覧先の一覧](../scripts/pages-catalog.ts)に明示したファイルだけを `_site/` に組み立てます。共通手順と困り方の索引、保存の作例もMarkdownとHTMLで配信します。関係データの配布対象は `relations/graph.json`・`relations/vocabulary.json`・`relations/README.md`、関係探索と共通操作の表示対象は`graph/index.html`、`web/reading.js`・`web/graph.js`・`web/reading.css`、Tokenから生成する`web/tokens.css`です。Token編集元の`design/tokens.json`とデザインシステムのMarkdown・`guideline/design-system.html`も明示して配信します。`design/reading-paths.json`は配信せず、生成した案内文として表示します。知識ディレクトリやその `scripts/` を追加しても、Pagesへ自動的に公開したり、スクリプトを実行したりしません。公開済みガイドから、この開発ガイドや知識の構造ガイドへはGitHub上のMarkdownへリンクします。
 
-出力先に一覧外のファイル、シンボリックリンク、想定外の構造があれば生成を止め、自動削除せず内容を確認します。作業ログ、PDF、Moletta、Git履歴は配信しません。Public Repositoryへコミットしたファイルは、Pagesの対象外でもGitHub上で閲覧できます。
+出力先に一覧外のファイル、シンボリックリンク、想定外の構造があれば生成を止め、自動削除せず内容を確認します。作業ログ、PDF、Git履歴は配信しません。Public Repositoryへコミットしたファイルは、Pagesの対象外でもGitHub上で閲覧できます。
 
 PRでは[検査処理](../.github/workflows/ci.yml)が同じ生成・検査を行います。[公開処理](../.github/workflows/pages.yml)は `main` へのpushをきっかけに実行し、検査に成功した `_site/` を配信します。**`main` への反映は公開操作を伴います。** 公開対象と操作の許可を確認し、既に明示的に許可された範囲では同じ許可を聞き直しません。
 
