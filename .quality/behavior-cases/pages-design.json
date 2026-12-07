@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "pages-token-alias",
+      "requirement": "Tokenのaliasを参照値へ解決する。",
+      "oracle": {"status": "confirmed", "source": "guideline/design-system.md", "section": "Tokenの編集元と変換", "quotation": "基礎値`base` → 用途`role` → 必要な部品`component`をaliasで結ぶ。"},
+      "input": {"role.text": "{base.ink}", "base.ink": "#171717"},
+      "expected": "#171717",
+      "assumptions": ["表示と操作の契約だけを検査し、理解や使いやすさの実証と区別する。"],
+      "implementation": "scripts/design-tokens.ts", "test": "tests/pages-design.test.ts",
+      "supportingFiles": [], "supportingFileSets": ["pages-design-inputs"],
+      "testName": "design tokens resolve typed aliases and generate the CSS used by reading roles",
+      "mutation": {
+        "description": "Tokenのaliasを参照値へ解決する。を故障させる。",
+        "find": "return resolve(reference, trail);",
+        "replace": "return '#ffffff';",
+        "assertionMessage": "a role alias must resolve to its referenced base value"
+      }
+    },
+    {
+      "id": "pages-reading-path-basis",
+      "requirement": "疑問の案内を本文の見出しと引用へ照合する。",
+      "oracle": {"status": "confirmed", "source": "guideline/design-system.md", "section": "更新と確認", "quotation": "知識のIDと節への参照を保ち、案内の編集を知識本文や関係型の変更として扱わない。"},
+      "input": {"quotation": "本文にない説明。"},
+      "expected": "reject",
+      "assumptions": ["表示と操作の契約だけを検査し、理解や使いやすさの実証と区別する。"],
+      "implementation": "scripts/pages-design.ts", "test": "tests/pages-design.test.ts",
+      "supportingFiles": [], "supportingFileSets": ["pages-design-inputs"],
+      "testName": "reading paths require a matching knowledge heading and quotation",
+      "mutation": {
+        "description": "疑問の案内を本文の見出しと引用へ照合する。を故障させる。",
+        "find": "|| !section?.includes(candidate.quotation)",
+        "replace": "|| false",
+        "assertionMessage": "unmatched editorial evidence must stop the build"
+      }
+    },
+    {
+      "id": "pages-frame-article",
+      "requirement": "共通の枠が本文全体を保持する。",
+      "oracle": {"status": "confirmed", "source": "guideline/design-system.md", "section": "部品とパターン", "quotation": "章の順序と全文を維持し、目次、出典、Markdown原文を示す。"},
+      "input": {"article": "対象範囲と表"},
+      "expected": "same rendered article",
+      "assumptions": ["表示と操作の契約だけを検査し、理解や使いやすさの実証と区別する。"],
+      "implementation": "scripts/pages-design.ts", "test": "tests/pages-design.test.ts",
+      "supportingFiles": [], "supportingFileSets": ["pages-design-inputs"],
+      "testName": "the Pages frame retains the entire rendered article and source provenance",
+      "mutation": {
+        "description": "共通の枠が本文全体を保持する。を故障させる。",
+        "find": "const article = html.match(/<article(?:\\s[^>]*)?>([\\s\\S]*?)<\\/article>/)?.[1];",
+        "replace": "const article = '';",
+        "assertionMessage": "the reader frame must retain the complete rendered article"
+      }
+    },
+    {
+      "id": "pages-reading-origin",
+      "requirement": "読書経路から元の疑問へ戻れる。",
+      "oracle": {"status": "confirmed", "source": "guideline/design-system.md", "section": "部品とパターン", "quotation": "元の疑問の引継ぎとグラフの選択表示はJavaScriptを使う。"},
+      "input": {"from": "q-structure", "concept": "grouping"},
+      "expected": "../../index.html#q-structure",
+      "assumptions": ["表示と操作の契約だけを検査し、理解や使いやすさの実証と区別する。"],
+      "implementation": "web/reading.js", "test": "tests/pages-design.test.ts",
+      "supportingFiles": [], "supportingFileSets": ["pages-design-inputs"],
+      "testName": "reading navigation retains origin questions and initializes the TOC only once",
+      "mutation": {
+        "description": "読書経路から元の疑問へ戻れる。を故障させる。",
+        "find": "const from = originQuestion();",
+        "replace": "const from = '';",
+        "assertionMessage": "home navigation must return to the origin question"
+      }
+    },
+    {
+      "id": "pages-graph-unavailable",
+      "requirement": "関係の選択表示に失敗しても静的一覧を保ち、利用不可を説明する。",
+      "oracle": {"status": "confirmed", "source": "guideline/design-system.md", "section": "部品とパターン", "quotation": "JavaScriptがなくても知識全文と出典は読め、入口の疑問も開閉できる。"},
+      "input": {"relationBundle": "{invalid"},
+      "expected": "静的一覧が開いたまま利用不可案内を表示する。",
+      "assumptions": ["読込失敗時の表示だけを検査し、利用者による理解を保証しない。"],
+      "implementation": "web/graph.js",
+      "test": "tests/pages-design.test.ts",
+      "supportingFiles": [], "supportingFileSets": ["pages-design-inputs"],
+      "testName": "graph enhancement failures keep a usable static fallback instead of a loading state",
+      "mutation": {
+        "description": "JSON失敗後の利用不可案内を消す。",
+        "find": "loading.textContent = '選択表示を利用できません。知識と意味関係の一覧から、本文や根拠を読めます。';",
+        "replace": "loading.textContent = '';",
+        "assertionMessage": "a graph parse failure must explain the unavailable selection view"
+      }
+    }
+  ]
+}

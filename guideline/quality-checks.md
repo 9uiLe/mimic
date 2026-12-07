@@ -48,7 +48,7 @@ PythonとTypeScript/JavaScriptの宣言は構文木で調べ、文字列や外�
 
 名前が業務上の役割を表すか、接頭辞を足しただけでないか、他言語の識別子や業務仕様が正しいかは、人が差分で確認します。コードとテストしか根拠がない説明は「現状の記録」です。未確定の仕様を「確定」に書き換えません。
 
-変更したコードと根拠・検証方法の対応は [.quality/change-contracts.json](../.quality/change-contracts.json)、代表処理の具体的な入力と期待値は [.quality/behavior-cases.json](../.quality/behavior-cases.json) に置きます。対応の存在を機械検査し、その内容の正しさは別にレビューします。[テストの根拠と故障検出](test-evidence.md)に、固定テストで意図的な誤りを検出する手順があります。
+変更したコードと根拠・検証方法の対応は [.quality/change-contracts.json](../.quality/change-contracts.json)、代表処理の具体的な入力と期待値は テストファイルごとの [.quality/behavior-cases/](../.quality/behavior-cases/) に置きます。対応の存在を機械検査し、その内容の正しさは別にレビューします。[テストの根拠と故障検出](test-evidence.md)に、固定テストで意図的な誤りを検出する手順があります。
 
 ## 手元での実行
 

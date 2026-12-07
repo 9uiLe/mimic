@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "pages-reader-link",
+      "requirement": "HTMLの関連概念リンクは対応する閲覧先へ進み、原文の章リンクを保持する。",
+      "oracle": {
+        "status": "confirmed",
+        "source": "guideline/knowledge-view.md",
+        "section": "Pagesの読書経路",
+        "quotation": "本文を一つのページへ取り込まず、概念・関連概念・例・出典をそれぞれのページで読みます。",
+        "reasoning": "概念の独立性と関連資料を辿る読書経路は表示規約と利用者の改善依頼に基づく。期待hrefは固定した入出力パスから記載し、実装を呼んで計算しない。"
+      },
+      "input": {"href": "../grouping/KNOWLEDGE.md#概念", "source": "knowledge/visual-hierarchy/KNOWLEDGE.md", "out": "knowledge/visual-hierarchy/index.html"},
+      "expected": "../grouping/index.html#概念",
+      "assumptions": ["対応表で明示された配信先だけを置換する。本文の意味、使いやすさ、外部サイトの可用性は保証しない。"],
+      "implementation": "scripts/pages-catalog.ts", "test": "tests/pages-catalog.test.ts",
+      "supportingFiles": ["scripts/pages-fonts.ts"],
+      "testName": "reader navigation maps a canonical concept to its HTML view and preserves the section fragment",
+      "mutation": {
+        "description": "閲覧先への対応を無視し、正本Markdownに留まる誤実装にする。",
+        "find": "const destination = views[target] ?? target;",
+        "replace": "const destination = target;",
+        "assertionMessage": "reader link must reach the reviewed HTML concept and original section"
+      }
+    }
+  ]
+}

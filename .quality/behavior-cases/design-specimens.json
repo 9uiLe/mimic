@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    { "id": "pages-color-specimen-source", "requirement": "色見本の表示値をTokenの現在値から生成する。", "oracle": { "status": "confirmed", "source": "guideline/design-system.md", "section": "色の役割と組合せ",
+        "quotation": "Tokenの現在値と背景上の表示を確認できる。"
+      }, "input": { "source": "design/tokens.json"
+      }, "expected": "#121212", "assumptions": ["生成の対応だけを検査し、使いやすさや実際の読み上げは保証しない。"], "implementation": "scripts/design-specimens.ts", "test": "tests/design-specimens.test.ts",
+      "supportingFiles": [], "supportingFileSets": ["pages-design-inputs"], "testName": "design specimens display changed token values and all eight live typography roles",
+      "mutation": { "description": "色見本の表示値をTokenの現在値から生成する。を故障させる。",
+        "find": "const value = resolved[name];", "replace": "const value = '#ffffff';", "assertionMessage": "color specimen values must follow the current token source"
+      }
+    },
+    { "id": "pages-type-specimen-source", "requirement": "文字見本の五要素の表示値をTokenから生成する。", "oracle": { "status": "confirmed", "source": "guideline/design-system.md", "section": "Typographyと適応",
+        "quotation": "書体・文字サイズ・太さ・字間・行高の表示値もTokenから生成する。"
+      }, "input": { "source": "design/tokens.json"
+      }, "expected": "1.125rem", "assumptions": ["生成の対応だけを検査し、使いやすさや実際の読み上げは保証しない。"], "implementation": "scripts/design-specimens.ts", "test": "tests/design-specimens.test.ts",
+      "supportingFiles": [], "supportingFileSets": ["pages-design-inputs"], "testName": "design specimens display changed token values and all eight live typography roles",
+      "mutation": { "description": "文字見本の五要素の表示値をTokenから生成する。を故障させる。",
+        "find": "const value = values[field];", "replace": "const value = field === 'fontSize' ? '1rem' : values[field];",
+        "assertionMessage": "type specimen metadata must follow the current token source"
+      }
+    },
+    { "id": "pages-specimen-article", "requirement": "見本を正本本文の全文の後へ追加する。", "oracle": { "status": "confirmed", "source": "guideline/design-system.md", "section": "色の役割と組合せ",
+        "quotation": "本文と独立した領域に置く。"
+      }, "input": { "source": "design/tokens.json"
+      }, "expected": "article then specimens", "assumptions": ["生成の対応だけを検査し、使いやすさや実際の読み上げは保証しない。"], "implementation": "scripts/pages-design.ts", "test": "tests/design-specimens.test.ts",
+      "supportingFiles": [], "supportingFileSets": ["pages-design-inputs"], "testName": "generated specimens remain siblings of the complete canonical article and provenance",
+      "mutation": { "description": "見本を正本本文の全文の後へ追加する。を故障させる。",
+        "find": "${article}</article>${specimens}", "replace": "${article}</article>", "assertionMessage": "specimens must follow the complete canonical article"
+      }
+    }
+  ]
+}

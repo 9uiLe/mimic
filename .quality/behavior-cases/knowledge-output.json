@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    { "id": "visual-style-knowledge-entry", "requirement": "新しい視覚的なスタイルの知識も、概念ディレクトリと固定入口のidを一致させる。", "oracle": { "status": "confirmed", "source": "guideline/knowledge-structure.md",
+    "section": "固定の入口と補足", "quotation": "ディレクトリ名は概念を表すIDとし、入口の `id` と一致させます。", "reasoning": "追加するvisual-styleの入口を構造ガイドと照合する。期待idを生成結果から導かない。" }, "input": {
+    "conceptDirectory": "knowledge/visual-style", "entry": "knowledge/visual-style/KNOWLEDGE.md" }, "expected": { "id": "visual-style" }, "assumptions": [
+    "新概念の入口idの一致を検査する。視覚表現の知識の意味や原典への忠実さは保証しない。" ], "implementation": "knowledge/visual-style/KNOWLEDGE.md", "test": "tests/knowledge-output.test.ts", "supportingFiles": [
+    "tests/fixtures/knowledge-display.md" ], "supportingFileSets": [ "pages-build-inputs" ],
+    "testName": "each concept has a matching fixed entry, resolvable support links, and metadata preserved by generation", "mutation": {
+    "description": "追加した視覚的なスタイルの入口idだけを誤変更し、概念ディレクトリと不一致にする。", "find": "id: visual-style", "replace": "id: mismatched-style",
+    "assertionMessage": "visual-style: entry id must match concept directory" } },
+    {
+      "id": "knowledge-source-metadata", "requirement": "状態項目のない正本を受け入れ、版・対象範囲・編集元を閲覧HTMLとAI Markdownへ保持する。旧status項目は拒否する。", "oracle": {
+        "status": "confirmed", "source": "guideline/knowledge-structure.md", "section": "メタデータ", "quotation": "`version` | 説明文の版", "relatedSource": "guideline/knowledge-view.md#編集元と生成",
+        "reasoning": "正本に定めるメタデータと、編集元の内容を保持する表示規約から版・対象範囲・編集元の保持を固定する。"
+      }, "input": {"id": "metadata-fixture", "version": "1.0.0", "scope": "metadata-display", "related": []},
+      "expected": {"htmlVersion": "v1.0.0", "htmlProvenanceVersion": "1.0.0", "htmlScope": "metadata-display", "aiSource": "正本と同一", "legacyStatus": "拒否"},
+      "assumptions": ["架空の正本を入力し、実際の知識の意味や原典への忠実さは判定しない。", "状態項目を廃止しても版と編集元の対応を保持する。"], "implementation": "scripts/build-knowledge.ts", "test": "tests/knowledge-output.test.ts",
+      "supportingFiles": ["tests/fixtures/knowledge-display.md"],
+      "supportingFileSets": ["pages-build-inputs"], "testName": "knowledge reader preserves version and provenance while AI output preserves canonical metadata", "mutation": {
+        "description": "閲覧HTMLの生成情報に記録する正本の版を誤変更する。", "find": "version: metadata.version, scope: metadata.scope", "replace": "version: '0.0.0', scope: metadata.scope",
+        "assertionMessage": "human output must preserve source version"
+      }
+    },
+    {
+      "id": "color-knowledge-entry",
+      "requirement": "概念ディレクトリ名と固定入口KNOWLEDGE.mdのidは一致する。",
+      "oracle": {
+        "status": "confirmed",
+        "source": "guideline/knowledge-structure.md",
+        "section": "固定の入口と補足",
+        "quotation": "ディレクトリ名は概念を表すIDとし、入口の `id` と一致させます。",
+        "reasoning": "入口idとディレクトリ名の一致は構造ガイドで定められている。追加が依頼されたlightness-and-luminanceの入口idを、生成された出力からではなく概念ディレクトリ名から固定する。"
+      },
+      "input": {"conceptDirectory": "knowledge/lightness-and-luminance", "entry": "knowledge/lightness-and-luminance/KNOWLEDGE.md"},
+      "expected": {"id": "lightness-and-luminance"},
+      "assumptions": ["入口idの一致とリンク・メタデータ保持に関するテストであり、知識本文の原典への忠実さを保証しない。"],
+      "implementation": "knowledge/lightness-and-luminance/KNOWLEDGE.md", "test": "tests/knowledge-output.test.ts",
+      "supportingFiles": ["tests/fixtures/knowledge-display.md"],
+      "supportingFileSets": ["pages-build-inputs"],
+      "testName": "each concept has a matching fixed entry, resolvable support links, and metadata preserved by generation",
+      "mutation": {
+        "description": "明度と相対輝度の入口idだけを誤変更し、概念ディレクトリ名と不一致にする。",
+        "find": "id: lightness-and-luminance",
+        "replace": "id: mismatched-lightness",
+        "assertionMessage": "lightness-and-luminance: entry id must match concept directory"
+      }
+    },
+    {
+      "id": "human-centered-design-entry",
+      "requirement": "新しい人間中心設計の固定入口idは概念ディレクトリ名と一致する。",
+      "oracle": {
+        "status": "confirmed",
+        "source": "guideline/knowledge-structure.md",
+        "section": "固定の入口と補足",
+        "quotation": "ディレクトリ名は概念を表すIDとし、入口の `id` と一致させます。",
+        "reasoning": "追加した概念にも同じ固定入口の契約を適用し、概念ディレクトリ名から期待idを固定する。"
+      },
+      "input": {"conceptDirectory": "knowledge/human-centered-design", "entry": "knowledge/human-centered-design/KNOWLEDGE.md"},
+      "expected": {"id": "human-centered-design"},
+      "assumptions": ["入口idの一致とリンク・メタデータ保持に関する検査であり、知識本文の原典への忠実さを保証しない。"],
+      "implementation": "knowledge/human-centered-design/KNOWLEDGE.md", "test": "tests/knowledge-output.test.ts",
+      "supportingFiles": ["tests/fixtures/knowledge-display.md"],
+      "testName": "each concept has a matching fixed entry, resolvable support links, and metadata preserved by generation",
+      "mutation": {
+        "description": "新しい概念の入口idを誤変更し、ディレクトリ名と不一致にする。",
+        "find": "id: human-centered-design",
+        "replace": "id: mismatched-human-centered-design",
+        "assertionMessage": "human-centered-design: entry id must match concept directory"
+      },
+      "supportingFileSets": ["pages-build-inputs"]
+    },
+    {
+      "id": "ios-branding-knowledge-entry", "requirement": "追加した概念の固定入口idをディレクトリ名と一致させ、本文・補足への参照を保持する。",
+      "oracle": {"status": "confirmed", "source": "guideline/knowledge-structure.md", "section": "固定の入口と補足",
+        "quotation": "ディレクトリ名は概念を表すIDとし、入口の `id` と一致させます。",
+        "reasoning": "承認された知識追加の固定入口を、生成結果ではなく索引とディレクトリ名から定める。"},
+      "input": {"conceptDirectory": "knowledge/ios-branding"}, "expected": {"id": "ios-branding"},
+      "assumptions": ["固定入口と生成の検査であり、原典への忠実さや生成品質の改善を保証しない。"],
+      "implementation": "knowledge/ios-branding/KNOWLEDGE.md", "test": "tests/knowledge-output.test.ts",
+      "supportingFiles": ["tests/fixtures/knowledge-display.md"], "supportingFileSets": ["pages-build-inputs"],
+      "testName": "each concept has a matching fixed entry, resolvable support links, and metadata preserved by generation",
+      "mutation": {"description": "追加した知識の入口idを誤変更してディレクトリ名との不一致を作る。",
+        "find": "id: ios-branding", "replace": "id: mismatched-ios-branding",
+        "assertionMessage": "ios-branding: entry id must match concept directory"}
+    },
+    {
+      "id": "liquid-glass-knowledge-entry", "requirement": "追加した概念の固定入口idをディレクトリ名と一致させ、本文・補足への参照を保持する。",
+      "oracle": {"status": "confirmed", "source": "guideline/knowledge-structure.md", "section": "固定の入口と補足",
+        "quotation": "ディレクトリ名は概念を表すIDとし、入口の `id` と一致させます。",
+        "reasoning": "承認された知識追加の固定入口を、生成結果ではなく索引とディレクトリ名から定める。"},
+      "input": {"conceptDirectory": "knowledge/liquid-glass"}, "expected": {"id": "liquid-glass"},
+      "assumptions": ["固定入口と生成の検査であり、原典への忠実さや生成品質の改善を保証しない。"],
+      "implementation": "knowledge/liquid-glass/KNOWLEDGE.md", "test": "tests/knowledge-output.test.ts",
+      "supportingFiles": ["tests/fixtures/knowledge-display.md"], "supportingFileSets": ["pages-build-inputs"],
+      "testName": "each concept has a matching fixed entry, resolvable support links, and metadata preserved by generation",
+      "mutation": {"description": "追加した知識の入口idを誤変更してディレクトリ名との不一致を作る。",
+        "find": "id: liquid-glass", "replace": "id: mismatched-liquid-glass",
+        "assertionMessage": "liquid-glass: entry id must match concept directory"}
+    },
+    { "id": "app-icons-knowledge-entry", "requirement": "追加した概念の固定入口idをディレクトリ名と一致させ、本文・補足への参照を保持する。",
+      "oracle": { "status": "confirmed", "source": "guideline/knowledge-structure.md", "section": "固定の入口と補足",
+        "quotation": "ディレクトリ名は概念を表すIDとし、入口の `id` と一致させます。", "reasoning": "承認された知識追加の固定入口を、生成結果ではなく索引とディレクトリ名から定める。" },
+      "input": {"conceptDirectory": "knowledge/app-icons"}, "expected": {"id": "app-icons"},
+      "assumptions": ["固定入口と生成の検査であり、原典への忠実さや生成品質の改善を保証しない。"], "implementation": "knowledge/app-icons/KNOWLEDGE.md",
+      "test": "tests/knowledge-output.test.ts", "supportingFiles": ["tests/fixtures/knowledge-display.md"], "supportingFileSets": ["pages-build-inputs"],
+      "testName": "each concept has a matching fixed entry, resolvable support links, and metadata preserved by generation",
+      "mutation": { "description": "追加した知識の入口idを誤変更してディレクトリ名との不一致を作る。", "find": "id: app-icons", "replace": "id: mismatched-app-icons",
+        "assertionMessage": "app-icons: entry id must match concept directory" } },
+    { "id": "functional-icons-knowledge-entry", "requirement": "追加した概念の固定入口idをディレクトリ名と一致させ、本文・補足への参照を保持する。", "oracle": { "status": "confirmed", "source": "guideline/knowledge-structure.md",
+    "section": "固定の入口と補足", "quotation": "ディレクトリ名は概念を表すIDとし、入口の `id` と一致させます。", "reasoning": "承認された知識追加の固定入口を、生成結果ではなく索引とディレクトリ名から定める。" }, "input": {
+    "conceptDirectory": "knowledge/functional-icons" }, "expected": { "id": "functional-icons" }, "assumptions": [ "固定入口と生成の検査であり、原典への忠実さや生成品質の改善を保証しない。" ],
+    "implementation": "knowledge/functional-icons/KNOWLEDGE.md", "test": "tests/knowledge-output.test.ts", "supportingFiles": [ "tests/fixtures/knowledge-display.md" ],
+    "supportingFileSets": [ "pages-build-inputs" ], "testName": "each concept has a matching fixed entry, resolvable support links, and metadata preserved by generation", "mutation": {
+    "description": "追加した知識の入口idを誤変更してディレクトリ名との不一致を作る。", "find": "id: functional-icons", "replace": "id: mismatched-functional-icons",
+    "assertionMessage": "functional-icons: entry id must match concept directory" } },
+    { "id": "edge-to-edge-knowledge-entry", "requirement": "追加した概念の固定入口idをディレクトリ名と一致させ、本文・補足への参照を保持する。", "oracle": { "status": "confirmed", "source": "guideline/knowledge-structure.md",
+        "section": "固定の入口と補足", "quotation": "ディレクトリ名は概念を表すIDとし、入口の `id` と一致させます。", "reasoning": "承認された知識追加の固定入口を、生成結果ではなく索引とディレクトリ名から定める。" }, "input": {
+        "conceptDirectory": "knowledge/edge-to-edge" }, "expected": { "id": "edge-to-edge" }, "assumptions": [ "固定入口と生成の検査であり、原典への忠実さや生成品質の改善を保証しない。" ],
+      "implementation": "knowledge/edge-to-edge/KNOWLEDGE.md", "test": "tests/knowledge-output.test.ts", "supportingFiles": [ "tests/fixtures/knowledge-display.md" ], "supportingFileSets": [
+        "pages-build-inputs" ], "testName": "each concept has a matching fixed entry, resolvable support links, and metadata preserved by generation", "mutation": {
+        "description": "追加した知識の入口idを誤変更してディレクトリ名との不一致を作る。", "find": "id: edge-to-edge", "replace": "id: mismatched-edge-to-edge",
+        "assertionMessage": "edge-to-edge: entry id must match concept directory" } }
+  ]
+}

@@ -99,7 +99,8 @@
       "basis_status": "confirmed",
       "basis": [
         "guideline/development.md#生成の規則",
-        ".quality/behavior-cases.json"
+        ".quality/behavior-cases/knowledge-paths.json",
+        ".quality/behavior-cases/knowledge-output.json"
       ],
       "validation": [
         "bun scripts/quality/verify-behavior.ts --case knowledge-relative-link",
@@ -121,7 +122,8 @@
       "basis": [
         "guideline/knowledge-structure.md#メタデータ",
         "guideline/knowledge-view.md#編集元と生成",
-        ".quality/behavior-cases.json"
+        ".quality/behavior-cases/knowledge-output.json",
+        ".quality/behavior-cases/pages-output.json"
       ],
       "validation": [
         "bun scripts/quality/verify-behavior.ts --case knowledge-source-metadata",
@@ -149,7 +151,9 @@
       "basis": [
         "guideline/knowledge-view.md#Pagesの読書経路",
         "guideline/development.md#GitHub Pagesへの公開",
-        ".quality/behavior-cases.json"
+        ".quality/behavior-cases/pages-output.json",
+        ".quality/behavior-cases/pages-catalog.json",
+        ".quality/behavior-cases/guideline-output.json"
       ],
       "validation": [
         "bun run build:pages",
@@ -179,7 +183,7 @@
       "basis_status": "confirmed",
       "basis": [
         "guideline/knowledge-view.md#編集元と生成",
-        ".quality/behavior-cases.json"
+        ".quality/behavior-cases/pages-output.json"
       ],
       "validation": [
         "bun run build:pages",
@@ -271,7 +275,8 @@
       "basis": [
         "guideline/design-system.md",
         "guideline/knowledge-view.md#Pagesの読書経路",
-        ".quality/behavior-cases.json"
+        ".quality/behavior-cases/pages-design.json",
+        ".quality/behavior-cases/design-specimens.json"
       ],
       "validation": [
         "bun run typecheck",
