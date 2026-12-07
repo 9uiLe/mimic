@@ -52,7 +52,6 @@ Claude CodeとCodexではMimicのPluginを呼び出し、「この設定画面�
 内容・機能・運用を変更または点検するときは、以下を参照する。
 
 - [Repositoryの方針と利用ガイド](guideline/README.md)
-- [AI向けの作業ガイド](guideline/ai.md)
 - [知識の構造ガイド](guideline/knowledge-structure.md)
 - [閲覧UIのデザインシステム](guideline/design-system.md)
 - [開発・公開ガイド](guideline/development.md)

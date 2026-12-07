@@ -282,8 +282,25 @@ export async function loadRelationBundle(root: string): Promise<RelationBundle> 
   return bundle;
 }
 
+// Rewrites only the synced values inside each node object. Re-serializing the whole graph expanded it past the
+// repository's 800-line limit, so every knowledge addition had to repack graph.json by hand.
+function replaceNodeMetadata(source: string, node: RelationNode): string {
+  const idAt = source.search(new RegExp(`"id"\\s*:\\s*${JSON.stringify(node.id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[,}]`));
+  const start = source.lastIndexOf('{', idAt);
+  const end = source.indexOf('}', idAt);
+  if (idAt < 0 || start < 0 || end < 0) throw new Error(`${node.id}: node not found in relations/graph.json`);
+  let entry = source.slice(start, end);
+  for (const key of ['title', 'version', 'sha256'] as const) {
+    const field = new RegExp(`("${key}"\\s*:\\s*)"(?:[^"\\\\]|\\\\.)*"`);
+    if (!field.test(entry)) throw new Error(`${node.id}: ${key} not found in relations/graph.json`);
+    entry = entry.replace(field, (_match, prefix: string) => `${prefix}${JSON.stringify(node[key])}`);
+  }
+  return source.slice(0, start) + entry + source.slice(end);
+}
+
 async function syncRelationMetadata(root: string): Promise<void> {
   const bundle = await readBundle(root);
+  let source = await regularFile(root, 'relations/graph.json');
   for (const node of bundle.graph.nodes) {
     const markdown = await regularFile(root, node.path);
     const metadata = frontmatter(markdown, node.path);
@@ -291,9 +308,13 @@ async function syncRelationMetadata(root: string): Promise<void> {
     node.title = text(metadata.title, `${node.id}.title`);
     node.version = text(metadata.version, `${node.id}.version`);
     node.sha256 = createHash('sha256').update(markdown).digest('hex');
+    source = replaceNodeMetadata(source, node);
+  }
+  if (JSON.stringify(parseGraph(JSON.parse(source))) !== JSON.stringify(bundle.graph)) {
+    throw new Error('relations/graph.json: in-place metadata update did not reproduce the synchronized graph');
   }
   await validateEvidence(root, bundle);
-  await writeFile(path.join(root, 'relations/graph.json'), `${JSON.stringify(bundle.graph, null, 2)}\n`);
+  await writeFile(path.join(root, 'relations/graph.json'), source);
 }
 
 if (import.meta.main) {

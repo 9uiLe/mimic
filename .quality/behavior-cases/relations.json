@@ -48,6 +48,23 @@
         "replace": "if (false) throw new Error(`${location}: unknown field ${unknownKey}`);",
         "assertionMessage": "unknown fields must reject before annotations can be dropped"
       }
+    },
+    {
+      "id": "relations-sync-preserves-layout",
+      "requirement": "同期は古いノードの本文メタデータとSHA-256だけを更新し、graph.jsonの書式を変えない。",
+      "oracle": {"status": "confirmed", "source": "guideline/development.md", "section": "本文と関係の更新",
+        "quotation": "`relations:sync` はノードの本文メタデータとSHA-256を同期するだけで、意味辺を追加・修正・再判定しません。"},
+      "input": {"fixture": "compact one-entry-per-line graph and one concept whose version changed"},
+      "expected": "変更したノードのversionとsha256の値以外は、元のgraph.jsonと同じバイト列になる。",
+      "assumptions": ["800行の上限は .quality/policy.json が定める。書式の読みやすさは判定しない。"],
+      "implementation": "scripts/relations.ts", "test": "tests/relations.test.ts",
+      "supportingFiles": [], "testName": "sync refreshes stale node metadata in place without reformatting the graph",
+      "mutation": {
+        "description": "同期後のグラフ全体を整形し直して書き込む。",
+        "find": "await writeFile(path.join(root, 'relations/graph.json'), source);",
+        "replace": "await writeFile(path.join(root, 'relations/graph.json'), `${JSON.stringify(bundle.graph, null, 2)}\\n`);",
+        "assertionMessage": "sync must change only the stale metadata values and keep the existing layout"
+      }
     }
   ]
 }

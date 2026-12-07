@@ -16,7 +16,6 @@ import { renderGraphPage, renderHome, renderReader, validateReadingPaths } from 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const copiedFiles = Object.freeze([
   'guideline/README.md',
-  'guideline/ai.md',
   'guideline/design-system.md', 'design/tokens.json', 'web/reading.js', 'web/reading.css',
   'topics/decision-material-selection.md',
   'relations/README.md', 'relations/graph.json', 'relations/vocabulary.json',
@@ -29,7 +28,7 @@ const movedKnowledge = Object.freeze({
   'knowledge/visual-hierarchy.md': { title: '視覚的な優先順位', target: 'visual-hierarchy/KNOWLEDGE.md' },
 });
 export const publishedFiles = Object.freeze([...new Set([
-  'index.html', '.nojekyll', 'guideline/index.html', 'guideline/ai.html',
+  'index.html', '.nojekyll', 'guideline/index.html',
   'graph/index.html', 'web/tokens.css',
   'prototypes/decision-material-selection/index.html',
   ...copiedFiles, ...Object.values(readerViews), ...Object.keys(movedKnowledge), ...pagesFontFiles,

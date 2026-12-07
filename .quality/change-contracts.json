@@ -7,13 +7,15 @@
         ".agents/plugins/marketplace.json",
         ".claude-plugin/marketplace.json",
         "plugins/mimic/.claude-plugin/plugin.json",
-        "plugins/mimic/.codex-plugin/plugin.json"
+        "plugins/mimic/.codex-plugin/plugin.json",
+        "tests/plugin-entry.test.ts"
       ],
       "purpose": "Claude CodeとCodexに、GitHubの共通手順を使用時に取得するMimicの呼び出し口を配布する。",
       "basis_status": "confirmed",
       "basis": ["plugins/README.md", "agent/README.md"],
       "validation": [
         "両マーケットプレイスのsourceと各manifestから同じskillへ到達し、skillがmainの手順を参照することを静的に確認する。",
+        "bun test ./tests/plugin-entry.test.ts",
         "マージ後に、両クライアントの呼び出し、本文と出典への到達、再インストールなしの知識の更新を確認する。"
       ],
       "unresolved": ["マージ後の両クライアントでの検証は利用者の環境で行う。"]
@@ -49,9 +51,9 @@
         "flake.nix"
       ],
       "purpose": "変更候補の長さ・限定した禁止名・基準の緩和を、確定済みの版と比較して検査する。",
-      "basis_status": "confirmed",
+      "basis_status": "current-record",
       "basis": [
-        "guideline/quality-checks.md#確定した検査条件"
+        ".quality/policy.json"
       ],
       "validation": [
         "bun run quality:test",
@@ -73,7 +75,6 @@
       "purpose": "案内に一覧の総件数や本文の版を独立して転記せず、定義元と本文先頭への参照を保つ。",
       "basis_status": "confirmed",
       "basis": [
-        "guideline/quality-checks.md#案内の件数と版",
         "guideline/knowledge-structure.md#メタデータ",
         "guideline/README.md#下書きと正本"
       ],
