@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "relations-source-freshness",
+      "requirement": "本文のバイトが変われば旧関係データを拒否する。",
+      "oracle": {"status": "confirmed", "source": "relations/README.md", "section": "更新する", "quotation": "本文の全文ハッシュが変われば鮮度の再確認が必要です。"},
+      "input": {"fixture": "three concepts with scoped relation evidence"},
+      "expected": "本文のバイトが変われば旧関係データを拒否する。",
+      "assumptions": ["関係の真実性とAIの理解改善は保証しない。"],
+      "implementation": "scripts/relations.ts", "test": "tests/relations.test.ts",
+      "supportingFiles": [], "testName": "relations reject stale body bytes even when the version remains unchanged",
+      "mutation": {
+        "description": "本文のバイトが変われば旧関係データを拒否する。を故障させる。",
+        "find": "if (createHash('sha256').update(markdown).digest('hex') !== node.sha256) {",
+        "replace": "if (false) {",
+        "assertionMessage": "changed body bytes must invalidate relation evidence"
+      }
+    },
+    {
+      "id": "relations-evidence-section",
+      "requirement": "根拠引用は指定した本文見出しの節内に存在する。",
+      "oracle": {"status": "confirmed", "source": "relations/README.md", "section": "更新する", "quotation": "本文や根拠を変更したら、辺の意味・型・方向・範囲と引用を再照合します。"},
+      "input": {"fixture": "three concepts with scoped relation evidence"},
+      "expected": "根拠引用は指定した本文見出しの節内に存在する。",
+      "assumptions": ["関係の真実性とAIの理解改善は保証しない。"],
+      "implementation": "scripts/relations.ts", "test": "tests/relations.test.ts",
+      "supportingFiles": [], "testName": "relations reject evidence quoted from a different section",
+      "mutation": {
+        "description": "根拠引用は指定した本文見出しの節内に存在する。を故障させる。",
+        "find": "if (!markdown || !sectionContains(markdown, source.heading, source.quotation)) {",
+        "replace": "if (!markdown) {",
+        "assertionMessage": "a quotation elsewhere in the body must not validate the named evidence section"
+      }
+    },
+    {
+      "id": "relations-sync-unknown-field",
+      "requirement": "同期は未対応注釈を黙って消さず拒否する。",
+      "oracle": {"status": "confirmed", "source": "relations/README.md", "section": "更新する", "quotation": "未対応のフィールドは同期前に拒否し、元のグラフを変更しません。"},
+      "input": {"fixture": "three concepts with scoped relation evidence"},
+      "expected": "同期は未対応注釈を黙って消さず拒否する。",
+      "assumptions": ["関係の真実性とAIの理解改善は保証しない。"],
+      "implementation": "scripts/relations.ts", "test": "tests/relations.test.ts",
+      "supportingFiles": [], "testName": "relations sync rejects unknown edge fields without losing annotations",
+      "mutation": {
+        "description": "同期は未対応注釈を黙って消さず拒否する。を故障させる。",
+        "find": "if (unknownKey) throw new Error(`${location}: unknown field ${unknownKey}`);",
+        "replace": "if (false) throw new Error(`${location}: unknown field ${unknownKey}`);",
+        "assertionMessage": "unknown fields must reject before annotations can be dropped"
+      }
+    },
+    {
+      "id": "relations-sync-preserves-layout",
+      "requirement": "同期は古いノードの本文メタデータとSHA-256だけを更新し、graph.jsonの書式を変えない。",
+      "oracle": {"status": "confirmed", "source": "guideline/development.md", "section": "本文と関係の更新",
+        "quotation": "`relations:sync` はノードの本文メタデータとSHA-256を同期するだけで、意味辺を追加・修正・再判定しません。"},
+      "input": {"fixture": "compact one-entry-per-line graph and one concept whose version changed"},
+      "expected": "変更したノードのversionとsha256の値以外は、元のgraph.jsonと同じバイト列になる。",
+      "assumptions": ["800行の上限は .quality/policy.json が定める。書式の読みやすさは判定しない。"],
+      "implementation": "scripts/relations.ts", "test": "tests/relations.test.ts",
+      "supportingFiles": [], "testName": "sync refreshes stale node metadata in place without reformatting the graph",
+      "mutation": {
+        "description": "同期後のグラフ全体を整形し直して書き込む。",
+        "find": "await writeFile(path.join(root, 'relations/graph.json'), source);",
+        "replace": "await writeFile(path.join(root, 'relations/graph.json'), `${JSON.stringify(bundle.graph, null, 2)}\\n`);",
+        "assertionMessage": "sync must change only the stale metadata values and keep the existing layout"
+      }
+    }
+  ]
+}

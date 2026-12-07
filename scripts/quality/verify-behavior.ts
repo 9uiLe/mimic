@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -185,11 +185,21 @@ async function verifyCase(behaviorCase: BehaviorCase, supportingFileSets: Record
 
 async function main() {
   const { values } = parseArgs({ options: { case: { type: 'string' }, report: { type: 'string' } }, strict: true });
-  const registryPath = path.join(repositoryRoot, '.quality/behavior-cases.json');
-  const registryBytes = await readFile(registryPath);
+  const registryDirectory = path.join(repositoryRoot, '.quality/behavior-cases');
+  const registryFiles = (await readdir(registryDirectory)).filter(file => file.endsWith('.json')).sort();
+  assert.ok(registryFiles.length, 'behavior case registry must not be empty');
+  const registries = await Promise.all(registryFiles.map(async file => ({ file, bytes: await readFile(path.join(registryDirectory, file)) })));
   const supportingSetsBytes = await readFile(path.join(repositoryRoot, '.quality/behavior-supporting-files.json'));
   const supportingFileSets = parseSupportingFileSets(JSON.parse(supportingSetsBytes.toString('utf8')));
-  const allCases = parseCases(JSON.parse(registryBytes.toString('utf8')), supportingFileSets);
+  const allCases = parseCases({
+    schemaVersion: 1,
+    cases: registries.flatMap(({ file, bytes }) => {
+      const registry: unknown = JSON.parse(bytes.toString('utf8'));
+      assert.ok(recordValue(registry) && registry.schemaVersion === 1, `unsupported behavior-case schema: ${file}`);
+      assert.ok(Array.isArray(registry.cases) && registry.cases.length, `behavior cases must not be empty: ${file}`);
+      return registry.cases;
+    }),
+  }, supportingFileSets);
   const selectedCases = values.case ? allCases.filter(behaviorCase => behaviorCase.id === values.case) : allCases;
   assert.ok(selectedCases.length, `unknown or empty behavior case selection: ${values.case || 'all'}`);
   const caseResults = [];
@@ -199,7 +209,7 @@ async function main() {
   await writeFile(reportPath, `${JSON.stringify({
     schemaVersion: 1,
     executedAt: new Date().toISOString(),
-    registrySha256: sha256(registryBytes),
+    registrySha256: Object.fromEntries(registries.map(({ file, bytes }) => [file, sha256(bytes)])),
     supportingSetsSha256: sha256(supportingSetsBytes),
     cases: caseResults,
   }, null, 2)}\n`);

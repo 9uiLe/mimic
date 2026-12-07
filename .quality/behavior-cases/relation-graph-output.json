@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "graph-relation-direction",
+      "requirement": "グラフの静的一覧でも有向関係の向きを保つ。",
+      "oracle": {"status": "confirmed", "source": "guideline/knowledge-view.md", "section": "関係グラフの表示", "quotation": "関係ごとに型・方向・説明・対象範囲・根拠の引用と本文の確認箇所を表示します。"},
+      "input": {"fixture": "two typed endpoints with explicit evidence"},
+      "expected": "グラフの静的一覧でも有向関係の向きを保つ。",
+      "assumptions": ["関係の真実性とAIの理解改善は保証しない。"],
+      "implementation": "scripts/build-relation-graph.ts", "test": "tests/relation-graph-output.test.ts",
+      "supportingFiles": ["scripts/pages-catalog.ts", "scripts/pages-fonts.ts"],
+      "testName": "graph reader preserves relation direction, meaning, scope, and evidence destinations without JavaScript",
+      "mutation": {
+        "description": "グラフの静的一覧でも有向関係の向きを保つ。を故障させる。",
+        "find": "const direction = type.directed ? '→' : '↔';",
+        "replace": "const direction = type.directed ? '←' : '↔';",
+        "assertionMessage": "directed relation must start at alpha and point toward beta"
+      }
+    }
+  ]
+}
