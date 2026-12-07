@@ -1,11 +1,20 @@
 {
   "replace": {
-    "AGENTS.md": "AGENTS.md",
-    "guideline/README.md": "guideline-README.md"
+    "AGENTS.md": "AGENTS.md"
   },
   "stub": [
     "guideline/ai.md",
     "guideline/quality-checks.md",
     "guideline/test-evidence.md"
-  ]
+  ],
+  "sections": {
+    "guideline/README.md": {
+      "intro_paragraphs": 2,
+      "drop_sections": [
+        "人とAIの進め方",
+        "実行前に確認する操作",
+        "編集元と公開ページ"
+      ]
+    }
+  }
 }

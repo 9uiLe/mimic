@@ -1,5 +1,8 @@
 """Blinded ablation harness for the agent-facing text of this repository.
 
+The conditions stub or trim files that the evaluated commit still had, so reruns of the recorded
+evaluation use --commit 5ec6e9bd3e4f350a5fd59a6f20be61307c8d213e.
+
 Subcommands:
   build   --commit SHA --condition A|B|C --dest DIR
   run     --tree DIR --task t1|t2 --condition A|B|C --transcript FILE
@@ -53,6 +56,12 @@ def stub_text(original: str, kept: list[str]) -> str:
     return f"{title}\n\n## 概要\n\n{TEXT_UNDER_TEST['stub_body']}\n\n{sections}".rstrip("\n") + "\n"
 
 
+def keep_sections(original: str, spec: dict) -> str:
+    parts = re.split(r"(?m)^(?=## )", original)
+    intro = "\n\n".join(parts[0].split("\n\n")[:spec["intro_paragraphs"]]) + "\n\n"
+    return intro + "".join(part for part in parts[1:] if part.splitlines()[0][3:] not in spec["drop_sections"])
+
+
 def build(commit: str, condition: str, dest: Path) -> None:
     manifest = json.loads((HERE / "conditions" / condition / "manifest.json").read_text())
     tree = dest / "mimic"
@@ -61,7 +70,10 @@ def build(commit: str, condition: str, dest: Path) -> None:
     with tarfile.open(fileobj=io.BytesIO(archive)) as bundle:
         bundle.extractall(tree, filter="data")
     shutil.rmtree(tree / "eval", ignore_errors=True)
-    originals = {target: (tree / target).read_text() for target in [*manifest.get("replace", {}), *manifest.get("stub", [])]}
+    targets = [*manifest.get("replace", {}), *manifest.get("stub", []), *manifest.get("sections", {})]
+    originals = {target: (tree / target).read_text() for target in targets}
+    for target, spec in manifest.get("sections", {}).items():
+        (tree / target).write_text(keep_sections(originals[target], spec))
     for target, source in manifest.get("replace", {}).items():
         shutil.copyfile(HERE / "conditions" / condition / source, tree / target)
     for target in manifest.get("stub", []):
