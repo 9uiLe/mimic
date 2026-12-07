@@ -212,3 +212,20 @@ test('relations sync rejects unknown edge fields without losing annotations', as
     assert.equal(await readFile(graphPath, 'utf8'), before, 'rejected annotations must leave the graph bytes unchanged');
   });
 });
+
+test('sync refreshes stale node metadata in place without reformatting the graph', async () => {
+  await withFixture(async (root, bundle) => {
+    const compact = `{"schema_version": 1, "coverage": ${JSON.stringify(bundle.graph.coverage)},\n"nodes": [\n${
+      bundle.graph.nodes.map(node => `  ${JSON.stringify(node)}`).join(',\n')}\n],\n"edges": [\n${
+      bundle.graph.edges.map(edge => `  ${JSON.stringify(edge)}`).join(',\n')}\n]}\n`;
+    await writeFile(path.join(root, 'relations/graph.json'), compact);
+    const edited = conceptBody('context').replace('version: "1.0.1"', 'version: "1.1.0"');
+    await writeFile(path.join(root, 'knowledge/context/KNOWLEDGE.md'), edited);
+    assert.equal(runCli(root, '--sync').exitCode, 0);
+    const stale = bundle.graph.nodes.find(node => node.id === 'context')!;
+    const expected = compact.replace(JSON.stringify(stale), JSON.stringify({ ...stale, version: '1.1.0',
+      sha256: createHash('sha256').update(edited).digest('hex') }));
+    assert.equal(await readFile(path.join(root, 'relations/graph.json'), 'utf8'), expected,
+      'sync must change only the stale metadata values and keep the existing layout');
+  });
+});
