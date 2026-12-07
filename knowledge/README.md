@@ -10,7 +10,7 @@
 
 製品全体のUI/UXを判断するときは、同じ入口から、案件の目的・対象範囲・設計判断台帳へ進みます。必要な判断を先に記録し、使う知識や契約を対応付けます。用意済みの契約やデザインシステムだけで判断対象を限定しません。
 
-この知識を使って説明するAIは、[説明に図を添える判断](../guideline/README.md#説明に図を添える判断)に従い、関係をたどる問いや傾向を見比べる問いには図を添えます。
+この知識を使って説明するAIは、[説明に図を添える判断](../guideline/README.md#説明に図を添える判断)に従い、関係をたどる問いや傾向を見比べる問いには図を添えます。図の形・色・配置・大きさ・線種が何を表すかを決めるときは[図の見た目に意味を持たせる](../guideline/README.md#図の見た目に意味を持たせる)に従い、背景となる出典の説明は[視覚変数と意味の対応](visual-encoding/KNOWLEDGE.md)で読みます。
 
 設計に使う知識を選ぶときは、[設計判断に使う知識を選ぶ原則](../guideline/README.md#設計判断に使う知識を選ぶ原則)から、いま決めたい問いに合う本文へ進む。
 
@@ -63,6 +63,7 @@ UIの違和感から調べるときは[困り方から調べる索引](../agent/
 | `data-flow-diagrams` | [データフロー図（DFD）](data-flow-diagrams/KNOWLEDGE.md) | 処理・保存先・外部実体の間を流れるデータと、制御フローとの違い |
 | `entity-relationship-diagrams` | [ER図とデータの関連](entity-relationship-diagrams/KNOWLEDGE.md) | エンティティ間の関係、多重度・任意性、概念・論理・物理モデルの違い |
 | `statistical-charts` | [統計グラフによる比較・推移・分布の表現](statistical-charts/KNOWLEDGE.md) | 開発・性能評価での図種の選び方と、数量・分布・測定条件の読み取り |
+| `visual-encoding` | [視覚変数と意味の対応](visual-encoding/KNOWLEDGE.md) | 位置・長さ・明るさ・色相・形などの見た目と、量・順序・分類の情報との対応 |
 | `mental-models` | [メンタルモデルの形成と修正](mental-models/KNOWLEDGE.md) | 既有知識、因果推論、自己説明、比較と転移、理解の自己評価 |
 | `cognitive-load` | [認知負荷と既有知識](cognitive-load/KNOWLEDGE.md) | 学習中の処理負担と、既有知識によって変わる説明の役割 |
 | `multimedia-learning` | [マルチメディア学習](multimedia-learning/KNOWLEDGE.md) | 言葉と図の統合、事前学習、配置・分割、動きの条件 |

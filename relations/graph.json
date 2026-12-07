@@ -103,7 +103,9 @@
     {"id": "multimedia-learning", "title": "マルチメディア学習", "version": "1.0.0",
       "path": "knowledge/multimedia-learning/KNOWLEDGE.md", "sha256": "6775c2aed9f96563303455f02524438bf8abcc199102db654d4c4aba71c6a538"},
     {"id": "explanation-design", "title": "理解を支える説明の選択と忠実さ", "version": "1.0.0",
-      "path": "knowledge/explanation-design/KNOWLEDGE.md", "sha256": "62610b001062a1177d7be1554a73013df1efc5fd60e5db150de70eb3ab051a5e"}
+      "path": "knowledge/explanation-design/KNOWLEDGE.md", "sha256": "62610b001062a1177d7be1554a73013df1efc5fd60e5db150de70eb3ab051a5e"},
+    {"id": "visual-encoding", "title": "視覚変数と意味の対応", "version": "1.0.0",
+      "path": "knowledge/visual-encoding/KNOWLEDGE.md", "sha256": "ef561720d1705a685ba3f006b867fd46766dfc284d41d1db3f1bd9c4a526e2b7"}
   ],
   "edges": [
     {"id": "interaction-design--complemented_by--system-status-visibility",
@@ -227,67 +229,23 @@
       ],
       "id": "layout-spacing--complemented_by--grouping"
     },
-    {
-      "from": "layout-spacing",
-      "to": "visual-hierarchy",
-      "type": "complemented_by",
+    {"id": "layout-spacing--complemented_by--visual-hierarchy",
+      "from": "layout-spacing", "to": "visual-hierarchy", "type": "complemented_by",
       "statement": "余白による焦点の説明に、視覚的な強調と業務上の重要さの違いが補われる。",
-      "evidence": [
-        {
-          "concept": "layout-spacing",
-          "heading": "焦点と情報密度",
-          "quotation": "ただし、大きな余白が付いた情報が業務上も重要だとは限りません。"
-        },
-        {
-          "concept": "visual-hierarchy",
-          "heading": "目立ち方・内容の階層・業務上の優先度",
-          "quotation": "見え方で表された重要さと、判断の根拠となる重要さは、別の内容です。"
-        }
-      ],
-      "id": "layout-spacing--complemented_by--visual-hierarchy"
-    },
-    {
-      "from": "lightness-and-luminance",
-      "to": "color-contrast",
-      "type": "distinguished_from",
+      "evidence": [{"concept": "layout-spacing", "heading": "焦点と情報密度", "quotation": "ただし、大きな余白が付いた情報が業務上も重要だとは限りません。"},
+        {"concept": "visual-hierarchy", "heading": "目立ち方・内容の階層・業務上の優先度", "quotation": "見え方で表された重要さと、判断の根拠となる重要さは、別の内容です。"}]},
+    {"id": "lightness-and-luminance--distinguished_from--color-contrast",
+      "from": "lightness-and-luminance", "to": "color-contrast", "type": "distinguished_from",
       "statement": "色単体の明度や相対輝度と、背景とのコントラスト比は異なる量である。",
-      "evidence": [
-        {
-          "concept": "lightness-and-luminance",
-          "heading": "WCAGの相対輝度",
-          "quotation": "色単体の明度や相対輝度と、背景とのコントラスト比は別の量です。"
-        }
-      ],
-      "id": "lightness-and-luminance--distinguished_from--color-contrast"
-    },
-    {
-      "from": "ecological-interface-design",
-      "to": "external-representations",
-      "type": "distinguished_from",
+      "evidence": [{"concept": "lightness-and-luminance", "heading": "WCAGの相対輝度", "quotation": "色単体の明度や相対輝度と、背景とのコントラスト比は別の量です。"}]},
+    {"id": "ecological-interface-design--distinguished_from--external-representations",
+      "from": "ecological-interface-design", "to": "external-representations", "type": "distinguished_from",
       "statement": "EIDの作業領域の内容・構造と表現を扱う設計枠組みと、外的表象の分散する認知課題の分析は同じ枠組みではない。",
-      "evidence": [
-        {
-          "concept": "ecological-interface-design",
-          "heading": "関連する概念",
-          "quotation": "EIDと同一の枠組みではありません。"
-        }
-      ],
-      "id": "ecological-interface-design--distinguished_from--external-representations"
-    },
-    {
-      "from": "conceptual-models",
-      "to": "external-representations",
-      "type": "distinguished_from",
+      "evidence": [{"concept": "ecological-interface-design", "heading": "関連する概念", "quotation": "EIDと同一の枠組みではありません。"}]},
+    {"id": "conceptual-models--distinguished_from--external-representations",
+      "from": "conceptual-models", "to": "external-representations", "type": "distinguished_from",
       "statement": "動作を理解する文脈・理由の枠組みと、外部環境の情報が果たす役割は区別される。",
-      "evidence": [
-        {
-          "concept": "conceptual-models",
-          "heading": "関連する概念",
-          "quotation": "外に情報があることと、その意味を理解できることは、区別して考えられます。"
-        }
-      ],
-      "id": "conceptual-models--distinguished_from--external-representations"
-    },
+      "evidence": [{"concept": "conceptual-models", "heading": "関連する概念", "quotation": "外に情報があることと、その意味を理解できることは、区別して考えられます。"}]},
     {
       "from": "aesthetic-and-minimalist-design",
       "to": "ai-slop",
@@ -795,6 +753,40 @@
       "statement": "理解の処理負担を減らすことと、説明内容を変えることを区別して扱う。",
       "evidence": [{"concept": "explanation-design", "heading": "関連する概念と対象範囲",
         "quotation": "[認知負荷](../cognitive-load/KNOWLEDGE.md)は学習中の処理負担を扱います。負担を減らすことと、説明の意味を変えることは区別します。"}]
-    }
+    },
+    {"id": "visual-encoding--complemented_by--statistical-charts",
+      "from": "visual-encoding", "to": "statistical-charts", "type": "complemented_by",
+      "statement": "見た目の性質が量・順序・分類を表す対応の説明に、図種の選び方と値の定義・集計条件の観点が補われる。",
+      "scope": "図やグラフの見た目と情報の種類の対応を説明する範囲。図種の選択や測定設計の前提を示さない。",
+      "evidence": [{"concept": "visual-encoding", "heading": "関連する概念と出典",
+        "quotation": "図種の選び方や、値の定義・集計条件は[統計グラフ](../statistical-charts/KNOWLEDGE.md)で扱います。"}]},
+    {"id": "visual-encoding--complemented_by--grouping",
+      "from": "visual-encoding", "to": "grouping", "type": "complemented_by",
+      "statement": "近さや囲みでまとまりを示す見た目の説明に、意味上の分類と配置によるまとまりを区別する観点が補われる。",
+      "scope": "まとまりを表す見た目と分類の意味を読み分ける範囲。囲みや近さによる表し方の効果を示さない。",
+      "evidence": [{"concept": "visual-encoding", "heading": "関連する概念と出典",
+        "quotation": "近さや囲みでまとまりを示すことと、何を同じ分類とするかという意味上の分類の違いは[グルーピング](../grouping/KNOWLEDGE.md)で扱います。"},
+        {"concept": "grouping", "heading": "近接と余白で関係を伝える", "quotation": "配置によって関係を示せても、それだけで分類の意味を説明したことにはなりません。"}]},
+    {"id": "visual-encoding--complemented_by--color-contrast",
+      "from": "visual-encoding", "to": "color-contrast", "type": "complemented_by",
+      "statement": "色に意味を割り当てる説明に、色を唯一の伝達手段にしない条件と、前景・背景を見分ける条件の観点が補われる。",
+      "scope": "色で情報を表すときの伝達と識別の条件。色相と明るさの使い分けの根拠や、計算の前提を示さない。",
+      "evidence": [{"concept": "visual-encoding", "heading": "関連する概念と出典",
+        "quotation": "色に意味を割り当てるときに、色を唯一の伝達手段にしない条件と、前景と背景を見分ける条件は[色コントラスト](../color-contrast/KNOWLEDGE.md)で扱います。"},
+        {"concept": "color-contrast", "heading": "色だけに情報を任せない", "quotation": "色対のコントラスト比を満たしても、この伝達条件を確認したことにはなりません。"}]},
+    {"id": "visual-encoding--associated_with--external-representations",
+      "from": "visual-encoding", "to": "external-representations", "type": "associated_with",
+      "statement": "外部に表した記号や配置が課題の進め方に関わるという立場と、その表示の見た目の性質が表す情報の種類という接点がある。",
+      "scope": "本文に明示された関連づけ。包含・階層・前提を示さない。",
+      "evidence": [{"concept": "visual-encoding", "heading": "関連する概念と出典",
+        "quotation": "[外的表象](../external-representations/KNOWLEDGE.md)は、外部に表した記号や配置が課題の進め方に関わるという立場です。この項目はそうした表示のうち、どの見た目の性質がどの種類の情報を表すかを扱います。"}]},
+    {"id": "visual-encoding--distinguished_from--visual-hierarchy",
+      "from": "visual-encoding", "to": "visual-hierarchy", "type": "distinguished_from",
+      "statement": "大きさや配置による相対的な目立ち方と、見た目の性質がデータの量・順序・分類を表す対応は、扱う対象が異なる。",
+      "scope": "両本文の説明対象の区別。同じ見た目を強調と量に兼ねることの可否や、出典どうしの対立を示さない。",
+      "evidence": [{"concept": "visual-encoding", "heading": "関連する概念と出典",
+        "quotation": "は大きさや配置の違いによる相対的な目立ち方を扱います。この項目は見た目の性質がデータの量・順序・分類を表す対応を扱います。"},
+        {"concept": "visual-hierarchy", "heading": "概念",
+          "quotation": "視覚的な優先順位は、配置・余白・文字の大きさや太さなどの違いを通じて、要素の相対的な目立ち方や情報の関係を表す考え方です。"}]}
   ]
 }
