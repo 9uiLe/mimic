@@ -186,6 +186,8 @@ const expectedFiles = [
   'knowledge/statistical-charts/KNOWLEDGE.md', 'knowledge/statistical-charts/index.html',
   'knowledge/statistical-charts/references/sources.md', 'knowledge/statistical-charts/references/sources.html',
   'knowledge/statistical-charts/examples/performance.md', 'knowledge/statistical-charts/examples/performance.html',
+  'knowledge/visual-encoding/KNOWLEDGE.md', 'knowledge/visual-encoding/index.html',
+  'knowledge/visual-encoding/references/sources.md', 'knowledge/visual-encoding/references/sources.html',
   'topics/development-diagrams.md', 'topics/development-diagrams.html',
   'knowledge/mental-models/KNOWLEDGE.md', 'knowledge/mental-models/index.html',
   'knowledge/mental-models/references/sources.md', 'knowledge/mental-models/references/sources.html',
@@ -258,7 +260,7 @@ async function filesIn(directory: string, prefix = ''): Promise<string[]> {
 
 test('Pages contains exactly the reviewed files and repeated builds preserve their bytes', async () => {
   const { out } = await fixture();
-  assert.equal(expectedFiles.length, 585);
+  assert.equal(expectedFiles.length, 589);
   assert.deepEqual(await buildPages(out), expectedFiles);
   assert.deepEqual(await filesIn(out), expectedFiles);
   const before = await Promise.all(expectedFiles.map(file => readFile(path.join(out, file))));
@@ -545,7 +547,7 @@ test('HTML readers retain every source block, concept version, and paths to rela
   const { out } = await fixture();
   await buildPages(out);
   const readers = expectedFiles.filter(file => file.startsWith('knowledge/') && file.endsWith('.html'));
-  assert.equal(readers.length, 123);
+  assert.equal(readers.length, 125);
   for (const htmlFile of readers) {
     const sourceFile = htmlFile.endsWith('/index.html') ? htmlFile.replace(/index\.html$/, 'KNOWLEDGE.md') : htmlFile.replace(/\.html$/, '.md');
     const source = await readFile(path.join(root, sourceFile), 'utf8');

@@ -10,7 +10,7 @@ export const conceptIds = Object.freeze([
   'scenario-based-design', 'goal-directed-design', 'reflective-conversation', 'sketches-and-prototypes', 'visual-style',
   'double-diamond', 'user-research', 'user-needs', 'user-stories', 'heart-framework',
   'ios-branding', 'liquid-glass', 'app-icons', 'functional-icons', 'edge-to-edge',
-  'c4-model', 'uml', 'data-flow-diagrams', 'entity-relationship-diagrams', 'statistical-charts',
+  'c4-model', 'uml', 'data-flow-diagrams', 'entity-relationship-diagrams', 'statistical-charts', 'visual-encoding',
   'mental-models', 'cognitive-load', 'multimedia-learning', 'explanation-design',
 ]);
 export const conceptFiles = Object.freeze(conceptIds.flatMap(id => [
