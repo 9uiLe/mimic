@@ -8,9 +8,9 @@ import { readerHref } from './pages-catalog.ts';
 import { pageFontHead } from './pages-fonts.ts';
 
 export interface DocumentView { sourceFile: string; outFile: string; views: Readonly<Record<string, string>>; context?: { title: string; href: string }; pagesAssets?: boolean }
-type GuidelineSource = 'guideline/README.md' | 'guideline/ai.md';
+type GuidelineSource = 'guideline/README.md';
 const isHeading = (token: Token): token is Tokens.Heading => token.type === 'heading';
-const htmlFiles = { 'guideline/README.md': 'guideline/index.html', 'guideline/ai.md': 'guideline/ai.html' };
+const htmlFiles = { 'guideline/README.md': 'guideline/index.html' };
 const projectPrefix = new URL('https://mimic.invalid/mimic/');
 const escape = (value: string) => value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -90,10 +90,8 @@ export async function renderDocument(source: Buffer, stylesheet: Buffer, options
   const navigation = sections.map(heading => `<li><a href="#${escape(headings.get(heading)!)}">${escape(heading.text)}</a></li>`).join('');
   const sourceLink = path.posix.relative(path.posix.dirname(outFile), sourceFile);
   const home = path.posix.relative(path.posix.dirname(outFile), 'index.html') || './';
-  const other = sourceFile === 'guideline/README.md' ? '<a href="ai.html">AI向けガイド</a>'
-    : sourceFile === 'guideline/ai.md' ? '<a href="index.html">人向けガイド</a>' : '';
   const contextLink = context ? `<p class="context">本文: <a href="${escape(context.href)}">${escape(context.title)}</a></p>` : '';
-  const links = `${other}<a href="${escape(sourceLink)}">Markdown原文</a>`;
+  const links = `<a href="${escape(sourceLink)}">Markdown原文</a>`;
   const toc = sections.length ? `<nav aria-label="目次"><details><summary>目次</summary><ol>${navigation}</ol></details></nav>` : '';
   return Buffer.from(`<!doctype html>
 <html lang="ja" id="top"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

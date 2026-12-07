@@ -51,9 +51,9 @@
         "flake.nix"
       ],
       "purpose": "変更候補の長さ・限定した禁止名・基準の緩和を、確定済みの版と比較して検査する。",
-      "basis_status": "confirmed",
+      "basis_status": "current-record",
       "basis": [
-        "guideline/quality-checks.md#確定した検査条件"
+        ".quality/policy.json"
       ],
       "validation": [
         "bun run quality:test",
@@ -75,7 +75,6 @@
       "purpose": "案内に一覧の総件数や本文の版を独立して転記せず、定義元と本文先頭への参照を保つ。",
       "basis_status": "confirmed",
       "basis": [
-        "guideline/quality-checks.md#案内の件数と版",
         "guideline/knowledge-structure.md#メタデータ",
         "guideline/README.md#下書きと正本"
       ],

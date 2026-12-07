@@ -41,5 +41,5 @@ test('generated specimens remain siblings of the complete canonical article and 
   const html = renderReader(original, 'guideline/design-system.html', 'guideline/design-system.md', specimens);
   assert.ok(html.includes(`<article class="prose">${article}</article>${specimens}`), 'specimens must follow the complete canonical article');
   assert.ok(html.includes(provenance), 'generated specimens must retain the canonical source provenance');
-  assert.ok(!renderReader(original, 'guideline/ai.html', 'guideline/ai.md').includes('id="design-color-specimens"'));
+  assert.ok(!renderReader(original, 'guideline/index.html', 'guideline/README.md').includes('id="design-color-specimens"'));
 });

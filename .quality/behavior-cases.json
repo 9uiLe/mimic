@@ -239,8 +239,8 @@
         "quotation": "`scripts/pages-catalog.ts` は、配信する概念・補足とMarkdownからHTMLへの参照対応を明示します。",
         "reasoning": "人向けHTMLの閲覧経路とMarkdown原文の配信は表示規約に従う。固定したガイド同士の入出力パスで期待リンクを決める。"
       },
-      "input": {"source": "guideline/README.md", "link": "ai.md"},
-      "expected": {"readerHref": "ai.html"},
+      "input": {"source": "guideline/README.md", "link": "README.md"},
+      "expected": {"readerHref": "index.html"},
       "assumptions": ["架空の短いガイドを用い、ガイド内リンクの変換だけを確認する。閲覧体験全体は証明しない。"],
       "implementation": "scripts/build-guideline.ts", "test": "tests/guideline-output.test.ts",
       "supportingFiles": [

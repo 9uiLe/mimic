@@ -60,7 +60,6 @@ export const readerViews: Readonly<Record<string, string>> = Object.freeze(Objec
   ['agent/README.md', 'agent/index.html'],
   ...agentSources.slice(1).map(file => [file, file.replace(/\.md$/, '.html')]),
   ['guideline/README.md', 'guideline/index.html'],
-  ['guideline/ai.md', 'guideline/ai.html'],
   ['guideline/design-system.md', 'guideline/design-system.html'],
   ['relations/README.md', 'relations/index.html'],
   ['topics/decision-material-selection.md', 'topics/decision-material-selection.html'],

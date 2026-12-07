@@ -57,8 +57,6 @@ const expectedFiles = [
   '.nojekyll',
   ...expectedFontFiles,
   'guideline/README.md',
-  'guideline/ai.html',
-  'guideline/ai.md',
   'guideline/index.html',
   'index.html',
   'graph/index.html', 'relations/index.html', 'relations/README.md', 'relations/graph.json', 'relations/vocabulary.json',
@@ -260,7 +258,7 @@ async function filesIn(directory: string, prefix = ''): Promise<string[]> {
 
 test('Pages contains exactly the reviewed files and repeated builds preserve their bytes', async () => {
   const { out } = await fixture();
-  assert.equal(expectedFiles.length, 587);
+  assert.equal(expectedFiles.length, 585);
   assert.deepEqual(await buildPages(out), expectedFiles);
   assert.deepEqual(await filesIn(out), expectedFiles);
   const before = await Promise.all(expectedFiles.map(file => readFile(path.join(out, file))));
@@ -444,7 +442,7 @@ test('invalid guideline input leaves all existing Pages output untouched', async
   const isolated = await isolatedBuilder(directory);
   await isolated.buildPages(out);
   const before = await Promise.all(expectedFiles.map(file => readFile(path.join(out, file))));
-  await writeFile(path.join(directory, 'guideline/ai.md'), '# AI向けガイド\n\n## 本文\n\n<script>外部コード</script>\n');
+  await writeFile(path.join(directory, 'guideline/README.md'), '# 利用ガイド\n\n## 本文\n\n<script>外部コード</script>\n');
   await assert.rejects(isolated.buildPages(out), /Guideline source: unsupported html/);
   assert.deepEqual(await Promise.all(expectedFiles.map(file => readFile(path.join(out, file)))), before);
 });
@@ -501,17 +499,13 @@ test('readers can reach both guideline pages, their original Markdown, and the c
   const formerEntry = await readFile(path.join(out, 'prototypes/decision-material-selection/index.html'), 'utf8');
   assert.ok(formerEntry.includes('url=../../topics/decision-material-selection.html'));
   assert.doesNotMatch(formerEntry, /<dt>status<\/dt>|<article>/);
-  for (const [htmlFile, sourceFile, otherFile] of [
-    ['guideline/index.html', 'guideline/README.md', 'ai.html'],
-    ['guideline/ai.html', 'guideline/ai.md', 'index.html'],
-  ]) {
-    assert.ok(htmlFile && sourceFile && otherFile);
+  for (const [htmlFile, sourceFile] of [['guideline/index.html', 'guideline/README.md']]) {
+    assert.ok(htmlFile && sourceFile);
     const html = await readFile(path.join(out, htmlFile), 'utf8');
     const source = await readFile(path.join(root, sourceFile));
     assert.equal([...html.matchAll(/<h1(?:\s|>)/g)].length, 1, htmlFile);
     assert.ok(html.includes(`<dt>source</dt><dd>${sourceFile}</dd>`));
     assert.ok(html.includes(`<meta name="source-sha256" content="${hash(source)}">`));
-    assert.ok(html.includes(`href="${otherFile}"`));
     const originalLinks = [...html.matchAll(/href="([^"]*)"/g)].filter(match => match[1] === path.basename(sourceFile));
     assert.equal(originalLinks.length, 2);
     assert.match(html, /class="brand" href="\.\.\/index.html"/);
