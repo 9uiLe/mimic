@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "figure-output-source",
+      "requirement": "画像のsrcは出力位置から同じ許可済みSVGへ到達する。",
+      "oracle": {"status": "confirmed", "source": "guideline/knowledge-view.md", "section": "説明図と画像", "quotation": "公開一覧で明示した図だけを、Markdownの `![代替テキスト](相対パス)` から画像として表示します。"},
+      "input": {"figures": ["alignment.svg", "surrounding-colors.svg"]},
+      "expected": "画像のsrcは出力位置から同じ許可済みSVGへ到達する。",
+      "assumptions": ["明示した静的SVGと生成経路だけを検査し、説明内容や使いやすさの実証とは区別する。"],
+      "implementation": "scripts/knowledge-images.ts", "test": "tests/knowledge-images.test.ts",
+      "supportingFiles": [], "supportingFileSets": ["image-renderer-inputs"],
+      "testName": "only reviewed inline image destinations render with escaped alt text and output-relative sources",
+      "mutation": {
+        "description": "画像のsrcは出力位置から同じ許可済みSVGへ到達する。を故障させる。",
+        "find": "const relative = path.posix.relative(path.posix.dirname(outFile), target);",
+        "replace": "const relative = href;",
+        "assertionMessage": "image src must preserve the reviewed source from the output location"
+      }
+    },
+    {
+      "id": "figure-image-allowlist",
+      "requirement": "未掲載、外部、data、走査を含む画像参照は拒否する。",
+      "oracle": {"status": "confirmed", "source": "guideline/knowledge-view.md", "section": "説明図と画像", "quotation": "公開一覧で明示した図だけを、Markdownの `![代替テキスト](相対パス)` から画像として表示します。"},
+      "input": {"figures": ["alignment.svg", "surrounding-colors.svg"]},
+      "expected": "未掲載、外部、data、走査を含む画像参照は拒否する。",
+      "assumptions": ["明示した静的SVGと生成経路だけを検査し、説明内容や使いやすさの実証とは区別する。"],
+      "implementation": "scripts/knowledge-images.ts", "test": "tests/knowledge-images.test.ts",
+      "supportingFiles": [], "supportingFileSets": ["image-renderer-inputs"],
+      "testName": "only reviewed inline image destinations render with escaped alt text and output-relative sources",
+      "mutation": {
+        "description": "未掲載、外部、data、走査を含む画像参照は拒否する。を故障させる。",
+        "find": "if (!imageFiles.has(target)) throw",
+        "replace": "if (false) throw",
+        "assertionMessage": "unreviewed image destinations must reject"
+      }
+    },
+    { "id": "figure-line-coordinates", "requirement": "静的な線の座標属性を受け付け、未許可の属性は拒否する。",
+      "oracle": {"status": "confirmed", "source": "guideline/knowledge-view.md", "section": "説明図と画像",
+        "quotation": "数字を含む属性も公開用の許可一覧で判定します。"},
+      "input": {"line": {"x1": 10, "y1": 20, "x2": 80, "y2": 90}, "unlistedAttribute": "x3"}, "expected": "lineは成功、x3は拒否。",
+      "assumptions": ["静的SVGの属性受付を確認し、図の意味や表示品質は保証しない。"],
+      "implementation": "scripts/knowledge-images.ts", "test": "tests/knowledge-images.test.ts", "supportingFiles": [], "supportingFileSets": ["image-renderer-inputs"],
+      "testName": "reviewed static SVG validates while executable, external, malformed, and unlisted figures reject",
+      "mutation": {"description": "属性名の数字を拒否する旧解析へ戻す。", "find": "[a-zA-Z][a-zA-Z0-9-]*", "replace": "[a-zA-Z][a-zA-Z-]*",
+        "assertionMessage": "static line coordinate attributes must validate"} },
+    {
+      "id": "figure-static-markup",
+      "requirement": "実行可能要素を含むSVGは許可しない。",
+      "oracle": {"status": "confirmed", "source": "guideline/knowledge-view.md", "section": "説明図と画像", "quotation": "公開一覧で明示した図だけを、Markdownの `![代替テキスト](相対パス)` から画像として表示します。"},
+      "input": {"figures": ["alignment.svg", "surrounding-colors.svg"]},
+      "expected": "実行可能要素を含むSVGは許可しない。",
+      "assumptions": ["明示した静的SVGと生成経路だけを検査し、説明内容や使いやすさの実証とは区別する。"],
+      "implementation": "scripts/knowledge-images.ts", "test": "tests/knowledge-images.test.ts",
+      "supportingFiles": [], "supportingFileSets": ["image-renderer-inputs"],
+      "testName": "reviewed static SVG validates while executable, external, malformed, and unlisted figures reject",
+      "mutation": {"description": "実行可能要素を含むSVGは許可しない。を故障させる。", "find": "!elementNames.has(opening[1]!)", "replace": "false", "assertionMessage": "unsafe static SVG must reject"}
+    },
+    {
+      "id": "figure-ai-image-destination",
+      "requirement": "AI Markdownのインライン画像は宛先だけを補正し他のバイトを保持する。",
+      "oracle": {"status": "confirmed", "source": "guideline/knowledge-view.md", "section": "説明図と画像", "quotation": "公開一覧で明示した図だけを、Markdownの `![代替テキスト](相対パス)` から画像として表示します。"},
+      "input": {"figures": ["alignment.svg", "surrounding-colors.svg"]},
+      "expected": "AI Markdownのインライン画像は宛先だけを補正し他のバイトを保持する。",
+      "assumptions": ["明示した静的SVGと生成経路だけを検査し、説明内容や使いやすさの実証とは区別する。"],
+      "implementation": "scripts/build-knowledge.ts", "test": "tests/knowledge-images.test.ts",
+      "supportingFiles": [], "supportingFileSets": ["image-renderer-inputs"],
+      "testName": "AI Markdown preserves approved inline image source and all other bytes at both output locations",
+      "mutation": {
+        "description": "AI Markdownのインライン画像は宛先だけを補正し他のバイトを保持する。を故障させる。",
+        "find": "const target = resolveLink(token.href, sourcePath, outDir);",
+        "replace": "const target = token.type === 'image' ? token.href : resolveLink(token.href, sourcePath, outDir);",
+        "assertionMessage": "AI image must preserve source bytes except the destination"
+      }
+    },
+    {
+      "id": "figure-csp",
+      "requirement": "PagesとローカルプレビューのCSPは同一オリジンの説明図を表示できる。",
+      "oracle": {"status": "confirmed", "source": "guideline/knowledge-view.md", "section": "説明図と画像", "quotation": "公開一覧で明示した図だけを、Markdownの `![代替テキスト](相対パス)` から画像として表示します。"},
+      "input": {"figures": ["alignment.svg", "surrounding-colors.svg"]},
+      "expected": "PagesとローカルプレビューのCSPは同一オリジンの説明図を表示できる。",
+      "assumptions": ["明示した静的SVGと生成経路だけを検査し、説明内容や使いやすさの実証とは区別する。"],
+      "implementation": "scripts/pages-fonts.ts", "test": "tests/knowledge-images.test.ts",
+      "supportingFiles": [], "supportingFileSets": ["image-renderer-inputs"],
+      "testName": "image CSP permits same-origin figures in Pages and local previews without external images",
+      "mutation": {
+        "description": "PagesとローカルプレビューのCSPは同一オリジンの説明図を表示できる。を故障させる。",
+        "find": "const standalonePolicy = \"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\";",
+        "replace": "const standalonePolicy = \"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\";",
+        "assertionMessage": "image CSP must permit the same-origin reviewed figures"
+      }
+    },
+    {
+      "id": "figure-xml-characters",
+      "requirement": "XMLで禁止された文字を含むSVGは拒否する。",
+      "oracle": {"status": "confirmed", "source": "guideline/knowledge-view.md", "section": "説明図と画像", "quotation": "必要な図が欠けている場合や図の形式が不正な場合は、既存の出力を書き換える前に生成を止めます。"},
+      "input": {"figures": ["alignment.svg", "surrounding-colors.svg"]},
+      "expected": "XMLで禁止された文字を含むSVGは許可しない。",
+      "assumptions": ["明示した静的SVGと生成経路だけを検査し、説明内容や使いやすさの実証とは区別する。"],
+      "implementation": "scripts/knowledge-images.ts", "test": "tests/knowledge-images.test.ts",
+      "supportingFiles": [], "supportingFileSets": ["image-renderer-inputs"],
+      "testName": "reviewed static SVG validates while executable, external, malformed, and unlisted figures reject",
+      "mutation": {
+        "description": "XML文字検証を迂回し禁止文字を通す。",
+        "find": "if (/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\ufffe\\uffff]/u.test(decoded)) fail();",
+        "replace": "if (false) fail();",
+        "assertionMessage": "invalid XML characters must reject"
+      }
+    }
+  ]
+}

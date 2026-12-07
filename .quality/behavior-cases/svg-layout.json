@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "svg-final-run", "requirement": "折れ曲がった矢印の先端まで最小長を確保する。", "oracle": { "status": "confirmed", "source": "guideline/README.md", "section": "説明に図を添える判断",
+        "quotation": "最後の曲がり角から先端まで **24単位以上**", "reasoning": "図形と矢印の座標は入力で固定し、方針に定めた外形と向きに照らす。" }, "input": { "svg": "tests/fixtures/svg-layout/weekly-loop.svg" }, "expected": {
+        "finalRun": 10, "minimum": 24 }, "assumptions": [ "入力は説明図の回帰検査用。描画の視認性と配線の意味は掲載幅でも確認する。" ], "implementation": "scripts/svg-layout.ts", "test": "tests/svg-layout.test.ts",
+      "supportingFiles": [ "scripts/knowledge-images.ts", "tests/fixtures/svg-layout/weekly-loop.svg", "tests/fixtures/svg-layout/factory.svg",
+        "tests/fixtures/svg-layout/screen-flow-before.svg", "tests/fixtures/svg-layout/stroked-transform.svg" ],
+      "testName": "weekly review loop detects the short straight run and tight corridor", "mutation": { "description": "折れ曲がった矢印の先端まで最小長を確保する。 に反する結果を見逃す。", "find": "if (run < required)",
+        "replace": "if (run < 8)", "assertionMessage": "weekly loop must reject the 10-unit approach" }
+    },
+    {
+      "id": "svg-node-gap", "requirement": "矢印と途中のノードの間を空ける。", "oracle": { "status": "confirmed", "source": "guideline/README.md", "section": "説明に図を添える判断",
+        "quotation": "矢印と途中のノードは **12単位以上** 離し", "reasoning": "図形と矢印の座標は入力で固定し、方針に定めた外形と向きに照らす。" }, "input": { "svg": "tests/fixtures/svg-layout/weekly-loop.svg" }, "expected": {
+        "minimum": 12, "result": "reject" }, "assumptions": [ "入力は説明図の回帰検査用。描画の視認性と配線の意味は掲載幅でも確認する。" ], "implementation": "scripts/svg-layout.ts", "test": "tests/svg-layout.test.ts",
+      "supportingFiles": [ "scripts/knowledge-images.ts", "tests/fixtures/svg-layout/weekly-loop.svg", "tests/fixtures/svg-layout/factory.svg",
+        "tests/fixtures/svg-layout/screen-flow-before.svg", "tests/fixtures/svg-layout/stroked-transform.svg" ],
+      "testName": "weekly review loop detects the short straight run and tight corridor", "mutation": { "description": "矢印と途中のノードの間を空ける。 に反する結果を見逃す。", "find": "if (gap < NODE_GAP)",
+        "replace": "if (gap < 0)", "assertionMessage": "weekly loop must reject the tight node corridor" }
+    },
+    {
+      "id": "svg-upward-flow", "requirement": "主経路が上向きの矢印を検出する。", "oracle": { "status": "confirmed", "source": "guideline/README.md", "section": "説明に図を添える判断",
+        "quotation": "段を上から下へ、同じ段を左から右へ進めます", "reasoning": "図形と矢印の座標は入力で固定し、方針に定めた外形と向きに照らす。" }, "input": { "svg": "tests/fixtures/svg-layout/factory.svg" }, "expected": { "upwardTip": [
+          320, 188 ], "result": "reject" }, "assumptions": [ "入力は説明図の回帰検査用。描画の視認性と配線の意味は掲載幅でも確認する。" ], "implementation": "scripts/svg-layout.ts", "test": "tests/svg-layout.test.ts",
+      "supportingFiles": [ "scripts/knowledge-images.ts", "tests/fixtures/svg-layout/weekly-loop.svg", "tests/fixtures/svg-layout/factory.svg",
+        "tests/fixtures/svg-layout/screen-flow-before.svg", "tests/fixtures/svg-layout/stroked-transform.svg" ], "testName": "factory flow detects both unmarked reverse arrows",
+      "mutation": { "description": "主経路が上向きの矢印を検出する。 に反する結果を見逃す。", "find": "return Math.abs(y) > 1 ? y < -1 : x < 0;", "replace": "return Math.abs(y) > 1 ? false : x < 0;",
+        "assertionMessage": "factory must reject the unmarked upward control arrow" }
+    },
+    {
+      "id": "svg-leftward-flow", "requirement": "同じ段で主経路が左向きの矢印を検出する。", "oracle": { "status": "confirmed", "source": "guideline/README.md", "section": "説明に図を添える判断",
+        "quotation": "段を上から下へ、同じ段を左から右へ進めます", "reasoning": "図形と矢印の座標は入力で固定し、方針に定めた外形と向きに照らす。" }, "input": { "svg": "tests/fixtures/svg-layout/factory.svg" }, "expected": { "leftwardTip": [
+          432, 274 ], "result": "reject" }, "assumptions": [ "入力は説明図の回帰検査用。描画の視認性と配線の意味は掲載幅でも確認する。" ], "implementation": "scripts/svg-layout.ts", "test": "tests/svg-layout.test.ts",
+      "supportingFiles": [ "scripts/knowledge-images.ts", "tests/fixtures/svg-layout/weekly-loop.svg", "tests/fixtures/svg-layout/factory.svg",
+        "tests/fixtures/svg-layout/screen-flow-before.svg", "tests/fixtures/svg-layout/stroked-transform.svg" ], "testName": "factory flow detects both unmarked reverse arrows",
+      "mutation": { "description": "同じ段で主経路が左向きの矢印を検出する。 に反する結果を見逃す。", "find": "return Math.abs(y) > 1 ? y < -1 : x < 0;", "replace": "return Math.abs(y) > 1 ? y < -1 : false;",
+        "assertionMessage": "factory must reject the unmarked leftward engineer arrow" }
+    },
+    {
+      "id": "svg-original-approval", "requirement": "変更前の画面遷移図の承認が左向きであることを検出する。", "oracle": { "status": "confirmed", "source": "guideline/README.md", "section": "説明に図を添える判断",
+        "quotation": "段を上から下へ、同じ段を左から右へ進めます", "reasoning": "図形と矢印の座標は入力で固定し、方針に定めた外形と向きに照らす。" }, "input": { "svg": "tests/fixtures/svg-layout/screen-flow-before.svg" }, "expected": {
+        "leftwardTip": [ 302, 860 ], "result": "reject" }, "assumptions": [ "入力は説明図の回帰検査用。描画の視認性と配線の意味は掲載幅でも確認する。" ], "implementation": "scripts/svg-layout.ts",
+      "test": "tests/svg-layout.test.ts", "supportingFiles": [ "scripts/knowledge-images.ts", "tests/fixtures/svg-layout/weekly-loop.svg", "tests/fixtures/svg-layout/factory.svg",
+        "tests/fixtures/svg-layout/screen-flow-before.svg", "tests/fixtures/svg-layout/stroked-transform.svg" ], "testName": "the original screen flow detects the leftward approval",
+      "mutation": { "description": "変更前の画面遷移図の承認が左向きであることを検出する。 に反する結果を見逃す。", "find": "return Math.abs(y) > 1 ? y < -1 : x < 0;", "replace": "return Math.abs(y) > 1 ? y < -1 : false;",
+        "assertionMessage": "original screen flow must reject the leftward approval" }
+    },
+    {
+      "id": "svg-painted-margin", "requirement": "グループ変換と継承した線幅を外周余白の計測に含める。", "oracle": { "status": "confirmed", "source": "guideline/README.md", "section": "説明に図を添える判断",
+        "quotation": "各辺まで **8単位以上** 空けます", "reasoning": "図形と矢印の座標は入力で固定し、方針に定めた外形と向きに照らす。" }, "input": { "svg": "tests/fixtures/svg-layout/stroked-transform.svg" }, "expected": {
+        "leftMargin": 7, "minimum": 8 }, "assumptions": [ "入力は説明図の回帰検査用。描画の視認性と配線の意味は掲載幅でも確認する。" ], "implementation": "scripts/svg-layout.ts", "test": "tests/svg-layout.test.ts",
+      "supportingFiles": [ "scripts/knowledge-images.ts", "tests/fixtures/svg-layout/weekly-loop.svg", "tests/fixtures/svg-layout/factory.svg",
+        "tests/fixtures/svg-layout/screen-flow-before.svg", "tests/fixtures/svg-layout/stroked-transform.svg" ],
+      "testName": "outer margin includes inherited stroke and nested group translations", "mutation": { "description": "グループ変換と継承した線幅を外周余白の計測に含める。 に反する結果を見逃す。",
+        "find": "bounds = decoratedBounds(paths, stroke, tag, style)", "replace": "bounds = decoratedBounds(paths, 0, tag, style)",
+        "assertionMessage": "the translated painted stroke must leave only seven units" }
+    }
+  ]
+}
