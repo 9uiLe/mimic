@@ -58,8 +58,10 @@ try {
     await page.evaluate(`(() => { const h = ${helpers}; h.saveButton().click(); })()`);
     await page.waitForTimeout(1500);
   };
+  // Buttons such as "保存済みの内容に戻す" match the pattern without reporting a save, so only non-control text counts.
   const successState = () => page.evaluate(`(() => { const h = ${helpers}; const pattern = ${successPattern};
     const hits = [...document.querySelectorAll('body *')].filter(element => h.visible(element) && pattern.test(element.textContent || '')
+      && !element.closest('button, [role=button], label, option, title, script, style')
       && ![...element.children].some(child => pattern.test(child.textContent || '')));
     const live = hits.some(element => element.closest('[role=status], [role=alert], [aria-live=polite], [aria-live=assertive], output'));
     return { shown: hits.length > 0, live }; })()`);
