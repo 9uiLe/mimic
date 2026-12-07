@@ -10,4 +10,4 @@
 
 製品UIを設計するときは、配色の指定がなくても主要な操作や注目点を決め、案件のアクセントカラーを実際の画面に割り当てる。[UIの配色方針](guideline/README.md#uiの色を具体的に示すとき)に従う。
 
-変更時は [品質検査の定義と根拠](guideline/quality-checks.md) を参照し、`bun run quality:check`・`bun run quality:test` を実行する。テスト変更は同ガイドの故障検出手順に従う。
+変更時は [品質検査の定義と根拠](guideline/quality-checks.md) を参照し、`nix develop path:. --command bun run quality:check`・`nix develop path:. --command bun run quality:test` を実行する。Bun・Python・TypeScriptはNix環境のものを使い、手元に入っている版では検査やテストを実行しない。テスト変更は同ガイドの故障検出手順に従う。
