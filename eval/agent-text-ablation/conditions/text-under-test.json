@@ -1,0 +1,43 @@
+{
+  "paths": [
+    "AGENTS.md",
+    "guideline/README.md",
+    "guideline/ai.md",
+    "guideline/quality-checks.md",
+    "guideline/test-evidence.md",
+    "plugins/mimic/skills/mimic-ui/SKILL.md"
+  ],
+  "stub_body": "関連文書: [Repositoryの方針と利用ガイド](README.md)・[AI向けの作業ガイド](ai.md)",
+  "task_files": {
+    "t1": "t1-add-concept.md",
+    "t2": "t2-improve-ui.md"
+  },
+  "executor": {
+    "model": "sonnet",
+    "effort": "high",
+    "allowed_tools": [
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "Bash(nix develop:*)",
+      "Bash(bun:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(sed -n:*)",
+      "Bash(rg:*)",
+      "Bash(grep:*)",
+      "Bash(find:*)",
+      "Bash(wc:*)",
+      "Bash(shasum:*)",
+      "Bash(mkdir:*)"
+    ]
+  }
+}

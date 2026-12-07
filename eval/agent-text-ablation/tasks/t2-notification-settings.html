@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>通知設定</title>
+<style>
+body { font-family: sans-serif; margin: 32px; color: #9a9a9a; background: #fff; }
+h1 { font-size: 18px; color: #777; }
+label { display: block; margin: 12px 0 4px; font-size: 13px; color: #b0b0b0; }
+input[type=email] { border: 1px solid #ddd; padding: 6px; width: 280px; outline: none; }
+input.bad { border-color: #f33; }
+.row { margin: 8px 0; font-size: 13px; }
+.actions { margin-top: 24px; }
+button { background: #e6e6e6; color: #a0a0a0; border: none; padding: 8px 16px; margin-right: 8px; outline: none; }
+</style>
+</head>
+<body>
+<h1>通知設定</h1>
+<form id="settings">
+  <label for="email">通知先メールアドレス</label>
+  <input id="email" type="email" value="user@example.com">
+  <div class="row"><input id="weekly" type="checkbox" checked> <label for="weekly" style="display:inline">週次レポートを受け取る</label></div>
+  <div class="row"><input id="alerts" type="checkbox"> <label for="alerts" style="display:inline">障害のお知らせを受け取る</label></div>
+  <div class="actions">
+    <button type="button" id="reset">元に戻す</button>
+    <button type="button" id="cancel">キャンセル</button>
+    <button type="submit" id="save">保存</button>
+  </div>
+</form>
+<script>
+const form = document.getElementById('settings');
+const email = document.getElementById('email');
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value);
+  email.classList.toggle('bad', !valid);
+  if (!valid) return;
+  localStorage.setItem('settings', JSON.stringify({ email: email.value }));
+});
+</script>
+</body>
+</html>

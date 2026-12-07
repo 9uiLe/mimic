@@ -1,0 +1,11 @@
+{
+  "replace": {
+    "AGENTS.md": "AGENTS.md",
+    "guideline/README.md": "guideline-README.md"
+  },
+  "stub": [
+    "guideline/ai.md",
+    "guideline/quality-checks.md",
+    "guideline/test-evidence.md"
+  ]
+}

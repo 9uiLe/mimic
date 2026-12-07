@@ -308,6 +308,18 @@
       "unresolved": [
         "静的検査の対応は既存図で使う図形と平行移動に限る。文字外形は書体と描画環境により変わる。"
       ]
+    },
+    {
+      "id": "agent-text-ablation-harness",
+      "paths": ["eval/agent-text-ablation/**"],
+      "purpose": "エージェント向け文書の要否を、文書だけが異なる条件でのブラインド比較から判断する評価器を残す。",
+      "basis_status": "confirmed",
+      "basis": ["eval/agent-text-ablation/PREREGISTRATION.md"],
+      "validation": [
+        "probe_t1.pyとprobe_t2.mjsを、参照解と未着手・不良の成果物で実行し、得点が分かれることを確認する。",
+        "harness.py buildで各条件の基準木を作り、verify・quality:check・build:pagesの結果を記録する。"
+      ],
+      "unresolved": ["評価は1回の実行記録であり、モデルや文書の更新後は再実行が必要。"]
     }
   ]
 }
