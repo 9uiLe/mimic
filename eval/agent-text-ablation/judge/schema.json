@@ -1,9 +1,0 @@
-{
-  "type": "object",
-  "additionalProperties": false,
-  "required": ["score", "rationale"],
-  "properties": {
-    "score": { "type": "integer", "minimum": 0, "maximum": 10 },
-    "rationale": { "type": "string" }
-  }
-}
