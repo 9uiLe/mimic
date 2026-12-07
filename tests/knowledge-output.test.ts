@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, test } from 'bun:test';
+import { conceptIds } from '../scripts/pages-catalog.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const canonical = await readFile(path.join(root, 'topics/decision-material-selection.md'));
@@ -211,15 +212,7 @@ related:
 
 test('each concept has a matching fixed entry, resolvable support links, and metadata preserved by generation', async () => {
   const concepts = (await readdir(path.join(root, 'knowledge'), { withFileTypes: true })).filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
-  assert.deepEqual(concepts, [
-    'aesthetic-and-minimalist-design', 'ai-slop', 'alignment-and-grids', 'app-icons', 'c4-model', 'cognitive-load', 'color-context', 'color-contrast',
-    'conceptual-models', 'data-flow-diagrams', 'design-systems', 'design-tokens', 'double-diamond', 'ecological-interface-design', 'edge-to-edge',
-    'entity-relationship-diagrams', 'error-recovery', 'explanation-design', 'external-representations',
-    'functional-icons', 'goal-directed-design', 'grouping', 'heart-framework', 'human-centered-design', 'information-architecture', 'interaction-design', 'ios-branding', 'layout-spacing',
-    'lightness-and-luminance', 'liquid-glass', 'mental-models', 'multimedia-learning', 'reflective-conversation',
-    'scenario-based-design', 'sketches-and-prototypes', 'statistical-charts', 'system-status-visibility', 'typography',
-    'ui-layering', 'uml', 'usability-testing', 'user-journeys', 'user-needs', 'user-research', 'user-stories', 'visual-hierarchy', 'visual-style',
-  ]);
+  assert.deepEqual(concepts, [...conceptIds].sort(), 'every concept directory must be a reviewed catalog concept');
   for (const id of concepts) {
     const relativeSource = `knowledge/${id}/KNOWLEDGE.md`;
     const entry = await readFile(path.join(root, relativeSource));

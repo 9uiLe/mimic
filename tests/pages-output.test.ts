@@ -6,6 +6,7 @@ import path from 'node:path';
 import { afterEach, test } from 'bun:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildPages } from '../scripts/build-pages.ts';
+import { conceptIds } from '../scripts/pages-catalog.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { marked } = await import(process.env.MARKED_MODULE ? pathToFileURL(path.resolve(process.env.MARKED_MODULE)).href : 'marked') as typeof import('marked');
@@ -275,7 +276,7 @@ test('Pages contains exactly the reviewed files and repeated builds preserve the
   assert.doesNotMatch(entry, /http-equiv="refresh"/);
   assert.match(entry, /<h1 class="type-section" id="questions-title">疑問から探す<\/h1>/,
     'the home page title must identify the question lookup section');
-  assert.equal([...entry.matchAll(/<h3><a href="knowledge\//g) ].length, 47, 'catalog must expose all reviewed concepts');
+  assert.equal([...entry.matchAll(/<h3><a href="knowledge\//g) ].length, conceptIds.length, 'catalog must expose all reviewed concepts');
   assert.match(entry, /AI Slop/);
   assert.ok(entry.includes('href="agent/index.html"'), 'catalog must open the UI improvement workflow');
   const workflow = await readFile(path.join(out, 'agent/index.html'), 'utf8');
@@ -293,33 +294,9 @@ test('Pages contains exactly the reviewed files and repeated builds preserve the
   const catalogVersions = Object.fromEntries([...entry.matchAll(
     /<li><h3><a href="knowledge\/([^/]+)\/">[^<]+<\/a><\/h3>[\s\S]*?<p class="meta">v([^<]+)<\/p><\/li>/g,
   )].map(([, id, version]) => [id, version]));
-  assert.deepEqual(catalogVersions, {
-    'ecological-interface-design': '1.0.1', 'external-representations': '1.0.1',
-    'conceptual-models': '1.0.1', grouping: '1.0.1', 'visual-hierarchy': '1.1.0',
-    'lightness-and-luminance': '1.0.1', 'color-contrast': '1.0.1',
-    'design-tokens': '1.1.1', 'ai-slop': '1.1.0',
-    'aesthetic-and-minimalist-design': '1.1.0', typography: '1.0.1', 'layout-spacing': '1.0.1',
-    'alignment-and-grids': '1.0.1', 'color-context': '1.0.1', 'ui-layering': '1.0.0',
-    'human-centered-design': '1.0.0', 'user-journeys': '1.0.0', 'information-architecture': '1.0.0',
-    'interaction-design': '1.1.0', 'design-systems': '1.1.0', 'usability-testing': '1.1.0',
-    'system-status-visibility': '1.0.0', 'error-recovery': '1.0.0',
-    'scenario-based-design': '1.0.1', 'goal-directed-design': '1.0.1',
-    'reflective-conversation': '1.0.1', 'sketches-and-prototypes': '1.0.1', 'visual-style': '1.0.0',
-    'double-diamond': '1.0.0', 'user-research': '1.0.0', 'user-needs': '1.1.0',
-    'user-stories': '1.0.0', 'heart-framework': '1.1.0',
-    'ios-branding': '1.0.0', 'liquid-glass': '1.0.0', 'app-icons': '1.1.0', 'functional-icons': '1.0.0', 'edge-to-edge': '1.0.0',
-    'c4-model': '1.0.1', uml: '1.0.1', 'data-flow-diagrams': '1.0.1',
-    'entity-relationship-diagrams': '1.0.1', 'statistical-charts': '1.0.1',
-    'mental-models': '1.0.0', 'cognitive-load': '1.0.0', 'multimedia-learning': '1.0.0', 'explanation-design': '1.0.0',
-  }, 'catalog must map each concept to its source version');
-  assert.equal([...entry.matchAll(/<p class="meta">v1\.0\.1<\/p>/g)].length, 19,
-    'catalog must show nineteen v1.0.1 source concept versions');
-  assert.equal([...entry.matchAll(/<p class="meta">v1\.1\.1<\/p>/g)].length, 1,
-    'catalog must show the Design Token v1.1.1 source version');
-  assert.equal([...entry.matchAll(/<p class="meta">v1\.0\.0<\/p>/g)].length, 18,
-    'catalog must show eighteen v1.0.0 source concept versions');
-  assert.equal([...entry.matchAll(/<p class="meta">v1\.1\.0<\/p>/g)].length, 9,
-    'catalog must show nine v1.1.0 source concept versions');
+  const sourceVersions = Object.fromEntries(await Promise.all(conceptIds.map(async id => [id,
+    (await readFile(path.join(root, 'knowledge', id, 'KNOWLEDGE.md'), 'utf8')).match(/^version: "?([^"\n]+)"?$/m)?.[1]])));
+  assert.deepEqual(catalogVersions, sourceVersions, 'catalog must map each concept to its source version');
   for (const file of ['knowledge/README.md', 'topics/color.html', 'topics/ai-slop.html',
     'topics/color.md', 'topics/ai-slop.md', 'topics/product-ui-design.md', 'topics/product-ui-design.html',
     'topics/product-design.md', 'topics/product-design.html']) {

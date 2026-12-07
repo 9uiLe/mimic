@@ -19,6 +19,8 @@ class DocumentReferenceTests(unittest.TestCase):
             ("guideline/design-system.md", "名前が分かる人には31件の一覧も残す。"),
             ("guideline/knowledge-view.md", "全34件の知識の一覧です。"),
             ("guideline/development.md", "全３４件の知識を読めます。"),
+            ("guideline/quality-checks.md", "明示した36概念という公開要件は変更しません。"),
+            ("guideline/README.md", "全47概念から選びます。"),
             ("scripts/pages-design.ts", '<p>収録している31件から、名前で探せます。</p>'),
         )
         for path, text in examples:
@@ -47,7 +49,7 @@ class DocumentReferenceTests(unittest.TestCase):
 
     def test_references_subsets_and_other_versions_remain_allowed(self):
         self.assertEqual(self.check("guideline/knowledge-view.md", (
-            "知識の一覧を参照します。明示した34概念と照合します。\n"
+            "知識の一覧を参照します。公開一覧で明示した概念と照合します。\n"
             "7つの疑問と、関連4概念へ案内します。\n"
             "`31件の一覧`と``全34件の知識``はコード例です。\n"
         )), [])
@@ -89,7 +91,7 @@ class DocumentReferenceTests(unittest.TestCase):
         self.assertEqual(validate_document_references({
             "knowledge/example/KNOWLEDGE.md": b"\xff",
             "topics/example.txt": b"\xff",
-            "guideline/README.md": "全31件の知識".encode("utf-8"),
+            "README.md": "全31件の知識".encode("utf-8"),
             "tests/fixture.ts": "31件の一覧".encode("utf-8"),
         }), [])
 

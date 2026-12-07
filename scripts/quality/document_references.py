@@ -3,11 +3,8 @@ from __future__ import annotations
 import re
 
 
-_COUNT_PATHS = frozenset({
-    "guideline/design-system.md", "guideline/knowledge-view.md", "guideline/development.md",
-    "scripts/pages-design.ts",
-})
-_CATALOG_TOTAL = re.compile(r"\d+件の一覧|全\d+件の知識|収録している\d+件から、名前で探せます")
+_COUNT_PATHS = frozenset({"scripts/pages-design.ts"})
+_CATALOG_TOTAL = re.compile(r"\d+件の一覧|全\d+件の知識|収録している\d+件から、名前で探せます|明示した\d+概念|全\d+概念")
 _KNOWLEDGE_LINK = re.compile(r"\[[^\]]+\]\([^\s)]*KNOWLEDGE\.md(?:#[^\s)]*)?\)")
 _SEMVER = re.compile(
     r"(?P<ticks>`*)\s*(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
@@ -43,7 +40,7 @@ def _prose_lines(text: str, markdown: bool):
 def validate_document_references(candidate: dict[str, bytes]) -> list[str]:
     diagnostics = []
     for source_path, content in sorted(candidate.items()):
-        check_total = source_path in _COUNT_PATHS
+        check_total = source_path in _COUNT_PATHS or (source_path.startswith("guideline/") and source_path.endswith(".md"))
         check_version = source_path.startswith("topics/") and source_path.endswith(".md")
         if not (check_total or check_version):
             continue
