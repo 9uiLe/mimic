@@ -4,6 +4,8 @@ Mimicは、非デザイナーが伝えたUIの違和感を起点に、AIが対�
 
 ## AIとUIを改善する
 
+Pluginの共通の入口は `mode` です。[Mimicの共通方針](https://github.com/9uiLe/mimic/blob/main/agent/mode.md)に沿って、依頼に合う原則とスキルを選びます。UI改善の `ui`、課題の言語化の `reframe`、知識を追加するPRを作る `contribute-knowledge` は、それぞれ単独でも使えます。利用者への知識の説明とMimicへの知識の追加は別の作業です。[スキルの選び方](plugins/README.md#目的に応じて選ぶ)を参照してください。
+
 Claude CodeとCodexではMimicのPluginを呼び出し、「この設定画面、保存できたか分かりづらい」のように相談できます。Pluginの設定と呼び出し方は[導入ガイド](plugins/README.md)を参照してください。URLで使うときは、[AI向けの共通手順](https://raw.githubusercontent.com/9uiLe/mimic/refs/heads/main/agent/README.md)と対象のUIをAIに渡します。
 
 共通手順では、AIが画面や実装を調べ、改善案を左右する前提を掘り下げ、関連知識を選びます。機械検査で確認できたことと、人が使ったときの結果は、それぞれの証拠から判断します。[困り方から調べる索引](agent/symptoms.md)・[保存の作例](agent/saving-example.md)

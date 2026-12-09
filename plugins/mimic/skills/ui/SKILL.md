@@ -1,7 +1,9 @@
 ---
-name: mimic-ui
+name: ui
 description: Investigate and improve a product UI when it feels confusing or hard to use. Use Mimic to diagnose the issue, apply relevant design knowledge, and check the result.
 ---
+
+Complete the requested UI work independently. Do not require a reframing skill first or start a knowledge-contribution PR as a follow-up. Research needed for the user's answer belongs to this task; contributing that knowledge to Mimic is a separate request.
 
 For each invocation, fetch the current Mimic workflow from https://raw.githubusercontent.com/9uiLe/mimic/refs/heads/main/agent/README.md using an available read-only web, GitHub, or shell tool. With the GitHub connector, read `agent/README.md` from `9uiLe/mimic` on `main`. Read the returned Markdown and apply it to the user's UI and request.
 
