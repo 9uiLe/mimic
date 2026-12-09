@@ -32,7 +32,9 @@ test('each bundled skill is named after its folder and describes when to use it'
 });
 
 test('repository URLs that external agents fetch resolve to files on this branch', async () => {
-  for (const file of ['README.md', 'plugins/README.md', 'plugins/mimic/skills/mimic-ui/SKILL.md']) {
+  const skills = await readdir(path.join(root, 'plugins/mimic/skills'));
+  const files = ['README.md', 'plugins/README.md', ...skills.map(skill => `plugins/mimic/skills/${skill}/SKILL.md`)];
+  for (const file of files) {
     const targets = [...(await readFile(path.join(root, file), 'utf8')).matchAll(repositoryUrl)].map(match => match[1]!);
     assert.ok(targets.length > 0, `${file}: must link the shared workflow`);
     for (const target of targets) assert.ok(existsSync(path.join(root, decodeURI(target))), `${file}: fetched URL must resolve to ${target}`);
