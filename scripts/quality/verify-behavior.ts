@@ -112,7 +112,9 @@ async function executeTest(
 ): Promise<TestRun> {
   const snapshotTest = await readFile(confinedPath(directory, behaviorCase.test));
   assert.ok(snapshotTest.equals(fixedTest), `${phase}: test changed during the proof`);
-  const execution = spawnSync(process.execPath, ['test', `./${behaviorCase.test}`], {
+  const testNamePattern = `^${RegExp.escape(behaviorCase.testName)}$`;
+  const testArguments = ['test', `./${behaviorCase.test}`, '--test-name-pattern', testNamePattern];
+  const execution = spawnSync(process.execPath, testArguments, {
     cwd: directory,
     encoding: 'utf8',
     timeout: 30_000,
