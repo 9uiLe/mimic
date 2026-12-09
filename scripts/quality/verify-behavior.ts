@@ -112,7 +112,9 @@ async function executeTest(
 ): Promise<TestRun> {
   const snapshotTest = await readFile(confinedPath(directory, behaviorCase.test));
   assert.ok(snapshotTest.equals(fixedTest), `${phase}: test changed during the proof`);
-  const execution = spawnSync(process.execPath, ['test', `./${behaviorCase.test}`], {
+  const testNamePattern = `^${RegExp.escape(behaviorCase.testName)}$`;
+  const testArguments = ['test', `./${behaviorCase.test}`, '--test-name-pattern', testNamePattern];
+  const execution = spawnSync(process.execPath, testArguments, {
     cwd: directory,
     encoding: 'utf8',
     timeout: 30_000,
@@ -184,7 +186,10 @@ async function verifyCase(behaviorCase: BehaviorCase, supportingFileSets: Record
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { case: { type: 'string' }, report: { type: 'string' } }, strict: true });
+  const { values } = parseArgs({
+    options: { case: { type: 'string' }, report: { type: 'string' }, shard: { type: 'string' } },
+    strict: true,
+  });
   const registryDirectory = path.join(repositoryRoot, '.quality/behavior-cases');
   const registryFiles = (await readdir(registryDirectory)).filter(file => file.endsWith('.json')).sort();
   assert.ok(registryFiles.length, 'behavior case registry must not be empty');
@@ -200,8 +205,21 @@ async function main() {
       return registry.cases;
     }),
   }, supportingFileSets);
-  const selectedCases = values.case ? allCases.filter(behaviorCase => behaviorCase.id === values.case) : allCases;
-  assert.ok(selectedCases.length, `unknown or empty behavior case selection: ${values.case || 'all'}`);
+  let selectedCases = allCases;
+  if (values.shard !== undefined) {
+    assert.equal(values.case, undefined, '--case and --shard cannot be combined');
+    assert.match(values.shard, /^[1-9][0-9]*\/[1-9][0-9]*$/, '--shard must use positive integers in I/N format');
+    const [indexText, countText] = values.shard.split('/');
+    const index = Number(indexText);
+    const count = Number(countText);
+    assert.ok(Number.isSafeInteger(index) && Number.isSafeInteger(count) && index <= count,
+      '--shard requires safe integers with I <= N');
+    selectedCases = allCases.filter((_, position) => position % count === index - 1);
+    assert.ok(selectedCases.length, `empty behavior shard: ${values.shard}`);
+  } else if (values.case) {
+    selectedCases = allCases.filter(behaviorCase => behaviorCase.id === values.case);
+    assert.ok(selectedCases.length, `unknown or empty behavior case selection: ${values.case}`);
+  }
   const caseResults = [];
   for (const behaviorCase of selectedCases) caseResults.push(await verifyCase(behaviorCase, supportingFileSets));
   const reportPath = path.resolve(repositoryRoot, values.report || 'output/quality/behavior-proof.json');

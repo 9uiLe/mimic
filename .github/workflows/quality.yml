@@ -7,12 +7,33 @@ permissions:
   contents: read
 
 jobs:
+  effectiveness:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/4', '2/4', '3/4', '4/4']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: cachix/install-nix-action@v31
+      - run: nix develop --no-update-lock-file --command bun install --frozen-lockfile --ignore-scripts
+      - run: nix develop --no-update-lock-file --command bun run test:effectiveness --shard "$BEHAVIOR_SHARD"
+        env:
+          BEHAVIOR_SHARD: ${{ matrix.shard }}
   repository-quality:
+    needs: effectiveness
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     env:
       QUALITY_BASE_SHA: ${{ github.event.pull_request.base.sha }}
       QUALITY_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
+      - name: Require every effectiveness shard to pass
+        env:
+          EFFECTIVENESS_RESULT: ${{ needs.effectiveness.result }}
+        run: test "$EFFECTIVENESS_RESULT" = success
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
@@ -33,6 +54,5 @@ jobs:
           nix develop --no-update-lock-file --command python3 "$guard_root/scripts/quality/ci_check.py" \
             --base "$QUALITY_BASE_SHA" --commit "$QUALITY_CANDIDATE_SHA"
       - run: nix develop --no-update-lock-file --command bun run quality:test
-      - run: nix develop --no-update-lock-file --command bun run test:effectiveness
       - run: nix develop --no-update-lock-file --command bun run verify
       - run: nix develop --no-update-lock-file --command bun run build:pages
