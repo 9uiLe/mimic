@@ -56,13 +56,15 @@ function assertAiContent(ai: Markdown, source: Markdown, aiPath: string, sourceP
   assert.equal(semanticHtml(ai, aiPath), semanticHtml(source, sourcePath), 'AI must preserve every block and the resolved destinations of links');
 }
 
-async function assertRelatedFiles(ai: Markdown, aiPath: string) {
+async function assertRelatedFiles(ai: Markdown, aiPath: string, sourceMap?: string) {
   const links: string[] = [];
   marked.walkTokens(marked.lexer(ai.toString().slice(frontmatter(ai).length)), token => {
     if (token.type === 'link' && !/^[a-z][a-z\d+.-]*:/i.test(token.href) && !token.href.startsWith('#')) links.push(token.href);
   });
   assert.ok(links.length >= 2);
-  for (const href of links) assert.ok((await stat(path.resolve(path.dirname(aiPath), decodeURI(href.split(/[?#]/)[0]!)))).isFile());
+  const targets = links.map(href => path.resolve(path.dirname(aiPath), decodeURI(href.split(/[?#]/)[0]!)));
+  if (sourceMap) assert.ok(targets.includes(sourceMap), `${sourceMap}: link the concept's own references/sources.md from KNOWLEDGE.md`);
+  for (const target of targets) assert.ok((await stat(target)).isFile());
 }
 
 const temporaryDirectories: string[] = [];
@@ -224,7 +226,7 @@ test('each concept has a matching fixed entry, resolvable support links, and met
     assert.match(html, /href="ai\.md">本文のMarkdown/);
     const aiPath = path.join(out, 'ai.md');
     assertAiContent(await readFile(aiPath), entry, aiPath, source);
-    await assertRelatedFiles(await readFile(aiPath), aiPath);
+    await assertRelatedFiles(await readFile(aiPath), aiPath, path.join(path.dirname(source), 'references/sources.md'));
     for (const [metadataId, message] of [['another-concept', /directory and id must match/], ['../escape', /invalid knowledge id/]] as const) {
       await writeFile(source, entry.toString().replace(`id: ${id}`, `id: ${metadataId}`));
       const result = run(args);

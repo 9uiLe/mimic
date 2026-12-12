@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from difflib import SequenceMatcher
 
 
 _COUNT_PATHS = frozenset({"scripts/pages-design.ts"})
@@ -12,6 +13,9 @@ _SEMVER = re.compile(
 )
 _INLINE_CODE = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)")
 _FENCE_OPEN = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+_ARTICLE_HEADER = re.compile(r"\A---\n(.*?)\n---(?:\n|\Z)", re.DOTALL)
+_ARTICLE_VERSION = re.compile(r'^version:[ \t]*(?:"([^"\n]+)"|([^"\s]+))[ \t]*$', re.MULTILINE)
+_ARTICLE_PATH = re.compile(r"knowledge/[^/]+/KNOWLEDGE\.md")
 
 
 def _prose_lines(text: str, markdown: bool):
@@ -35,6 +39,48 @@ def _prose_lines(text: str, markdown: bool):
                 fence = opening[1]
                 continue
         yield number, line
+
+
+def _article_parts(content: bytes) -> tuple[str, list[str]] | None:
+    text = content.decode("utf-8").replace("\r\n", "\n")
+    header = _ARTICLE_HEADER.match(text)
+    if header is None or (version := _ARTICLE_VERSION.search(header[1])) is None:
+        return None
+    text = re.sub(r"<!--.*?(?:-->|\Z)", "", text, flags=re.DOTALL)
+    visible = [""] * len(text.splitlines())
+    for number, line in _prose_lines(text, True):
+        visible[number - 1] = line
+    blocks = re.split(r"\n[ \t]*\n", "\n".join(visible))
+    return version[1] or version[2], [block for block in blocks if block.strip()]
+
+
+def _added_plain_paragraph(before: list[str], after: list[str]) -> bool:
+    def letters(text: str) -> str:
+        return "".join(character for character in text if character.isalnum())
+
+    prior = letters("\n".join(before))
+    for change, _, _, start, end in SequenceMatcher(None, before, after, autojunk=False).get_opcodes():
+        if change != "insert":
+            continue
+        for block in after[start:end]:
+            if block[0].isalnum() and not re.search(r"[`\[\]<>|*_]", block) and letters(block) not in prior:
+                return True
+    return False
+
+
+def validate_article_revisions(candidate: dict[str, bytes], comparison: dict[str, bytes], renames: dict[str, str]) -> list[str]:
+    diagnostics = []
+    for path, content in candidate.items():
+        previous_path = renames.get(path, path)
+        if not (_ARTICLE_PATH.fullmatch(path) and _ARTICLE_PATH.fullmatch(previous_path)):
+            continue
+        previous = comparison.get(previous_path)
+        if previous is None or previous == content:
+            continue
+        before, after = _article_parts(previous), _article_parts(content)
+        if before and after and before[0] == after[0] and _added_plain_paragraph(before[1], after[1]):
+            diagnostics.append(f"{path}: added explanatory text at version {after[0]}; update the article version and run bun run relations:sync")
+    return diagnostics
 
 
 def validate_document_references(candidate: dict[str, bytes]) -> list[str]:

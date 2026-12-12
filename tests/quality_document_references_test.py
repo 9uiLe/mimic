@@ -7,10 +7,27 @@ import unittest
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "scripts/quality"))
-from document_references import validate_document_references
+from document_references import validate_article_revisions, validate_document_references
 
 
 class DocumentReferenceTests(unittest.TestCase):
+    def test_new_explanation_requires_a_distinct_article_version(self):
+        path = "knowledge/example/KNOWLEDGE.md"
+        before = '---\nversion: "1.0.0"\n---\n\n# Example\n\n元の説明です。\n'
+        extra = before + '\n解釈が分かれる場合は、元の値と変更後の値を照合します。\n'
+        previous = {path: before.encode()}
+        changed = {path: extra.encode()}
+        self.assertIn("update the article version", " ".join(validate_article_revisions(changed, previous, {})))
+        self.assertEqual(validate_article_revisions(changed, {}, {}), [])
+        renamed = "knowledge/former/KNOWLEDGE.md"
+        self.assertTrue(validate_article_revisions(changed, {renamed: before.encode()}, {path: renamed}))
+        self.assertEqual(validate_article_revisions(changed, {"draft.md": before.encode()}, {path: "draft.md"}), [])
+        for allowed in (extra.replace("1.0.0", "1.0.1"), before.replace("1.0.0", "1.0.1"),
+                        before + "\n```text\n\n例の出力です。\n\n```\n", before + "\n<!-- 編集メモ。 -->\n",
+                        before.replace("元の説明です。", "元の説明\nです。"), before.replace("\n", "\r\n")):
+            with self.subTest(allowed=allowed):
+                self.assertEqual(validate_article_revisions({path: allowed.encode()}, previous, {}), [])
+
     def check(self, path: str, text: str) -> list[str]:
         return validate_document_references({path: text.encode("utf-8")})
 

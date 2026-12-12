@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="394" viewBox="0 0 740 394" role="img" aria-labelledby="title desc" lang="ja">
+  <title id="title">記事と証拠の取り違えを検査で見つける</title>
+  <desc id="desc">別の記事の出典表へのリンク、評価例に存在しない証拠ID、既存記事に説明段落を追加して版を据え置いた差分。三つとも旧検査を通過した。改訂後は、それぞれ出典表の取り違え、未登録のID、版の据え置きとして検出する。</desc>
+  <style>
+    text { font-family: "Hiragino Sans","Yu Gothic",Meiryo,sans-serif; fill: #192e38 }
+    .title { font-size: 27px; font-weight: 700 }
+    .label { font-size: 18px; font-weight: 650 }
+    .caption { font-size: 16px; fill: #405863 }
+    .from { fill: #64442c } .to { fill: #145c53 }
+    .ink { stroke: #405863; stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round }
+  </style>
+  <rect width="740" height="394" fill="#fcfbf7"/>
+  <text x="30" y="48" class="title">記事と証拠の取り違えを検査で見つける</text>
+  <text x="32" y="81" class="caption">同じ誤りを含む差分を、以前と改訂後の検査に通した。</text>
+  <text x="32" y="130" class="label">試した誤り</text>
+  <text x="392" y="130" class="label from">以前</text>
+  <text x="528" y="130" class="label to">改訂後の指摘</text>
+  <path d="M32 146h676 M32 219h676 M32 292h676" fill="none" stroke="#c1c9c7"/>
+  <g transform="translate(32 164)" class="ink">
+    <path d="M0 0h20l7 7v28H0Z M20 0v8h7 M38 17h19m-5-5 5 5-5 5 M68 0h20l7 7v28H68Z M88 0v8h7"/>
+    <g fill="#192e38" stroke="none" font-family="sans-serif" font-size="16" font-weight="700"><text x="7" y="26">A</text><text x="75" y="26">B</text></g>
+  </g>
+  <text x="150" y="189" class="caption">記事Aから別記事の出典表へ</text>
+  <text x="392" y="189" class="caption">通過</text>
+  <text x="528" y="189" class="label to">出典表の取り違え</text>
+  <g transform="translate(32 237)" class="ink">
+    <path d="M0 0h27v35H0Z M5 9h15 M5 16h10 M38 17h10m7 0h5 M68 0h27v35H68Z" stroke-dasharray="none"/>
+    <path d="m75 11 13 13m0-13-13 13" stroke="#9a5434"/>
+  </g>
+  <text x="150" y="262" class="caption">評価例で一覧にない証拠を参照</text>
+  <text x="392" y="262" class="caption">通過</text>
+  <text x="528" y="262" class="label to">未登録の証拠ID</text>
+  <g transform="translate(32 308)" class="ink">
+    <path d="M0 0h27v35H0Z M6 8h14 M6 15h9 M38 17h19m-5-5 5 5-5 5 M68 0h27v35H68Z M74 8h14 M74 15h9"/>
+    <path d="M74 23h15 M74 28h10" stroke="#176b60" stroke-width="3"/>
+  </g>
+  <text x="150" y="335" class="caption">説明段落を追加し、版は同じ</text>
+  <text x="392" y="335" class="caption">通過</text>
+  <text x="528" y="335" class="label to">記事の版を据え置き</text>
+  <text x="32" y="374" class="caption">証拠が判断を支えるかは、参照先を開いて確かめる。</text>
+</svg>

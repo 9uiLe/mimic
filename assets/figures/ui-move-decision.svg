@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="740" height="486" viewBox="0 0 740 486" role="img" aria-labelledby="title desc" lang="ja">
+  <title id="title">「箱Bへ移す」と、カップはどこにあるはずか</title>
+  <desc id="desc">移した後、箱を開き直すと同じ番号の青いカップが箱Aと箱Bの両方に現れた。以前の手順では片方だけに属するかを仕様確認に回した。改訂後は、開き直してもカップが箱Bだけに表示されることを修正の合格条件にした。通知が必要かは利用者を観察して判断する。</desc>
+  <style>
+    text { font-family: "Hiragino Sans","Yu Gothic",Meiryo,sans-serif; fill: #192e38 }
+    .title { font-size: 28px; font-weight: 700 }
+    .label { font-size: 18px; font-weight: 650 }
+    .small { font-size: 16px; fill: #405863 }
+    .box-label { font-size: 16px; font-weight: 700; text-anchor: middle }
+    .before { fill: #64442c } .after { fill: #145c53 }
+  </style>
+  <defs>
+    <g id="box">
+      <path d="M0 30 12 6h69l13 24-7 50H7Z" fill="#e9d6b5" stroke="#74634b" stroke-width="2" stroke-linejoin="round"/>
+      <path d="m0 30 14-12h65l15 12Z" fill="#ac906e"/>
+    </g>
+    <g id="cup" stroke="#22587a" stroke-width="2.6" stroke-linejoin="round">
+      <path d="M27 2h6c10 0 9 15-4 15h-4" fill="none"/>
+      <path d="M2 0h27l-2 17q-1 6-7 6h-9q-6 0-7-6Z" fill="#85c6e4"/>
+      <ellipse cx="15.5" cy="0" rx="13.5" ry="2.8" fill="#d7eff7"/>
+    </g>
+    <g id="box-front"><path d="M0 30h94l-7 50H7Z" fill="#f1e0c3" stroke="#74634b" stroke-width="2" stroke-linejoin="round"/></g>
+  </defs>
+  <rect width="740" height="486" fill="#fcfbf7"/>
+  <text x="30" y="49" class="title">「箱Bへ移す」と、カップはどこにあるはずか</text>
+  <text x="32" y="84" class="small">青いカップ（No.102）を移し、箱Bを見てから箱Aを開き直した。</text>
+  <rect x="24" y="112" width="329" height="190" rx="12" fill="#f3eee6"/>
+  <rect x="387" y="112" width="329" height="190" rx="12" fill="#e6f1ed"/>
+  <text x="44" y="145" class="label before">両版が観察した状態</text>
+  <text x="407" y="145" class="label after">改訂後に選んだ合格条件</text>
+  <g transform="translate(62 184)">
+    <use xlink:href="#box"/><use xlink:href="#cup" x="30" y="3"/><use xlink:href="#box-front"/>
+    <text x="47" y="61" class="box-label">箱A</text>
+  </g>
+  <g transform="translate(219 184)">
+    <use xlink:href="#box"/><use xlink:href="#cup" x="30" y="3"/><use xlink:href="#box-front"/>
+    <text x="47" y="61" class="box-label">箱B</text>
+  </g>
+  <g transform="translate(425 184)">
+    <use xlink:href="#box"/><use xlink:href="#box-front"/>
+    <text x="47" y="61" class="box-label">箱A</text>
+  </g>
+  <g transform="translate(582 184)">
+    <use xlink:href="#box"/><use xlink:href="#cup" x="30" y="3"/><use xlink:href="#box-front"/>
+    <text x="47" y="61" class="box-label">箱B</text>
+  </g>
+  <text x="188" y="288" class="small" text-anchor="middle">同じ品が両方に現れる</text>
+  <text x="552" y="288" class="small" text-anchor="middle">開き直しても箱Bにだけある</text>
+  <path d="M32 330h313M395 330h313" stroke="#c1c9c7"/>
+  <text x="32" y="360" class="label before">以前の判断</text>
+  <text x="395" y="360" class="label after">改訂後の判断</text>
+  <text x="32" y="391" class="small">片方だけに属する仕様か、</text>
+  <text x="32" y="415" class="small">担当者に確認してから決める。</text>
+  <text x="395" y="391" class="small">「移す」が成立するまで直す。</text>
+  <text x="395" y="415" class="small">同じ操作で箱A・Bを再確認する。</text>
+  <text x="32" y="462" class="small">完了通知も必要かは、梱包する人の手がどこで止まるかを見て決める。</text>
+</svg>

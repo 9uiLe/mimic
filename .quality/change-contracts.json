@@ -22,20 +22,20 @@
     },
     {
       "id": "knowledge-application-contracts",
-      "paths": ["contracts/**/*.json"],
+      "paths": ["contracts/**/*.json", "scripts/quality/contract_provenance.py", "tests/quality_contract_provenance_test.py"],
       "purpose": "知識の説明から独立した製品の対象範囲・設計判断台帳と、必要な適用契約・証拠・判定を構造化する。",
       "basis_status": "confirmed",
       "basis": ["contracts/product-design.md", "contracts/model.md", "contracts/examples/README.md"],
       "validation": [
         "JSON Schema Draft 2020-12で台帳・全契約・評価記録の例を検査し、不正な構造の拒否も確認する。",
-        "本文・依存・契約・成果物・証拠のSHA-256と根拠の見出し・引用を実ファイルで照合する。",
+        "quality:checkで配布する定義と例のファイル指紋を照合し、根拠の見出し・引用と解釈は本文を読んで確かめる。",
         "bun run quality:check",
         "bun run quality:test",
         "bun run build:pages",
         "bun run verify"
       ],
       "unresolved": [
-        "評価器・意味検査・変換器は未実装。例にある期待結果を実行済みの評価として扱わない。",
+        "要件の充足を再計算する評価器と変換器は未実装。例にある期待結果を実行済みの評価として扱わない。",
         "構造検査は、契約の解釈や意味判断の妥当性、実画面の品質を保証しない。"
       ]
     },
@@ -293,6 +293,7 @@
     {
       "id": "published-svg-layout",
       "paths": [
+        "assets/figures/*.svg",
         "scripts/svg-layout.ts",
         "scripts/knowledge-images.ts",
         "tests/svg-layout.test.ts",
@@ -307,7 +308,8 @@
       "validation": [
         "bun run test",
         "bun run test:effectiveness",
-        "Pages本文の掲載幅でChrome描画を確認する。"
+        "Pages本文の掲載幅でChrome描画を確認する。",
+        "PR説明用の図は、操作記録・集計と表示内容を照合し、PRの掲載幅でSVGを開いて確認する。"
       ],
       "unresolved": [
         "静的検査の対応は既存図で使う図形と平行移動に限る。文字外形は書体と描画環境により変わる。"

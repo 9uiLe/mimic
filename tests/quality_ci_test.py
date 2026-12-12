@@ -128,6 +128,20 @@ class QualityCommittedCandidateTests(unittest.TestCase):
         self.assertEqual(execution.returncode, 1, execution.stdout)
         self.assertIn("order_rules.py:1: line has 201 codepoints", execution.stdout)
 
+    def test_contract_example_uses_committed_evidence_bytes(self) -> None:
+        example = "contracts/examples/product-design.record.json"
+        record = json.loads((PROJECT_ROOT / example).read_bytes())
+        self.repository.write(example, (PROJECT_ROOT / example).read_text())
+        for source in record["sources"]:
+            self.repository.write(source["path"], (PROJECT_ROOT / source["path"]).read_text())
+        basis = record["sources"][0]["path"]
+        self.repository.write(basis, "Revised scenario\n")
+        candidate_commit = self.repository.commit()
+        self.repository.write(basis, (PROJECT_ROOT / basis).read_text())
+        execution = self.repository.verify(candidate_commit)
+        self.assertEqual(execution.returncode, 1, execution.stdout)
+        self.assertIn(f"{example}: contract provenance: SHA-256 mismatch for {basis!r}", execution.stdout)
+
     def test_candidate_cannot_add_its_own_legacy_exception(self) -> None:
         bad_line = "#" * 201
         self.repository.write("order_rules.py", bad_line + "\n")
