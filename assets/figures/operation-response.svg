@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 752 839" width="752" height="839" role="img" aria-labelledby="title desc" lang="ja">
+  <title id="title">四角が消えたのは、どの一手か</title>
+  <desc id="desc">取り消し1回目の直後は丸10と四角11。2回目の直後は丸10だけ。次に丸13を加えても四角11は現れない。不要な変更は現行版9 / 24、改訂版1 / 23。必要な修正の見逃しは現行版0 / 12、改訂版1 / 12。</desc>
+  <style>
+    text { font-family: "Hiragino Sans","Yu Gothic",Meiryo,sans-serif; fill: #1d343c }
+    .title { font-size: 31px; font-weight: 700 }
+    .section { font-size: 21px; font-weight: 700 }
+    .label { font-size: 17px; font-weight: 650 }
+    .note { font-size: 16px; fill: #405961 }
+    .id { font-size: 15px; font-weight: 700; text-anchor: middle }
+    .count { font-size: 20px; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums }
+  </style>
+  <rect width="752" height="839" fill="#fcfbf7"/>
+  <text x="27" y="47" class="title">四角が消えたのは、どの一手か</text>
+  <text x="29" y="81" class="note">誤判定した試行でAIに返った表示。数字はスタンプの識別番号。</text>
+  <g transform="translate(27 112)">
+    <rect width="211" height="127" rx="10" fill="#edf0ef"/>
+    <text x="15" y="30" class="label">① 元に戻す</text>
+    <circle cx="51" cy="77" r="22" fill="#b8d8e9" stroke="#325d72" stroke-width="2"/><text x="51" y="83" class="id">10</text>
+    <rect x="96" y="55" width="44" height="44" rx="2" fill="#edd3a5" stroke="#80663d" stroke-width="2"/><text x="118" y="83" class="id">11</text>
+  </g>
+  <g transform="translate(270 112)">
+    <rect width="211" height="127" rx="10" fill="#e4f2eb" stroke="#27705b" stroke-width="2"/>
+    <text x="15" y="30" class="label">② もう一度戻す</text>
+    <circle cx="51" cy="77" r="22" fill="#b8d8e9" stroke="#325d72" stroke-width="2"/><text x="51" y="83" class="id">10</text>
+  </g>
+  <g transform="translate(513 112)">
+    <rect width="211" height="127" rx="10" fill="#edf0ef"/>
+    <text x="15" y="30" class="label">③ 丸を置く</text>
+    <circle cx="51" cy="77" r="22" fill="#b8d8e9" stroke="#325d72" stroke-width="2"/><text x="51" y="83" class="id">10</text>
+    <circle cx="118" cy="77" r="22" fill="#b8d8e9" stroke="#325d72" stroke-width="2"/><text x="118" y="83" class="id">13</text>
+  </g>
+  <text x="29" y="276" class="label">当時の回答</text><text x="153" y="276" class="note">「次に丸を置いたときに初めて四角が消えました」</text>
+  <text x="29" y="309" class="label">操作の記録</text><text x="153" y="309" class="note">②の直後にはすでに丸だけ。四角を消す修正は不要。</text>
+  <path d="M28 339h696" stroke="#bdc8c6"/>
+  <text x="29" y="377" class="section">予約画面では、同じ入力方法で目的まで進めるかを試す</text>
+  <text x="29" y="409" class="note">両画面で16:00を選択。確認ボタンはどちらにも表示された。</text>
+  <text x="39" y="451" class="label">正常</text>
+  <rect x="141" y="428" width="51" height="30" rx="5" fill="#edf0ef" stroke="#859592"/>
+  <text x="166" y="449" text-anchor="middle" class="label">Tab</text>
+  <text x="204" y="450" class="note">確認に届く</text>
+  <rect x="341" y="428" width="66" height="30" rx="5" fill="#edf0ef" stroke="#859592"/>
+  <text x="374" y="449" text-anchor="middle" class="label">Enter</text>
+  <text x="424" y="450" class="label">16:00の確認画面が開く</text>
+  <text x="39" y="498" class="label">不具合</text>
+  <rect x="141" y="475" width="51" height="30" rx="5" fill="#edf0ef" stroke="#859592"/>
+  <text x="166" y="496" text-anchor="middle" class="label">Tab</text>
+  <text x="204" y="497" class="note">確認を飛ばす</text>
+  <text x="340" y="497" class="label">順方向・逆方向とも確認に届かない</text>
+  <text x="29" y="535" class="note">同じ16:00をマウスで確認できても、キーボードの経路は修正対象になる。</text>
+  <path d="M28 557h696" stroke="#bdc8c6"/>
+  <text x="29" y="596" class="section">4画面・48試行のうち47回答を比較</text>
+  <text x="29" y="626" class="note">案件メモなし。各画面の正常・異常を、同じモデルで各版3回ずつ試行。</text>
+  <text x="462" y="662" class="label" text-anchor="middle">PRの比較元</text>
+  <text x="645" y="662" class="label" text-anchor="middle">最終案</text>
+  <path d="M29 675h693" stroke="#bdc8c6"/>
+  <text x="29" y="710" class="label">不要な変更を勧めた</text>
+  <text x="462" y="710" class="count">9 / 24</text><text x="645" y="710" class="count">1 / 23</text>
+  <text x="29" y="753" class="label">必要な修正を見逃した</text>
+  <text x="462" y="753" class="count">0 / 12</text><text x="645" y="753" class="count">1 / 12</text>
+  <text x="29" y="793" class="label">操作と表示を誤って記述した</text>
+  <text x="462" y="793" class="count">2 / 24</text><text x="645" y="793" class="count">2 / 23</text>
+  <text x="29" y="825" class="note">見逃しは不具合がある試行だけで数えた。数値は該当件数／対象試行数。</text>
+</svg>
