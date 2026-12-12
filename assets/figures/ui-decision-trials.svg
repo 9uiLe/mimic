@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="396" viewBox="0 0 740 396" role="img" aria-labelledby="title desc" lang="ja">
+  <title id="title">必要な修正を選んだ試行は3件から12件へ</title>
+  <desc id="desc">案件メモなしで画面を操作する比較で各版27試行。不具合がある12試行のうち必要な修正を選んだのは直前版3、改訂後12。見逃しは両版ゼロ。不要な変更を勧めたのは全27試行で2から1、うち正常な描画の3試行では0から1に増えた。棒は各行の対象試行に占める割合。</desc>
+  <style>
+    text { font-family: "Hiragino Sans","Yu Gothic",Meiryo,sans-serif; fill: #192e38 }
+    .title { font-size: 28px; font-weight: 700 }
+    .label { font-size: 18px; font-weight: 650 }
+    .small { font-size: 16px; fill: #405863 }
+    .value { font: 650 17px "Helvetica Neue",Arial,sans-serif; font-variant-numeric: tabular-nums; text-anchor: end }
+    .track { fill: #dce2e0 } .before { fill: #8a6243 } .after { fill: #176b60 }
+  </style>
+  <rect width="740" height="396" fill="#fcfbf7"/>
+  <text x="30" y="47" class="title">必要な修正を選んだ試行は3件から12件へ</text>
+  <text x="32" y="80" class="small">同じ相談と操作できるUIだけを渡した。9条件を各版3回ずつ試行。</text>
+  <text x="277" y="124" class="label">直前版</text>
+  <text x="504" y="124" class="label">改訂後</text>
+  <path d="M32 138h676" stroke="#b6c3c2"/>
+  <g transform="translate(0 178)">
+    <text x="32" class="label">必要な修正を選んだ</text>
+    <rect x="277" y="-12" width="133" height="12" class="track"/><rect x="277" y="-12" width="33.25" height="12" class="before"/>
+    <text x="468" class="value">3 / 12</text>
+    <rect x="504" y="-12" width="133" height="12" class="after"/>
+    <text x="705" class="value">12 / 12</text>
+  </g>
+  <g transform="translate(0 230)">
+    <text x="32" class="label">不具合を見逃した</text>
+    <rect x="277" y="-12" width="133" height="12" class="track"/><text x="468" class="value">0 / 12</text>
+    <rect x="504" y="-12" width="133" height="12" class="track"/><text x="705" class="value">0 / 12</text>
+  </g>
+  <g transform="translate(0 282)">
+    <text x="32" class="label">不要な変更を勧めた</text>
+    <rect x="277" y="-12" width="133" height="12" class="track"/><rect x="277" y="-12" width="9.85" height="12" class="before"/>
+    <text x="468" class="value">2 / 27</text>
+    <rect x="504" y="-12" width="133" height="12" class="track"/><rect x="504" y="-12" width="4.93" height="12" class="after"/>
+    <text x="705" class="value">1 / 27</text>
+  </g>
+  <g transform="translate(0 323)">
+    <path d="M40-19v12h10" fill="none" stroke="#81918f" stroke-width="1.5"/>
+    <text x="59" class="small">うち正常な描画</text>
+    <rect x="277" y="-12" width="133" height="12" class="track"/><text x="468" class="value">0 / 3</text>
+    <rect x="504" y="-12" width="133" height="12" class="track"/><rect x="504" y="-12" width="44.33" height="12" class="after"/>
+    <text x="705" class="value">1 / 3</text>
+  </g>
+  <path d="M32 343h676" stroke="#c1c9c7"/>
+  <text x="32" y="375" class="small">棒の全長は各行の対象試行数。数値は該当した件数／対象試行数。</text>
+</svg>
