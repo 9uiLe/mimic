@@ -19,3 +19,5 @@ nix develop path:.#verification --command bun run design:compare
 ```
 
 合格は、数字が合い、切れておらず、文字が小さくなく、コントラストが足り、重なっておらず、狭い幅ではみ出さない、という意味です。目的に合うことや、凡庸でないことは見ません。
+
+余白が 4px 刻みかは `scripts/verification/spacing.ts` で調べられます。この実験は上の六検査に入っておらず、マージ条件ではありません。
