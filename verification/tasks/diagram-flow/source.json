@@ -1,0 +1,8 @@
+{
+  "title": "保温の手順",
+  "steps": [
+    { "label": "準備", "minutes": 120 },
+    { "label": "保温", "minutes": 480 },
+    { "label": "確認", "minutes": 960 }
+  ]
+}
