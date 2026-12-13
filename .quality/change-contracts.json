@@ -320,7 +320,8 @@
       "paths": [
         "scripts/verification/*",
         "verification/*",
-        "tests/verification_gate.test.ts"
+        "tests/verification_gate.test.ts",
+        "tests/verification_spacing.test.ts"
       ],
       "purpose": "説明、アプリ画面、ランディング、図、スライドの固定課題を、描画後の機械検査と同じ比較コマンドで再実行できるようにする。",
       "basis_status": "confirmed",
@@ -329,6 +330,7 @@
       ],
       "validation": [
         "bun test ./tests/verification_gate.test.ts",
+        "bun test ./tests/verification_spacing.test.ts",
         "bun run design:gate",
         "bun run design:compare"
       ],
