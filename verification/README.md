@@ -2,7 +2,7 @@
 
 デザイナーでなくても AI と見た目を作るための、再実行できる検査です。対象は説明、アプリやウェブの画面、ランディング、図、スライドです。説明資料だけを見ません。
 
-固定課題は `verification/tasks.json` と `verification/tasks/<id>/` です。各課題は `index.html` と `source.json` を持ちます。`source.json` の数値は三桁以上の整数にします。画面の三桁以上の数字は、その元データと過不足なく一致させます。
+固定課題は `verification/tasks.json` と `verification/tasks/<id>/` です。見出しとボタンは `block-heading` で、部品を一度に一つだけ見ます。各課題は `index.html` と `source.json` を持ちます。`source.json` の数値は三桁以上の整数にします。画面の三桁以上の数字は、その元データと過不足なく一致させます。
 
 注釈は `data-role="note"` を付け、14px 前後にします。見出しと本文は 16px 以上です。18px 未満の文字のコントラストは 4.5 以上、18px 以上は 3 以上です。太字でも 18px 未満の基準は下げません。幅 390px で横にはみ出さないようにします。
 
