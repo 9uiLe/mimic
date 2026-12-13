@@ -4,6 +4,7 @@
     { "id": "app-record", "domain": "app" },
     { "id": "landing-air", "domain": "landing" },
     { "id": "diagram-flow", "domain": "diagram" },
-    { "id": "slide-one", "domain": "slide" }
+    { "id": "slide-one", "domain": "slide" },
+    { "id": "block-heading", "domain": "block" }
   ]
 }
