@@ -22,7 +22,9 @@
     "quality:test": "python3 -m unittest discover -s tests -p 'quality_*_test.py' -v",
     "quality:ci": "python3 scripts/quality/ci_check.py",
     "test:effectiveness": "bun scripts/quality/verify-behavior.ts",
-    "setup:hooks": "python3 scripts/quality/install_hook.py"
+    "setup:hooks": "python3 scripts/quality/install_hook.py",
+    "design:gate": "bun scripts/verification/gate.mjs",
+    "design:compare": "bun scripts/verification/compare.mjs"
   },
   "dependencies": {
     "gen-interface-jp": "0.8.0",

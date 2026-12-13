@@ -10,10 +10,16 @@
     in
     {
       devShells = forAllSystems (system:
-        let pkgs = import nixpkgs { inherit system; };
+        let
+          pkgs = import nixpkgs { inherit system; };
+          shared = [ pkgs.bun pkgs.python3 ];
+          browser = pkgs.lib.optionals pkgs.stdenv.isLinux [ pkgs.chromium ];
         in {
           default = pkgs.mkShellNoCC {
-            packages = [ pkgs.bun pkgs.python3 ];
+            packages = shared;
+          };
+          verification = pkgs.mkShellNoCC {
+            packages = shared ++ browser;
           };
         });
     };

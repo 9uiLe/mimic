@@ -314,6 +314,28 @@
       "unresolved": [
         "静的検査の対応は既存図で使う図形と平行移動に限る。文字外形は書体と描画環境により変わる。"
       ]
+    },
+    {
+      "id": "design-verification-gate",
+      "paths": [
+        "scripts/verification/*",
+        "verification/*",
+        "tests/verification_gate.test.ts"
+      ],
+      "purpose": "説明、アプリ画面、ランディング、図、スライドの固定課題を、描画後の機械検査と同じ比較コマンドで再実行できるようにする。",
+      "basis_status": "confirmed",
+      "basis": [
+        "verification/README.md"
+      ],
+      "validation": [
+        "bun test ./tests/verification_gate.test.ts",
+        "bun run design:gate",
+        "bun run design:compare"
+      ],
+      "unresolved": [
+        "検査の合格は、目的に合うことや凡庸でないことを保証しない。",
+        "朝の選択より前に、見た目の採否はマージしない。"
+      ]
     }
   ]
 }
