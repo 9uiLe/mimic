@@ -71,6 +71,7 @@
       "topics/development-diagrams.md",
       "guideline/README.md",
       "agent/README.md",
+      "agent/blank-slate.md",
       "agent/saving-example.md",
       "agent/symptoms.md",
       "knowledge/error-recovery/KNOWLEDGE.md",
