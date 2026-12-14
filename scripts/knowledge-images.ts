@@ -38,16 +38,43 @@ export const figureFiles = Object.freeze([
   'knowledge/ui-layering/examples/layer-comparison.svg',
   'knowledge/ui-layering/examples/layer-order.svg',
   'knowledge/interaction-design/examples/recording-app-layout.svg',
-  'knowledge/heading-visual-variables/examples/font-size.svg',
-  'knowledge/heading-visual-variables/examples/font-weight.svg',
-  'knowledge/heading-visual-variables/examples/letter-spacing.svg',
-  'knowledge/heading-visual-variables/examples/line-height.svg',
-  'knowledge/heading-visual-variables/examples/typeface.svg',
-  'knowledge/heading-visual-variables/examples/lightness.svg',
-  'knowledge/heading-visual-variables/examples/hue.svg',
-  'knowledge/heading-visual-variables/examples/saturation.svg',
-  'knowledge/heading-visual-variables/examples/alignment.svg',
-  'knowledge/heading-visual-variables/examples/following-gap.svg',
+  'knowledge/heading-visual-variables/examples/font-size-16.svg',
+  'knowledge/heading-visual-variables/examples/font-size-20.svg',
+  'knowledge/heading-visual-variables/examples/font-size-24.svg',
+  'knowledge/heading-visual-variables/examples/font-size-28.svg',
+  'knowledge/heading-visual-variables/examples/font-size-34.svg',
+  'knowledge/heading-visual-variables/examples/font-weight-300.svg',
+  'knowledge/heading-visual-variables/examples/font-weight-400.svg',
+  'knowledge/heading-visual-variables/examples/font-weight-600.svg',
+  'knowledge/heading-visual-variables/examples/font-weight-700.svg',
+  'knowledge/heading-visual-variables/examples/letter-spacing-m1.svg',
+  'knowledge/heading-visual-variables/examples/letter-spacing-0.svg',
+  'knowledge/heading-visual-variables/examples/letter-spacing-2.svg',
+  'knowledge/heading-visual-variables/examples/letter-spacing-8.svg',
+  'knowledge/heading-visual-variables/examples/line-height-105.svg',
+  'knowledge/heading-visual-variables/examples/line-height-12.svg',
+  'knowledge/heading-visual-variables/examples/line-height-15.svg',
+  'knowledge/heading-visual-variables/examples/line-height-18.svg',
+  'knowledge/heading-visual-variables/examples/typeface-gothic.svg',
+  'knowledge/heading-visual-variables/examples/typeface-mincho.svg',
+  'knowledge/heading-visual-variables/examples/lightness-141414.svg',
+  'knowledge/heading-visual-variables/examples/lightness-4a4a4a.svg',
+  'knowledge/heading-visual-variables/examples/lightness-767676.svg',
+  'knowledge/heading-visual-variables/examples/lightness-a3a3a3.svg',
+  'knowledge/heading-visual-variables/examples/hue-1c1c1c.svg',
+  'knowledge/heading-visual-variables/examples/hue-1a2744.svg',
+  'knowledge/heading-visual-variables/examples/hue-3a1a1a.svg',
+  'knowledge/heading-visual-variables/examples/hue-143028.svg',
+  'knowledge/heading-visual-variables/examples/saturation-2e2e2e.svg',
+  'knowledge/heading-visual-variables/examples/saturation-16325c.svg',
+  'knowledge/heading-visual-variables/examples/saturation-0a3a8c.svg',
+  'knowledge/heading-visual-variables/examples/alignment-start.svg',
+  'knowledge/heading-visual-variables/examples/alignment-middle.svg',
+  'knowledge/heading-visual-variables/examples/alignment-end.svg',
+  'knowledge/heading-visual-variables/examples/following-gap-8.svg',
+  'knowledge/heading-visual-variables/examples/following-gap-18.svg',
+  'knowledge/heading-visual-variables/examples/following-gap-32.svg',
+  'knowledge/heading-visual-variables/examples/following-gap-56.svg',
 ]);
 const imageFiles = new Set(figureFiles);
 const escape = (value: string) => value.replace(/[&<>"']/g,
@@ -126,7 +153,8 @@ export function parseStaticSvg(file: string, bytes: Buffer): SvgElement {
         const attribute = remainder.match(/^\s+([a-zA-Z][a-zA-Z0-9-]*)=(?:"([^"<>]*)"|'([^'<>]*)')/);
         if (!attribute || !attributeNames.has(attribute[1]!) || attributes.has(attribute[1]!)) fail();
         const value = attribute![2] ?? attribute![3]!;
-        if (/[&\\\u0000-\u001f]/.test(value) || /url\s*\(|https?:|javascript:|data:/i.test(value)
+        // Tab and newlines may wrap a long path. Other controls stay rejected, with URLs.
+        if (/[&\\\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value) || /url\s*\(|https?:|javascript:|data:/i.test(value)
           && !(attribute![1] === 'xmlns' && value === 'http://www.w3.org/2000/svg')) fail();
         attributes.set(attribute![1]!, value);
         remainder = remainder.slice(attribute![0].length);

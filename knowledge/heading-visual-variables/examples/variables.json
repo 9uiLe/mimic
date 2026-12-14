@@ -1,19 +1,43 @@
 {
   "background": "#FFFFFF",
-  "canvasWidth": 760,
-  "fixed": {
+  "pad": 28,
+  "columnWidth": 432,
+  "gapBefore": 36,
+  "gapAfter": 18,
+  "before": [
+    "先週は確認が後回しになり、共有が金曜に寄った。",
+    "今週は、始める前に順番を決めておく。"
+  ],
+  "after": [
+    "月曜の朝に、未完了の項目だけを取り出す。",
+    "担当が空いているものは、その場で名前を書く。",
+    "金曜の夕方に、終わったものと残ったものを分ける。",
+    "残ったものは、次の週の最初に戻す。"
+  ],
+  "bodyStyle": {
+    "font": "gothic",
+    "fontSize": 16,
+    "fontWeight": 400,
+    "lineHeight": 1.75,
+    "letterSpacing": 0,
+    "fill": "#333333",
+    "anchor": "start"
+  },
+  "subjectStyle": {
+    "font": "gothic",
     "fontSize": 24,
     "fontWeight": 600,
+    "lineHeight": 1.3,
     "letterSpacing": 0,
     "fill": "#1A1A1A",
-    "fontFamily": "sans-serif",
-    "sample": "今週の予定"
+    "anchor": "start",
+    "lines": ["今週の確認順"]
   },
   "variables": [
     {
       "id": "font-size",
       "title": "見出しの文字の大きさ",
-      "description": "太さ600、字間0、色#1A1A1A、白地のまま、文字の大きさだけを変える。",
+      "description": "前後の本文は固定し、見出しの大きさだけを変える。",
       "vary": "fontSize",
       "steps": [
         {"value": 16, "caption": "16px"},
@@ -26,7 +50,7 @@
     {
       "id": "font-weight",
       "title": "見出しの太さ",
-      "description": "大きさ24px、字間0、色#1A1A1A、白地のまま、太さだけを変える。",
+      "description": "前後の本文は固定し、見出しの太さだけを変える。",
       "vary": "fontWeight",
       "steps": [
         {"value": 300, "caption": "300"},
@@ -38,7 +62,7 @@
     {
       "id": "letter-spacing",
       "title": "見出しの字間",
-      "description": "大きさ24px、太さ600、色#1A1A1A、白地のまま、字間だけを変える。",
+      "description": "前後の本文は固定し、見出しの字間だけを変える。",
       "vary": "letterSpacing",
       "steps": [
         {"value": -1, "caption": "-1px"},
@@ -50,30 +74,30 @@
     {
       "id": "line-height",
       "title": "折り返した見出しの行間",
-      "description": "大きさ24px、太さ600、字間0、色#1A1A1Aのまま、行の間隔だけを変える。",
+      "description": "前後の本文は固定し、二行の見出しの行間だけを変える。",
       "vary": "lineHeight",
-      "lines": ["来週の会議と", "移動の予定"],
+      "subjectLines": ["未完了を月曜の朝に並べ", "担当が空ならその場で決める"],
       "steps": [
-        {"value": 1, "caption": "1.0"},
+        {"value": 1.05, "caption": "1.05"},
         {"value": 1.2, "caption": "1.2"},
         {"value": 1.5, "caption": "1.5"},
-        {"value": 2, "caption": "2.0"}
+        {"value": 1.8, "caption": "1.8"}
       ]
     },
     {
       "id": "typeface",
-      "title": "見出しの書体の系統",
-      "description": "大きさ24px、太さ600、字間0、色#1A1A1Aのまま、書体の系統だけを変える。",
-      "vary": "fontFamily",
+      "title": "見出しの書体",
+      "description": "前後の本文はゴシックのまま、見出しの書体だけを変える。",
+      "vary": "font",
       "steps": [
-        {"value": "sans-serif", "caption": "ゴシック系"},
-        {"value": "serif", "caption": "明朝系"}
+        {"value": "gothic", "caption": "ゴシック"},
+        {"value": "mincho", "caption": "明朝"}
       ]
     },
     {
       "id": "lightness",
       "title": "見出しの明度",
-      "description": "大きさ24px、太さ600、字間0、白地のまま、文字色の明度だけを変える。",
+      "description": "前後の本文は固定し、見出しの明度だけを変える。",
       "vary": "fill",
       "steps": [
         {"value": "#141414", "caption": "#141414"},
@@ -85,7 +109,7 @@
     {
       "id": "hue",
       "title": "見出しの色相",
-      "description": "大きさ24px、太さ600、字間0、白地のまま、暗い文字色の色相だけを変える。",
+      "description": "前後の本文は固定し、見出しの色相だけを変える。",
       "vary": "fill",
       "steps": [
         {"value": "#1C1C1C", "caption": "無彩色"},
@@ -97,7 +121,7 @@
     {
       "id": "saturation",
       "title": "見出しの彩度",
-      "description": "大きさ24px、太さ600、字間0、白地のまま、青の彩度だけを変える。",
+      "description": "前後の本文は固定し、見出しの彩度だけを変える。",
       "vary": "fill",
       "steps": [
         {"value": "#2E2E2E", "caption": "彩度なし"},
@@ -108,8 +132,8 @@
     {
       "id": "alignment",
       "title": "見出しの揃え",
-      "description": "大きさ24px、太さ600、字間0、色#1A1A1Aのまま、同じ幅の中の揃えだけを変える。",
-      "vary": "textAnchor",
+      "description": "前後の本文は行頭のまま、見出しの揃えだけを変える。",
+      "vary": "anchor",
       "steps": [
         {"value": "start", "caption": "行頭"},
         {"value": "middle", "caption": "中央"},
@@ -119,14 +143,11 @@
     {
       "id": "following-gap",
       "title": "見出しと直後の本文との空き",
-      "description": "見出しの文字設定は固定し、直後の本文までの空きだけを変える。",
-      "vary": "followingGap",
-      "before": "前の節の終わり",
-      "heading": "今週の予定",
-      "after": "この節で扱う内容",
+      "description": "直前の本文との空きは固定し、見出しの直後の空きだけを変える。",
+      "vary": "gapAfter",
       "steps": [
-        {"value": 4, "caption": "直後 4px"},
-        {"value": 16, "caption": "直後 16px"},
+        {"value": 8, "caption": "直後 8px"},
+        {"value": 18, "caption": "直後 18px"},
         {"value": 32, "caption": "直後 32px"},
         {"value": 56, "caption": "直後 56px"}
       ]
