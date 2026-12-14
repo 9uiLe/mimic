@@ -48,7 +48,7 @@ export const exampleFiles = Object.freeze([
   'knowledge/explanation-design/examples/synchronization.md',
   'knowledge/mental-models/examples/synchronization.md',
 ]);
-const agentSources = ['agent/README.md', 'agent/blank-slate.md', 'agent/symptoms.md', 'agent/saving-example.md'];
+const agentSources = ['agent/README.md', 'agent/blank-slate.md', 'agent/screen-composition.md', 'agent/symptoms.md', 'agent/saving-example.md'];
 export const additionalSources = Object.freeze([
   ...agentSources,
   'knowledge/README.md', 'topics/color.md', 'topics/ai-slop.md', 'topics/product-ui-design.md',

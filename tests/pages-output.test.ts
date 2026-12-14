@@ -201,6 +201,7 @@ const expectedFiles = [
   'knowledge/explanation-design/examples/synchronization.md', 'knowledge/explanation-design/examples/synchronization.html',
   'topics/system-understanding.md', 'topics/system-understanding.html',
   'agent/README.md', 'agent/index.html', 'agent/blank-slate.md', 'agent/blank-slate.html',
+  'agent/screen-composition.md', 'agent/screen-composition.html',
   'agent/symptoms.md', 'agent/symptoms.html',
   'agent/saving-example.md', 'agent/saving-example.html',
   'knowledge/system-status-visibility/KNOWLEDGE.md', 'knowledge/system-status-visibility/index.html',
@@ -261,7 +262,7 @@ async function filesIn(directory: string, prefix = ''): Promise<string[]> {
 
 test('Pages contains exactly the reviewed files and repeated builds preserve their bytes', async () => {
   const { out } = await fixture();
-  assert.equal(expectedFiles.length, 591);
+  assert.equal(expectedFiles.length, 593);
   assert.deepEqual(await buildPages(out), expectedFiles);
   assert.deepEqual(await filesIn(out), expectedFiles);
   const before = await Promise.all(expectedFiles.map(file => readFile(path.join(out, file))));

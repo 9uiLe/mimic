@@ -72,6 +72,7 @@
       "guideline/README.md",
       "agent/README.md",
       "agent/blank-slate.md",
+      "agent/screen-composition.md",
       "agent/saving-example.md",
       "agent/symptoms.md",
       "knowledge/error-recovery/KNOWLEDGE.md",
