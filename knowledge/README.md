@@ -69,6 +69,12 @@ UIの違和感から調べるときは[困り方から調べる索引](../agent/
 | `multimedia-learning` | [マルチメディア学習](multimedia-learning/KNOWLEDGE.md) | 言葉と図の統合、事前学習、配置・分割、動きの条件 |
 | `explanation-design` | [理解を支える説明の選択と忠実さ](explanation-design/KNOWLEDGE.md) | 比較対象に応じた説明、忠実さと説明範囲、検証の負担 |
 | `heading-visual-variables` | [見出しの視覚変数](heading-visual-variables/KNOWLEDGE.md) | 見出しの大きさ、太さ、字間、行間、書体、色、揃え、直後の空きを動かしたときの印象 |
+| `body-text-visual-variables` | [本文の視覚変数](body-text-visual-variables/KNOWLEDGE.md) | 見出しと前後の段落に挟んだ本文の大きさ、行間、行長、書体を動かしたときの印象 |
+| `emphasis-figure-visual-variables` | [強調する数字と記号の視覚変数](emphasis-figure-visual-variables/KNOWLEDGE.md) | 説明とラベルの隣の数字や印の大きさ、太さ、色を動かしたときの印象 |
+| `status-visual-variables` | [状態表示の視覚変数](status-visual-variables/KNOWLEDGE.md) | 一覧の行の中の状態語の太さと文字色を動かしたときの印象 |
+| `button-visual-variables` | [ボタンの視覚変数](button-visual-variables/KNOWLEDGE.md) | 説明文の下のボタンの地、角、空き、文字の太さを動かしたときの印象 |
+| `list-table-visual-variables` | [一覧と表の視覚変数](list-table-visual-variables/KNOWLEDGE.md) | 見出しと一文に挟んだ表の行間と文字の大きさを動かしたときの印象 |
+| `grouping-separator-visual-variables` | [まとまりの区切りの視覚変数](grouping-separator-visual-variables/KNOWLEDGE.md) | 並んだ三つの塊のあいだの空き、線、面の内側を動かしたときの印象 |
 
 各 `KNOWLEDGE.md` と、そこから参照する補足資料が正本です。この索引だけを読んで、個別の本文を参照済みとは扱いません。
 

@@ -103,7 +103,7 @@
     },
     { "id": "pages-reader-source-paths", "requirement": "各本文・例・出典の内容と版を保ち、関連資料をHTMLで読める。", "oracle": { "status": "confirmed", "source": "guideline/knowledge-view.md",
         "section": "Pagesの読書経路", "quotation": "本文を一つのページへ取り込まず、概念・関連概念・例・出典をそれぞれのページで読みます。", "reasoning": "概念の独立性と関連資料を辿る読書経路は表示規約と利用者の改善依頼に基づく。期待hrefは固定した入出力パスから記載し、実装を呼んで計算しない。" },
-      "input": {"concepts": 49, "supplements": 79}, "expected": {"htmlReaders": 128, "sourcesHref": "references/sources.html", "relatedHref": "../visual-hierarchy/index.html"},
+      "input": {"concepts": 55, "supplements": 91}, "expected": {"htmlReaders": 146, "sourcesHref": "references/sources.html", "relatedHref": "../visual-hierarchy/index.html"},
       "assumptions": ["全文ブロック保持と版・リンクを機械で検査する。知識の妥当性や利用者への効果の検証ではない。"], "implementation": "scripts/build-knowledge.ts", "test": "tests/pages-output.test.ts",
       "supportingFiles": ["scripts/knowledge-images.ts"], "testName": "HTML readers retain every source block, concept version, and paths to related knowledge and supplements", "mutation": {
         "description": "Pagesの概念HTMLだけ対応表の利用を止め、出典・例・関連概念をMarkdownへ戻す。", "find": "const target = views ? readerHref", "replace": "const target = views && false ? readerHref",

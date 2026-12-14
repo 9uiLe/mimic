@@ -40,7 +40,15 @@ def require_font(path: Path) -> None:
 
 
 def collect_text(definition: dict) -> str:
-    chunks = ["".join(definition["before"]), "".join(definition["after"])]
+    chunks = ["".join(definition.get("before", [])), "".join(definition.get("after", []))]
+    for block in definition.get("blocks", []):
+        chunks.append(block.get("text", ""))
+        chunks.append("".join(block.get("lines", [])))
+        chunks.append(block.get("label", ""))
+        chunks.append(block.get("value", ""))
+        chunks.append(block.get("unit", ""))
+        for row in block.get("rows", []):
+            chunks.append("".join(row))
     for spec in definition["variables"]:
         chunks.append("".join(spec.get("subjectLines", [])))
         for step in spec["steps"]:
@@ -335,6 +343,18 @@ def style_for(base: dict, spec: dict, value) -> dict:
         merged["fill"] = str(value)
     elif vary == "anchor":
         merged["anchor"] = str(value)
+    elif vary == "measure":
+        merged["measure"] = int(value)
+    elif vary == "radius":
+        merged["radius"] = float(value)
+    elif vary == "padX":
+        merged["padX"] = float(value)
+    elif vary == "strokeWidth":
+        merged["strokeWidth"] = float(value)
+    elif vary == "gapBefore":
+        merged["gapBefore"] = float(value)
+    elif vary == "padY":
+        merged["padY"] = float(value)
     return merged
 
 
@@ -389,6 +409,175 @@ def compose(definition: dict, spec: dict, step: dict, painter: Painter):
     return width, height, guides, bits
 
 
+def wrap_text(text: str, measure: int) -> list[str]:
+    if measure <= 0 or len(text) <= measure:
+        return [text] if text else []
+    lines: list[str] = []
+    rest = text
+    while rest:
+        if len(rest) <= measure:
+            lines.append(rest)
+            break
+        cut = measure
+        while cut < len(rest) and rest[cut] in "。、":
+            cut += 1
+        lines.append(rest[:cut])
+        rest = rest[cut:]
+    return lines
+
+
+def compose_blocks(definition: dict, spec: dict, step: dict, painter: Painter):
+    styles = definition["styles"]
+    subject_id = spec.get("subject", "subject")
+    pad = float(definition["pad"])
+    column_x = pad
+    column_w = float(definition["columnWidth"])
+    inner_left = column_x + 16
+    inner_w = column_w - 32
+    bits: list[str] = []
+    caption_style = {
+        "font": "gothic", "fontSize": 13, "fontWeight": 400,
+        "letterSpacing": 0, "fill": "#555555", "anchor": "start",
+    }
+    y = pad + 13
+    for drawn in painter.draw_line(str(step["caption"]), caption_style, inner_left, y, "start", inner_w):
+        pack_path(bits, drawn, caption_style["fill"])
+    top = y + 18
+    cursor = top
+    for block in definition["blocks"]:
+        kind = block.get("kind", "text")
+        style_name = block.get("style")
+        base = dict(styles[style_name]) if style_name else {}
+        active = style_for(base, spec, step["value"]) if block.get("id") == subject_id and base else base
+        gap = float(block.get("gapBefore", definition.get("gap", 14)))
+        if block.get("id") == subject_id and spec["vary"] == "gapBefore":
+            gap = float(step["value"])
+        cursor += gap
+        if kind == "rule":
+            width = float(active.get("strokeWidth", 1))
+            y_line = cursor + width
+            bits.append(
+                f'<line x1="{inner_left:.1f}" y1="{y_line:.1f}" x2="{inner_left + inner_w:.1f}" '
+                f'y2="{y_line:.1f}" stroke="{active.get("fill", "#1A1A1A")}" stroke-width="{width}"/>'
+            )
+            cursor = y_line + width + 4
+            continue
+        if kind == "button":
+            label = block["label"]
+            size = float(active["fontSize"])
+            pad_x = float(active.get("padX", 16))
+            pad_y = float(active.get("padY", 10))
+            label_w = painter.line_width(label, active)
+            box_w = label_w + pad_x * 2
+            box_h = size + pad_y * 2
+            radius = float(active.get("radius", 6))
+            bits.append(
+                f'<rect x="{inner_left:.1f}" y="{cursor:.1f}" width="{box_w:.1f}" height="{box_h:.1f}" '
+                f'rx="{radius}" fill="{active.get("fill", "#1A1A1A")}"/>'
+            )
+            baseline = cursor + pad_y + size * 0.82
+            ink = dict(active)
+            ink["fill"] = active.get("ink", "#FFFFFF")
+            for drawn in painter.draw_line(label, ink, inner_left + pad_x, baseline, "start", box_w):
+                pack_path(bits, drawn, ink["fill"])
+            cursor += box_h
+            continue
+        if kind == "figure":
+            label_style = dict(styles[block["labelStyle"]])
+            value_style = dict(styles[block["valueStyle"]])
+            if block.get("id") == subject_id:
+                value_style = style_for(value_style, spec, step["value"])
+            label = block["label"]
+            value = block["value"]
+            unit = block.get("unit", "")
+            size = max(float(label_style["fontSize"]), float(value_style["fontSize"]))
+            cursor += size * 0.82
+            for drawn in painter.draw_line(label, label_style, inner_left, cursor, "start", inner_w):
+                pack_path(bits, drawn, label_style["fill"])
+            x = inner_left + painter.line_width(label, label_style) + 14
+            if block.get("chip"):
+                chip_w = painter.line_width(value, value_style) + 16
+                chip_h = float(value_style["fontSize"]) + 10
+                chip_y = cursor - float(value_style["fontSize"]) * 0.82 - 5
+                bits.append(
+                    f'<rect x="{x - 8:.1f}" y="{chip_y:.1f}" width="{chip_w:.1f}" '
+                    f'height="{chip_h:.1f}" rx="4" fill="{value_style.get("chip", "#E8E8E8")}"/>'
+                )
+            for drawn in painter.draw_line(value, value_style, x, cursor, "start", inner_w):
+                pack_path(bits, drawn, value_style["fill"])
+            if unit:
+                unit_x = x + painter.line_width(value, value_style) + 4
+                for drawn in painter.draw_line(unit, label_style, unit_x, cursor, "start", inner_w):
+                    pack_path(bits, drawn, label_style["fill"])
+            cursor += size * 0.25
+            continue
+        rows = block.get("rows")
+        if rows is not None:
+            size = float(active["fontSize"])
+            ratio = float(active.get("lineHeight", 1.6))
+            cursor += size * 0.82
+            for index, row in enumerate(rows):
+                if index:
+                    cursor += size * ratio
+                painter_row = row
+                for column, cell in enumerate(painter_row):
+                    x = inner_left if column == 0 else inner_left + inner_w * 0.58
+                    for drawn in painter.draw_line(cell, active, x, cursor, "start", inner_w * 0.4):
+                        pack_path(bits, drawn, active["fill"])
+            cursor += size * 0.2
+            continue
+        if kind == "card":
+            card_lines = list(block.get("lines", []))
+            size = float(active["fontSize"])
+            ratio = float(active.get("lineHeight", 1.5))
+            pad_y = float(active.get("padY", 12))
+            if block.get("id") == subject_id and spec["vary"] == "padY":
+                pad_y = float(step["value"])
+            text_h = size + max(0, len(card_lines) - 1) * size * ratio
+            box_h = text_h + pad_y * 2
+            bits.append(
+                f'<rect x="{inner_left:.1f}" y="{cursor:.1f}" width="{inner_w:.1f}" '
+                f'height="{box_h:.1f}" rx="8" fill="#F7F7F7" stroke="#D0D0D0" stroke-width="1"/>'
+            )
+            cursor += pad_y + size * 0.82
+            for index, row in enumerate(card_lines):
+                if index:
+                    cursor += size * ratio
+                for drawn in painter.draw_line(row, active, inner_left + 12, cursor, "start", inner_w - 24):
+                    pack_path(bits, drawn, active["fill"])
+            cursor += size * 0.2 + pad_y
+            continue
+        text = block.get("text", "")
+        measure = int(active.get("measure", block.get("measure", 0)))
+        reflow = bool(text) and block.get("id") == subject_id and spec["vary"] == "measure"
+        if reflow:
+            rows = wrap_text(text, measure)
+        elif block.get("lines"):
+            rows = list(block["lines"])
+        else:
+            rows = wrap_text(text, measure) if text else []
+        size = float(active["fontSize"])
+        ratio = float(active.get("lineHeight", 1.6))
+        anchor = active.get("anchor", "start")
+        cursor += size * 0.82
+        for index, row in enumerate(rows):
+            if index:
+                cursor += size * ratio
+            for drawn in painter.draw_line(row, active, inner_left, cursor, anchor, inner_w):
+                pack_path(bits, drawn, active["fill"])
+        cursor += size * 0.2
+    guide_bottom = cursor + 8
+    height = guide_bottom + pad
+    width = column_x + column_w + pad
+    guides = [
+        f'<line x1="{column_x:.1f}" y1="{top:.1f}" x2="{column_x:.1f}" y2="{guide_bottom:.1f}" '
+        f'stroke="#C8C8C8" stroke-width="1"/>',
+        f'<line x1="{column_x + column_w:.1f}" y1="{top:.1f}" x2="{column_x + column_w:.1f}" '
+        f'y2="{guide_bottom:.1f}" stroke="#C8C8C8" stroke-width="1"/>',
+    ]
+    return width, height, guides, bits
+
+
 def slug(value) -> str:
     text = str(value).lower().replace(".", "").replace("#", "").replace(" ", "")
     if text.startswith("-"):
@@ -397,7 +586,10 @@ def slug(value) -> str:
 
 
 def render_step(definition: dict, spec: dict, step: dict, painter: Painter) -> str:
-    step_w, step_h, guides, bits = compose(definition, spec, step, painter)
+    if "blocks" in definition:
+        step_w, step_h, guides, bits = compose_blocks(definition, spec, step, painter)
+    else:
+        step_w, step_h, guides, bits = compose(definition, spec, step, painter)
     width, height = step_w, step_h
     chunks = [*guides, *bits]
     title = escape_text(f"{spec['title']} {step['caption']}")
