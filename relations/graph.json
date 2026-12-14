@@ -105,7 +105,9 @@
     {"id": "explanation-design", "title": "理解を支える説明の選択と忠実さ", "version": "1.0.0",
       "path": "knowledge/explanation-design/KNOWLEDGE.md", "sha256": "62610b001062a1177d7be1554a73013df1efc5fd60e5db150de70eb3ab051a5e"},
     {"id": "visual-encoding", "title": "視覚変数と意味の対応", "version": "1.0.0",
-      "path": "knowledge/visual-encoding/KNOWLEDGE.md", "sha256": "ef561720d1705a685ba3f006b867fd46766dfc284d41d1db3f1bd9c4a526e2b7"}
+      "path": "knowledge/visual-encoding/KNOWLEDGE.md", "sha256": "ef561720d1705a685ba3f006b867fd46766dfc284d41d1db3f1bd9c4a526e2b7"},
+    {"id": "heading-visual-variables", "title": "見出しの視覚変数", "version": "1.0.0",
+      "path": "knowledge/heading-visual-variables/KNOWLEDGE.md", "sha256": "130190dec39bd5acd182cd08919749fce1188a99c203aa889cc78b53970c51f4"}
   ],
   "edges": [
     {"id": "interaction-design--complemented_by--system-status-visibility",
@@ -787,6 +789,12 @@
       "evidence": [{"concept": "visual-encoding", "heading": "関連する概念と出典",
         "quotation": "は大きさや配置の違いによる相対的な目立ち方を扱います。この項目は見た目の性質がデータの量・順序・分類を表す対応を扱います。"},
         {"concept": "visual-hierarchy", "heading": "概念",
-          "quotation": "視覚的な優先順位は、配置・余白・文字の大きさや太さなどの違いを通じて、要素の相対的な目立ち方や情報の関係を表す考え方です。"}]}
+          "quotation": "視覚的な優先順位は、配置・余白・文字の大きさや太さなどの違いを通じて、要素の相対的な目立ち方や情報の関係を表す考え方です。"}]},
+    {"id": "heading-visual-variables--complemented_by--typography",
+      "from": "heading-visual-variables", "to": "typography", "type": "complemented_by",
+      "statement": "見出しの変数を読むとき、文字一般の組み方と拡大への対応はTypographyが補う。",
+      "scope": "見出しの見た目の変数。文字全般の定義や必読順序を意味しない。",
+      "evidence": [{"concept": "heading-visual-variables", "heading": "関連する概念",
+        "quotation": "[Typography](../typography/KNOWLEDGE.md)は、文字の形と組み方を見出しに限らず説明します。"}]}
   ]
 }

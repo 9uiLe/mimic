@@ -199,6 +199,19 @@ const expectedFiles = [
   'knowledge/explanation-design/references/sources.md', 'knowledge/explanation-design/references/sources.html',
   'knowledge/mental-models/examples/synchronization.md', 'knowledge/mental-models/examples/synchronization.html',
   'knowledge/explanation-design/examples/synchronization.md', 'knowledge/explanation-design/examples/synchronization.html',
+  'knowledge/heading-visual-variables/KNOWLEDGE.md', 'knowledge/heading-visual-variables/index.html',
+  'knowledge/heading-visual-variables/references/sources.md', 'knowledge/heading-visual-variables/references/sources.html',
+  'knowledge/heading-visual-variables/examples/specimens.md', 'knowledge/heading-visual-variables/examples/specimens.html',
+  'knowledge/heading-visual-variables/examples/font-size.svg',
+  'knowledge/heading-visual-variables/examples/font-weight.svg',
+  'knowledge/heading-visual-variables/examples/letter-spacing.svg',
+  'knowledge/heading-visual-variables/examples/line-height.svg',
+  'knowledge/heading-visual-variables/examples/typeface.svg',
+  'knowledge/heading-visual-variables/examples/lightness.svg',
+  'knowledge/heading-visual-variables/examples/hue.svg',
+  'knowledge/heading-visual-variables/examples/saturation.svg',
+  'knowledge/heading-visual-variables/examples/alignment.svg',
+  'knowledge/heading-visual-variables/examples/following-gap.svg',
   'topics/system-understanding.md', 'topics/system-understanding.html',
   'agent/README.md', 'agent/index.html', 'agent/blank-slate.md', 'agent/blank-slate.html',
   'agent/screen-composition.md', 'agent/screen-composition.html',
@@ -262,7 +275,7 @@ async function filesIn(directory: string, prefix = ''): Promise<string[]> {
 
 test('Pages contains exactly the reviewed files and repeated builds preserve their bytes', async () => {
   const { out } = await fixture();
-  assert.equal(expectedFiles.length, 593);
+  assert.equal(expectedFiles.length, 609);
   assert.deepEqual(await buildPages(out), expectedFiles);
   assert.deepEqual(await filesIn(out), expectedFiles);
   const before = await Promise.all(expectedFiles.map(file => readFile(path.join(out, file))));
@@ -549,7 +562,7 @@ test('HTML readers retain every source block, concept version, and paths to rela
   const { out } = await fixture();
   await buildPages(out);
   const readers = expectedFiles.filter(file => file.startsWith('knowledge/') && file.endsWith('.html'));
-  assert.equal(readers.length, 125);
+  assert.equal(readers.length, 128);
   for (const htmlFile of readers) {
     const sourceFile = htmlFile.endsWith('/index.html') ? htmlFile.replace(/index\.html$/, 'KNOWLEDGE.md') : htmlFile.replace(/\.html$/, '.md');
     const source = await readFile(path.join(root, sourceFile), 'utf8');

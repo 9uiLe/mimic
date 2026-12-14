@@ -68,6 +68,7 @@ UIの違和感から調べるときは[困り方から調べる索引](../agent/
 | `cognitive-load` | [認知負荷と既有知識](cognitive-load/KNOWLEDGE.md) | 学習中の処理負担と、既有知識によって変わる説明の役割 |
 | `multimedia-learning` | [マルチメディア学習](multimedia-learning/KNOWLEDGE.md) | 言葉と図の統合、事前学習、配置・分割、動きの条件 |
 | `explanation-design` | [理解を支える説明の選択と忠実さ](explanation-design/KNOWLEDGE.md) | 比較対象に応じた説明、忠実さと説明範囲、検証の負担 |
+| `heading-visual-variables` | [見出しの視覚変数](heading-visual-variables/KNOWLEDGE.md) | 見出しの大きさ、太さ、字間、行間、書体、色、揃え、直後の空きを動かしたときの印象 |
 
 各 `KNOWLEDGE.md` と、そこから参照する補足資料が正本です。この索引だけを読んで、個別の本文を参照済みとは扱いません。
 

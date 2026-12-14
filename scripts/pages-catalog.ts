@@ -12,6 +12,7 @@ export const conceptIds = Object.freeze([
   'ios-branding', 'liquid-glass', 'app-icons', 'functional-icons', 'edge-to-edge',
   'c4-model', 'uml', 'data-flow-diagrams', 'entity-relationship-diagrams', 'statistical-charts', 'visual-encoding',
   'mental-models', 'cognitive-load', 'multimedia-learning', 'explanation-design',
+  'heading-visual-variables',
 ]);
 export const conceptFiles = Object.freeze(conceptIds.flatMap(id => [
   `knowledge/${id}/KNOWLEDGE.md`, `knowledge/${id}/references/sources.md`,
@@ -47,6 +48,7 @@ export const exampleFiles = Object.freeze([
   'knowledge/statistical-charts/examples/performance.md',
   'knowledge/explanation-design/examples/synchronization.md',
   'knowledge/mental-models/examples/synchronization.md',
+  'knowledge/heading-visual-variables/examples/specimens.md',
 ]);
 const agentSources = ['agent/README.md', 'agent/blank-slate.md', 'agent/screen-composition.md', 'agent/symptoms.md', 'agent/saving-example.md'];
 export const additionalSources = Object.freeze([

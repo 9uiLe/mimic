@@ -1,0 +1,135 @@
+{
+  "background": "#FFFFFF",
+  "canvasWidth": 760,
+  "fixed": {
+    "fontSize": 24,
+    "fontWeight": 600,
+    "letterSpacing": 0,
+    "fill": "#1A1A1A",
+    "fontFamily": "sans-serif",
+    "sample": "今週の予定"
+  },
+  "variables": [
+    {
+      "id": "font-size",
+      "title": "見出しの文字の大きさ",
+      "description": "太さ600、字間0、色#1A1A1A、白地のまま、文字の大きさだけを変える。",
+      "vary": "fontSize",
+      "steps": [
+        {"value": 16, "caption": "16px"},
+        {"value": 20, "caption": "20px"},
+        {"value": 24, "caption": "24px"},
+        {"value": 28, "caption": "28px"},
+        {"value": 34, "caption": "34px"}
+      ]
+    },
+    {
+      "id": "font-weight",
+      "title": "見出しの太さ",
+      "description": "大きさ24px、字間0、色#1A1A1A、白地のまま、太さだけを変える。",
+      "vary": "fontWeight",
+      "steps": [
+        {"value": 300, "caption": "300"},
+        {"value": 400, "caption": "400"},
+        {"value": 600, "caption": "600"},
+        {"value": 700, "caption": "700"}
+      ]
+    },
+    {
+      "id": "letter-spacing",
+      "title": "見出しの字間",
+      "description": "大きさ24px、太さ600、色#1A1A1A、白地のまま、字間だけを変える。",
+      "vary": "letterSpacing",
+      "steps": [
+        {"value": -1, "caption": "-1px"},
+        {"value": 0, "caption": "0px"},
+        {"value": 2, "caption": "2px"},
+        {"value": 8, "caption": "8px"}
+      ]
+    },
+    {
+      "id": "line-height",
+      "title": "折り返した見出しの行間",
+      "description": "大きさ24px、太さ600、字間0、色#1A1A1Aのまま、行の間隔だけを変える。",
+      "vary": "lineHeight",
+      "lines": ["来週の会議と", "移動の予定"],
+      "steps": [
+        {"value": 1, "caption": "1.0"},
+        {"value": 1.2, "caption": "1.2"},
+        {"value": 1.5, "caption": "1.5"},
+        {"value": 2, "caption": "2.0"}
+      ]
+    },
+    {
+      "id": "typeface",
+      "title": "見出しの書体の系統",
+      "description": "大きさ24px、太さ600、字間0、色#1A1A1Aのまま、書体の系統だけを変える。",
+      "vary": "fontFamily",
+      "steps": [
+        {"value": "sans-serif", "caption": "ゴシック系"},
+        {"value": "serif", "caption": "明朝系"}
+      ]
+    },
+    {
+      "id": "lightness",
+      "title": "見出しの明度",
+      "description": "大きさ24px、太さ600、字間0、白地のまま、文字色の明度だけを変える。",
+      "vary": "fill",
+      "steps": [
+        {"value": "#141414", "caption": "#141414"},
+        {"value": "#4A4A4A", "caption": "#4A4A4A"},
+        {"value": "#767676", "caption": "#767676"},
+        {"value": "#A3A3A3", "caption": "#A3A3A3"}
+      ]
+    },
+    {
+      "id": "hue",
+      "title": "見出しの色相",
+      "description": "大きさ24px、太さ600、字間0、白地のまま、暗い文字色の色相だけを変える。",
+      "vary": "fill",
+      "steps": [
+        {"value": "#1C1C1C", "caption": "無彩色"},
+        {"value": "#1A2744", "caption": "青"},
+        {"value": "#3A1A1A", "caption": "赤"},
+        {"value": "#143028", "caption": "緑"}
+      ]
+    },
+    {
+      "id": "saturation",
+      "title": "見出しの彩度",
+      "description": "大きさ24px、太さ600、字間0、白地のまま、青の彩度だけを変える。",
+      "vary": "fill",
+      "steps": [
+        {"value": "#2E2E2E", "caption": "彩度なし"},
+        {"value": "#16325C", "caption": "弱い青"},
+        {"value": "#0A3A8C", "caption": "強い青"}
+      ]
+    },
+    {
+      "id": "alignment",
+      "title": "見出しの揃え",
+      "description": "大きさ24px、太さ600、字間0、色#1A1A1Aのまま、同じ幅の中の揃えだけを変える。",
+      "vary": "textAnchor",
+      "steps": [
+        {"value": "start", "caption": "行頭"},
+        {"value": "middle", "caption": "中央"},
+        {"value": "end", "caption": "行末"}
+      ]
+    },
+    {
+      "id": "following-gap",
+      "title": "見出しと直後の本文との空き",
+      "description": "見出しの文字設定は固定し、直後の本文までの空きだけを変える。",
+      "vary": "followingGap",
+      "before": "前の節の終わり",
+      "heading": "今週の予定",
+      "after": "この節で扱う内容",
+      "steps": [
+        {"value": 4, "caption": "直後 4px"},
+        {"value": 16, "caption": "直後 16px"},
+        {"value": 32, "caption": "直後 32px"},
+        {"value": 56, "caption": "直後 56px"}
+      ]
+    }
+  ]
+}

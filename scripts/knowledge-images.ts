@@ -38,6 +38,16 @@ export const figureFiles = Object.freeze([
   'knowledge/ui-layering/examples/layer-comparison.svg',
   'knowledge/ui-layering/examples/layer-order.svg',
   'knowledge/interaction-design/examples/recording-app-layout.svg',
+  'knowledge/heading-visual-variables/examples/font-size.svg',
+  'knowledge/heading-visual-variables/examples/font-weight.svg',
+  'knowledge/heading-visual-variables/examples/letter-spacing.svg',
+  'knowledge/heading-visual-variables/examples/line-height.svg',
+  'knowledge/heading-visual-variables/examples/typeface.svg',
+  'knowledge/heading-visual-variables/examples/lightness.svg',
+  'knowledge/heading-visual-variables/examples/hue.svg',
+  'knowledge/heading-visual-variables/examples/saturation.svg',
+  'knowledge/heading-visual-variables/examples/alignment.svg',
+  'knowledge/heading-visual-variables/examples/following-gap.svg',
 ]);
 const imageFiles = new Set(figureFiles);
 const escape = (value: string) => value.replace(/[&<>"']/g,
