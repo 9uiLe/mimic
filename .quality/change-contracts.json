@@ -211,7 +211,13 @@
         "knowledge/uml/examples/*.svg",
         "knowledge/data-flow-diagrams/examples/*.svg",
         "knowledge/entity-relationship-diagrams/examples/*.svg",
-        "knowledge/statistical-charts/examples/*.svg"
+        "knowledge/statistical-charts/examples/*.svg",
+        "knowledge/heading-visual-variables/examples/*.svg",
+        "knowledge/heading-visual-variables/examples/*.json",
+        "knowledge/heading-visual-variables/scripts/*.ts",
+        "scripts/outline-specimens.py",
+        "knowledge/*-visual-variables/examples/*.svg",
+        "knowledge/*-visual-variables/examples/*.json"
       ],
       "purpose": "正本MarkdownとPagesから、説明文と代替テキストを伴う明示した自己完結SVGへ到達できるようにする。",
       "basis_status": "confirmed",
