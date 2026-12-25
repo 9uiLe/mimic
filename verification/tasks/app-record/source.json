@@ -1,8 +1,0 @@
-{
-  "name": "換気メモ",
-  "rows": [
-    { "label": "今週の合計", "minutes": 420 },
-    { "label": "いちばん長い日", "minutes": 180 },
-    { "label": "前の週", "minutes": 240 }
-  ]
-}

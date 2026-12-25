@@ -1,37 +1,37 @@
 {
-  "name": "mimic-knowledge-prototype",
+  "name": "mimic",
   "private": true,
   "license": "MIT",
   "type": "module",
   "packageManager": "bun@1.4.2",
-  "engines": {
-    "bun": ">=1.4.2"
-  },
   "scripts": {
-    "build:prototype": "bun scripts/build-knowledge.ts",
-    "check:prototype": "bun scripts/build-knowledge.ts --check",
-    "build:pages": "bun scripts/build-pages.ts",
-    "relations:check": "bun scripts/relations.ts",
-    "relations:sync": "bun scripts/relations.ts --sync",
-    "typecheck": "bun run --bun tsc --noEmit",
-    "test": "bun test ./tests/*.test.ts",
-    "verify": "bun run typecheck && bun run test",
-    "quality:check": "python3 scripts/quality/check_repository.py",
-    "quality:staged": "python3 scripts/quality/index_snapshot.py --mode staged",
-    "quality:ratchet": "python3 scripts/quality/check_repository.py --ratchet",
-    "quality:test": "python3 -m unittest discover -s tests -p 'quality_*_test.py' -v",
-    "quality:ci": "python3 scripts/quality/ci_check.py",
-    "test:effectiveness": "bun scripts/quality/verify-behavior.ts",
-    "setup:hooks": "python3 scripts/quality/install_hook.py",
-    "design:gate": "bun scripts/verification/gate.mjs",
-    "design:compare": "bun scripts/verification/compare.mjs"
+    "tokens": "bun tools/generate-tokens.ts",
+    "generate:agent": "bun tools/generate-agent.ts",
+    "validate": "bun tools/validate.ts",
+    "typecheck": "bunx --bun tsc --noEmit -p tsconfig.json && bunx --bun tsc --noEmit -p site/tsconfig.json",
+    "test": "bun test ./tests",
+    "build:site": "bun run tokens && bun run generate:agent && bunx --bun astro build --root site",
+    "build": "bun run validate && bun run build:site",
+    "preview": "bun tools/serve-pages.ts",
+    "quality:check": "bun run validate && bun run typecheck && biome check .",
+    "quality:test": "bun test ./tests",
+    "design:gate": "bun tools/design-gate.ts",
+    "design:compare": "bun tools/design-gate.ts --compare",
+    "format": "biome check --write . && nixfmt flake.nix"
   },
   "dependencies": {
-    "gen-interface-jp": "0.8.0",
-    "marked": "17.0.5"
+    "@astrojs/react": "^4.4.2",
+    "astro": "^5.16.6",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@types/bun": "1.4.2",
-    "typescript": "7.0.2"
+    "@axe-core/playwright": "^4.11.0",
+    "@types/bun": "^1.4.2",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "playwright": "^1.57.0",
+    "typescript": "^5.9.3"
   }
 }

@@ -1,0 +1,44 @@
+---
+import { catalog, rules } from "../../../../content/index.ts";
+import Base from "../../layouts/Base.astro";
+
+const base = import.meta.env.BASE_URL;
+---
+<Base title="ガードレール台帳" description="機械検知ルールの一覧">
+  <h1>ガードレール台帳</h1>
+  <p>ルールは content/guardrails/rules.ts が正本です。AI 向けには <a href={`${base}agent/rules.json`}>/agent/rules.json</a> を生成します。</p>
+  <div class="table-wrap" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>テーマ</th>
+        <th>内容</th>
+        <th>検知</th>
+        <th>自動修正</th>
+        <th>プラットフォーム</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rules.map((rule) => {
+        const theme = catalog.find((item) => item.id === rule.themeId);
+        return (
+          <tr>
+            <td><code>{rule.id}</code></td>
+            <td>
+              {theme ? <a href={`${base}themes/${theme.slug}/`}>{theme.id} {theme.titleJa}</a> : rule.themeId}
+            </td>
+            <td>
+              <strong>{rule.title}</strong>
+              <p>{rule.guardrail}</p>
+            </td>
+            <td>{rule.detect}</td>
+            <td>{rule.autofix}</td>
+            <td>{rule.platforms.join(", ")}</td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+  </div>
+</Base>

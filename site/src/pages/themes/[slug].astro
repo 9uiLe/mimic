@@ -1,0 +1,134 @@
+---
+import {
+  catalog,
+  citationById,
+  completeThemeBySlug,
+  glossaryById,
+} from "../../../../content/index.ts";
+import LaneTabs from "../../components/LaneTabs.tsx";
+import ThemeDemos from "../../components/ThemeDemos.tsx";
+import Base from "../../layouts/Base.astro";
+
+export function getStaticPaths() {
+  return catalog.map((theme) => ({ params: { slug: theme.slug } }));
+}
+
+const { slug } = Astro.params;
+const catalogTheme = catalog.find((theme) => theme.slug === slug);
+if (!catalogTheme) {
+  throw new Error(`unknown theme ${slug}`);
+}
+const theme = completeThemeBySlug(slug ?? "");
+const base = import.meta.env.BASE_URL;
+---
+<Base title={`${catalogTheme.id} ${catalogTheme.titleJa}`} description={catalogTheme.summary}>
+  <p><a href={base}>学習ハブへ戻る</a></p>
+  <h1>{catalogTheme.id}. {catalogTheme.titleJa}（{catalogTheme.titleEn}）</h1>
+  <p>{catalogTheme.summary}</p>
+  {theme ? (
+    <>
+      <section class="callout">
+        <h2>要点（TL;DR）</h2>
+        <p><strong>{theme.tldr.lead}</strong></p>
+        <p>{theme.tldr.body}</p>
+      </section>
+      <section>
+        <h2>専門用語</h2>
+        <dl>
+          {theme.glossaryIds.map((id) => {
+            const term = glossaryById(id);
+            return term ? (
+              <>
+                <dt>
+                  <a href={`${base}glossary/#${term.id}`}>{term.ja}（{term.en}）</a>
+                </dt>
+                <dd>{term.definition}</dd>
+              </>
+            ) : null;
+          })}
+        </dl>
+      </section>
+      <section>
+        <h2>具体例（Before / After）</h2>
+        <ThemeDemos client:load demos={[...theme.demos]} />
+      </section>
+      <section>
+        <h2>何を課題に感じて使い、なぜ解決できるのか</h2>
+        <h3>課題</h3>
+        <p>{theme.problem}</p>
+        <h3>認知・構造のメカニズム</h3>
+        <p>{theme.mechanism}</p>
+        <h3>解決する理由</h3>
+        <p>{theme.whyItWorks}</p>
+        <h3>実務原則</h3>
+        <ul>{theme.principles.map((item) => <li>{item}</li>)}</ul>
+      </section>
+      <section>
+        <h2>プラットフォーム別の原則</h2>
+        <LaneTabs client:load platforms={theme.platforms} />
+      </section>
+      <section>
+        <h2>エンジニアリングで機械的に検知・修正できるか</h2>
+        <p>{theme.engineering.conclusion}</p>
+        <div class="table-wrap" tabindex="0">
+          <table>
+            <thead>
+              <tr><th>チェック対象</th><th>機械検知</th><th>自動修正</th><th>手段</th></tr>
+            </thead>
+            <tbody>
+              {theme.engineering.checks.map((row) => (
+                <tr>
+                  <td>{row.target}</td>
+                  <td>{row.detect}</td>
+                  <td>{row.autofix}</td>
+                  <td>{row.means}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <h3>完全自動化できない根本原因</h3>
+        <ul>{theme.engineering.rootCauses.map((item) => <li>{item}</li>)}</ul>
+        <h3>現実的な解法</h3>
+        <p>{theme.engineering.solution}</p>
+      </section>
+      <section>
+        <h2>レビュー用チェックリスト</h2>
+        <ul>{theme.checklist.map((item) => <li>{item}</li>)}</ul>
+      </section>
+      <section>
+        <h2>出典</h2>
+        <ul>
+          {theme.sourceIds.map((id) => {
+            const source = citationById(id);
+            return source ? (
+              <li>
+                <a href={source.url}>{source.title}</a>（{source.publisher}）
+              </li>
+            ) : null;
+          })}
+        </ul>
+      </section>
+      <section>
+        <h2>関連テーマ</h2>
+        <ul>
+          {theme.relatedThemeIds.map((id) => {
+            const related = catalog.find((item) => item.id === id);
+            return related ? (
+              <li>
+                <a href={`${base}themes/${related.slug}/`}>
+                  {related.id} {related.titleJa}
+                </a>
+              </li>
+            ) : null;
+          })}
+        </ul>
+      </section>
+    </>
+  ) : (
+    <section class="callout">
+      <h2>準備中</h2>
+      <p>このテーマはカリキュラムに登録済みですが、4本柱と4レーンの本文はまだ移植していません。パイロット公開は 01 / 09 / 17 / 18 / 37 です。</p>
+    </section>
+  )}
+</Base>

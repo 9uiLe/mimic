@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+
+const base = import.meta.env.BASE_URL;
+---
+<Base title="ページが見つかりません">
+  <h1>ページが見つかりません</h1>
+  <p><a href={base}>学習ハブへ戻る</a></p>
+</Base>

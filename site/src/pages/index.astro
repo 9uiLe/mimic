@@ -1,0 +1,47 @@
+---
+import { catalog, completeCatalog, hub, phases } from "../../../content/index.ts";
+import HubFilter from "../components/HubFilter.tsx";
+import Base from "../layouts/Base.astro";
+
+const base = import.meta.env.BASE_URL;
+const items = catalog.map((theme) => ({
+  id: theme.id,
+  slug: theme.slug,
+  titleJa: theme.titleJa,
+  titleEn: theme.titleEn,
+  phase: theme.phase,
+  phaseTitle: phases.find((phase) => phase.id === theme.phase)?.title ?? "",
+  status: theme.status,
+  summary: theme.summary,
+}));
+---
+<Base title={hub.title} description={hub.summary}>
+  <section class="hero">
+    <h1>{hub.title}</h1>
+    <p>{hub.summary}</p>
+    <p>{hub.pillars}</p>
+  </section>
+  <div class="metrics">
+    <div class="metric"><strong>{completeCatalog().length} / {catalog.length}</strong>公開済みテーマ</div>
+    <div class="metric"><strong>9</strong>学習フェーズ</div>
+    <div class="metric"><strong>4</strong>プラットフォームレーン</div>
+  </div>
+  <section>
+    <h2>公開中のテーマ</h2>
+    <div class="theme-grid">
+      {completeCatalog().map((theme) => (
+        <a class="theme-card" href={`${base}themes/${theme.slug}/`}>
+          <span class="status">公開</span>
+          <strong>{theme.id} {theme.titleJa}</strong>
+          <p class="muted">{theme.titleEn}</p>
+          <p>{theme.summary}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section>
+    <h2>全9フェーズのカリキュラム</h2>
+    <p class="muted">完成したパイロット5テーマと、これから移植する33テーマを同じ目次で追えます。</p>
+    <HubFilter client:load items={items} base={base} />
+  </section>
+</Base>

@@ -1,0 +1,44 @@
+---
+import { catalog, platformPages, platforms } from "../../../../content/index.ts";
+import { PLATFORM_IDS, type PlatformId } from "../../../../schema/ids.ts";
+import Base from "../../layouts/Base.astro";
+
+export function getStaticPaths() {
+  return PLATFORM_IDS.map((id) => ({ params: { id } }));
+}
+
+const id = Astro.params.id as PlatformId;
+const meta = platforms[id];
+const page = platformPages[id];
+const base = import.meta.env.BASE_URL;
+const related = catalog.filter((theme) => theme.lanes[id] !== "n/a");
+---
+<Base title={`${meta.titleJa} の入口`} description={meta.summary}>
+  <h1>{meta.titleJa}</h1>
+  <p>{meta.summary}</p>
+  <p>{page.intro}</p>
+  <section>
+    <h2>原則</h2>
+    <ul>{page.principles.map((item) => <li>{item}</li>)}</ul>
+  </section>
+  <section>
+    <h2>制約</h2>
+    <ul>{page.constraints.map((item) => <li>{item}</li>)}</ul>
+  </section>
+  <section>
+    <h2>機械検知</h2>
+    <ul>{page.detection.map((item) => <li>{item}</li>)}</ul>
+  </section>
+  <section>
+    <h2>このレーンで扱うテーマ</h2>
+    <div class="theme-grid">
+      {related.map((theme) => (
+        <a class="theme-card" data-status={theme.status} href={`${base}themes/${theme.slug}/`}>
+          <span class="status">{theme.status === "complete" ? "公開" : "準備中"}</span>
+          <strong>{theme.id} {theme.titleJa}</strong>
+          <p class="muted">役割: {theme.lanes[id]}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
