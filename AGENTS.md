@@ -1,7 +1,29 @@
-<!-- ai-knowledge:begin -->
-変更の目的と確認結果を短く説明する。共有設定 example-v1
-<!-- ai-knowledge:end -->
+# AGENTS.md
 
-変更時は `nix develop path:. --command bun run quality:check`・`nix develop path:. --command bun run quality:test` を実行する。Bun・Python・TypeScriptはNix環境のものを使い、手元に入っている版では検査やテストを実行しない。
+mimic の正本は `content/` です。人向け GitHub Pages と AI 向け出力は、同じ正本から生成します。生成物はコミットしません。
 
-説明、画面、ランディング、図、スライドの固定課題を変えたら、マージ前に `nix develop path:.#verification --command bun run design:gate` を通す。旧と新の比較は `nix develop path:.#verification --command bun run design:compare`。検査を弱めて速くしない。
+## AI が先に読むもの
+
+公開後は次を読んでください。
+
+- `/mimic/agent/llms.txt`
+- `/mimic/agent/rules.json`
+- `/mimic/agent/web-desktop.md`
+- `/mimic/agent/web-mobile.md`
+- `/mimic/agent/ios.md`
+- `/mimic/agent/android.md`
+
+ローカルでは `bun run build` のあと `site/dist/agent/` に同じファイルが出ます。
+
+## 検査
+
+Bun・TypeScript・Playwright は Nix 環境のものを使います。
+
+```bash
+nix develop path:. --command bun install
+nix develop path:. --command bun run quality:check
+nix develop path:. --command bun run quality:test
+nix develop path:.#verification --command bun run design:gate
+```
+
+実装済みテーマは、4本柱（デモ、用語、課題とメカニズム、機械検知）と4レーン（Web PC / Web モバイル / iOS / Android）が欠けているとビルドが失敗します。対象外レーンは理由を明示します。

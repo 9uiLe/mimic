@@ -1,0 +1,1 @@
+Web モバイルでは、ブラウザのアドレスバーやツールバーが上下に出入りする。主要操作は `position: sticky` と `env(safe-area-inset-bottom)` で下部に残し、最小高さ 44 CSS px を目安にする。hover は使えないため、押せることは見た目で示す。破壊的操作は確認なしで即実行しない。Playwright の 390px 幅と axe-core の target-size で寸法を検査する。

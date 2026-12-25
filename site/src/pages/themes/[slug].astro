@@ -1,0 +1,194 @@
+---
+import { curriculum } from "../../../../content/curriculum";
+import { terms } from "../../../../content/glossary/terms";
+import { sources } from "../../../../content/sources/sources";
+import { platformOrder, platforms } from "../../../../content/taxonomy";
+import { loadCompleteThemes, loadPlatformMarkdown } from "../../../../tools/load-content";
+import DemoHost from "../../components/DemoHost";
+import LaneTabs from "../../components/LaneTabs";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { withBase } from "../../lib/paths";
+
+export async function getStaticPaths() {
+  const themes = await loadCompleteThemes();
+  return themes.map((theme) => ({ params: { slug: theme.slug }, props: { theme } }));
+}
+
+const { theme } = Astro.props;
+const termMap = Object.fromEntries(terms.map((term) => [term.id, term]));
+const sourceMap = Object.fromEntries(sources.map((source) => [source.id, source]));
+const related = curriculum.themes.filter((item) => theme.relatedThemeIds.includes(item.id));
+const laneMarkdown = Object.fromEntries(
+  await Promise.all(
+    platformOrder.map(async (id) => [id, await loadPlatformMarkdown(theme.slug, id)]),
+  ),
+);
+---
+<BaseLayout title={`${theme.id}. ${theme.title.ja}`} description={theme.summary}>
+  <p class="muted">Phase {theme.phase}</p>
+  <h1>{theme.id}. {theme.title.ja}（{theme.title.en}）</h1>
+  <p>{theme.summary}</p>
+
+  <nav class="card" aria-label="このページの目次">
+    <strong>このページの目次</strong>
+    <ol>
+      <li><a href="#tldr">要点</a></li>
+      <li><a href="#terms">専門用語</a></li>
+      <li><a href="#demos">具体例</a></li>
+      <li><a href="#why">課題とメカニズム</a></li>
+      <li><a href="#lanes">プラットフォーム別</a></li>
+      <li><a href="#engineering">機械検知とガードレール</a></li>
+      <li><a href="#checklist">チェックリスト</a></li>
+    </ol>
+  </nav>
+
+  <section id="tldr" class="callout">
+    <h2>要点（TL;DR）</h2>
+    <p><strong>{theme.tldr.lead}</strong></p>
+    <p>{theme.tldr.body}</p>
+  </section>
+
+  <section id="terms">
+    <h2>専門用語で何と呼ばれているか</h2>
+    <dl>
+      {theme.termIds.map((id) => {
+        const term = termMap[id];
+        return term ? (
+          <>
+            <dt><a href={withBase(`/glossary/#${term.id}`)}>{term.ja}（{term.en}）</a></dt>
+            <dd>{term.definition}</dd>
+          </>
+        ) : null;
+      })}
+    </dl>
+  </section>
+
+  <section id="demos">
+    <h2>具体例（触って比較）</h2>
+    {theme.demos.map((demo) => (
+      <article>
+        <h3>{demo.title}</h3>
+        <p class="muted">{demo.caption}</p>
+        <DemoHost client:load demoId={demo.id as "plan-card"} />
+      </article>
+    ))}
+  </section>
+
+  <section id="why">
+    <h2>何を課題に感じて使い、なぜ解決できるのか</h2>
+    <h3>課題</h3>
+    <p>{theme.mechanism.problem}</p>
+    <h3>認知・構造のメカニズム</h3>
+    <p>{theme.mechanism.cognitiveOrStructural}</p>
+    <h3>解決する理由</h3>
+    <p>{theme.mechanism.whyItSolves}</p>
+    <h3>実務原則</h3>
+    <p>{theme.mechanism.practicalPrinciples}</p>
+    <ul>
+      {theme.sharedPrinciples.map((item) => <li>{item}</li>)}
+    </ul>
+  </section>
+
+  <section id="lanes">
+    <h2>プラットフォーム別の原則・制約・インタラクション</h2>
+    <LaneTabs
+      client:load
+      lanes={platformOrder.map((id) => {
+        const lane = theme.lanes[id];
+        return lane.status === "not-applicable"
+          ? {
+              id,
+              label: platforms[id].title,
+              status: lane.status,
+              reason: lane.reason,
+              markdown: laneMarkdown[id] ?? "",
+            }
+          : {
+              id,
+              label: platforms[id].title,
+              status: lane.status,
+              role: lane.role,
+              principles: lane.principles,
+              constraints: lane.constraints,
+              interactions: lane.interactions,
+              detectionNotes: lane.detectionNotes,
+              markdown: laneMarkdown[id] ?? "",
+            };
+      })}
+    />
+  </section>
+
+  <section id="engineering">
+    <h2>エンジニアリングで機械的に検知・修正できるか</h2>
+    <div class="callout">
+      <p>{theme.engineering.conclusion}</p>
+    </div>
+    <table>
+      <thead>
+        <tr><th>チェック対象</th><th>機械的検知</th><th>自動修正</th><th>手段</th></tr>
+      </thead>
+      <tbody>
+        {theme.engineering.checks.map((check) => (
+          <tr>
+            <td>{check.target}</td>
+            <td>{check.detect}</td>
+            <td>{check.autofix}</td>
+            <td>{check.tools.join(" / ")}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <h3>完全自動化できない根本原因</h3>
+    <ul>{theme.engineering.rootCauses.map((item) => <li>{item}</li>)}</ul>
+    <p>{theme.engineering.realisticApproach}</p>
+    {platformOrder.map((id) => {
+      const engineering = theme.platformEngineering[id];
+      return (
+        <article class="card">
+          <h3>{platforms[id].title}</h3>
+          {engineering.status === "not-applicable" ? (
+            <p><strong>対象外。</strong>{engineering.reason}</p>
+          ) : (
+            <>
+              <p>検知: {engineering.detect} ／ 自動修正: {engineering.autofix}</p>
+              <p>手段: {engineering.tools.join(" / ")}</p>
+              <p>{engineering.impossibleReason}</p>
+              <ul>{engineering.guardrails.map((item) => <li>{item}</li>)}</ul>
+              <pre tabindex="0"><code>{engineering.codeExample.source}</code></pre>
+            </>
+          )}
+        </article>
+      );
+    })}
+  </section>
+
+  <section id="checklist">
+    <h2>明日からのUI・PRレビュー用チェックリスト</h2>
+    <ul>{theme.checklist.map((item) => <li>{item}</li>)}</ul>
+  </section>
+
+  <section>
+    <h2>出典</h2>
+    <ul>
+      {theme.sourceIds.map((id) => {
+        const source = sourceMap[id];
+        return source ? <li><a href={source.url}>{source.title}</a>（{source.publisher}）</li> : null;
+      })}
+    </ul>
+  </section>
+
+  <section>
+    <h2>関連テーマ</h2>
+    <ul>
+      {related.map((item) => (
+        <li>
+          {item.status === "complete" ? (
+            <a href={withBase(`/themes/${item.slug}/`)}>{item.id}. {item.title.ja}</a>
+          ) : (
+            <span>{item.id}. {item.title.ja}（準備中）</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

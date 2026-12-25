@@ -1,0 +1,1 @@
+iOS では Dynamic Type と VoiceOver が中心になる。TextStyle を使い、固定 height と lineLimit(1) を避ける。拡大時は横並びを縦積みへ切り替える。操作領域は 44×44 pt。関連テキストは accessibilityElement(children: .combine) でまとめ、意味のある label を付ける。Xcode Accessibility Audit と実機の VoiceOver を併用する。

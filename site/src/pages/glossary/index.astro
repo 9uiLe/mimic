@@ -1,0 +1,16 @@
+---
+import { terms } from "../../../../content/glossary/terms";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+<BaseLayout title="用語集" description="日本語と英語のデザイン用語">
+  <h1>用語集</h1>
+  <p>テーマ本文の用語は、この一覧の ID を参照します。</p>
+  <dl>
+    {terms.map((term) => (
+      <>
+        <dt id={term.id}>{term.ja}（{term.en}）</dt>
+        <dd>{term.definition}</dd>
+      </>
+    ))}
+  </dl>
+</BaseLayout>

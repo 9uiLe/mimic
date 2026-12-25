@@ -1,0 +1,42 @@
+---
+import { curriculum } from "../../../../content/curriculum";
+import { platforms } from "../../../../content/taxonomy";
+import type { PlatformId } from "../../../../schema/ids";
+import { loadCompleteThemes, loadPlatformOverview } from "../../../../tools/load-content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { withBase } from "../../lib/paths";
+
+export function getStaticPaths() {
+  return (Object.keys(platforms) as PlatformId[]).map((id) => ({ params: { id } }));
+}
+
+const id = Astro.params.id as PlatformId;
+const platform = platforms[id];
+const overview = await loadPlatformOverview(id);
+const themes = await loadCompleteThemes();
+---
+<BaseLayout title={`${platform.title} の入口`} description={platform.summary}>
+  <h1>{platform.title}</h1>
+  <p>{platform.summary}</p>
+  <div class="card">
+    {overview.split("\n").filter(Boolean).map((line) => <p>{line.replace(/^# /, "")}</p>)}
+  </div>
+  <h2>このレーンで読める公開テーマ</h2>
+  <div class="theme-grid">
+    {themes.map((theme) => {
+      const lane = theme.lanes[id];
+      return (
+        <a class="theme-card" href={withBase(`/themes/${theme.slug}/`)}>
+          <h3>{theme.id}. {theme.title.ja}</h3>
+          <p>{lane.status === "not-applicable" ? `対象外: ${lane.reason}` : `${lane.role} — ${theme.summary}`}</p>
+        </a>
+      );
+    })}
+  </div>
+  <h2>準備中のテーマ</h2>
+  <ul>
+    {curriculum.themes.filter((theme) => theme.status === "queued").map((theme) => (
+      <li>{theme.id}. {theme.title.ja}</li>
+    ))}
+  </ul>
+</BaseLayout>
