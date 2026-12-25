@@ -1,0 +1,1 @@
+Android では TalkBack とフォントスケールが中心になる。Compose では semantics の mergeDescendants で読み上げをまとめ、アイコンには contentDescription を付ける。装飾は読み上げから外す。タッチターゲットは 48×48 dp。コントラストは通常テキスト 4.5:1 を目安にする。Compose UI Test、Android Lint、Accessibility Scanner で下限を検査し、TalkBack の自然さは実機で確認する。

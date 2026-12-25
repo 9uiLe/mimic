@@ -1,0 +1,1 @@
+iOS では HIG のタイポグラフィ階層と Dynamic Type が土台になる。Large Title や Headline を画面の目的に使い、Body と Caption で補足とメタ情報を分ける。主ボタンは borderedProminent など強調スタイルを1つに絞る。文字サイズを上げても、Primary が折り返しで欠けたり Secondary と同じ強さに潰れたりしないよう、固定高さを避ける。VoiceOver の読み上げ順も、視覚の読む順と揃える。

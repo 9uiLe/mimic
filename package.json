@@ -1,37 +1,39 @@
 {
-  "name": "mimic-knowledge-prototype",
+  "name": "mimic",
   "private": true,
   "license": "MIT",
   "type": "module",
-  "packageManager": "bun@1.4.2",
-  "engines": {
-    "bun": ">=1.4.2"
-  },
+  "packageManager": "bun@1.4.5",
   "scripts": {
-    "build:prototype": "bun scripts/build-knowledge.ts",
-    "check:prototype": "bun scripts/build-knowledge.ts --check",
-    "build:pages": "bun scripts/build-pages.ts",
-    "relations:check": "bun scripts/relations.ts",
-    "relations:sync": "bun scripts/relations.ts --sync",
-    "typecheck": "bun run --bun tsc --noEmit",
-    "test": "bun test ./tests/*.test.ts",
-    "verify": "bun run typecheck && bun run test",
-    "quality:check": "python3 scripts/quality/check_repository.py",
-    "quality:staged": "python3 scripts/quality/index_snapshot.py --mode staged",
-    "quality:ratchet": "python3 scripts/quality/check_repository.py --ratchet",
-    "quality:test": "python3 -m unittest discover -s tests -p 'quality_*_test.py' -v",
-    "quality:ci": "python3 scripts/quality/ci_check.py",
-    "test:effectiveness": "bun scripts/quality/verify-behavior.ts",
-    "setup:hooks": "python3 scripts/quality/install_hook.py",
-    "design:gate": "bun scripts/verification/gate.mjs",
-    "design:compare": "bun scripts/verification/compare.mjs"
+    "tokens": "bun tools/generate-tokens.ts",
+    "validate": "bun tools/validate.ts",
+    "generate:agent": "bun tools/generate-agent.ts",
+    "dev": "bun run tokens && bunx astro dev --root site",
+    "build": "bun run tokens && bun run validate && bunx astro build --root site && bun run generate:agent",
+    "preview": "bunx astro preview --root site",
+    "typecheck": "bunx tsc --noEmit",
+    "test": "bun test ./tests/validate.test.ts",
+    "test:e2e": "bunx playwright test",
+    "quality:check": "bun run validate && bun run typecheck && bunx biome check .",
+    "quality:test": "bun test ./tests/validate.test.ts",
+    "design:gate": "bun tools/playwright-gate.ts",
+    "design:compare": "bun tools/playwright-compare.ts",
+    "format": "bunx biome check --write ."
   },
   "dependencies": {
-    "gen-interface-jp": "0.8.0",
-    "marked": "17.0.5"
+    "@astrojs/react": "7.1.11",
+    "astro": "7.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/bun": "1.4.2",
-    "typescript": "7.0.2"
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/bun": "1.5.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "playwright": "1.66.1",
+    "typescript": "7.1.2"
   }
 }

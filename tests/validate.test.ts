@@ -1,0 +1,46 @@
+import { describe, expect, test } from "bun:test";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { curriculum } from "../content/curriculum";
+import { terms } from "../content/glossary/terms";
+import { rules } from "../content/guardrails/rules";
+import { generateAgentOutputs } from "../tools/generate-agent";
+import { generateTokens } from "../tools/generate-tokens";
+import { validateAll } from "../tools/validate";
+
+describe("content validation", () => {
+  test("curriculum registers 38 themes and 5 pilots", () => {
+    expect(curriculum.themes).toHaveLength(38);
+    expect(curriculum.themes.filter((theme) => theme.status === "complete")).toHaveLength(5);
+  });
+
+  test("glossary and rules are populated", () => {
+    expect(terms.length).toBeGreaterThan(20);
+    expect(rules.length).toBeGreaterThan(5);
+  });
+
+  test("validateAll passes", async () => {
+    const issues = await validateAll();
+    expect(issues).toEqual([]);
+  });
+});
+
+describe("generated outputs", () => {
+  test("tokens generate OKLCH variables", async () => {
+    const css = await generateTokens();
+    expect(css).toContain("--color-bg:");
+    expect(css).toContain("oklch(");
+  });
+
+  test("agent outputs are deterministic", async () => {
+    const dirA = await mkdtemp(join(tmpdir(), "mimic-agent-a-"));
+    const dirB = await mkdtemp(join(tmpdir(), "mimic-agent-b-"));
+    const a = await generateAgentOutputs(dirA);
+    const b = await generateAgentOutputs(dirB);
+    expect(a).toEqual(b);
+    expect(a["rules.json"]).toContain("contrast-aa-text");
+    expect(a["llms.txt"]).toContain("01-visual-hierarchy");
+    expect(a["web-desktop.md"]).toContain("対象外");
+  });
+});

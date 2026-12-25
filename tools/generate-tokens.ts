@@ -1,0 +1,41 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { ROOT } from "./paths";
+
+type TokenNode = {
+  $type?: string;
+  $value?: unknown;
+  [key: string]: unknown;
+};
+
+function flatten(node: TokenNode, prefix: string[] = []): Array<[string, string]> {
+  if (node && typeof node === "object" && "$value" in node) {
+    const value = node.$value;
+    const cssValue = Array.isArray(value) ? value.join(", ") : String(value);
+    return [[prefix.join("-"), cssValue]];
+  }
+  const entries: Array<[string, string]> = [];
+  for (const [key, child] of Object.entries(node)) {
+    if (key.startsWith("$")) continue;
+    entries.push(...flatten(child as TokenNode, [...prefix, key]));
+  }
+  return entries;
+}
+
+export async function generateTokens(): Promise<string> {
+  const raw = JSON.parse(
+    await readFile(join(ROOT, "content/tokens/tokens.json"), "utf8"),
+  ) as TokenNode;
+  const vars = flatten(raw)
+    .map(([name, value]) => `  --${name}: ${value};`)
+    .join("\n");
+  const css = `:root {\n${vars}\n}\n`;
+  const out = join(ROOT, "site/src/styles/tokens.css");
+  await mkdir(dirname(out), { recursive: true });
+  await writeFile(out, css);
+  return css;
+}
+
+if (import.meta.main) {
+  await generateTokens();
+}

@@ -1,0 +1,1 @@
+Android では 48×48 dp のタッチターゲットと、ジェスチャーナビゲーション領域の回避が前提になる。主要作成操作は FAB や Bottom App Bar など親指が届く位置に置き、補助操作は Bottom Sheet にまとめてよい。システムバックを独自ボタンだけで代替しない。破壊的操作は確認ダイアログを挟む。Compose UI Test で bounds を測り、Accessibility Scanner で到達しにくい小さすぎる操作を拾う。

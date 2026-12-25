@@ -1,0 +1,19 @@
+---
+import { rules } from "../../../../content/guardrails/rules";
+import { platforms } from "../../../../content/taxonomy";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { withBase } from "../../lib/paths";
+---
+<BaseLayout title="ガードレール台帳" description="機械検知ルールの一覧">
+  <h1>ガードレール台帳</h1>
+  <p>正本の content/guardrails/rules.ts から生成しています。AI 向けの機械可読版は <a href={withBase("/agent/rules.json")}>/agent/rules.json</a> です。</p>
+  {rules.map((rule) => (
+    <article class="card">
+      <h2>{rule.id}</h2>
+      <p>{rule.title}</p>
+      <p>テーマ {rule.themeId} ／ 検知 {rule.detect} ／ 自動修正 {rule.autofix}</p>
+      <p>対象: {rule.platforms.map((id) => platforms[id].title).join("、")}</p>
+      <p>{rule.rationale}</p>
+    </article>
+  ))}
+</BaseLayout>

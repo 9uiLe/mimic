@@ -1,0 +1,68 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const pages = [
+  "./",
+  "./themes/01-visual-hierarchy/",
+  "./themes/09-mobile-touch-thumb-zone/",
+  "./themes/17-accessibility/",
+  "./themes/18-multi-platform/",
+  "./themes/37-constraint-layout-responsive/",
+  "./platforms/web-desktop/",
+  "./platforms/web-mobile/",
+  "./platforms/ios/",
+  "./platforms/android/",
+  "./guardrails/",
+  "./glossary/",
+];
+
+for (const viewport of [
+  { name: "desktop", width: 1280, height: 800 },
+  { name: "mobile", width: 390, height: 844 },
+]) {
+  test.describe(viewport.name, () => {
+    test.use({ viewport: { width: viewport.width, height: viewport.height } });
+
+    for (const path of pages) {
+      test(`renders ${path}`, async ({ page }) => {
+        const response = await page.goto(path);
+        expect(response?.ok()).toBeTruthy();
+        await expect(page.locator("h1")).toBeVisible();
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(1);
+        const results = await new AxeBuilder({ page }).analyze();
+        const serious = results.violations.filter(
+          (item) => item.impact === "serious" || item.impact === "critical",
+        );
+        expect(serious).toEqual([]);
+      });
+    }
+  });
+}
+
+test("theme demos toggle before and after", async ({ page }) => {
+  await page.goto("./themes/01-visual-hierarchy/");
+  const demo = page.locator('[data-demo-id="plan-card"]');
+  await expect(demo).toHaveAttribute("data-demo-state", "after");
+  await demo.getByRole("tab", { name: "Before（全部同じ強さ）" }).click();
+  await expect(demo).toHaveAttribute("data-demo-state", "before");
+});
+
+test("platform lane tabs work", async ({ page }) => {
+  await page.goto("./themes/09-mobile-touch-thumb-zone/");
+  await page.getByRole("tab", { name: "Web PC" }).click();
+  await expect(page.locator("#lanes").getByText("対象外。").first()).toBeVisible();
+  await page.locator("#lanes").getByRole("tab", { name: "iOS" }).click();
+  await expect(page.locator("#lanes").getByText("44×44 pt のヒット領域を守る。")).toBeVisible();
+});
+
+test("agent outputs are served under /mimic/agent", async ({ request }) => {
+  const rules = await request.get("/mimic/agent/rules.json");
+  expect(rules.ok()).toBeTruthy();
+  const llms = await request.get("/mimic/agent/llms.txt");
+  expect(llms.ok()).toBeTruthy();
+  const ios = await request.get("/mimic/agent/ios.md");
+  expect(ios.ok()).toBeTruthy();
+});

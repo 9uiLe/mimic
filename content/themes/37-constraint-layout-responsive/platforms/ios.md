@@ -1,0 +1,1 @@
+iOS では Auto Layout と SwiftUI のスタックで関係を定義し、絶対座標を避ける。バッジは fixedSize で Hug、タイトルは layoutPriority を高くする。ViewThatFits で横並びが収まらなければ縦積みにする。Compact / Regular の Size Class、セーフエリア、Dynamic Type 最大サイズ、キーボード表示中を確認する。

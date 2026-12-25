@@ -1,0 +1,66 @@
+---
+import { curriculum } from "../../../content/curriculum";
+import { platformOrder, platforms } from "../../../content/taxonomy";
+import HubFilter from "../components/HubFilter";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { withBase } from "../lib/paths";
+
+const complete = curriculum.themes.filter((theme) => theme.status === "complete");
+const phaseLabel = Object.fromEntries(curriculum.phases.map((phase) => [phase.id, phase.title]));
+const cards = curriculum.themes.map((theme) => ({
+  id: theme.id,
+  slug: theme.slug,
+  phase: theme.phase,
+  phaseLabel: phaseLabel[theme.phase] ?? "",
+  title: `${theme.title.ja}（${theme.title.en}）`,
+  status: theme.status,
+  href: withBase(`/themes/${theme.slug}/`),
+}));
+---
+<BaseLayout title={curriculum.hub.title} description={curriculum.hub.summary}>
+  <section class="hero">
+    <h1>{curriculum.hub.title}</h1>
+    <p>{curriculum.hub.summary}</p>
+    <p>{curriculum.hub.audience}向けです。各テーマでは4本柱を必ず扱います。</p>
+    <ul>
+      {curriculum.hub.pillars.map((pillar) => <li>{pillar}</li>)}
+    </ul>
+  </section>
+
+  <section class="metrics" aria-label="公開状況">
+    <div class="metric"><strong>{complete.length} / {curriculum.themes.length}</strong>公開済みテーマ</div>
+    <div class="metric"><strong>9</strong>学習フェーズ</div>
+    <div class="metric"><strong>5 パイロット完了</strong>ステータス</div>
+  </section>
+
+  <section>
+    <h2>プラットフォームから入る</h2>
+    <div class="platform-grid">
+      {platformOrder.map((id) => (
+        <a class="theme-card" href={withBase(platforms[id].href)}>
+          <h3>{platforms[id].title}</h3>
+          <p>{platforms[id].summary}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2>公開中のテーマ</h2>
+    <div class="theme-grid">
+      {complete.map((theme) => (
+        <a class="theme-card" href={withBase(`/themes/${theme.slug}/`)}>
+          <span class="status-pill">公開中</span>
+          <h3>{theme.id}. {theme.title.ja}</h3>
+          <p class="muted">{theme.summary}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2>全9フェーズのカリキュラム</h2>
+    <p class="muted">パイロット5テーマは公開中、残り33テーマは準備中です。実装済みテーマはスキーマと網羅検査で4本柱・4レーンを強制します。</p>
+    <HubFilter client:load themes={cards} />
+  </section>
+</BaseLayout>

@@ -1,0 +1,1 @@
+Android では Material 3 の type scale と color role で階層を作る。headline / title / body / label を役割に対応させ、Filled ボタンは主操作、Text や Outlined は副操作に使う。FAB は画面の最重要作成操作に限り、同じ強さの強調を並べない。フォントスケールを上げても見出しと本文の差が残ること、Dynamic Color でもコントラスト下限を割らないことを確認する。TalkBack のフォーカス順は視覚の読む順に合わせる。

@@ -1,0 +1,1 @@
+iOS では 44×44 pt のヒット領域、ホームインジケータ、エッジスワイプが前提になる。主要操作は `safeAreaInset(edge: .bottom)` で下部に固定し、戻るは上部バーと左端スワイプに任せる。破壊的操作は `confirmationDialog` と `role: .destructive` で、意図して開いた後にだけ出す。Reachability に頼らず、最初から届く位置へ置く。

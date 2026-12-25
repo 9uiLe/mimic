@@ -1,15 +1,21 @@
-# Python bytecode
-__pycache__/
-*.py[cod]
-
-# macOS metadata
-.DS_Store
-
-# Local JavaScript dependencies
+# Dependencies
 /node_modules/
+/site/node_modules/
 
-# Explicitly assembled GitHub Pages artifact
+# Build outputs (generated in CI / local build; never commit)
+/dist/
+/site/dist/
+/site/.astro/
 /_site/
+/coverage-report/
+/playwright-report/
+/test-results/
+/blob-report/
 
-# Local review exports (including PDFs)
-/output/
+# Generated token CSS (built from DTCG JSON)
+/site/src/styles/tokens.css
+
+# Local caches
+.DS_Store
+*.log
+.bun-cache/
