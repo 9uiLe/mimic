@@ -73,9 +73,9 @@ export function compileCrapCss(): string {
     lines.push("");
   }
 
-  lines.push("p[data-salience='secondary'],");
-  lines.push("li[data-salience='secondary'],");
-  lines.push("dd[data-salience='secondary'] {");
+  lines.push('p[data-salience="secondary"],');
+  lines.push('li[data-salience="secondary"],');
+  lines.push('dd[data-salience="secondary"] {');
   lines.push("  max-width: var(--measure-body);");
   lines.push("}");
   lines.push("");
