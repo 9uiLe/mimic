@@ -190,6 +190,38 @@ export function panelIdentity(node: HTMLElement): string {
   return `${state}|${selected}`;
 }
 
+function panelList(node: HTMLElement): string {
+  return [...node.querySelectorAll("[data-demo-panel]")]
+    .map((panel) => panel.getAttribute("data-demo-panel") ?? "")
+    .join(",");
+}
+
+function pressedList(node: HTMLElement): string {
+  return [...node.querySelectorAll("[aria-pressed]")]
+    .map((element) => element.getAttribute("aria-pressed") ?? "")
+    .join(",");
+}
+
+function currentList(node: HTMLElement): string {
+  return [...node.querySelectorAll("[aria-current]")]
+    .map((element) => element.getAttribute("aria-current") ?? "")
+    .join(",");
+}
+
+export function modeIdentity(node: HTMLElement): string {
+  return `${panelIdentity(node)}#${panelList(node)}#${pressedList(node)}#${currentList(node)}`;
+}
+
+export function resetMountScroll(): void {
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.documentElement.scrollLeft = 0;
+  if (document.body) {
+    document.body.scrollTop = 0;
+    document.body.scrollLeft = 0;
+  }
+}
+
 async function clickAndRequireChange(
   demoId: string,
   node: HTMLElement,
@@ -207,8 +239,11 @@ async function clickAndRequireChange(
 type ClickRecord = {
   element: Element;
   label: string;
-  group: string | null;
-  signature: string;
+  role: string;
+  mode: string;
+  demoState: string;
+  id: string;
+  ariaLabel: string;
   changed: boolean;
 };
 
@@ -216,6 +251,8 @@ type ModeClicks = {
   elements: WeakSet<Element>;
   clicked: HTMLElement[];
   signatures: Map<Element, string>;
+  labels: Map<Element, string>;
+  clickedLabels: Set<string>;
 };
 
 type LiveScanState = {
@@ -234,6 +271,10 @@ function createLiveScanState(): LiveScanState {
   };
 }
 
+function scanModeKey(node: HTMLElement): string {
+  return modeIdentity(node);
+}
+
 function modeClicks(store: Map<string, ModeClicks>, mode: string): ModeClicks {
   const existing = store.get(mode);
   if (existing) return existing;
@@ -241,6 +282,8 @@ function modeClicks(store: Map<string, ModeClicks>, mode: string): ModeClicks {
     elements: new WeakSet<Element>(),
     clicked: [],
     signatures: new Map(),
+    labels: new Map(),
+    clickedLabels: new Set(),
   };
   store.set(mode, created);
   return created;
@@ -264,15 +307,31 @@ function controlSignature(control: HTMLElement): string {
   return `${control.tagName}:${control.getAttribute("role") ?? ""}:${controlLabel(control)}:${stableControlGroup(control) ?? ""}`;
 }
 
-function liveSignature(root: HTMLElement, control: HTMLElement): string {
-  const panel = control.closest("[data-demo-panel]")?.getAttribute("data-demo-panel") ?? "";
-  return `${panel}|${controlSignature(control)}|${structuralPath(root, control)}`;
-}
-
 function rememberClick(modeState: ModeClicks, control: HTMLElement): void {
   modeState.elements.add(control);
   modeState.clicked.push(control);
   modeState.signatures.set(control, controlSignature(control));
+  modeState.labels.set(control, controlLabel(control));
+  modeState.clickedLabels.add(controlLabel(control));
+}
+
+function reconcileRelabeledClicks(
+  modeState: ModeClicks,
+  controls: HTMLElement[],
+  lastClicked: HTMLElement | null,
+): void {
+  for (const control of controls) {
+    if (!modeState.elements.has(control)) continue;
+    const previous = modeState.labels.get(control);
+    const current = controlLabel(control);
+    if (previous === current) continue;
+    if (control === lastClicked || modeState.clickedLabels.has(current)) {
+      modeState.labels.set(control, current);
+      modeState.clickedLabels.add(current);
+      continue;
+    }
+    modeState.elements.delete(control);
+  }
 }
 
 function reconcileRemountedClicks(
@@ -293,31 +352,36 @@ function reconcileRemountedClicks(
   }
 }
 
+function namedControlMatch(record: ClickRecord, id: string, ariaLabel: string): boolean {
+  if (id && record.id === id) return true;
+  if (ariaLabel && record.ariaLabel === ariaLabel) return true;
+  return false;
+}
+
 function controlIsLive(state: LiveScanState, record: ClickRecord): boolean {
   if (record.changed) return true;
-  if (
-    record.group &&
-    state.records.some((entry) => entry.group === record.group && entry.changed)
-  ) {
-    return true;
-  }
-  if (state.records.some((entry) => entry.signature === record.signature && entry.changed)) {
-    return true;
-  }
   return state.records.some(
-    (entry) => entry.element === record.element && entry.label === record.label && entry.changed,
+    (entry) =>
+      entry.changed &&
+      ((entry.element === record.element && entry.label === record.label) ||
+        namedControlMatch(entry, record.id, record.ariaLabel) ||
+        (entry.mode === record.mode &&
+          entry.role === record.role &&
+          entry.label === record.label) ||
+        (entry.demoState === record.demoState &&
+          entry.role === record.role &&
+          entry.label === record.label)),
   );
 }
 
 function requeueUnresolvedControls(node: HTMLElement, state: LiveScanState): void {
-  const modeState = modeClicks(state.actionClicks, panelIdentity(node));
+  const modeState = modeClicks(state.actionClicks, scanModeKey(node));
   for (const control of currentActionControls(node)) {
+    const id = control.getAttribute("id") ?? "";
+    const ariaLabel = control.getAttribute("aria-label") ?? "";
     const live = state.records.some(
       (record) =>
-        record.changed &&
-        (record.element === control ||
-          (record.group !== null && record.group === stableControlGroup(control)) ||
-          (record.element === control && record.label === controlLabel(control))),
+        record.changed && (record.element === control || namedControlMatch(record, id, ariaLabel)),
     );
     if (live) continue;
     modeState.elements.delete(control);
@@ -330,39 +394,54 @@ export async function assertPanelActionButtons(
   state: LiveScanState = createLiveScanState(),
 ): Promise<void> {
   let previousControls: Set<Element> | null = null;
+  let lastClicked: HTMLElement | null = null;
   while (true) {
     if (state.clicks > 240) {
       throw new Error(`${demoId} live-control scan exceeded the click budget`);
     }
-    const mode = panelIdentity(node);
+    const mode = scanModeKey(node);
     const modeState = modeClicks(state.actionClicks, mode);
     const actionControls = currentActionControls(node);
     reconcileRemountedClicks(node, modeState, actionControls);
+    reconcileRelabeledClicks(modeState, actionControls, lastClicked);
     const pending = actionControls.filter((control) => {
       if (modeState.elements.has(control)) return false;
       if (isInertControl(control)) return false;
       return true;
     });
+    const seenControls = previousControls;
     const next =
-      (previousControls ? pending.find((control) => !previousControls?.has(control)) : undefined) ??
+      (seenControls
+        ? pending.find((control) => control !== lastClicked && !seenControls.has(control))
+        : undefined) ??
+      pending.find((control) => control !== lastClicked) ??
       pending[0];
     if (!next) return;
     rememberClick(modeState, next);
     state.clicks += 1;
     const label = controlLabel(next);
-    const group = stableControlGroup(next);
-    const signature = liveSignature(node, next);
     const snapshot = new Set(actionControls);
     const before = fingerprint(node);
     await click(next);
     const changed = fingerprint(node) !== before;
-    state.records.push({ element: next, label, group, signature, changed });
+    state.records.push({
+      element: next,
+      label,
+      role: next.getAttribute("role") ?? "",
+      mode,
+      demoState: node.getAttribute("data-demo-state") ?? "",
+      id: next.getAttribute("id") ?? "",
+      ariaLabel: next.getAttribute("aria-label") ?? "",
+      changed,
+    });
     assertRenderedGuards(demoId, node);
     if (changed) {
       previousControls = snapshot;
+      lastClicked = next;
       requeueUnresolvedControls(node, state);
     } else {
       previousControls = null;
+      lastClicked = next;
     }
   }
 }
@@ -407,7 +486,7 @@ export async function assertLiveControls(demoId: string, node: HTMLElement): Pro
     if (state.clicks > 240) {
       throw new Error(`${demoId} live-control scan exceeded the click budget`);
     }
-    const mode = panelIdentity(node);
+    const mode = scanModeKey(node);
     const modeState = modeClicks(state.switchClicks, mode);
     const switches = currentModeSwitches(node);
     reconcileRemountedClicks(node, modeState, switches);

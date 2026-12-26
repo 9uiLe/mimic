@@ -661,6 +661,89 @@ export function MountElementScrollTopDemo() {
   );
 }
 
+export function MountElementScrollByDemo() {
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    panelRef.current?.scrollBy(0, 100);
+  }, []);
+  return (
+    <div data-demo-id="mount-element-scroll-by" data-demo-state="idle">
+      <div ref={panelRef}>Scroll by panel</div>
+    </div>
+  );
+}
+
+export function SameDataChipDeadSiblingDemo() {
+  const [count, setCount] = useState(0);
+  return (
+    <div data-demo-id="same-data-chip" data-demo-state="idle">
+      <button type="button" data-kind="chip" onClick={() => setCount((value) => value + 1)}>
+        Live chip {count}
+      </button>
+      <button type="button" data-kind="chip">
+        Dead chip
+      </button>
+    </div>
+  );
+}
+
+export function JpToggleDeadAfterDemo() {
+  const [after, setAfter] = useState(false);
+  const [count, setCount] = useState(0);
+  return (
+    <div data-demo-id="jp-toggle-dead-after">
+      <button type="button" onClick={() => setAfter((value) => !value)}>
+        切り替え
+      </button>
+      {after ? (
+        <button type="button">保存</button>
+      ) : (
+        <button type="button" onClick={() => setCount((value) => value + 1)}>
+          次へ {count}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function PressedSwitcherDeadAfterDemo() {
+  const [after, setAfter] = useState(false);
+  const [count, setCount] = useState(0);
+  return (
+    <div data-demo-id="pressed-switcher-dead-after">
+      <button type="button" aria-pressed={after} onClick={() => setAfter((value) => !value)}>
+        After
+      </button>
+      {after ? (
+        <button type="button">Save</button>
+      ) : (
+        <button type="button" onClick={() => setCount((value) => value + 1)}>
+          Increment {count}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function SwitcherNoPanelAttrDeadAfterDemo() {
+  const [after, setAfter] = useState(false);
+  const [count, setCount] = useState(0);
+  return (
+    <div data-demo-id="switcher-no-panel-dead-after">
+      <button type="button" onClick={() => setAfter(true)}>
+        Show After
+      </button>
+      {after ? (
+        <button type="button">Save</button>
+      ) : (
+        <button type="button" onClick={() => setCount((value) => value + 1)}>
+          Increment {count}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function NamedDialogDemo() {
   const [open, setOpen] = useState(false);
   return (

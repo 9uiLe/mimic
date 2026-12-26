@@ -19,6 +19,7 @@ import {
   assertTablistsChangeOutput,
   beginMountProbe,
   legacyDomOrderLiveControls,
+  resetMountScroll,
 } from "../tools/demo-interact";
 import { discoverContent } from "../tools/discover";
 import { CONTENT } from "../tools/paths";
@@ -124,6 +125,7 @@ describe("demo interactivity", () => {
       const Demo = module.default;
       expect(Demo).toBeTruthy();
 
+      resetMountScroll();
       const probe = beginMountProbe();
       const { host, root, demo: node } = await renderDemo(Demo);
       try {
@@ -167,6 +169,8 @@ describe("demo interactivity", () => {
   });
 
   test("GR-008 fail-closes when first mount steals focus", async () => {
+    resetMountScroll();
+    expect(window.scrollY).toBe(0);
     const { host, root, demo } = await renderDemo(AutoFocusOnMountDemo);
     try {
       expect(document.activeElement === document.body).toBe(false);

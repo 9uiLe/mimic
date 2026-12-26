@@ -13,8 +13,10 @@ import {
   assertLiveControls,
   assertRenderedGuards,
   beginMountProbe,
+  resetMountScroll,
 } from "../tools/demo-interact";
 import { scanFocusPreventScroll } from "../tools/focus-scan";
+import { installMountGuard, MOUNT_GUARD_CONFIG } from "../tools/mount-guard";
 import {
   AlwaysDeadAllModesDemo,
   BeforeResetActionDemo,
@@ -28,21 +30,26 @@ import {
   DelayedTimeoutFocusDemo,
   DelayedTimeoutScroll20Demo,
   IntervalFocus700Demo,
+  JpToggleDeadAfterDemo,
   LabelChangingButtonDemo,
   LivePressedToggleDemo,
   LiveSwitchCheckedDemo,
   ModeNoopThenLiveDemo,
+  MountElementScrollByDemo,
   MountElementScrollToDemo,
   MountElementScrollTopDemo,
   MountScrollIntoViewDemo,
   NamedAlertDialogDemo,
   NamedNativeDialogDemo,
   NonTabModeDeadButtonDemo,
+  PressedSwitcherDeadAfterDemo,
   RafFocusDemo,
+  SameDataChipDeadSiblingDemo,
   SelectedRadioDemo,
   SelfRemovingThenDeadButtonDemo,
   SelfRemovingThenDeadButtonWithDataDemo,
   StateToggleDeadButtonDemo,
+  SwitcherNoPanelAttrDeadAfterDemo,
   UnnamedAlertDialogDemo,
 } from "./fixtures/guardrail-demos";
 
@@ -113,6 +120,22 @@ describe("guardrail review fixes", () => {
     windowRef.current?.close();
   });
 
+  async function expectMountGuardFailure(Demo: ComponentType): Promise<void> {
+    resetMountScroll();
+    expect(window.scrollY).toBe(0);
+    const probe = beginMountProbe();
+    const { host, root, demo } = await renderDemo(Demo);
+    try {
+      await expect(
+        assertInitialMountGuards(demo.dataset.demoId ?? "mount", demo, probe.state),
+      ).rejects.toThrow(/GR-008/);
+    } finally {
+      probe.restore();
+      await unmount(root, host);
+      resetMountScroll();
+    }
+  }
+
   test("GR-008 fail-closes delayed setTimeout focus, rAF focus, and mount scrollIntoView", async () => {
     for (const Demo of [
       DelayedTimeoutFocusDemo,
@@ -123,19 +146,38 @@ describe("guardrail review fixes", () => {
       IntervalFocus700Demo,
       RafFocusDemo,
       MountScrollIntoViewDemo,
-      MountElementScrollToDemo,
-      MountElementScrollTopDemo,
     ]) {
-      const probe = beginMountProbe();
-      const { host, root, demo } = await renderDemo(Demo);
-      try {
-        await expect(
-          assertInitialMountGuards(demo.dataset.demoId ?? "mount", demo, probe.state),
-        ).rejects.toThrow(/GR-008/);
-      } finally {
-        probe.restore();
-        await unmount(root, host);
-      }
+      await expectMountGuardFailure(Demo);
+    }
+  });
+
+  test("GR-008 fail-closes element scrollTo on mount", async () => {
+    await expectMountGuardFailure(MountElementScrollToDemo);
+  });
+
+  test("GR-008 fail-closes element scrollTop on mount", async () => {
+    await expectMountGuardFailure(MountElementScrollTopDemo);
+  });
+
+  test("GR-008 fail-closes element scrollBy on mount", async () => {
+    await expectMountGuardFailure(MountElementScrollByDemo);
+  });
+
+  test("GR-008 clearInterval decrements pending without hanging", () => {
+    resetMountScroll();
+    const installed = installMountGuard(
+      { ...MOUNT_GUARD_CONFIG, captureTimers: false },
+      window as unknown as Parameters<typeof installMountGuard>[1],
+    );
+    try {
+      const started = Date.now();
+      const id = window.setInterval(() => {}, 700);
+      expect(installed.state.pending).toBe(1);
+      window.clearInterval(id);
+      expect(installed.state.pending).toBe(0);
+      expect(Date.now() - started).toBeLessThan(200);
+    } finally {
+      installed.restore();
     }
   });
 
@@ -321,6 +363,32 @@ describe("guardrail review fixes", () => {
       const { host, root, demo } = await renderDemo(Demo);
       try {
         await expect(assertLiveControls(demo.dataset.demoId ?? "mode", demo)).rejects.toThrow(
+          /dead control/,
+        );
+      } finally {
+        await unmount(root, host);
+      }
+    }
+  });
+
+  test("GR-009 fail-closes a dead chip that shares data-kind with a live sibling", async () => {
+    const { host, root, demo } = await renderDemo(SameDataChipDeadSiblingDemo);
+    try {
+      await expect(assertLiveControls("same-data-chip", demo)).rejects.toThrow(/Dead chip/);
+    } finally {
+      await unmount(root, host);
+    }
+  });
+
+  test("GR-009 fail-closes a dead After button reused across non-mode-attr switchers", async () => {
+    for (const Demo of [
+      JpToggleDeadAfterDemo,
+      PressedSwitcherDeadAfterDemo,
+      SwitcherNoPanelAttrDeadAfterDemo,
+    ]) {
+      const { host, root, demo } = await renderDemo(Demo);
+      try {
+        await expect(assertLiveControls(demo.dataset.demoId ?? "reuse", demo)).rejects.toThrow(
           /dead control/,
         );
       } finally {

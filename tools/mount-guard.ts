@@ -49,8 +49,12 @@ type MountGuardWindow = Window &
 
 export function mountProbeStateFromGuard(state: MountGuardState): MountProbeState {
   return {
-    focusWithoutPreventScroll: state.focus,
-    scrollCalls: state.scroll,
+    get focusWithoutPreventScroll() {
+      return state.focus;
+    },
+    get scrollCalls() {
+      return state.scroll;
+    },
   };
 }
 
@@ -175,29 +179,12 @@ export function installMountGuard(
   const originalClearInterval = win.clearInterval.bind(win);
   const originalRaf = win.requestAnimationFrame.bind(win);
   const originalCancelRaf = win.cancelAnimationFrame.bind(win);
+  const pendingTimeouts = new Set<unknown>();
+  const pendingIntervals = new Map<unknown, boolean>();
 
   const nextId = () => {
     win.__mimicMountSeq = (win.__mimicMountSeq ?? 0) + 1;
     return win.__mimicMountSeq;
-  };
-
-  const scheduleObserved = (
-    runner: () => void,
-    delay: number,
-    schedule: (callback: () => void, ms: number) => number,
-  ) => {
-    if (!state.user && delay <= maxDelayMs) {
-      state.pending += 1;
-      state.sawTimer = true;
-      return schedule(() => {
-        try {
-          runner();
-        } finally {
-          state.pending -= 1;
-        }
-      }, delay);
-    }
-    return schedule(runner, delay);
   };
 
   win.setTimeout = ((handler: TimerHandler, delay?: number, ...args: unknown[]) => {
@@ -212,13 +199,30 @@ export function installMountGuard(
       state.sawTimer = true;
       return id;
     }
-    return scheduleObserved(run, ms, (callback, wait) => originalTimeout(callback, wait));
+    if (!state.user && ms <= maxDelayMs) {
+      state.pending += 1;
+      state.sawTimer = true;
+      const id = originalTimeout(() => {
+        pendingTimeouts.delete(id);
+        try {
+          run();
+        } finally {
+          state.pending -= 1;
+        }
+      }, ms);
+      pendingTimeouts.add(id);
+      return id;
+    }
+    return originalTimeout(run, ms);
   }) as typeof win.setTimeout;
 
   win.clearTimeout = ((id?: number) => {
     if (typeof id === "number") {
       const index = captures.findIndex((task) => task.id === id);
       if (index >= 0) captures.splice(index, 1);
+    }
+    if (id !== undefined && pendingTimeouts.delete(id)) {
+      state.pending = Math.max(0, state.pending - 1);
     }
     originalClearTimeout(id);
   }) as typeof win.clearTimeout;
@@ -238,17 +242,18 @@ export function installMountGuard(
     if (!state.user && ms <= maxDelayMs) {
       state.pending += 1;
       state.sawTimer = true;
-      let first = true;
-      return originalInterval(() => {
+      const id = originalInterval(() => {
         try {
           run();
         } finally {
-          if (first) {
-            first = false;
-            state.pending -= 1;
+          if (pendingIntervals.get(id) === true) {
+            pendingIntervals.set(id, false);
+            state.pending = Math.max(0, state.pending - 1);
           }
         }
       }, delay);
+      pendingIntervals.set(id, true);
+      return id;
     }
     return originalInterval(handler, delay, ...args);
   }) as typeof win.setInterval;
@@ -258,6 +263,11 @@ export function installMountGuard(
       const index = captures.findIndex((task) => task.id === id);
       if (index >= 0) captures.splice(index, 1);
     }
+    if (id !== undefined && pendingIntervals.get(id) === true) {
+      pendingIntervals.set(id, false);
+      state.pending = Math.max(0, state.pending - 1);
+    }
+    if (id !== undefined) pendingIntervals.delete(id);
     originalClearInterval(id);
   }) as typeof win.clearInterval;
 
