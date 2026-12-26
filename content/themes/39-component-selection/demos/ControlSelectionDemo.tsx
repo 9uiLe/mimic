@@ -109,11 +109,11 @@ export default function ControlSelectionDemo() {
     if (!sheetOpen) return;
     const dialog = dialogRef.current;
     const first = searchRef.current ?? dialog?.querySelector<HTMLElement>("button, input");
-    first?.focus();
+    first?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setSheetOpen(false);
-      openPrefRef.current?.focus();
+      openPrefRef.current?.focus({ preventScroll: true });
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -361,9 +361,9 @@ export default function ControlSelectionDemo() {
               {sheetOpen ? (
                 <div
                   ref={dialogRef}
-                  className="sheet pref-sheet"
-                  data-coupling="group"
-                  data-inset="group"
+                  className="preview-card pref-sheet"
+                  data-coupling="pair"
+                  data-inset="pair"
                   role="dialog"
                   aria-label="都道府県を選択"
                 >
@@ -379,7 +379,7 @@ export default function ControlSelectionDemo() {
                       閉じる
                     </button>
                   </div>
-                  <label className="toggle" data-salience="secondary">
+                  <label className="toggle" data-coupling="atom" data-salience="secondary">
                     <span>検索</span>
                     <input
                       ref={searchRef}
@@ -389,7 +389,7 @@ export default function ControlSelectionDemo() {
                       placeholder="例：東京"
                     />
                   </label>
-                  <div className="pref-sheet-list">
+                  <div className="pref-sheet-list" data-coupling="atom">
                     {filtered.length === 0 ? (
                       <p className="muted" data-salience="supporting">
                         一致する都道府県がありません。
