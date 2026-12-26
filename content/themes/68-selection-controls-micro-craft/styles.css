@@ -1,0 +1,143 @@
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-card {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  background: var(--color-bg-subtle);
+}
+
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-row-before {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-row-before button {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 5px;
+  background: var(--color-bg-elevated);
+}
+
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-row-after {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: var(--color-ink-primary);
+  cursor: pointer;
+}
+
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1px solid var(--color-line);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-box[data-on="true"] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: var(--color-accent);
+}
+
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  gap: var(--space-16);
+}
+
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-track {
+  position: relative;
+  width: 52px;
+  height: 32px;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-ink-primary) 18%, transparent);
+  cursor: pointer;
+}
+
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-track-crafted {
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--color-ink-primary) 16%, transparent);
+}
+
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-track[aria-checked="true"] {
+  background: var(--color-accent);
+}
+
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-thumb {
+  position: absolute;
+  top: 3px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--color-bg-elevated);
+  transition:
+    left var(--duration-fast) cubic-bezier(0.34, 1.3, 0.64, 1),
+    width var(--duration-fast) ease;
+}
+
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-seg-before,
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-seg-after {
+  display: flex;
+  width: 100%;
+  padding: var(--space-4);
+  border-radius: var(--space-8);
+  background: color-mix(in srgb, var(--color-ink-primary) 7%, transparent);
+  gap: var(--space-4);
+  position: relative;
+}
+
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-seg-before button,
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-seg-after button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-8);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-seg-before button[data-active="true"] {
+  background: var(--color-bg-elevated);
+}
+
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-pill {
+  position: absolute;
+  top: var(--space-4);
+  bottom: var(--space-4);
+  left: var(--space-4);
+  width: calc((100% - 2 * var(--space-4)) / 3);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-elevated);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-ink-primary) 16%, transparent);
+  transition: transform var(--duration-fast) cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+[data-theme="68-selection-controls-micro-craft"] .sel-mc-nested {
+  margin-left: var(--space-16);
+  padding-left: var(--space-16);
+  border-left: 1px solid var(--color-line-subtle);
+}

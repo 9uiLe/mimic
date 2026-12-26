@@ -1,0 +1,1 @@
+iOS 標準 Toggle／Picker `.segmented` を基準に、カスタム部品では `contentShape` で 44pt ヒット、`sensoryFeedback` で切替触覚、押下中サム伸長は `DragGesture(minimumDistance:0)` で再現します。親チェックの intermediate は自作し、VoiceOver に `mixed` が伝わることを確認します。Reduce Motion 時は伸長と弾みを抑え色変化中心にします。

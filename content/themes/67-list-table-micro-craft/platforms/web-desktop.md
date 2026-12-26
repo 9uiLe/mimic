@@ -1,0 +1,1 @@
+Web PC ではリストのインセット区切り線、tabular-nums の金額列、opacity の行末アクションが中心です。表は `position: sticky` と scrollTop 連動の影、横スクロール時の右端フェードで続きを示します。ホバーは `@media (hover: hover)` で控えめにし、focus-within でも行末を出せます。Playwright でホバー前後の金額 x と scrollTop=0 での影有無を検査します。

@@ -1,0 +1,1 @@
+iOS では `List` の区切り線開始を `.alignmentGuide(.listRowSeparatorLeading)` でテキストに揃え、金額に `.monospacedDigit()` を使います。`swipeActions` と行全体タップを分け、`contentShape(Rectangle())` で空き余白もタップ可能にします。スケルトンでも行高を `redacted` 時に確認し、セクションヘッダーのスクロール端表現は標準に任せるか scroll 位置で影を足します。

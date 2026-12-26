@@ -4,7 +4,7 @@ export const curriculum: CurriculumCatalog = {
   hub: {
     title: "Design Knowledge — UI/UXデザイン学習ハブ",
     summary:
-      "これからデザインを学ぶエンジニアが、シニアプロダクトデザイナー水準の判断力を身につけるための全6カテゴリ・65テーマの学習サイトです。",
+      "これからデザインを学ぶエンジニアが、シニアプロダクトデザイナー水準の判断力を身につけるための全6カテゴリ・68テーマの学習サイトです。",
     audience: "デザインを言語化しにくいエンジニアと、その人が使う AI エージェント",
     pillars: [
       "具体例（Before / After デモ）",
@@ -46,9 +46,12 @@ export const curriculum: CurriculumCatalog = {
         "43",
         "65",
         "44",
+        "68",
         "45",
         "46",
+        "67",
         "47",
+        "66",
         "48",
         "49",
         "50",
@@ -363,6 +366,14 @@ export const curriculum: CurriculumCatalog = {
       summary: "複数選択・単一選択・即時切替・表示切替の部品を取り違えない。",
     },
     {
+      id: "68",
+      slug: "68-selection-controls-micro-craft",
+      category: "components-craft",
+      title: { ja: "選択コントロールの細部解剖", en: "Selection Controls Micro-Craft" },
+      summary:
+        "ヒット領域・Switch の手応え・中間状態・スライディングピル・楽観的更新など、選択部品の触れた瞬間の細部を仕上げる。",
+    },
+    {
       id: "45",
       slug: "45-select-picker-combobox",
       category: "components-craft",
@@ -377,11 +388,27 @@ export const curriculum: CurriculumCatalog = {
       summary: "一覧行と表で、比較・走査・操作の密度を設計する。",
     },
     {
+      id: "67",
+      slug: "67-list-table-micro-craft",
+      category: "components-craft",
+      title: { ja: "リスト行・テーブルの細部解剖", en: "List Row & Table Micro-Craft" },
+      summary:
+        "インセット区切り線・数値の桁揃え・スクロール連動の影・行末アクションの安定・スケルトン高さなど、一覧の内側を仕上げる。",
+    },
+    {
       id: "47",
       slug: "47-modal-dialog-sheet",
       category: "components-craft",
       title: { ja: "Modal / Dialog / Bottom Sheet", en: "Modal / Dialog / Bottom Sheet" },
       summary: "割り込みの強さと、閉じ方・戻し方を部品ごとに決める。",
+    },
+    {
+      id: "66",
+      slug: "66-modal-sheet-micro-craft",
+      category: "components-craft",
+      title: { ja: "モーダル・ボトムシートの細部解剖", en: "Modal & Bottom Sheet Micro-Craft" },
+      summary:
+        "開閉の非対称・アニメーション・ドラッグ判定・スクロールロック・フォーカス復帰など、オーバーレイの出入りの細部を仕上げる。",
     },
     {
       id: "48",

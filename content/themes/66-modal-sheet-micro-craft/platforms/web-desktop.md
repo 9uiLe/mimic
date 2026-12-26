@@ -1,0 +1,1 @@
+Web PC では中央ダイアログの `transform-origin: center`、シートは下端起点です。開く 220ms・閉じる 140ms 前後の非対称、`scrollbar-gutter: stable` でモーダル開閉時の横ズレを防ぎます。スクリムは黒を約 32〜40% 重ね、blur は 8〜16px に抑えます。Tab フォーカスは内部に閉じ込め、Esc で閉じたあとトリガーへ `focus()` を戻します。`overscroll-behavior: contain` は主にシート内スクロール向けです。Playwright で shift ≤ 1px と transition 時間比を検査します。
