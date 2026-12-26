@@ -1,0 +1,1 @@
+iOS では confirmationDialog と alert のボタンに動詞タイトルを渡し、LocalizedError の errorDescription に生の NSError をそのまま載せない。Localizable.xcstrings に禁止語リストと用語グロッサリーを持ち、Dynamic Type 最大でも「下書きを削除」が省略されないようボタンスタイルを調整する。VoiceOver ではタイトルより先に安全側ボタンが読まれる順序を確認する。

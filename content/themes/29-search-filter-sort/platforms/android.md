@@ -1,0 +1,1 @@
+Android では Material SearchBar と FilterChip を Scaffold 上に固定し、ModalBottomSheet は条件選択用に留める。シートを閉じてもチップが真実のソースとなり、LazyRow で横スクロール可能にする。Empty state コンポーザブルに件数付き緩和 Button を含め、Compose UI Test で 0 件→緩和→リスト件数一致を検証する。バックキーはシートを閉じるだけでフィルター状態は保持し、Sort はメニュー奥へ隠さない。

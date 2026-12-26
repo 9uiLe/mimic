@@ -1,0 +1,1 @@
+Web PC では確認はネイティブの dialog または role=alertdialog で実装し、window.confirm の OK / キャンセルを避ける。本文を長くしても、押した結果は動詞ラベルに閉じ込める。キーボードの Tab 順は安全な選択肢→破壊的アクションの順にし、Esc で閉じたあとフォーカスを元のボタンへ戻す。textlint と axe-core で禁止語と accessible name を CI に載せる。

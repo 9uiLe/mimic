@@ -1,0 +1,1 @@
+モバイル Web では OLED の pure black と LCD のバックライト漏れの差を踏まえ、base を完全黒にしない。ボトムシートとブラウザ UI の境界で surface が切れないよう env(safe-area-inset-*) まで同じ base を敷く。屋外視認のため secondary テキストの彩度を抑え、390px ダークスナップショットでカードが埋没していないか確認する。

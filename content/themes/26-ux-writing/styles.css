@@ -1,0 +1,62 @@
+[data-theme="26-ux-writing"] .uxwriting-panel {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-16);
+}
+
+[data-theme="26-ux-writing"] .uxwriting-title {
+  font-size: var(--type-h2-size);
+  font-weight: var(--type-h2-weight);
+  line-height: var(--type-h2-leading);
+  margin: 0;
+}
+
+[data-theme="26-ux-writing"] .uxwriting-body {
+  font-size: var(--type-body-1-size);
+  line-height: var(--type-body-1-leading);
+  margin: 0;
+}
+
+[data-theme="26-ux-writing"] .uxwriting-error {
+  background: var(--color-danger-subtle);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+[data-theme="26-ux-writing"] .uxwriting-error-title {
+  font-size: var(--type-body-2-size);
+  font-weight: var(--type-body-2-weight);
+  color: var(--color-danger);
+  margin: 0;
+}
+
+[data-theme="26-ux-writing"] .uxwriting-error-detail {
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
+  margin: 0;
+}
+
+[data-theme="26-ux-writing"] .uxwriting-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}
+
+[data-theme="26-ux-writing"] .uxwriting-btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+[data-theme="26-ux-writing"] .cta-danger {
+  background: var(--color-danger-subtle);
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger-deep);
+  font-weight: var(--type-body-2-weight);
+}

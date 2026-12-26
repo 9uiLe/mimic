@@ -1,0 +1,122 @@
+[data-theme="27-dark-mode-elevation"] .dark-elevation-demo {
+  color-scheme: dark;
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-stage {
+  --dark-base: #121214;
+  --dark-subtle: #121214;
+  --dark-elevated: #121214;
+  --dark-text-primary: #f5f5f7;
+  --dark-text-secondary: #f5f5f7;
+  --dark-border-weak: rgba(255, 255, 255, 0.06);
+  --dark-border-strong: rgba(255, 255, 255, 0.06);
+  --dark-accent-bg: rgba(255, 255, 255, 0.08);
+  --dark-accent-text: #f5f5f7;
+  background: var(--dark-base);
+  border: 1px solid var(--dark-border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--dark-text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-16);
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-stage.is-elevated {
+  --dark-base: #0e0e10;
+  --dark-subtle: #1a1a1e;
+  --dark-elevated: #242428;
+  --dark-text-primary: #f2f2f6;
+  --dark-text-secondary: #b8b8c4;
+  --dark-border-weak: rgba(255, 255, 255, 0.08);
+  --dark-border-strong: rgba(255, 255, 255, 0.14);
+  --dark-accent-bg: rgba(120, 170, 255, 0.16);
+  --dark-accent-text: #c8dfff;
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-stage.is-elevated [data-salience="primary"],
+[data-theme="27-dark-mode-elevation"] .dark-elevation-stage.is-elevated .dark-elevation-label {
+  color: var(--dark-text-primary);
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-stage.is-elevated [data-salience="secondary"],
+[data-theme="27-dark-mode-elevation"] .dark-elevation-stage.is-elevated [data-salience="metadata"],
+[data-theme="27-dark-mode-elevation"]
+  .dark-elevation-stage.is-elevated
+  [data-salience="supporting"],
+[data-theme="27-dark-mode-elevation"] .dark-elevation-stage.is-elevated .dark-elevation-meta,
+[data-theme="27-dark-mode-elevation"] .dark-elevation-stage.is-elevated .dark-elevation-summary {
+  color: var(--dark-text-secondary);
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-layer {
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-layer-0 {
+  background: transparent;
+  padding: 0;
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-layer-1 {
+  background: var(--dark-subtle);
+  border: 1px solid var(--dark-border-weak);
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-layer-2 {
+  background: var(--dark-elevated);
+  border: 1px solid var(--dark-border-strong);
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-label,
+[data-theme="27-dark-mode-elevation"] .dark-elevation-meta,
+[data-theme="27-dark-mode-elevation"] .dark-elevation-copy {
+  margin: 0;
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-stage.is-before .dark-elevation-label,
+[data-theme="27-dark-mode-elevation"] .dark-elevation-stage.is-before .dark-elevation-meta,
+[data-theme="27-dark-mode-elevation"] .dark-elevation-stage.is-before .dark-elevation-copy {
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-stage.is-before .dark-elevation-meta {
+  font-family: var(--font-mono);
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-stage.is-elevated .dark-elevation-copy {
+  color: var(--dark-text-secondary);
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-card-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-pill {
+  border-radius: var(--radius-full);
+  padding: var(--space-4) var(--space-8);
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-pill.is-muted {
+  background: var(--dark-accent-bg);
+  color: var(--dark-text-primary);
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-pill.is-accent {
+  background: var(--dark-accent-bg);
+  color: var(--dark-accent-text);
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+}
