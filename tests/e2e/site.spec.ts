@@ -79,8 +79,91 @@ test("platform lane matrix shows all four lanes", async ({ page }) => {
   await page.goto("./themes/09-mobile-touch-thumb-zone/", { waitUntil: "domcontentloaded" });
   const lanes = page.locator("#lanes [data-archetype='PlatformLaneSpec']");
   await expect(lanes).toHaveCount(4);
+  await expect(page.locator("#lanes [data-platform-tabs='ready']")).toBeVisible();
+  await expect(page.locator("#lanes").getByRole("tab", { name: "Web PC" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(page.locator("#lanes").getByText("対象外。").first()).toBeVisible();
+  await page.locator("#lanes").getByRole("tab", { name: "iOS" }).click();
   await expect(page.locator("#lanes").getByText("44×44 pt のヒット領域を守る。")).toBeVisible();
+});
+
+test("platform tabs switch with click and keyboard", async ({ page }) => {
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  const tablist = page.locator("#lanes [role='tablist']");
+  await expect(tablist).toBeVisible();
+  const webPc = tablist.getByRole("tab", { name: "Web PC" });
+  const webMobile = tablist.getByRole("tab", { name: "Web モバイル" });
+  const ios = tablist.getByRole("tab", { name: "iOS" });
+  const android = tablist.getByRole("tab", { name: "Android" });
+  await expect(webPc).toHaveAttribute("aria-selected", "true");
+  await expect(webPc).toHaveAttribute("aria-controls", /.+/);
+  await webMobile.click();
+  await expect(webMobile).toHaveAttribute("aria-selected", "true");
+  await expect(webPc).toHaveAttribute("aria-selected", "false");
+  await expect(page.locator("#lanes").getByRole("tabpanel")).toHaveCount(1);
+  await expect(page.locator("#lanes").getByRole("heading", { name: "Web モバイル" })).toBeVisible();
+  await expect(page.locator("#lanes").getByRole("heading", { name: "Web PC" })).toBeHidden();
+  await webMobile.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(ios).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("End");
+  await expect(android).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Home");
+  await expect(webPc).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowLeft");
+  await expect(android).toHaveAttribute("aria-selected", "true");
+  const box = await webPc.boundingBox();
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+});
+
+test("inline strong uses weight 600", async ({ page }) => {
+  await page.goto("./themes/09-mobile-touch-thumb-zone/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#lanes [data-platform-tabs='ready']")).toBeVisible();
+  const weight = await page
+    .locator("#lanes strong")
+    .first()
+    .evaluate((el) => {
+      return Number.parseInt(getComputedStyle(el).fontWeight, 10);
+    });
+  expect(weight).toBe(600);
+});
+
+test("theme pages use 48px section spacing and a centered reading measure", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  const metrics = await page.locator("main").evaluate((el) => {
+    const style = getComputedStyle(el);
+    return {
+      gap: Number.parseFloat(style.rowGap || style.gap),
+      width: el.getBoundingClientRect().width,
+    };
+  });
+  expect(metrics.gap).toBeGreaterThanOrEqual(47.5);
+  expect(metrics.gap).toBeLessThanOrEqual(48.5);
+  expect(metrics.width).toBeLessThanOrEqual(768);
+  await page.goto("./", { waitUntil: "domcontentloaded" });
+  const hubWidth = await page.locator("main").evaluate((el) => el.getBoundingClientRect().width);
+  expect(hubWidth).toBeGreaterThan(768);
+});
+
+test("mobile header collapses nav and keeps the dark-mode toggle visible", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  const toggle = page.locator("[data-theme-toggle]");
+  const menu = page.locator(".nav-toggle");
+  await expect(toggle).toBeVisible();
+  await expect(menu).toBeVisible();
+  const toggleBox = await toggle.boundingBox();
+  const menuBox = await menu.boundingBox();
+  expect(toggleBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+  expect(menuBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(".nav a").first()).toBeHidden();
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".nav a").first()).toBeVisible();
 });
 
 test("educational demos keep independent type controls", async ({ page }) => {

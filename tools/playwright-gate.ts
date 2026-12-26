@@ -123,7 +123,9 @@ async function checkThemeDesktopExtras(page: Page, path: string): Promise<void> 
   if (path.includes("09-mobile-touch-thumb-zone")) {
     const lanes = page.locator("#lanes [data-archetype='PlatformLaneSpec']");
     await expect(lanes).toHaveCount(4);
+    await expect(page.locator("#lanes [data-platform-tabs='ready']")).toBeVisible();
     await expect(page.locator("#lanes").getByText("対象外。").first()).toBeVisible();
+    await page.locator("#lanes").getByRole("tab", { name: "iOS" }).click();
     await expect(page.locator("#lanes").getByText("44×44 pt のヒット領域を守る。")).toBeVisible();
     await assertDemoTypographyBehavior(page);
   }

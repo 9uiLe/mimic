@@ -67,6 +67,7 @@ describe("generated outputs", () => {
     expect(css).toContain("--space-16: 16px;");
     expect(css).toContain("--space-24: 24px;");
     expect(css).toContain("--space-32: 32px;");
+    expect(css).toContain("--space-48: 48px;");
     expect(css).toContain("--type-h1-size: 24px;");
     expect(css).toContain("--type-h2-size: 18px;");
     expect(css).toContain("--type-body-1-size: 15px;");

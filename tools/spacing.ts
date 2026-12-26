@@ -1,4 +1,4 @@
-export const ALLOWED_SPACING_PX = [4, 8, 16, 24, 32] as const;
+export const ALLOWED_SPACING_PX = [4, 8, 16, 24, 32, 48] as const;
 export const ALLOWED_SPACING_SET = new Set<number>(ALLOWED_SPACING_PX);
 export const ALLOWED_SPACE_VARS = new Set(ALLOWED_SPACING_PX.map((value) => `--space-${value}`));
 
@@ -209,7 +209,7 @@ export function checkSpacingCssValue(property: SpacingProperty, rawValue: string
     const variable = parseVarToken(token);
     if (variable) {
       if (!ALLOWED_SPACE_VARS.has(variable)) {
-        return `${property}: ${token} is not one of --space-4, --space-8, --space-16, --space-24, --space-32`;
+        return `${property}: ${token} is not one of --space-4, --space-8, --space-16, --space-24, --space-32, --space-48`;
       }
       continue;
     }
@@ -217,7 +217,7 @@ export function checkSpacingCssValue(property: SpacingProperty, rawValue: string
     const px = parsePxLiteral(token);
     if (px !== null) {
       if (!Number.isInteger(px) || !isAllowedSpacingPx(px)) {
-        return `${property}: ${token} is outside the spacing scale {0, 4, 8, 16, 24, 32}px`;
+        return `${property}: ${token} is outside the spacing scale {0, 4, 8, 16, 24, 32, 48}px`;
       }
       continue;
     }
@@ -237,7 +237,7 @@ export function checkSpacingJsValue(property: string, value: string | number): s
   if (!normalized) return `${property}: not a spacing property`;
   if (typeof value === "number") {
     if (!Number.isInteger(value) || !isAllowedSpacingPx(value)) {
-      return `${normalized}: ${value} is outside the spacing scale {0, 4, 8, 16, 24, 32}`;
+      return `${normalized}: ${value} is outside the spacing scale {0, 4, 8, 16, 24, 32, 48}`;
     }
     return null;
   }

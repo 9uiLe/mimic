@@ -67,7 +67,6 @@ p,
 li,
 dt,
 dd,
-strong,
 small,
 sub,
 sup,
@@ -85,6 +84,14 @@ summary {
   font-family: inherit;
   font-size: inherit;
   font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
+strong {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: var(--type-h2-weight);
   line-height: inherit;
   letter-spacing: inherit;
 }
@@ -124,6 +131,7 @@ a {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
+summary:focus-visible,
 [tabindex]:focus-visible {
   outline: 3px solid var(--color-accent);
   outline-offset: 2px;
@@ -153,6 +161,10 @@ input:focus-visible,
   padding-inline: var(--space-16);
 }
 
+.wrap-reading {
+  width: min(48rem, 100%);
+}
+
 .site-header {
   padding-block: var(--space-16);
 }
@@ -166,32 +178,112 @@ input:focus-visible,
   color: var(--color-ink);
 }
 
-.hero,
-.card,
+main h2[data-salience] {
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--color-line);
+}
+
+main h3[data-salience] {
+  font-size: var(--type-body-1-size);
+  font-weight: var(--type-h2-weight);
+  line-height: var(--type-body-1-leading);
+  letter-spacing: var(--type-body-1-tracking);
+}
+
+.toc li,
+.toc a {
+  font-weight: var(--type-h2-weight);
+}
+
+dt[data-salience],
+dt[data-salience] a {
+  font-weight: var(--type-h2-weight);
+  color: var(--color-accent);
+}
+
+.metric strong {
+  font-weight: var(--type-h1-weight);
+  color: var(--color-accent);
+}
+
+.hero {
+  background: transparent;
+  border: 0;
+}
+
+.card {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+  border-radius: 0;
+}
+
 .demo,
-.lane,
-.callout,
-.theme-card,
-.metric {
+.lane {
   background: var(--color-bg-elevated);
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-lg);
 }
 
-.metric {
-  background: var(--color-bg-subtle);
-  border-radius: var(--radius-md);
+.callout {
+  background: var(--color-accent-soft);
+  border: 0;
+  border-left: 4px solid var(--color-accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 
 .theme-card {
   display: block;
   text-decoration: none;
   color: inherit;
+  background: var(--color-bg-subtle);
+  border: 0;
   border-radius: var(--radius-md);
 }
 
 .theme-card[data-status="planned"] {
   background: var(--color-bg-subtle);
+}
+
+.metric {
+  background: var(--color-bg-subtle);
+  border: 0;
+  border-radius: var(--radius-md);
+}
+
+.toc {
+  background: transparent;
+  border: 0;
+}
+
+dl > div {
+  padding-block: var(--space-8);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.platform-tabs {
+  display: flex;
+  flex-direction: column;
+}
+
+.platform-tabs [hidden] {
+  display: none;
+}
+
+.platform-tablist {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.platform-tablist button {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.platform-tablist button[aria-selected="true"] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: var(--color-accent);
 }
 
 .badge,
@@ -206,6 +298,7 @@ input:focus-visible,
 .segmented button,
 .toggle,
 .theme-toggle,
+.nav-toggle,
 .cta-primary,
 .cta-secondary,
 .cta-flat,
@@ -406,9 +499,37 @@ ol {
   padding-inline-start: var(--space-24);
 }
 
+.nav-toggle {
+  display: none;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: var(--type-body-2-size);
+  font-weight: var(--type-body-2-weight);
+  line-height: var(--type-body-2-leading);
+  letter-spacing: var(--type-body-2-tracking);
+}
+
 @media (max-width: 640px) {
   .site-header {
-    align-items: flex-start;
+    align-items: center;
+  }
+
+  html.js .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  html.js .site-header .nav {
+    display: none;
+  }
+
+  html.js .site-header.nav-open .nav {
+    display: flex;
+    order: 3;
+    width: 100%;
+    padding-block-start: var(--space-8);
   }
 }
 

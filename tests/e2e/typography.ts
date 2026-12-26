@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import {
+  ALLOWED_FONT_WEIGHTS,
   MEASURE_BODY_PX,
   TYPE_ROLE_SPECS,
   TYPE_ROLES,
@@ -19,7 +20,6 @@ export async function assertTypographyRoles(
     return {
       fontSize: spec.sizePx,
       lineHeight: spec.sizePx * spec.leading,
-      fontWeight: spec.weight,
       letterSpacingPx: spec.sizePx * Number.parseFloat(spec.tracking),
     };
   });
@@ -27,6 +27,7 @@ export async function assertTypographyRoles(
   const issues = await page.evaluate(
     ({
       allowed,
+      allowedWeights,
       reasons,
       sizeTolerance,
       lineTolerance,
@@ -108,11 +109,11 @@ export async function assertTypographyRoles(
       };
 
       const matchesTuple = (size: number, lineHeight: number, weight: number, tracking: number) =>
+        allowedWeights.some((allowedWeight) => allowedWeight === weight) &&
         allowed.some(
           (tuple) =>
             Math.abs(size - tuple.fontSize) <= sizeTolerance &&
             Math.abs(lineHeight - tuple.lineHeight) <= lineTolerance &&
-            weight === tuple.fontWeight &&
             Math.abs(tracking - tuple.letterSpacingPx) <= trackingTolerance,
         );
 
@@ -181,6 +182,7 @@ export async function assertTypographyRoles(
     },
     {
       allowed: tuples,
+      allowedWeights: [...ALLOWED_FONT_WEIGHTS],
       reasons: [...TYPOGRAPHY_EXEMPT_REASONS],
       sizeTolerance: SIZE_TOLERANCE,
       lineTolerance: LINE_TOLERANCE,

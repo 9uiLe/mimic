@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-const ALLOWED = [0, 4, 8, 16, 24, 32];
+const ALLOWED = [0, 4, 8, 16, 24, 32, 48];
 const TOLERANCE = 0.5;
 
 export async function assertSpacingScale(page: Page): Promise<void> {
@@ -186,7 +186,7 @@ export async function assertSpacingScale(page: Page): Promise<void> {
           ) {
             continue;
           }
-          found.push(`${describe(el)} ${prop}=${raw} is outside {0,4,8,16,24,32}px`);
+          found.push(`${describe(el)} ${prop}=${raw} is outside {0,4,8,16,24,32,48}px`);
         }
       }
 
@@ -232,7 +232,7 @@ export async function assertSpacingScale(page: Page): Promise<void> {
           if (gap === null || gap < -tolerance) continue;
           if (!isAllowedPx(gap)) {
             found.push(
-              `${describe(parent)} sibling gap ${gap.toFixed(2)}px between ${describe(current)} and ${describe(next)} is outside {0,4,8,16,24,32}px`,
+              `${describe(parent)} sibling gap ${gap.toFixed(2)}px between ${describe(current)} and ${describe(next)} is outside {0,4,8,16,24,32,48}px`,
             );
           }
         }
