@@ -147,6 +147,8 @@ describe("CI manifest ground truth", () => {
     expect(expandTaskCommand(CI_TASKS["astro-check"].cmd, scripts)).toEqual([
       { kind: "astro-check", writesDotAstro: false },
     ]);
+    expect(expandTaskCommand(CI_TASKS.tsc.cmd, scripts)).toEqual([{ kind: "tsc" }]);
+    expect(scripts.typecheck).toBe("bun tools/typecheck.ts");
     const tokens = expandTaskCommand(CI_TASKS.tokens.cmd, scripts);
     expect(tokens).toEqual([
       { kind: "tool", file: "tools/generate-tokens.ts" },

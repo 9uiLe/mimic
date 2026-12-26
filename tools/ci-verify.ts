@@ -28,8 +28,14 @@ async function runTask(
   task: CiTask,
   spawnJob: SpawnJob,
   report: ErrorReporter,
+  logTimings: boolean,
 ): Promise<TaskStatus> {
+  const started = performance.now();
   const code = await spawnJob(task.cmd);
+  if (logTimings) {
+    const elapsed = ((performance.now() - started) / 1000).toFixed(2);
+    console.log(`${task.name} ${elapsed}s exit ${code}`);
+  }
   if (code !== 0) report(`${task.name} failed with exit ${code}`);
   return { name: task.name, code };
 }
@@ -53,6 +59,7 @@ function shouldSkip(name: CiTaskName, finished: Map<CiTaskName, TaskStatus>): st
 export async function runCiVerify(
   spawnJob: SpawnJob = defaultSpawn,
   report: ErrorReporter = silentReporter,
+  logTimings = false,
 ): Promise<{
   code: number;
   results: TaskStatus[];
@@ -74,7 +81,7 @@ export async function runCiVerify(
         finished.set(name, { name, code: 1, skipped: true });
         continue;
       }
-      const job = runTask(CI_TASKS[name], spawnJob, report).then((status) => {
+      const job = runTask(CI_TASKS[name], spawnJob, report, logTimings).then((status) => {
         finished.set(name, status);
         running.delete(name);
         return status;
@@ -102,6 +109,6 @@ export async function runCiVerify(
 }
 
 if (import.meta.main) {
-  const { code } = await runCiVerify(defaultSpawn, console.error);
+  const { code } = await runCiVerify(defaultSpawn, console.error, true);
   process.exit(code);
 }

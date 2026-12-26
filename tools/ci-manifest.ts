@@ -46,7 +46,7 @@ export const CI_TASKS: Record<CiTaskName, CiTask> = {
   },
   tsc: {
     name: "tsc",
-    cmd: ["bunx", "tsc", "--noEmit"],
+    cmd: ["bun", "tools/typecheck.ts"],
     reads: [],
     writes: [],
     dependsOn: ["tokens"],
@@ -74,7 +74,7 @@ export const CI_TASKS: Record<CiTaskName, CiTask> = {
   },
   "astro-check": {
     name: "astro-check",
-    cmd: ["bunx", "astro", "check", "--root", "site", "--noSync"],
+    cmd: ["bunx", "astro", "check", "--root", "site", "--noSync", "--tsconfig", "tsconfig.json"],
     reads: ["tokens.css", "crap.css"],
     writes: [],
     dependsOn: ["tokens"],

@@ -16,7 +16,7 @@
     "build:site": "bunx astro build --root site",
     "build": "bun run tokens && bun run build:site",
     "preview": "bunx astro preview --root site",
-    "typecheck": "bunx tsc --noEmit",
+    "typecheck": "bun tools/typecheck.ts",
     "test": "bun test ./tests --path-ignore-patterns 'tests/e2e/**'",
     "test:e2e": "bunx playwright test",
     "quality:check": "bun tools/quality-check.ts",
@@ -42,6 +42,7 @@
     "@types/bun": "1.5.0",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "@typescript/native": "npm:typescript@7.1.2",
     "happy-dom": "21.0.4",
     "playwright": "1.66.1",
     "typescript": "6.0.3"
