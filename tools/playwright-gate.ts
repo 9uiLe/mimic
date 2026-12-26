@@ -394,6 +394,10 @@ try {
   await expect(page.locator("[data-theme-toggle]")).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("main .theme-card")).toHaveCount(THEME_COUNT);
   await expect(page.locator("main h2")).toHaveCount(CATEGORY_COUNT);
+  await expect(page.locator("#category-visual-brand .theme-card h3").first()).toHaveText(
+    "視覚的階層",
+  );
+  await expect(page.locator(".category-toc a").first()).toHaveText("視覚・ブランド");
   await expect(page.locator(".metric")).toHaveCount(0);
   await expect(page.getByRole("tablist", { name: "フェーズ絞り込み" })).toHaveCount(0);
   await assertHeaderAndTabHitAreas(page);
@@ -402,6 +406,7 @@ try {
   await page.goto(new URL("./themes/01-visual-hierarchy/", BASE_URL).href, {
     waitUntil: "domcontentloaded",
   });
+  await expect(page.locator("h1")).toHaveText("視覚的階層（Visual Hierarchy）");
   await expect(page.locator("#lanes [data-platform-tabs='ready']")).toBeVisible();
   await assertMinHitArea(page.locator("#lanes [role='tab']").first());
   await assertNoHitEncroachment(page);

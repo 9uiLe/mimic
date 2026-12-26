@@ -17,6 +17,31 @@ describe("hub information architecture source", () => {
     expect(index).not.toContain('class="metric"');
     expect(index).not.toContain("フェーズ絞り込み");
     expect(index).not.toContain("client:load");
+    expect(index).toContain("{category.title}");
+    expect(index).toContain("{theme.title.ja}");
+    expect(index).not.toContain("{theme.id}.");
+  });
+
+  test("user-visible chrome shows category and theme names without sequential numbers", async () => {
+    const themePage = await readFile(join(ROOT, "site/src/pages/themes/[slug].astro"), "utf8");
+    const platformPage = await readFile(join(ROOT, "site/src/pages/platforms/[id].astro"), "utf8");
+    const guardrailsPage = await readFile(
+      join(ROOT, "site/src/pages/guardrails/index.astro"),
+      "utf8",
+    );
+    expect(themePage).toContain("<BaseLayout title={theme.title.ja}");
+    expect(themePage).toContain("{theme.title.ja}（{theme.title.en}）");
+    expect(themePage).toContain("{theme.title.ja}</span>");
+    expect(themePage).toContain("前: {previousTheme.title.ja}");
+    expect(themePage).toContain("次: {nextTheme.title.ja}");
+    expect(themePage).not.toContain("{theme.id}.");
+    expect(themePage).not.toContain("{item.id}.");
+    expect(themePage).not.toContain("{previousTheme.id}.");
+    expect(themePage).not.toContain("{nextTheme.id}.");
+    expect(platformPage).toContain("{theme.title.ja}");
+    expect(platformPage).not.toContain("{theme.id}.");
+    expect(guardrailsPage).toContain("themeTitleById[rule.themeId]");
+    expect(guardrailsPage).not.toContain("テーマ {rule.themeId}");
   });
 
   test("header keeps core destinations and drops platform links", async () => {

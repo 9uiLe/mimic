@@ -42,7 +42,7 @@ const { curriculum } = await loadStaticContent();
             data-inset="group"
             href={withBase(`/themes/${theme.slug}/`)}
           >
-            <h3 data-slot="title" data-salience="primary">{theme.id}. {theme.title.ja}</h3>
+            <h3 data-slot="title" data-salience="primary">{theme.title.ja}</h3>
             <p data-slot="summary" data-salience="secondary">
               {lane.status === "not-applicable" ? `対象外: ${lane.reason}` : `${lane.role} — ${theme.summary}`}
             </p>
@@ -55,7 +55,7 @@ const { curriculum } = await loadStaticContent();
     <h2 data-salience="primary">準備中のテーマ</h2>
     <ul data-coupling="atom">
       {curriculum.themes.filter((theme) => theme.status === "planned").map((theme) => (
-        <li data-salience="secondary">{theme.id}. {theme.title.ja}</li>
+        <li data-salience="secondary">{theme.title.ja}</li>
       ))}
     </ul>
   </section>
