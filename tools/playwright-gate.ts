@@ -7,6 +7,11 @@ import { assertCrapContrast, assertCrapInvariants } from "../tests/e2e/crap";
 import { assertSpacingScale } from "../tests/e2e/spacing";
 import { assertDemoTypographyBehavior, assertTypographyRoles } from "../tests/e2e/typography";
 import { auditedPages, auditedThemePages } from "./audited-pages";
+import {
+  NESTED_DEMO_PANEL_SELECTOR,
+  type PageLoadGuardState,
+  pageLoadGuardError,
+} from "./demo-guardrails";
 
 const BASE_URL = "http://127.0.0.1:4321/mimic/";
 const pages = await auditedPages();
@@ -62,6 +67,29 @@ async function seriousViolations(page: Page, rules?: string[]) {
   );
 }
 
+async function readPageLoadGuardState(page: Page): Promise<PageLoadGuardState> {
+  return page.evaluate((nestedSelector) => {
+    return {
+      scrollY: window.scrollY,
+      activeElementIsBody: document.activeElement === document.body,
+      nestedDemoPanel: document.querySelector(nestedSelector) !== null,
+    };
+  }, NESTED_DEMO_PANEL_SELECTOR);
+}
+
+async function assertPageLoadGuards(page: Page): Promise<void> {
+  const error = pageLoadGuardError(await readPageLoadGuardState(page));
+  expect(error).toBe(null);
+}
+
+async function assertNoNestedDemoPanels(page: Page): Promise<void> {
+  const nested = await page.evaluate(
+    (nestedSelector) => document.querySelector(nestedSelector) !== null,
+    NESTED_DEMO_PANEL_SELECTOR,
+  );
+  expect(nested).toBe(false);
+}
+
 async function checkRenderedPage(
   page: Page,
   path: string,
@@ -71,6 +99,7 @@ async function checkRenderedPage(
     waitUntil: "domcontentloaded",
   });
   expect(response?.ok()).toBeTruthy();
+  await assertPageLoadGuards(page);
   await applyColorMode(page, "light");
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", "light");
   await expect(page.locator("h1")).toBeVisible();
@@ -98,6 +127,7 @@ async function checkDemoSpacing(page: Page): Promise<void> {
     if (await before.count()) {
       await before.click();
       await expect(demo).toHaveAttribute("data-demo-state", "before");
+      await assertNoNestedDemoPanels(page);
       await assertSpacingScale(page);
       await assertTypographyRoles(page, "desktop");
     }
@@ -105,6 +135,7 @@ async function checkDemoSpacing(page: Page): Promise<void> {
     if (await after.count()) {
       await after.click();
       await expect(demo).toHaveAttribute("data-demo-state", "after");
+      await assertNoNestedDemoPanels(page);
       await assertSpacingScale(page);
       await assertTypographyRoles(page, "desktop");
     }
