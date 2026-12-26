@@ -1,7 +1,9 @@
 import { act } from "react";
 import {
+  drainCapturedMountWork,
   initialMountFocusError,
   installMountProbe,
+  isActiveModeSwitch,
   isInertControl,
   isModeSwitchControl,
   isPreviewControl,
@@ -11,6 +13,7 @@ import {
   nestedDemoPanelError,
   OPEN_DIALOG_SELECTOR,
   openDialogNameErrors,
+  releaseMountTimerCapture,
 } from "./demo-guardrails";
 
 export function fingerprint(root: HTMLElement): string {
@@ -108,20 +111,19 @@ export function assertRenderedGuards(demoId: string, node: HTMLElement): void {
 }
 
 export async function flushMountWork(): Promise<void> {
-  await act(async () => {
-    await Promise.resolve();
-    await Promise.resolve();
-  });
-  await act(async () => {
-    await new Promise<void>((resolve) => {
-      setTimeout(resolve, 0);
+  const probeWindow = window as unknown as Parameters<typeof drainCapturedMountWork>[0];
+  for (let step = 0; step < 50; step += 1) {
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
     });
-  });
-  await act(async () => {
-    await new Promise<void>((resolve) => {
-      requestAnimationFrame(() => resolve());
+    let ran = 0;
+    await act(async () => {
+      ran = drainCapturedMountWork(probeWindow);
     });
-  });
+    if (ran === 0) break;
+  }
+  releaseMountTimerCapture(probeWindow);
 }
 
 export function beginMountProbe(): {
@@ -158,6 +160,13 @@ function controlLabel(control: HTMLElement): string {
   return labelled || control.tagName;
 }
 
+export function modeSignature(node: HTMLElement): string {
+  const panels = [...node.querySelectorAll("[data-demo-panel]")]
+    .map((panel) => panel.getAttribute("data-demo-panel") ?? "")
+    .join(",");
+  return `${panelIdentity(node)}|${panels}`;
+}
+
 export function panelIdentity(node: HTMLElement): string {
   const state = node.getAttribute("data-demo-state") ?? "";
   const selected = [...node.querySelectorAll<HTMLElement>("[role='tablist']")]
@@ -188,6 +197,8 @@ type LiveScanState = {
   seenKeys: Set<string>;
   live: Map<string, boolean>;
   clicks: number;
+  preferNew: boolean;
+  previousIdentities: Set<string>;
 };
 
 function createLiveScanState(): LiveScanState {
@@ -196,6 +207,8 @@ function createLiveScanState(): LiveScanState {
     seenKeys: new Set(),
     live: new Map(),
     clicks: 0,
+    preferNew: false,
+    previousIdentities: new Set(),
   };
 }
 
@@ -209,7 +222,7 @@ export async function assertPanelActionButtons(
       throw new Error(`${demoId} live-control scan exceeded the click budget`);
     }
     const controls = currentActionControls(node);
-    const next = controls.find((control) => {
+    const pending = controls.filter((control) => {
       const mode = panelIdentity(node);
       if (state.seenElements.get(control) === mode) return false;
       const modeKey = `${mode}:${controlIdentity(node, control)}`;
@@ -217,18 +230,44 @@ export async function assertPanelActionButtons(
       if (isInertControl(control)) return false;
       return true;
     });
-    if (!next) return;
+    const next =
+      (state.preferNew
+        ? pending.find((control) => !state.previousIdentities.has(controlIdentity(node, control)))
+        : undefined) ?? pending[0];
+    if (!next) {
+      state.preferNew = false;
+      return;
+    }
     const key = controlIdentity(node, next);
     const mode = panelIdentity(node);
     const modeKey = `${mode}:${key}`;
+    const identitiesBefore = new Set(
+      currentActionControls(node).map((control) => controlIdentity(node, control)),
+    );
     state.seenElements.set(next, mode);
     state.seenKeys.add(modeKey);
     state.clicks += 1;
     const before = fingerprint(node);
+    const modeBefore = modeSignature(node);
     await click(next);
     const changed = fingerprint(node) !== before;
     state.live.set(key, (state.live.get(key) ?? false) || changed);
     assertRenderedGuards(demoId, node);
+    if (modeSignature(node) !== modeBefore) {
+      state.preferNew = true;
+      state.previousIdentities = identitiesBefore;
+      requeueUnresolvedControls(node, state);
+    }
+  }
+}
+
+function requeueUnresolvedControls(node: HTMLElement, state: LiveScanState): void {
+  const mode = panelIdentity(node);
+  for (const control of currentActionControls(node)) {
+    const identity = controlIdentity(node, control);
+    if (state.live.get(identity)) continue;
+    state.seenElements.delete(control);
+    state.seenKeys.delete(`${mode}:${identity}`);
   }
 }
 
@@ -282,7 +321,7 @@ export async function assertLiveControls(demoId: string, node: HTMLElement): Pro
       if (seenSwitchKeys.has(`${panelIdentity(node)}:${controlIdentity(node, control)}`)) {
         return false;
       }
-      if (isSelectedTab(control) || isInertControl(control)) return false;
+      if (isActiveModeSwitch(control) || isInertControl(control)) return false;
       return true;
     });
     if (!next) break;
@@ -291,6 +330,7 @@ export async function assertLiveControls(demoId: string, node: HTMLElement): Pro
     await clickAndRequireChange(demoId, node, next);
     await assertPanelActionButtons(demoId, node, state);
   }
+
   const dead = deadControlError(demoId, node, state);
   if (dead) throw new Error(dead);
 }

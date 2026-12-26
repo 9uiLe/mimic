@@ -114,6 +114,43 @@ describe("GR-008 focus preventScroll AST", () => {
     }
   });
 
+  test("fail-closes Round 2 alias, spread, computed, and scroll patterns", () => {
+    const rejected = [
+      'const method = "focus"; const widget = inputRef.current; widget?.[method]();',
+      "const widget = inputRef.current; widget?.[method]();",
+      "<input {...{ autoFocus: true }} />;",
+      "const spreadProps = { autoFocus: true }; return <input {...spreadProps} />;",
+      "const a = { autoFocus: true }; const spreadProps = { ...a }; return <input {...spreadProps} />;",
+      "window.scrollTo(0, 200);",
+      "window.scroll(0, 200);",
+      "window.scrollBy(0, 200);",
+      "scrollTo(0, 200);",
+      "scroll(0, 200);",
+      "scrollBy(0, 200);",
+      "el.scrollTo(0, 200);",
+      "el.scroll(0, 200);",
+      "el.scrollBy(0, 200);",
+      "(0, el.focus)();",
+      "const [f] = [el.focus]; f();",
+      "const o = { f: el.focus }; o.f();",
+      'const method = "scrollTo"; window[method](0, 200);',
+      "const s = window.scrollTo; s(0, 200);",
+      "window.scrollTo.bind(window)(0, 200);",
+      "Reflect.apply(window.scrollTo, window, [0, 200]);",
+    ];
+    for (const source of rejected) {
+      const hits = scanFocusPreventScroll("content/themes/00-fixture/demos/BadDemo.tsx", source);
+      expect(hits.length).toBeGreaterThan(0);
+      expect(hits[0]?.message).toContain("GR-008");
+    }
+    expect(
+      scanFocusPreventScroll(
+        "ok.tsx",
+        "const spreadProps = { autoFocus: false }; const view = <input {...spreadProps} />;",
+      ),
+    ).toEqual([]);
+  });
+
   test("theme demo focus scan stays under 50ms and reports remaining B1 hits", async () => {
     const started = performance.now();
     const hits = await checkThemeDemoFocusPreventScroll(ROOT);

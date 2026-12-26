@@ -414,6 +414,128 @@ export function NamedNativeDialogDemo() {
   );
 }
 
+export function DelayedTimeoutFocus20Demo() {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      buttonRef.current?.focus();
+    }, 20);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <div data-demo-id="delayed-timeout-focus-20" data-demo-state="idle">
+      <button ref={buttonRef} type="button">
+        Delayed 20
+      </button>
+    </div>
+  );
+}
+
+export function DelayedTimeoutFocus300Demo() {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      buttonRef.current?.focus();
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <div data-demo-id="delayed-timeout-focus-300" data-demo-state="idle">
+      <button ref={buttonRef} type="button">
+        Delayed 300
+      </button>
+    </div>
+  );
+}
+
+export function DelayedTimeoutScroll20Demo() {
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      window.scrollTo(0, 200);
+    }, 20);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <div data-demo-id="delayed-timeout-scroll-20" data-demo-state="idle">
+      <p>Scroll later</p>
+    </div>
+  );
+}
+
+export function DeadPressedButtonDemo() {
+  return (
+    <div data-demo-id="dead-pressed" data-demo-state="idle">
+      <button type="button" aria-pressed="true">
+        Pressed
+      </button>
+    </div>
+  );
+}
+
+export function DeadSelectedButtonDemo() {
+  return (
+    <div data-demo-id="dead-selected" data-demo-state="idle">
+      <button type="button" role="option" aria-selected="true">
+        Selected
+      </button>
+    </div>
+  );
+}
+
+export function LivePressedToggleDemo() {
+  const [pressed, setPressed] = useState(true);
+  return (
+    <div data-demo-id="live-pressed" data-demo-state={pressed ? "on" : "off"}>
+      <button type="button" aria-pressed={pressed} onClick={() => setPressed((value) => !value)}>
+        Toggle
+      </button>
+    </div>
+  );
+}
+
+export function NonTabModeDeadButtonDemo() {
+  const [mode, setMode] = useState<"before" | "after">("before");
+  return (
+    <div data-demo-id="non-tab-mode-dead" data-demo-state={mode}>
+      <button type="button" data-demo-mode="before" onClick={() => setMode("before")}>
+        Show Before
+      </button>
+      <button type="button" data-demo-mode="after" onClick={() => setMode("after")}>
+        Show After
+      </button>
+      {mode === "after" ? (
+        <div data-demo-panel="after">
+          <button type="button">Save</button>
+        </div>
+      ) : (
+        <div data-demo-panel="before">
+          <p>Before copy</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function StateToggleDeadButtonDemo() {
+  const [mode, setMode] = useState<"before" | "after">("before");
+  return (
+    <div data-demo-id="state-toggle-dead" data-demo-state={mode}>
+      <button type="button" onClick={() => setMode(mode === "before" ? "after" : "before")}>
+        Switch mode
+      </button>
+      {mode === "after" ? (
+        <div data-demo-panel="after">
+          <button type="button">Apply</button>
+        </div>
+      ) : (
+        <div data-demo-panel="before">
+          <p>Before copy</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function NamedDialogDemo() {
   const [open, setOpen] = useState(false);
   return (

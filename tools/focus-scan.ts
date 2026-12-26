@@ -8,16 +8,24 @@ export type FocusPreventScrollHit = {
   message: string;
 };
 
-type FnKind = "focus" | "scrollIntoView";
+type FnKind = "focus" | "scrollIntoView" | "scrollTo" | "scroll" | "scrollBy";
+
+type Origin = "dom" | "window" | "unknown";
 
 type Binding =
-  | { kind: "expr"; expr: ts.Expression }
+  | { kind: "expr"; expr: ts.Expression; origin: Origin }
   | { kind: "fn"; fn: FnKind; bound: boolean }
   | { kind: "bool"; value: boolean }
   | { kind: "string"; value: string }
-  | { kind: "object"; expr: ts.ObjectLiteralExpression };
+  | { kind: "object"; expr: ts.ObjectLiteralExpression; origin: Origin }
+  | { kind: "array"; expr: ts.ArrayLiteralExpression }
+  | { kind: "dom"; origin: Origin }
+  | { kind: "local" };
 
 type Scope = Map<string, Binding>;
+
+const SCROLL_FNS = new Set<FnKind>(["scrollIntoView", "scrollTo", "scroll", "scrollBy"]);
+const WATCHED_FNS = new Set<string>(["focus", "scrollIntoView", "scrollTo", "scroll", "scrollBy"]);
 
 const scanCache = new WeakMap<ts.SourceFile, FocusPreventScrollHit[]>();
 
@@ -52,14 +60,21 @@ export function scanFocusPreventScroll(fileName: string, source: string): FocusP
   };
 
   const visit = (node: ts.Node) => {
-    if (createsScope(node)) scopes.push(new Map());
+    if (createsScope(node)) {
+      scopes.push(new Map());
+      bindParameters(node, currentScope());
+    }
     collectBinding(node, currentScope(), lookup);
+    bindLocalNames(node, currentScope());
 
     if (ts.isCallExpression(node)) {
-      inspectCall(node, sourceFile, lookup, hit);
+      inspectCall(node, lookup, hit);
     }
     if (ts.isJsxAttribute(node) && jsxAttrName(node) === "autoFocus" && !isExplicitFalseJsx(node)) {
       hit(node, "autoFocus must be omitted or set to autoFocus={false}");
+    }
+    if (ts.isJsxSpreadAttribute(node)) {
+      inspectJsxSpread(node, lookup, hit);
     }
 
     ts.forEachChild(node, visit);
@@ -81,10 +96,29 @@ export async function checkThemeDemoFocusPreventScroll(
   for (const file of corpus) {
     const rel = file.rel.replaceAll("\\", "/");
     if (!THEME_DEMO_FILE.test(rel)) continue;
-    if (!/focus|scrollIntoView|autoFocus/.test(file.source)) continue;
+    if (
+      !/focus|scrollIntoView|autoFocus|scrollTo|scrollBy|\.scroll\b|\bscroll\s*\(/.test(file.source)
+    ) {
+      continue;
+    }
     hits.push(...scanFocusPreventScroll(rel, file.source));
   }
   return hits;
+}
+
+function bindLocalNames(node: ts.Node, scope: Scope): void {
+  if (ts.isFunctionDeclaration(node) && node.name) {
+    scope.set(node.name.text, { kind: "local" });
+  }
+  if (ts.isImportClause(node) && node.name) {
+    scope.set(node.name.text, { kind: "local" });
+  }
+  if (ts.isImportSpecifier(node)) {
+    scope.set(node.name.text, { kind: "local" });
+  }
+  if (ts.isNamespaceImport(node)) {
+    scope.set(node.name.text, { kind: "local" });
+  }
 }
 
 function createsScope(node: ts.Node): boolean {
@@ -97,13 +131,22 @@ function createsScope(node: ts.Node): boolean {
   );
 }
 
+function bindParameters(node: ts.Node, scope: Scope): void {
+  if (!ts.isFunctionLike(node)) return;
+  for (const parameter of node.parameters) {
+    if (!ts.isIdentifier(parameter.name)) continue;
+    const origin = originFromType(parameter.type);
+    if (origin !== "unknown") scope.set(parameter.name.text, { kind: "dom", origin });
+  }
+}
+
 function collectBinding(
   node: ts.Node,
   scope: Scope,
   lookup: (name: string) => Binding | undefined,
 ): void {
   if (ts.isVariableDeclaration(node) && node.initializer) {
-    bindName(node.name, node.initializer, scope, lookup);
+    bindName(node.name, node.initializer, scope, lookup, originFromType(node.type));
   }
   if (
     ts.isBinaryExpression(node) &&
@@ -119,19 +162,49 @@ function bindName(
   initializer: ts.Expression,
   scope: Scope,
   lookup: (name: string) => Binding | undefined,
+  annotated: Origin,
 ): void {
   if (ts.isIdentifier(name)) {
-    scope.set(name.text, bindingFromExpr(initializer, lookup));
+    const binding = bindingFromExpr(initializer, lookup);
+    if (annotated !== "unknown" && binding.kind !== "fn") {
+      scope.set(name.text, { kind: "dom", origin: annotated });
+      return;
+    }
+    scope.set(name.text, binding);
     return;
   }
-  if (!ts.isObjectBindingPattern(name)) return;
-  for (const element of name.elements) {
-    if (!ts.isIdentifier(element.name)) continue;
-    const prop = element.propertyName ? propertyName(element.propertyName) : element.name.text;
-    if (prop === "focus" || prop === "scrollIntoView") {
-      scope.set(element.name.text, { kind: "fn", fn: prop, bound: false });
+  if (ts.isObjectBindingPattern(name)) {
+    const object = resolveObject(initializer, lookup);
+    for (const element of name.elements) {
+      if (!ts.isIdentifier(element.name)) continue;
+      const prop = element.propertyName ? propertyName(element.propertyName) : element.name.text;
+      if (prop && WATCHED_FNS.has(prop)) {
+        scope.set(element.name.text, { kind: "fn", fn: prop as FnKind, bound: false });
+        continue;
+      }
+      if (object && prop) {
+        const value = objectPropertyExpr(object, prop);
+        if (value) {
+          scope.set(element.name.text, bindingFromExpr(value, lookup));
+          continue;
+        }
+      }
+      const objectOrigin = originOf(initializer, lookup);
+      if (objectOrigin !== "unknown") {
+        scope.set(element.name.text, { kind: "dom", origin: objectOrigin });
+      }
     }
+    return;
   }
+  if (!ts.isArrayBindingPattern(name)) return;
+  const array = resolveArray(initializer, lookup);
+  name.elements.forEach((element, index) => {
+    if (!ts.isBindingElement(element) || !ts.isIdentifier(element.name)) return;
+    const value = array?.elements[index];
+    if (value && ts.isExpression(value)) {
+      scope.set(element.name.text, bindingFromExpr(value, lookup));
+    }
+  });
 }
 
 function bindingFromExpr(
@@ -144,15 +217,18 @@ function bindingFromExpr(
   const text = staticString(resolved, lookup);
   if (text !== null) return { kind: "string", value: text };
   const object = resolveObject(resolved, lookup);
-  if (object) return { kind: "object", expr: object };
+  if (object) return { kind: "object", expr: object, origin: originOf(resolved, lookup) };
+  const array = resolveArray(resolved, lookup);
+  if (array) return { kind: "array", expr: array };
   const fn = resolveFn(resolved, lookup);
   if (fn) return { kind: "fn", fn: fn.fn, bound: fn.bound };
-  return { kind: "expr", expr: resolved };
+  const origin = originOf(resolved, lookup);
+  if (origin !== "unknown") return { kind: "dom", origin };
+  return { kind: "expr", expr: resolved, origin };
 }
 
 function inspectCall(
   node: ts.CallExpression,
-  sourceFile: ts.SourceFile,
   lookup: (name: string) => Binding | undefined,
   hit: (node: ts.Node, detail: string) => void,
 ): void {
@@ -162,14 +238,13 @@ function inspectCall(
     hit(node, "computed method call must resolve to a known safe method");
     return;
   }
-  if (target.fn === "scrollIntoView") {
-    hit(node, "scrollIntoView is forbidden on demo mount paths");
+  if (SCROLL_FNS.has(target.fn)) {
+    hit(node, `${target.fn} is forbidden on demo mount paths`);
     return;
   }
   if (!focusArgsAreSafe(target.args, lookup)) {
     hit(node, ".focus() must pass an object literal with preventScroll: true");
   }
-  void sourceFile;
 }
 
 function resolveCallTarget(
@@ -181,6 +256,9 @@ function resolveCallTarget(
   if (ts.isIdentifier(callee)) {
     const binding = lookup(callee.text);
     if (binding?.kind === "fn") return { fn: binding.fn, args: node.arguments };
+    if (!binding && isBareScrollName(callee.text)) {
+      return { fn: callee.text as FnKind, args: node.arguments };
+    }
   }
 
   if (
@@ -208,18 +286,18 @@ function resolveCallTarget(
 
   if (
     ts.isPropertyAccessExpression(callee) &&
-    ts.isIdentifier(callee.expression) &&
-    callee.expression.text === "Reflect" &&
+    ts.isIdentifier(unwrap(callee.expression)) &&
+    (unwrap(callee.expression) as ts.Identifier).text === "Reflect" &&
     callee.name.text === "apply"
   ) {
     const host = node.arguments[0] ? resolveFn(node.arguments[0], lookup) : null;
     if (host) return { fn: host.fn, args: applyArgs(node.arguments[2]) };
   }
 
-  if (ts.isElementAccessExpression(callee) && isElementLike(callee.expression)) {
+  if (ts.isElementAccessExpression(callee)) {
     const method = accessName(callee, lookup);
-    if (method === "focus" || method === "scrollIntoView") {
-      return { fn: method, args: node.arguments };
+    if (method && WATCHED_FNS.has(method)) {
+      return { fn: method as FnKind, args: node.arguments };
     }
     if (method === null) {
       return { fn: "focus", args: [], unresolvedComputed: true };
@@ -238,15 +316,21 @@ function resolveFn(
     const binding = lookup(node.text);
     if (binding?.kind === "fn") return { fn: binding.fn, bound: binding.bound };
     if (binding?.kind === "expr") return resolveFn(binding.expr, lookup);
+    if (!binding && isBareScrollName(node.text)) return { fn: node.text as FnKind, bound: false };
   }
   if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
     const method = accessName(node, lookup);
-    if (method === "focus" || method === "scrollIntoView") {
-      return { fn: method, bound: false };
+    if (method && WATCHED_FNS.has(method)) {
+      return { fn: method as FnKind, bound: false };
     }
     if (method === "bind") {
       const host = resolveFn(node.expression, lookup);
       if (host) return { fn: host.fn, bound: true };
+    }
+    if (method) {
+      const object = resolveObject(node.expression, lookup);
+      const value = object ? objectPropertyExpr(object, method) : null;
+      if (value) return resolveFn(value, lookup);
     }
   }
   if (ts.isCallExpression(node)) {
@@ -260,6 +344,48 @@ function resolveFn(
     }
   }
   return null;
+}
+
+function inspectJsxSpread(
+  node: ts.JsxSpreadAttribute,
+  lookup: (name: string) => Binding | undefined,
+  hit: (node: ts.Node, detail: string) => void,
+): void {
+  const autoFocus = spreadAutoFocus(node.expression, lookup, new Set());
+  if (autoFocus === "unsafe") {
+    hit(node, "autoFocus must be omitted or set to autoFocus={false}");
+  }
+}
+
+function spreadAutoFocus(
+  expr: ts.Expression,
+  lookup: (name: string) => Binding | undefined,
+  seen: Set<ts.ObjectLiteralExpression>,
+): "absent" | "safe" | "unsafe" {
+  const object = resolveObject(expr, lookup);
+  if (!object) return "absent";
+  if (seen.has(object)) return "absent";
+  seen.add(object);
+  let result: "absent" | "safe" | "unsafe" = "absent";
+  for (const property of object.properties) {
+    if (ts.isSpreadAssignment(property)) {
+      const nested = spreadAutoFocus(property.expression, lookup, seen);
+      if (nested === "unsafe") return "unsafe";
+      if (nested === "safe") result = "safe";
+      continue;
+    }
+    if (ts.isShorthandPropertyAssignment(property) && property.name.text === "autoFocus") {
+      const binding = lookup("autoFocus");
+      if (binding?.kind === "bool" && binding.value === false) result = "safe";
+      else return "unsafe";
+      continue;
+    }
+    if (!ts.isPropertyAssignment(property)) continue;
+    if (propertyName(property.name) !== "autoFocus") continue;
+    if (staticBoolean(property.initializer, lookup) === false) result = "safe";
+    else return "unsafe";
+  }
+  return result;
 }
 
 function focusArgsAreSafe(
@@ -306,6 +432,84 @@ function resolveObject(
   return null;
 }
 
+function resolveArray(
+  expr: ts.Expression,
+  lookup: (name: string) => Binding | undefined,
+): ts.ArrayLiteralExpression | null {
+  const node = unwrap(expr);
+  if (ts.isArrayLiteralExpression(node)) return node;
+  if (ts.isIdentifier(node)) {
+    const binding = lookup(node.text);
+    if (binding?.kind === "array") return binding.expr;
+    if (binding?.kind === "expr") return resolveArray(binding.expr, lookup);
+  }
+  return null;
+}
+
+function objectPropertyExpr(
+  object: ts.ObjectLiteralExpression,
+  name: string,
+): ts.Expression | null {
+  for (const property of object.properties) {
+    if (ts.isPropertyAssignment(property) && propertyName(property.name) === name) {
+      return property.initializer;
+    }
+    if (ts.isShorthandPropertyAssignment(property) && property.name.text === name) {
+      return property.name;
+    }
+  }
+  return null;
+}
+
+function originOf(expr: ts.Expression, lookup: (name: string) => Binding | undefined): Origin {
+  const node = unwrap(expr);
+  if (ts.isIdentifier(node)) {
+    if (node.text === "window" || node.text === "globalThis" || node.text === "document") {
+      return node.text === "document" ? "dom" : "window";
+    }
+    const binding = lookup(node.text);
+    if (!binding) return "unknown";
+    if (binding.kind === "dom") return binding.origin;
+    if (binding.kind === "expr") return originOf(binding.expr, lookup);
+    if (binding.kind === "object") return binding.origin;
+    return "unknown";
+  }
+  if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
+    if (ts.isPropertyAccessExpression(node) && node.name.text === "current") return "dom";
+    const host = originOf(node.expression, lookup);
+    if (host !== "unknown") return host === "window" ? "dom" : host;
+    if (ts.isPropertyAccessExpression(node)) {
+      const name = node.name.text;
+      if (name === "target" || name === "currentTarget") return "dom";
+    }
+  }
+  if (ts.isCallExpression(node)) {
+    const callee = unwrap(node.expression);
+    if (ts.isIdentifier(callee) && callee.text === "useRef") return "dom";
+    if (
+      ts.isPropertyAccessExpression(callee) &&
+      originOf(callee.expression, lookup) !== "unknown"
+    ) {
+      return "dom";
+    }
+  }
+  return "unknown";
+}
+
+function originFromType(type: ts.TypeNode | undefined): Origin {
+  if (!type) return "unknown";
+  const text = type.getText();
+  if (/\bWindow\b/.test(text)) return "window";
+  if (
+    /\b(HTMLElement|Element|SVGElement|Document|HTML\w*Element|SVG\w*Element|RefObject|MutableRefObject)\b/.test(
+      text,
+    )
+  ) {
+    return "dom";
+  }
+  return "unknown";
+}
+
 function staticBoolean(
   expr: ts.Expression,
   lookup: (name: string) => Binding | undefined,
@@ -341,16 +545,23 @@ function staticString(
 
 function unwrap(expr: ts.Expression): ts.Expression {
   let node = expr;
-  while (
-    ts.isParenthesizedExpression(node) ||
-    ts.isAsExpression(node) ||
-    ts.isTypeAssertionExpression(node) ||
-    ts.isSatisfiesExpression(node) ||
-    ts.isNonNullExpression(node)
-  ) {
-    node = node.expression;
+  while (true) {
+    if (
+      ts.isParenthesizedExpression(node) ||
+      ts.isAsExpression(node) ||
+      ts.isTypeAssertionExpression(node) ||
+      ts.isSatisfiesExpression(node) ||
+      ts.isNonNullExpression(node)
+    ) {
+      node = node.expression;
+      continue;
+    }
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.CommaToken) {
+      node = node.right;
+      continue;
+    }
+    return node;
   }
-  return node;
 }
 
 function accessName(
@@ -380,18 +591,8 @@ function applyArgs(arg: ts.Expression | undefined): readonly ts.Expression[] {
   return [];
 }
 
-function isElementLike(expr: ts.Expression): boolean {
-  const node = unwrap(expr);
-  if (ts.isPropertyAccessExpression(node) && node.name.text === "current") return true;
-  if (ts.isIdentifier(node)) {
-    return /^(el|elem|element|node|target|host|button|input|ref|current|panel|dialog|root|trigger|scrim)$/i.test(
-      node.text,
-    );
-  }
-  if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
-    return isElementLike(node.expression);
-  }
-  return false;
+function isBareScrollName(name: string): boolean {
+  return name === "scrollTo" || name === "scroll" || name === "scrollBy";
 }
 
 function jsxAttrName(node: ts.JsxAttribute): string {

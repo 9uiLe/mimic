@@ -79,17 +79,61 @@ async function ensurePageLoadHooks(page: Page): Promise<void> {
 
 async function waitForDemoHydration(page: Page): Promise<void> {
   await page.waitForLoadState("load");
-  await page
-    .waitForFunction(() => document.querySelectorAll("astro-island[ssr]").length === 0, undefined, {
-      timeout: 1500,
-    })
-    .catch(() => undefined);
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-      }),
-  );
+  try {
+    await page.waitForFunction(
+      () => document.querySelectorAll("astro-island[ssr]").length === 0,
+      undefined,
+      { timeout: 1500 },
+    );
+  } catch {
+    throw new Error("GR-008 hydration wait timed out before demo islands settled");
+  }
+  await waitForMountQuiescence(page);
+}
+
+async function waitForMountQuiescence(page: Page): Promise<void> {
+  const initial = await page.evaluate(() => {
+    const recorded = (
+      window as Window & {
+        __mimicGr008?: {
+          pendingShort: number;
+          sawShortTimer: boolean;
+          focus: number;
+          scroll: number;
+        };
+      }
+    ).__mimicGr008;
+    return recorded ?? { pendingShort: 0, sawShortTimer: false, focus: 0, scroll: 0 };
+  });
+  if (initial.pendingShort === 0) return;
+
+  const deadline = Date.now() + 700;
+  let lastFocus = initial.focus;
+  let lastScroll = initial.scroll;
+  let quietSince = Date.now();
+  while (Date.now() < deadline) {
+    const snap = await page.evaluate(() => {
+      const recorded = (
+        window as Window & {
+          __mimicGr008?: {
+            pendingShort: number;
+            focus: number;
+            scroll: number;
+          };
+        }
+      ).__mimicGr008;
+      return recorded ?? { pendingShort: 0, focus: 0, scroll: 0 };
+    });
+    const quiet = snap.pendingShort === 0 && snap.focus === lastFocus && snap.scroll === lastScroll;
+    if (!quiet) {
+      lastFocus = snap.focus;
+      lastScroll = snap.scroll;
+      quietSince = Date.now();
+    } else if (Date.now() - quietSince >= 40) {
+      return;
+    }
+    await page.waitForTimeout(20);
+  }
 }
 
 async function readPageLoadGuardState(page: Page): Promise<PageLoadGuardState> {
@@ -152,6 +196,8 @@ async function checkRenderedPage(
   await waitForDemoHydration(page);
   await assertPageLoadGuards(page);
   await assertOpenDialogNames(page);
+  await waitForMountQuiescence(page);
+  await assertPageLoadGuards(page);
   await applyColorMode(page, "light");
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", "light");
   await expect(page.locator("h1")).toBeVisible();

@@ -19,13 +19,21 @@ import {
   AlwaysDeadAllModesDemo,
   BeforeResetActionDemo,
   DeadBeforeResetActionDemo,
+  DeadPressedButtonDemo,
+  DeadSelectedButtonDemo,
+  DelayedTimeoutFocus20Demo,
+  DelayedTimeoutFocus300Demo,
   DelayedTimeoutFocusDemo,
+  DelayedTimeoutScroll20Demo,
   LabelChangingButtonDemo,
+  LivePressedToggleDemo,
   ModeNoopThenLiveDemo,
   MountScrollIntoViewDemo,
   NamedAlertDialogDemo,
   NamedNativeDialogDemo,
+  NonTabModeDeadButtonDemo,
   RafFocusDemo,
+  StateToggleDeadButtonDemo,
   UnnamedAlertDialogDemo,
 } from "./fixtures/guardrail-demos";
 
@@ -97,7 +105,14 @@ describe("guardrail review fixes", () => {
   });
 
   test("GR-008 fail-closes delayed setTimeout focus, rAF focus, and mount scrollIntoView", async () => {
-    for (const Demo of [DelayedTimeoutFocusDemo, RafFocusDemo, MountScrollIntoViewDemo]) {
+    for (const Demo of [
+      DelayedTimeoutFocusDemo,
+      DelayedTimeoutFocus20Demo,
+      DelayedTimeoutFocus300Demo,
+      DelayedTimeoutScroll20Demo,
+      RafFocusDemo,
+      MountScrollIntoViewDemo,
+    ]) {
       const probe = beginMountProbe();
       const { host, root, demo } = await renderDemo(Demo);
       try {
@@ -226,5 +241,40 @@ describe("guardrail review fixes", () => {
 
   test("GR-008 AST scanner stays on the shared parse path", () => {
     expect(scanFocusPreventScroll("ok.tsx", "el.focus({ preventScroll: true });")).toEqual([]);
+  });
+
+  test("GR-009 fail-closes handler-less pressed and selected buttons", async () => {
+    for (const Demo of [DeadPressedButtonDemo, DeadSelectedButtonDemo]) {
+      const { host, root, demo } = await renderDemo(Demo);
+      try {
+        await expect(assertLiveControls(demo.dataset.demoId ?? "dead", demo)).rejects.toThrow(
+          /dead control/,
+        );
+      } finally {
+        await unmount(root, host);
+      }
+    }
+  });
+
+  test("GR-009 accepts a working aria-pressed toggle", async () => {
+    const { host, root, demo } = await renderDemo(LivePressedToggleDemo);
+    try {
+      await assertLiveControls("live-pressed", demo);
+    } finally {
+      await unmount(root, host);
+    }
+  });
+
+  test("GR-009 catches a dead button revealed by a non-tab mode switch", async () => {
+    for (const Demo of [NonTabModeDeadButtonDemo, StateToggleDeadButtonDemo]) {
+      const { host, root, demo } = await renderDemo(Demo);
+      try {
+        await expect(assertLiveControls(demo.dataset.demoId ?? "mode", demo)).rejects.toThrow(
+          /dead control/,
+        );
+      } finally {
+        await unmount(root, host);
+      }
+    }
   });
 });
