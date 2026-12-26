@@ -1,7 +1,18 @@
-import { assertNoParallelConflicts, CI_PHASES, type CiTask, taskByName } from "./ci-manifest";
+import {
+  assertDagAcyclic,
+  assertNoParallelConflicts,
+  CI_TASK_NAMES,
+  CI_TASKS,
+  type CiTask,
+  type CiTaskName,
+  requiredSuccess,
+} from "./ci-manifest";
 
 export type SpawnJob = (cmd: readonly string[]) => Promise<number>;
-export type TaskStatus = { name: string; code: number; skipped?: boolean };
+export type TaskStatus = { name: CiTaskName; code: number; skipped?: boolean };
+export type ErrorReporter = (message: string) => void;
+
+const silentReporter: ErrorReporter = () => {};
 
 async function defaultSpawn(cmd: readonly string[]): Promise<number> {
   const proc = Bun.spawn([...cmd], {
@@ -12,60 +23,84 @@ async function defaultSpawn(cmd: readonly string[]): Promise<number> {
   return proc.exited;
 }
 
-async function runTask(task: CiTask, spawnJob: SpawnJob): Promise<TaskStatus> {
+async function runTask(
+  task: CiTask,
+  spawnJob: SpawnJob,
+  report: ErrorReporter,
+): Promise<TaskStatus> {
   const code = await spawnJob(task.cmd);
-  if (code !== 0) console.error(`${task.name} failed with exit ${code}`);
+  if (code !== 0) report(`${task.name} failed with exit ${code}`);
   return { name: task.name, code };
 }
 
-export async function runCiVerify(spawnJob: SpawnJob = defaultSpawn): Promise<{
+function depsFinished(name: CiTaskName, finished: Map<CiTaskName, TaskStatus>): boolean {
+  return CI_TASKS[name].dependsOn.every((dep) => finished.has(dep));
+}
+
+function shouldSkip(name: CiTaskName, finished: Map<CiTaskName, TaskStatus>): string | null {
+  for (const dep of CI_TASKS[name].dependsOn) {
+    const status = finished.get(dep);
+    if (!status || status.skipped) return `${name} skipped because ${dep} did not run`;
+  }
+  for (const dep of requiredSuccess(name)) {
+    const status = finished.get(dep);
+    if (status?.code !== 0) return `${name} skipped because ${dep} failed`;
+  }
+  return null;
+}
+
+export async function runCiVerify(
+  spawnJob: SpawnJob = defaultSpawn,
+  report: ErrorReporter = silentReporter,
+): Promise<{
   code: number;
   results: TaskStatus[];
 }> {
+  assertDagAcyclic();
   assertNoParallelConflicts();
-  const results: TaskStatus[] = [];
 
-  const setup = CI_PHASES.find((phase) => phase.name === "setup");
-  const staticAndBuild = CI_PHASES.find((phase) => phase.name === "static-and-build");
-  if (!setup || !staticAndBuild) throw new Error("CI phases are incomplete");
+  const pending = new Set<CiTaskName>(CI_TASK_NAMES);
+  const running = new Map<CiTaskName, Promise<TaskStatus>>();
+  const finished = new Map<CiTaskName, TaskStatus>();
 
-  for (const name of setup.tasks) {
-    const status = await runTask(taskByName(name), spawnJob);
-    results.push(status);
-    if (status.code !== 0) {
-      return { code: 1, results };
+  const launchReady = () => {
+    for (const name of CI_TASK_NAMES) {
+      if (!pending.has(name) || !depsFinished(name, finished)) continue;
+      pending.delete(name);
+      const skipReason = shouldSkip(name, finished);
+      if (skipReason) {
+        report(skipReason);
+        finished.set(name, { name, code: 1, skipped: true });
+        continue;
+      }
+      const job = runTask(CI_TASKS[name], spawnJob, report).then((status) => {
+        finished.set(name, status);
+        running.delete(name);
+        return status;
+      });
+      running.set(name, job);
     }
+  };
+
+  while (pending.size || running.size) {
+    launchReady();
+    if (!running.size) {
+      if (pending.size) {
+        throw new Error(`CI DAG stalled with pending tasks: ${[...pending].join(", ")}`);
+      }
+      break;
+    }
+    await Promise.race(running.values());
   }
 
-  const pending = new Map(
-    staticAndBuild.tasks.map((name) => [name, runTask(taskByName(name), spawnJob)]),
+  const results = CI_TASK_NAMES.map((name) => finished.get(name)).filter(
+    (status): status is TaskStatus => status !== undefined,
   );
-  const buildPromise = pending.get("build-site");
-  if (!buildPromise) throw new Error("build-site is missing from the static-and-build phase");
-
-  const build = await buildPromise;
-  results.push(build);
-
-  const followups: Promise<TaskStatus>[] = [runTask(taskByName("astro-check"), spawnJob)];
-  if (build.code === 0) {
-    followups.push(runTask(taskByName("design-gate"), spawnJob));
-  } else {
-    results.push({ name: "design-gate", code: 1, skipped: true });
-    console.error("design-gate skipped because build-site failed");
-  }
-
-  const remaining = staticAndBuild.tasks
-    .filter((name) => name !== "build-site")
-    .map((name) => pending.get(name))
-    .filter((job): job is Promise<TaskStatus> => job !== undefined);
-
-  results.push(...(await Promise.all([...remaining, ...followups])));
-
   const failed = results.filter((result) => result.code !== 0);
   return { code: failed.length ? 1 : 0, results };
 }
 
 if (import.meta.main) {
-  const { code } = await runCiVerify();
+  const { code } = await runCiVerify(defaultSpawn, console.error);
   process.exit(code);
 }

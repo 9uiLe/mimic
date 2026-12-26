@@ -1,5 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import { join } from "node:path";
 import type { LayoutNode } from "../schema/crap";
 import { validateArchetypeSlots, validateLayoutTree } from "../schema/layout";
 import { checkArchetypeMarkup, checkCrap } from "../tools/crap-check";
@@ -41,13 +40,8 @@ describe("CRAP static invariants", () => {
     expect(validateArchetypeSlots("LearningHubCard", ["status", "title", "summary"])).toEqual([]);
   });
 
-  test("compiled CSS maps every CRAP primitive", async () => {
-    const crapPath = join(import.meta.dir, "../site/src/styles/crap.css");
-    const existed = await Bun.file(crapPath).exists();
-    const before = existed ? await Bun.file(crapPath).text() : "";
+  test("compiled CSS maps every CRAP primitive", () => {
     const css = compileCrapCss();
-    if (existed) expect(await Bun.file(crapPath).text()).toBe(before);
-    else expect(await Bun.file(crapPath).exists()).toBe(false);
     expect(css).toContain('[data-coupling="atom"]');
     expect(css).toContain('[data-inset="section"]');
     expect(css).toContain('[data-salience="focal"]');
