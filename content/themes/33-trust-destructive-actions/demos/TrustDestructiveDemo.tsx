@@ -335,12 +335,12 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
                 onClick={() => {
                   setStage("deleted");
                   setTyped("");
-                if (!isAfter) {
-                  setWeakMessage(
-                    "Before は短い確認だけで削除できてしまいます。何が失われるかが十分に伝わっていません。",
-                  );
-                }
-              }}
+                  if (!isAfter) {
+                    setWeakMessage(
+                      "Before は短い確認だけで削除できてしまいます。何が失われるかが十分に伝わっていません。",
+                    );
+                  }
+                }}
               >
                 {isAfter ? "完全に削除" : "削除"}
               </button>
