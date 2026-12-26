@@ -213,7 +213,7 @@ test("platform tab SSR markup includes the tablist and hides later panels", asyn
   expect(html).toContain("hidden");
 });
 
-test("theme pages use 48px section spacing and a centered reading measure", async ({ page }) => {
+test("theme pages use 32px section spacing and a centered reading measure", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
   const metrics = await page.locator("main").evaluate((el) => {
@@ -223,12 +223,90 @@ test("theme pages use 48px section spacing and a centered reading measure", asyn
       width: el.getBoundingClientRect().width,
     };
   });
-  expect(metrics.gap).toBeGreaterThanOrEqual(47.5);
-  expect(metrics.gap).toBeLessThanOrEqual(48.5);
+  expect(metrics.gap).toBeGreaterThanOrEqual(31.5);
+  expect(metrics.gap).toBeLessThanOrEqual(32.5);
   expect(metrics.width).toBeLessThanOrEqual(768);
+  const headingGap = await page.locator("#why").evaluate((section) => {
+    const heading = section.querySelector("h3");
+    const copy = heading?.nextElementSibling;
+    if (!heading || !copy) return Number.NaN;
+    return copy.getBoundingClientRect().top - heading.getBoundingClientRect().bottom;
+  });
+  expect(headingGap).toBeGreaterThanOrEqual(7.5);
+  expect(headingGap).toBeLessThanOrEqual(8.5);
+  const demoPad = await page
+    .locator("article.demo")
+    .first()
+    .evaluate((el) => {
+      const outer = getComputedStyle(el);
+      const inner = el.querySelector("[data-demo-id]");
+      const innerStyle = inner ? getComputedStyle(inner) : null;
+      return {
+        outer: Number.parseFloat(outer.paddingTop),
+        inner: innerStyle ? Number.parseFloat(innerStyle.paddingTop) : Number.NaN,
+      };
+    });
+  expect(demoPad.outer).toBeLessThanOrEqual(0.5);
+  expect(demoPad.inner).toBeGreaterThanOrEqual(15.5);
+  expect(demoPad.inner).toBeLessThanOrEqual(16.5);
   await page.goto("./", { waitUntil: "domcontentloaded" });
   const hubWidth = await page.locator("main").evaluate((el) => el.getBoundingClientRect().width);
   expect(hubWidth).toBeGreaterThan(768);
+});
+
+test("chrome spacing stays tight while tap targets remain 44px", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("./", { waitUntil: "domcontentloaded" });
+  const chrome = await page.evaluate(() => {
+    const header = document.querySelector(".site-header");
+    const hero = document.querySelector(".hero");
+    const footer = document.querySelector(".site-footer");
+    const category = document.querySelector(".category-toc");
+    const categoryLink = document.querySelector(".category-toc a");
+    if (!header || !hero || !footer || !category || !categoryLink) return null;
+    const headerStyle = getComputedStyle(header);
+    const heroStyle = getComputedStyle(hero);
+    const footerStyle = getComputedStyle(footer);
+    const categoryStyle = getComputedStyle(category);
+    return {
+      headerPad: Number.parseFloat(headerStyle.paddingTop),
+      headerHeight: header.getBoundingClientRect().height,
+      heroPad: Number.parseFloat(heroStyle.paddingTop),
+      footerPad: Number.parseFloat(footerStyle.paddingTop),
+      categoryPad: Number.parseFloat(categoryStyle.paddingTop),
+      categoryHit: categoryLink.getBoundingClientRect().height,
+    };
+  });
+  expect(chrome).not.toBeNull();
+  expect(chrome?.headerPad).toBeGreaterThanOrEqual(7.5);
+  expect(chrome?.headerPad).toBeLessThanOrEqual(8.5);
+  expect(chrome?.headerHeight).toBeGreaterThanOrEqual(59);
+  expect(chrome?.headerHeight).toBeLessThanOrEqual(61);
+  expect(chrome?.heroPad).toBeGreaterThanOrEqual(15.5);
+  expect(chrome?.heroPad).toBeLessThanOrEqual(16.5);
+  expect(chrome?.footerPad).toBeGreaterThanOrEqual(23.5);
+  expect(chrome?.footerPad).toBeLessThanOrEqual(24.5);
+  expect(chrome?.categoryPad).toBeGreaterThanOrEqual(3.5);
+  expect(chrome?.categoryPad).toBeLessThanOrEqual(4.5);
+  expect(chrome?.categoryHit).toBeGreaterThanOrEqual(44);
+
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  const themeChrome = await page.evaluate(() => {
+    const breadcrumb = document.querySelector(".theme-breadcrumb");
+    const pager = document.querySelector(".theme-pager");
+    const crumbLink = document.querySelector(".theme-breadcrumb a");
+    if (!breadcrumb || !pager || !crumbLink) return null;
+    return {
+      breadcrumbPad: Number.parseFloat(getComputedStyle(breadcrumb).paddingTop),
+      pagerPad: Number.parseFloat(getComputedStyle(pager).paddingTop),
+      crumbHit: crumbLink.getBoundingClientRect().height,
+    };
+  });
+  expect(themeChrome?.breadcrumbPad).toBeGreaterThanOrEqual(3.5);
+  expect(themeChrome?.breadcrumbPad).toBeLessThanOrEqual(4.5);
+  expect(themeChrome?.pagerPad).toBeGreaterThanOrEqual(3.5);
+  expect(themeChrome?.pagerPad).toBeLessThanOrEqual(4.5);
+  expect(themeChrome?.crumbHit).toBeGreaterThanOrEqual(44);
 });
 
 test("mobile header collapses nav and keeps the dark-mode toggle visible", async ({ page }) => {
@@ -392,16 +470,16 @@ test("theme type hierarchy uses bold h2, compact h3/dt, and 12px captions", asyn
       caption: metrics("[data-salience='supporting']"),
     };
   });
-  expect(desktop.h2?.size).toBeGreaterThan(17.4);
-  expect(desktop.h2?.size).toBeLessThan(18.6);
+  expect(desktop.h2?.size).toBeGreaterThan(16.4);
+  expect(desktop.h2?.size).toBeLessThan(17.6);
   expect(desktop.h2?.weight).toBe(700);
   expect(desktop.h3?.size).toBeGreaterThan(13.4);
   expect(desktop.h3?.size).toBeLessThan(14.6);
   expect(desktop.h3?.weight).toBe(600);
   expect(desktop.dt?.size).toBeGreaterThan(13.4);
   expect(desktop.dt?.weight).toBe(600);
-  expect(desktop.body?.size).toBeGreaterThan(14.4);
-  expect(desktop.body?.size).toBeLessThan(15.6);
+  expect(desktop.body?.size).toBeGreaterThan(13.4);
+  expect(desktop.body?.size).toBeLessThan(14.6);
   expect(desktop.caption?.size).toBeGreaterThan(11.4);
   expect(desktop.caption?.size).toBeLessThan(12.6);
 

@@ -5,7 +5,7 @@ const COUPLING_PX: Record<string, number> = {
   pair: 8,
   group: 16,
   cluster: 24,
-  section: 48,
+  section: 32,
 };
 
 export async function assertCrapInvariants(

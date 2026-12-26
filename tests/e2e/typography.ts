@@ -134,7 +134,7 @@ export async function collectTypographyIssues(
         ) {
           return true;
         }
-        const h2 = allowed.find((tuple) => Math.abs(tuple.fontSize - 18) <= sizeTolerance);
+        const h2 = allowed.find((tuple) => Math.abs(tuple.fontSize - 17) <= sizeTolerance);
         return Boolean(
           h2 &&
             el.matches("h2") &&
@@ -192,7 +192,7 @@ export async function collectTypographyIssues(
             if (allowedReasons.has(reason) && exemptionPlacementIsValid(exempt, reason)) continue;
           }
           const style = computed(el);
-          if (Math.abs(parsePx(style.fontSize) - 15) > sizeTolerance) continue;
+          if (Math.abs(parsePx(style.fontSize) - 14) > sizeTolerance) continue;
           const maxWidth =
             style.maxWidth === "none" ? Number.POSITIVE_INFINITY : parsePx(style.maxWidth);
           const width = el.getBoundingClientRect().width;

@@ -157,6 +157,36 @@ export function compileCrapCss(): string {
   lines.push("    grid-template-columns: 1fr;");
   lines.push("  }");
   lines.push("}");
+  lines.push("");
+
+  // Keep column stacks on the coupling gap, then pull h3 toward the following copy.
+  lines.push('[data-coupling="cluster"]:not([data-layout="row"]):not([data-layout="card-grid"]) {');
+  lines.push("  gap: var(--space-8);");
+  lines.push("}");
+  lines.push("");
+  lines.push(
+    '[data-coupling="cluster"]:not([data-layout="row"]):not([data-layout="card-grid"]) > * + * {',
+  );
+  lines.push("  margin-block-start: var(--space-16);");
+  lines.push("}");
+  lines.push("");
+  lines.push(
+    '[data-coupling="group"]:has(> h3):not([data-layout="row"]):not([data-layout="card-grid"]) {',
+  );
+  lines.push("  gap: var(--space-8);");
+  lines.push("}");
+  lines.push("");
+  lines.push(
+    '[data-coupling="group"]:has(> h3):not([data-layout="row"]):not([data-layout="card-grid"]) > * + * {',
+  );
+  lines.push("  margin-block-start: var(--space-8);");
+  lines.push("}");
+  lines.push("");
+  lines.push('[data-coupling]:not([data-layout="row"]):not([data-layout="card-grid"]) > h3 + p,');
+  lines.push('[data-coupling]:not([data-layout="row"]):not([data-layout="card-grid"]) > h3 + ul,');
+  lines.push('[data-coupling]:not([data-layout="row"]):not([data-layout="card-grid"]) > h3 + ol {');
+  lines.push("  margin-block-start: 0;");
+  lines.push("}");
 
   return `${lines.join("\n")}\n`;
 }

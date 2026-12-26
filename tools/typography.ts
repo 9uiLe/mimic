@@ -31,9 +31,11 @@ export {
   TYPE_ROLES,
 };
 
-export const ALLOWED_FONT_SIZES_PX = [24, 18, 15, 14, 12] as const;
+export const ALLOWED_FONT_SIZES_PX = [22, 21, 17, 14, 12] as const;
 export const ALLOWED_FONT_WEIGHTS = [400, 600, 700] as const;
 export const COMPACT_TYPE_SIZE_PX = 14;
+export const MOBILE_H1_SIZE_PX = 21;
+export const MOBILE_H2_SIZE_PX = 17;
 export const MOBILE_BODY1_SIZE_PX = 14;
 export const H2_RENDERED_WEIGHT = 700;
 export const MOBILE_TYPE_MAX_WIDTH_PX = 640;
@@ -135,8 +137,13 @@ export type TypeTupleTolerance = {
   tracking: number;
 };
 
-function body1SizePx(viewport: TypeViewport): number {
-  return viewport === "mobile" ? MOBILE_BODY1_SIZE_PX : TYPE_ROLE_SPECS["body-1"].sizePx;
+function roleSizePx(role: TypeRole, viewport: TypeViewport): number {
+  if (viewport === "mobile") {
+    if (role === "h1") return MOBILE_H1_SIZE_PX;
+    if (role === "h2") return MOBILE_H2_SIZE_PX;
+    if (role === "body-1") return MOBILE_BODY1_SIZE_PX;
+  }
+  return TYPE_ROLE_SPECS[role].sizePx;
 }
 
 export function roleTuple(
@@ -149,7 +156,7 @@ export function roleTuple(
   letterSpacingEm: number;
 } {
   const spec = TYPE_ROLE_SPECS[role];
-  const fontSize = role === "body-1" ? body1SizePx(viewport) : spec.sizePx;
+  const fontSize = roleSizePx(role, viewport);
   return {
     fontSize,
     lineHeight: fontSize * spec.leading,
@@ -168,15 +175,6 @@ export function renderedRoleTuples(viewport: TypeViewport = "desktop"): Rendered
       letterSpacingPx: tuple.fontSize * tuple.letterSpacingEm,
     };
   });
-  if (viewport === "desktop") {
-    const body1 = TYPE_ROLE_SPECS["body-1"];
-    tuples.push({
-      fontSize: COMPACT_TYPE_SIZE_PX,
-      lineHeight: COMPACT_TYPE_SIZE_PX * body1.leading,
-      fontWeight: TYPE_EMPHASIS_WEIGHT,
-      letterSpacingPx: COMPACT_TYPE_SIZE_PX * Number.parseFloat(body1.tracking),
-    });
-  }
   return tuples;
 }
 
@@ -216,9 +214,10 @@ export function matchesHeadingTuple(
   candidate: RenderedTypeTuple,
   allowed: readonly RenderedTypeTuple[],
   tolerance: TypeTupleTolerance,
+  viewport: TypeViewport = "desktop",
 ): boolean {
   if (candidate.fontWeight !== H2_RENDERED_WEIGHT) return false;
-  const h2 = roleTuple("h2");
+  const h2 = roleTuple("h2", viewport);
   return allowed.some(
     (tuple) =>
       nearlyEqual(tuple.fontSize, h2.fontSize, tolerance.size) &&
@@ -235,11 +234,13 @@ export function typographyTupleAllowed(
     heading?: boolean;
     allowed?: readonly RenderedTypeTuple[];
     tolerance?: TypeTupleTolerance;
+    viewport?: TypeViewport;
   },
 ): boolean {
-  const allowed = options.allowed ?? renderedRoleTuples();
+  const viewport = options.viewport ?? "desktop";
+  const allowed = options.allowed ?? renderedRoleTuples(viewport);
   const tolerance = options.tolerance ?? { size: 0.6, lineHeight: 0.8, tracking: 0.4 };
   if (matchesRoleTuple(candidate, allowed, tolerance)) return true;
-  if (options.heading && matchesHeadingTuple(candidate, allowed, tolerance)) return true;
+  if (options.heading && matchesHeadingTuple(candidate, allowed, tolerance, viewport)) return true;
   return options.emphasis && matchesEmphasisTuple(candidate, allowed, tolerance);
 }
