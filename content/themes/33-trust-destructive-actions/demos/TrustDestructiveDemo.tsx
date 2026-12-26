@@ -200,10 +200,18 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
   const [weakMessage, setWeakMessage] = useState("");
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const wasOpenRef = useRef(false);
   const inputId = useId();
   const dialogOpen = stage === "confirm";
   useEffect(() => {
-    if (!dialogOpen) return;
+    if (!dialogOpen) {
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false;
+        triggerRef.current?.focus();
+      }
+      return;
+    }
+    wasOpenRef.current = true;
     const dialog = dialogRef.current;
     const focusTarget =
       dialog?.querySelector<HTMLElement>("input, button:not([disabled])") ?? dialog;
@@ -214,7 +222,6 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
         setStage("idle");
         setTyped("");
       });
-      triggerRef.current?.focus();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -225,7 +232,6 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
       setStage("idle");
       setTyped("");
     });
-    triggerRef.current?.focus();
   };
 
   return (
@@ -235,51 +241,52 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
         data-spacing-exempt={isAfter ? undefined : "before-demo"}
         data-typography-exempt={isAfter ? undefined : "before-demo"}
       >
-        <div className="phone-body" data-coupling="atom" data-inset="group">
-          <p className="text-danger" data-salience="primary">
-            元に戻せない操作：アカウント削除
-          </p>
-          {stage !== "deleted" ? (
-            <>
-              <h3 data-salience="primary">アカウント設定</h3>
-              <p className="muted" data-salience="secondary">
-                メール：user@example.com　保存したメモ：3件　プレミアム：有効
-              </p>
-              <button
-                ref={triggerRef}
-                type="button"
-                className="text-danger"
-                tabIndex={dialogOpen ? -1 : 0}
-                aria-hidden={dialogOpen}
-                onClick={() => {
-                  setStage("confirm");
-                  setTyped("");
-                  setWeakMessage("");
-                }}
-              >
-                アカウントを削除
-              </button>
-            </>
-          ) : null}
-          {stage === "deleted" ? (
-            <>
-              <p data-salience="secondary">アカウントを削除しました。</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setStage("idle");
-                  setWeakMessage("");
-                }}
-              >
-                最初に戻る
-              </button>
-            </>
-          ) : null}
-        </div>
+        {stage !== "deleted" ? (
+          <div
+            className="phone-body"
+            data-coupling="atom"
+            data-inset="group"
+            {...(dialogOpen ? { inert: true } : {})}
+            aria-hidden={dialogOpen}
+          >
+            <p className="text-danger" data-salience="primary">
+              元に戻せない操作：アカウント削除
+            </p>
+            <h3 data-salience="primary">アカウント設定</h3>
+            <p className="muted" data-salience="secondary">
+              メール：user@example.com　保存したメモ：3件　プレミアム：有効
+            </p>
+            <button
+              ref={triggerRef}
+              type="button"
+              className="text-danger"
+              onClick={() => {
+                setStage("confirm");
+                setTyped("");
+                setWeakMessage("");
+              }}
+            >
+              アカウントを削除
+            </button>
+          </div>
+        ) : (
+          <div className="phone-body" data-coupling="atom" data-inset="group">
+            <p data-salience="secondary">アカウントを削除しました。</p>
+            <button
+              type="button"
+              onClick={() => {
+                setStage("idle");
+                setWeakMessage("");
+              }}
+            >
+              最初に戻る
+            </button>
+          </div>
+        )}
         {dialogOpen ? (
           <div
             ref={dialogRef}
-            className="sheet"
+            className="preview-card"
             data-coupling="group"
             data-inset="group"
             role="dialog"
@@ -336,7 +343,6 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
                       "Before は短い確認だけで削除できてしまいます。何が失われるかが十分に伝わっていません。",
                     );
                   }
-                  triggerRef.current?.focus();
                 }}
               >
                 {isAfter ? "完全に削除" : "削除"}
