@@ -216,6 +216,12 @@ html[data-color-mode="dark"] .theme-icon-sun {
 
 .phase-toc a,
 .hub-aux a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: var(--space-8);
   color: var(--color-ink-secondary);
 }
 
@@ -317,33 +323,8 @@ dl > div {
 }
 
 .platform-tablist button {
-  position: relative;
-  min-height: 36px;
-  min-width: 36px;
-  padding: var(--space-4) var(--space-8);
-  border: 1px solid transparent;
-  background: transparent;
-  font-size: var(--type-body-2-size);
-  font-weight: var(--type-body-2-weight);
-  line-height: var(--type-body-2-leading);
-  letter-spacing: var(--type-body-2-tracking);
-}
-
-.platform-tablist button::after,
-.segmented button::after,
-.theme-toggle::after,
-.nav-toggle::after,
-.cta-secondary::after,
-.cta-flat::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
   min-height: 44px;
-  transform: translate(-50%, -50%);
+  min-width: 44px;
 }
 
 .platform-tablist button[aria-selected="true"] {
@@ -381,6 +362,7 @@ html:not(.js) .platform-tabs [hidden] {
 .phone-bottom button,
 .sheet button,
 .dialog-actions button {
+  min-height: 44px;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-line);
   background: var(--color-bg-elevated);
@@ -389,42 +371,19 @@ html:not(.js) .platform-tabs [hidden] {
   cursor: pointer;
 }
 
-.toggle,
-.cta-primary,
-.phone-bottom button,
-.sheet button,
-.dialog-actions button {
-  min-height: 44px;
-}
-
-.segmented button,
-.theme-toggle,
-.nav-toggle,
-.cta-secondary,
-.cta-flat {
-  position: relative;
-  min-height: 36px;
-  padding: var(--space-4) var(--space-8);
-}
-
 .theme-toggle,
 .nav-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
-  min-height: 32px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
   padding: 0;
   border-color: transparent;
   background: transparent;
   color: var(--color-ink-secondary);
-}
-
-.cta-secondary,
-.cta-flat {
-  border-color: transparent;
 }
 
 .segmented button[aria-selected="true"] {
@@ -444,7 +403,7 @@ html:not(.js) .platform-tabs [hidden] {
 
 .cta-secondary,
 .cta-flat {
-  background: transparent;
+  background: var(--color-bg-subtle);
 }
 
 .plan-card,

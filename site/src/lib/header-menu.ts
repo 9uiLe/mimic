@@ -13,6 +13,11 @@ export function bindHeaderMenu(
   if (toggle.dataset.navBound === "true") return;
   toggle.dataset.navBound = "true";
 
+  const firstLink = () => {
+    const link = nav.querySelector("a");
+    return link instanceof HTMLElement ? link : null;
+  };
+
   const setOpen = (open: boolean) => {
     header.classList.toggle("nav-open", open);
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
@@ -21,19 +26,29 @@ export function bindHeaderMenu(
 
   const isOpen = () => toggle.getAttribute("aria-expanded") === "true";
 
+  const closeMenu = (restoreFocus: boolean) => {
+    if (!isOpen()) return;
+    setOpen(false);
+    if (restoreFocus) toggle.focus();
+  };
+
+  const openMenu = () => {
+    setOpen(true);
+    if (media?.matches) firstLink()?.focus();
+  };
+
   const syncForViewport = () => {
-    if (!media?.matches) setOpen(false);
+    if (!media?.matches) closeMenu(false);
   };
 
   toggle.addEventListener("click", () => {
-    setOpen(!isOpen());
+    if (isOpen()) closeMenu(true);
+    else openMenu();
   });
 
   root.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
-    if (!isOpen()) return;
-    setOpen(false);
-    toggle.focus();
+    closeMenu(true);
   });
 
   nav.addEventListener("click", (event) => {
@@ -41,7 +56,7 @@ export function bindHeaderMenu(
     if (!(target instanceof Element)) return;
     if (!target.closest("a")) return;
     if (!media?.matches) return;
-    setOpen(false);
+    closeMenu(false);
   });
 
   media?.addEventListener("change", syncForViewport);

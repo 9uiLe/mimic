@@ -2,7 +2,12 @@ import AxeBuilder from "@axe-core/playwright";
 import { auditedPages, auditedThemePages } from "../../tools/audited-pages";
 import { assertCrapInvariants } from "./crap";
 import { expect, test } from "./fixtures";
-import { assertCompactHitArea, assertHeaderAndTabHitAreas } from "./hit-area";
+import {
+  assertHeaderAndTabHitAreas,
+  assertHubLinkTapTargets,
+  assertMinHitArea,
+  assertNoHitEncroachment,
+} from "./hit-area";
 import { assertSpacingScale } from "./spacing";
 import {
   assertDemoTypographyBehavior,
@@ -40,6 +45,7 @@ for (const viewport of [
         await assertSpacingScale(page);
         await assertTypographyRoles(page, viewport.name as "desktop" | "mobile");
         await assertCrapInvariants(page, viewport.name as "desktop" | "mobile");
+        await assertNoHitEncroachment(page);
       });
     }
   });
@@ -68,6 +74,7 @@ for (const path of themePages) {
         await expect(demo).toHaveAttribute("data-demo-state", "before");
         await assertSpacingScale(page);
         await assertTypographyRoles(page, "desktop");
+        await assertNoHitEncroachment(page);
       }
       const after = demo.getByRole("tab", { name: /After/ }).first();
       if (await after.count()) {
@@ -75,6 +82,7 @@ for (const path of themePages) {
         await expect(demo).toHaveAttribute("data-demo-state", "after");
         await assertSpacingScale(page);
         await assertTypographyRoles(page, "desktop");
+        await assertNoHitEncroachment(page);
       }
     }
   });
@@ -119,7 +127,7 @@ test("platform tabs switch with click and keyboard", async ({ page }) => {
   await expect(webPc).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowLeft");
   await expect(android).toHaveAttribute("aria-selected", "true");
-  await assertCompactHitArea(webPc, { maxVisualHeight: 36 });
+  await assertMinHitArea(webPc);
 });
 
 test("inline strong uses weight 600", async ({ page }) => {
@@ -230,8 +238,8 @@ test("mobile header collapses nav and keeps the dark-mode toggle visible", async
   await expect(toggle).toBeVisible();
   await expect(menu).toBeVisible();
   await expect(page.locator(".brand")).toHaveText("mimic");
-  await assertCompactHitArea(toggle, { maxVisualHeight: 36 });
-  await assertCompactHitArea(menu, { maxVisualHeight: 36 });
+  await assertMinHitArea(toggle);
+  await assertMinHitArea(menu);
   await expect(page.locator(".nav a")).toHaveCount(3);
   await expect(page.locator(".nav a", { hasText: "学習ハブ" })).toHaveCount(1);
   await expect(page.locator(".nav a", { hasText: "用語集" })).toHaveCount(1);
@@ -239,8 +247,13 @@ test("mobile header collapses nav and keeps the dark-mode toggle visible", async
   await expect(page.locator(".nav a", { hasText: "Web PC" })).toHaveCount(0);
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator(".nav a").first()).toBeHidden();
-  await menu.click();
+  await menu.focus();
+  await page.keyboard.press("Enter");
   await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#primary-nav a").first()).toBeFocused();
+  await expect(page.locator("#primary-nav a").first()).toHaveText("学習ハブ");
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#primary-nav a", { hasText: "用語集" })).toBeFocused();
   const nav = page.locator("#primary-nav");
   await expect(nav).toBeVisible();
   const layout = await nav.evaluate((el) => {
@@ -269,6 +282,11 @@ test("mobile header collapses nav and keeps the dark-mode toggle visible", async
   await page.keyboard.press("Escape");
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator(".nav a").first()).toBeHidden();
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await expect(page.locator("#primary-nav a").first()).toBeFocused();
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
   await expect(menu).toBeFocused();
 });
 
@@ -308,6 +326,8 @@ test("hub lists each of the 52 themes once under phase headings", async ({ page 
   await expect(page.locator(".phase-toc a")).toHaveCount(11);
   await expect(page.locator(".hub-aux a")).toHaveCount(4);
   await assertHeaderAndTabHitAreas(page);
+  await assertHubLinkTapTargets(page);
+  await assertNoHitEncroachment(page);
 });
 
 test("agent outputs are served under /mimic/agent", async ({ request }) => {

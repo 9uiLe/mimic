@@ -29,4 +29,16 @@ describe("hub information architecture source", () => {
     expect(layout).toContain("theme-icon-moon");
     expect(layout).toContain("aria-label");
   });
+
+  test("hub links and header controls keep layout hit targets without ::after expansion", async () => {
+    const css = await readFile(join(ROOT, "site/src/styles/global.css"), "utf8");
+    expect(css).toContain(".phase-toc a");
+    expect(css).toContain("min-height: 44px");
+    expect(css).toContain("min-width: 44px");
+    expect(css).not.toMatch(/\.cta-secondary::after/);
+    expect(css).not.toMatch(/\.theme-toggle::after/);
+    expect(css).not.toMatch(/\.nav-toggle::after/);
+    expect(css).not.toMatch(/\.segmented button::after/);
+    expect(css).not.toMatch(/\.platform-tablist button::after/);
+  });
 });

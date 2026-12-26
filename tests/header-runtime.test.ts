@@ -114,7 +114,10 @@ describe("header menu adapter", () => {
     window.document.body.innerHTML = `
       <header class="site-header">
         <button data-nav-toggle aria-expanded="false" aria-controls="primary-nav"></button>
-        <nav id="primary-nav"><a href="/mimic/glossary/">用語集</a></nav>
+        <nav id="primary-nav">
+          <a href="/mimic/">学習ハブ</a>
+          <a href="/mimic/glossary/">用語集</a>
+        </nav>
       </header>
     `;
   });
@@ -123,20 +126,30 @@ describe("header menu adapter", () => {
     window.close();
   });
 
-  test("opens, closes on Escape, and restores focus", () => {
+  test("opens, focuses the first nav link, and restores the toggle on close", () => {
     bindHeaderMenu();
     const toggle = window.document.querySelector("[data-nav-toggle]");
     const header = window.document.querySelector(".site-header");
+    const firstLink = window.document.querySelector("#primary-nav a");
     if (!(toggle instanceof window.HTMLElement)) throw new Error("missing nav toggle");
+    if (!(firstLink instanceof window.HTMLElement)) throw new Error("missing nav link");
     toggle.dispatchEvent(new window.Event("click", { bubbles: true }));
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     expect(header?.classList.contains("nav-open")).toBe(true);
+    expect(window.document.activeElement === firstLink).toBe(true);
+    expect(firstLink.textContent).toBe("学習ハブ");
 
     window.document.dispatchEvent(
       new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
     );
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
     expect(header?.classList.contains("nav-open")).toBe(false);
+    expect(window.document.activeElement === toggle).toBe(true);
+
+    toggle.dispatchEvent(new window.Event("click", { bubbles: true }));
+    expect(window.document.activeElement === firstLink).toBe(true);
+    toggle.dispatchEvent(new window.Event("click", { bubbles: true }));
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
     expect(window.document.activeElement === toggle).toBe(true);
   });
 });
