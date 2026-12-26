@@ -143,6 +143,26 @@ describe("demo interactivity", () => {
     expect(failures).toEqual([]);
   });
 
+  test("GR-008 static AST requires preventScroll: true on demo focus calls", async () => {
+    const { scanFocusPreventScroll } = await import("../tools/ast-scan");
+    expect(scanFocusPreventScroll("ok.tsx", "el.focus({ preventScroll: true });")).toEqual([]);
+    expect(
+      scanFocusPreventScroll("ok.tsx", "ref.current?.focus({ preventScroll: true });"),
+    ).toEqual([]);
+    for (const source of [
+      "el.focus();",
+      "ref.current?.focus();",
+      "el.focus({});",
+      "el.focus({ preventScroll: false });",
+      "el.focus({ preventScroll: dynamicVar });",
+      "el.focus(opts);",
+    ]) {
+      const hits = scanFocusPreventScroll("BadDemo.tsx", source);
+      expect(hits[0]?.message).toContain("GR-008");
+      expect(hits[0]?.message).toContain("BadDemo.tsx:1");
+    }
+  });
+
   test("GR-008 fail-closes when first mount steals focus", async () => {
     const { host, root, demo } = await renderDemo(AutoFocusOnMountDemo);
     try {

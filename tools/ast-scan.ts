@@ -65,6 +65,7 @@ export type ScanFile = {
 };
 
 const parseCache = new Map<string, ts.SourceFile>();
+const focusScanCache = new WeakMap<ts.SourceFile, FocusPreventScrollHit[]>();
 const corpusCache = new Map<string, Promise<ScanFile[]>>();
 
 export function parseSource(fileName: string, source: string): ts.SourceFile {
@@ -132,6 +133,87 @@ export async function loadScanCorpus(
   );
   corpusCache.set(key, pending);
   return pending;
+}
+
+export type FocusPreventScrollHit = {
+  line: number;
+  call: string;
+  message: string;
+};
+
+export function scanFocusPreventScroll(fileName: string, source: string): FocusPreventScrollHit[] {
+  const sourceFile = parseSource(fileName, source);
+  const cached = focusScanCache.get(sourceFile);
+  if (cached) return cached;
+  const hits: FocusPreventScrollHit[] = [];
+  const visit = (node: ts.Node) => {
+    if (ts.isCallExpression(node) && isFocusCall(node) && !hasStaticPreventScrollTrue(node)) {
+      const line = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
+      hits.push({
+        line,
+        call: node.getText(sourceFile),
+        message: `GR-008 ${fileName}:${line} .focus() must pass an object literal with preventScroll: true`,
+      });
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  focusScanCache.set(sourceFile, hits);
+  return hits;
+}
+
+function isFocusCall(node: ts.CallExpression): boolean {
+  const callee = node.expression;
+  if (ts.isPropertyAccessExpression(callee) && callee.name.text === "focus") return true;
+  return (
+    ts.isElementAccessExpression(callee) &&
+    callee.argumentExpression !== undefined &&
+    ts.isStringLiteral(callee.argumentExpression) &&
+    callee.argumentExpression.text === "focus"
+  );
+}
+
+function hasStaticPreventScrollTrue(node: ts.CallExpression): boolean {
+  const [options] = node.arguments;
+  if (!options || !ts.isObjectLiteralExpression(options)) return false;
+  let sawPreventScroll = false;
+  for (const property of options.properties) {
+    if (ts.isSpreadAssignment(property)) return false;
+    if (!ts.isPropertyAssignment(property)) return false;
+    if (ts.isComputedPropertyName(property.name)) return false;
+    const name = propertyNameText(property.name);
+    if (name !== "preventScroll") continue;
+    if (sawPreventScroll) return false;
+    if (property.initializer.kind !== ts.SyntaxKind.TrueKeyword) return false;
+    sawPreventScroll = true;
+  }
+  return sawPreventScroll;
+}
+
+function propertyNameText(name: ts.PropertyName): string | null {
+  if (
+    ts.isIdentifier(name) ||
+    ts.isStringLiteral(name) ||
+    ts.isNoSubstitutionTemplateLiteral(name)
+  ) {
+    return name.text;
+  }
+  return null;
+}
+
+const THEME_DEMO_FILE = /^content\/themes\/[^/]+\/demos\/[^/]+\.(?:ts|tsx)$/;
+
+export async function checkThemeDemoFocusPreventScroll(
+  root: string = ROOT,
+): Promise<FocusPreventScrollHit[]> {
+  const corpus = await loadScanCorpus(root);
+  const hits: FocusPreventScrollHit[] = [];
+  for (const file of corpus) {
+    const rel = file.rel.replaceAll("\\", "/");
+    if (!THEME_DEMO_FILE.test(rel) || !file.source.includes("focus")) continue;
+    hits.push(...scanFocusPreventScroll(rel, file.source));
+  }
+  return hits;
 }
 
 export function scanScriptStyles(

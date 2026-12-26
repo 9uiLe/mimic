@@ -7,6 +7,7 @@ import { PLATFORM_IDS, THEME_COUNT } from "../schema/ids";
 import { sourceCatalogSchema } from "../schema/source";
 import { completeThemeSchema } from "../schema/theme";
 import { parseTokens } from "../schema/tokens";
+import { checkThemeDemoFocusPreventScroll } from "./ast-scan";
 import { checkCrap } from "./crap-check";
 import { checkDemoContract } from "./demo-contract";
 import { tryDiscoverContent } from "./discover";
@@ -264,12 +265,14 @@ export async function validateAll(): Promise<Issue[]> {
     });
   }
 
-  const [spacingIssues, typographyIssues, crapIssues, motionIssues] = await Promise.all([
-    checkSpacing(),
-    checkTypography(),
-    checkCrap(),
-    checkMotion(),
-  ]);
+  const [spacingIssues, typographyIssues, crapIssues, motionIssues, focusIssues] =
+    await Promise.all([
+      checkSpacing(),
+      checkTypography(),
+      checkCrap(),
+      checkMotion(),
+      checkThemeDemoFocusPreventScroll(),
+    ]);
 
   for (const issue of spacingIssues) {
     issues.push({
@@ -293,6 +296,13 @@ export async function validateAll(): Promise<Issue[]> {
     issues.push({
       code: "motion.duration",
       message: `${issue.file}:${issue.line} ${issue.message}`,
+    });
+  }
+
+  for (const issue of focusIssues) {
+    issues.push({
+      code: "demo.focus-prevent-scroll",
+      message: issue.message,
     });
   }
 

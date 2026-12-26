@@ -2,7 +2,12 @@ import { describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadScanCorpus, resetScanCorpusCache } from "../tools/ast-scan";
+import {
+  checkThemeDemoFocusPreventScroll,
+  loadScanCorpus,
+  resetScanCorpusCache,
+  scanFocusPreventScroll,
+} from "../tools/ast-scan";
 import { ROOT } from "../tools/paths";
 
 async function writeScanFixture(root: string, source: string): Promise<void> {
@@ -38,5 +43,41 @@ describe("scan corpus cache", () => {
     expect(corpus.length).toBeGreaterThan(0);
     await expect(loadScanCorpus(missing)).rejects.toThrow();
     expect(await loadScanCorpus(ROOT)).toBe(corpus);
+  });
+});
+
+describe("GR-008 focus preventScroll AST", () => {
+  test("accepts static preventScroll: true on focus and optional focus", () => {
+    expect(
+      scanFocusPreventScroll(
+        "ok.tsx",
+        `el.focus({ preventScroll: true });
+         ref.current?.focus({ preventScroll: true });`,
+      ),
+    ).toEqual([]);
+  });
+
+  test("fail-closes missing, dynamic, spread, and false preventScroll options", () => {
+    const cases = [
+      "el.focus();",
+      "ref.current?.focus();",
+      "el.focus({});",
+      "el.focus({ preventScroll: false });",
+      "el.focus({ preventScroll: dynamicVar });",
+      "el.focus(opts);",
+      "el.focus({ ...spread });",
+    ];
+    for (const source of cases) {
+      const hits = scanFocusPreventScroll("content/themes/00-fixture/demos/BadDemo.tsx", source);
+      expect(hits.length).toBeGreaterThan(0);
+      expect(hits[0]?.message).toContain("GR-008");
+      expect(hits[0]?.message).toContain("content/themes/00-fixture/demos/BadDemo.tsx");
+      expect(hits[0]?.message).toContain(":1");
+    }
+  });
+
+  test("theme demos pass preventScroll: true on every .focus() call", async () => {
+    const hits = await checkThemeDemoFocusPreventScroll(ROOT);
+    expect(hits.map((hit) => hit.message)).toEqual([]);
   });
 });
