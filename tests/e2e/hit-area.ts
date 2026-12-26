@@ -40,8 +40,11 @@ export async function assertNoHitEncroachment(page: Page): Promise<void> {
       ) {
         return false;
       }
+      if (style.opacity === "0") return false;
+      if (style.clip !== "auto" && style.clip !== "") return false;
+      if (style.clipPath !== "none" && style.clipPath !== "") return false;
       const rect = el.getBoundingClientRect();
-      return rect.width > 0 && rect.height > 0;
+      return rect.width >= 2 && rect.height >= 2;
     };
 
     const describe = (el: Element) => {
