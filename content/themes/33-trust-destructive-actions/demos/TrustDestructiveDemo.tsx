@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 type DemoMode = "before" | "after";
 type Scenario = "archive" | "delete";
@@ -72,27 +73,19 @@ export default function TrustDestructiveDemo() {
 function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
   const [notes, setNotes] = useState(INITIAL_NOTES);
   const [confirming, setConfirming] = useState("");
-  const [undoTarget, setUndoTarget] = useState<{ title: string; index: number } | null>(null);
+  const [undoNote, setUndoNote] = useState("");
   const [message, setMessage] = useState("");
 
-  const removeAt = (title: string) => {
-    setNotes((current) => {
-      const index = current.indexOf(title);
-      if (index === -1) return current;
-      setUndoTarget({ title, index });
-      return current.filter((note) => note !== title);
-    });
-  };
-
   const archive = (title: string) => {
-    removeAt(title);
+    setNotes((current) => current.filter((note) => note !== title));
+    setUndoNote(title);
     setMessage("取り消しました。確認なしで実行し、直後に戻せるほうが速く、安心できます。");
   };
 
   const reset = () => {
     setNotes(INITIAL_NOTES);
     setConfirming("");
-    setUndoTarget(null);
+    setUndoNote("");
     setMessage("");
   };
 
@@ -123,8 +116,9 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
                 <button
                   type="button"
                   onClick={() => {
-                    removeAt(note);
+                    setNotes((current) => current.filter((item) => item !== note));
                     setConfirming("");
+                    setUndoNote(note);
                     setMessage("");
                   }}
                 >
@@ -157,7 +151,7 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
           <li data-salience="supporting">メモはすべてアーカイブされました。</li>
         ) : null}
       </ul>
-      {undoTarget ? (
+      {undoNote ? (
         <div
           data-layout="row"
           data-coupling="pair"
@@ -165,18 +159,13 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
           role="status"
           style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}
         >
-          <span data-salience="secondary">「{undoTarget.title}」をアーカイブしました</span>
+          <span data-salience="secondary">「{undoNote}」をアーカイブしました</span>
           <button
             type="button"
             className="cta-primary"
             onClick={() => {
-              const { title, index } = undoTarget;
-              setNotes((current) => {
-                const next = [...current];
-                next.splice(index, 0, title);
-                return next;
-              });
-              setUndoTarget(null);
+              setNotes((current) => [...current, undoNote]);
+              setUndoNote("");
               if (isAfter) {
                 setMessage(
                   "取り消しました。確認なしで実行し、直後に戻せるほうが速く、安心できます。",
@@ -211,46 +200,58 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
   const [weakMessage, setWeakMessage] = useState("");
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const wasOpenRef = useRef(false);
   const inputId = useId();
   const dialogOpen = stage === "confirm";
-
   useEffect(() => {
-    if (!dialogOpen) return;
+    if (!dialogOpen) {
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false;
+        triggerRef.current?.focus();
+      }
+      return;
+    }
+    wasOpenRef.current = true;
     const dialog = dialogRef.current;
     const focusTarget =
       dialog?.querySelector<HTMLElement>("input, button:not([disabled])") ?? dialog;
     focusTarget?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      setStage("idle");
-      setTyped("");
+      flushSync(() => {
+        setStage("idle");
+        setTyped("");
+      });
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [dialogOpen]);
 
-  useEffect(() => {
-    if (dialogOpen || stage === "deleted") return;
-    triggerRef.current?.focus();
-  }, [dialogOpen, stage]);
-
   const closeDialog = () => {
-    setStage("idle");
-    setTyped("");
+    flushSync(() => {
+      setStage("idle");
+      setTyped("");
+    });
   };
 
   return (
     <div data-coupling="pair" data-inset="group">
-      <p className="text-danger" data-salience="primary">
-        元に戻せない操作：アカウント削除
-      </p>
-      <div className="phone-frame" data-inset="group">
-        {stage === "idle" || stage === "confirm" ? (
+      <div
+        className="phone-frame"
+        data-spacing-exempt={isAfter ? undefined : "before-demo"}
+        data-typography-exempt={isAfter ? undefined : "before-demo"}
+      >
+        {stage !== "deleted" ? (
           <div
             className="phone-body"
+            data-coupling="atom"
+            data-inset="group"
             {...(dialogOpen ? { inert: true } : {})}
             aria-hidden={dialogOpen}
           >
+            <p className="text-danger" data-salience="primary">
+              元に戻せない操作：アカウント削除
+            </p>
             <h3 data-salience="primary">アカウント設定</h3>
             <p className="muted" data-salience="secondary">
               メール：user@example.com　保存したメモ：3件　プレミアム：有効
@@ -268,9 +269,8 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
               アカウントを削除
             </button>
           </div>
-        ) : null}
-        {stage === "deleted" ? (
-          <div className="phone-body" data-inset="group">
+        ) : (
+          <div className="phone-body" data-coupling="atom" data-inset="group">
             <p data-salience="secondary">アカウントを削除しました。</p>
             <button
               type="button"
@@ -282,15 +282,14 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
               最初に戻る
             </button>
           </div>
-        ) : null}
+        )}
         {dialogOpen ? (
           <div
             ref={dialogRef}
-            className="sheet"
-            data-coupling="pair"
+            className="preview-card"
+            data-coupling="group"
             data-inset="group"
             role="dialog"
-            aria-modal="true"
             aria-labelledby={`${inputId}-title`}
             data-spacing-exempt={isAfter ? undefined : "before-demo"}
             data-typography-exempt={isAfter ? undefined : "before-demo"}
@@ -324,7 +323,11 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
                 この操作は取り消せません。よろしいですか？
               </p>
             )}
-            <div data-layout="row" data-coupling="pair" style={{ flexWrap: "wrap" }}>
+            <div
+              data-layout="row"
+              data-coupling="atom"
+              style={{ flexWrap: "wrap", gap: "var(--space-8)" }}
+            >
               <button type="button" onClick={closeDialog}>
                 キャンセル
               </button>
