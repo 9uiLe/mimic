@@ -1,0 +1,1 @@
+Android では Bottom navigation に名詞タブ 3〜5 個を配置し、NavHost で各タブごとに list → detail のグラフを切ります。大画面は ListDetailPaneScaffold で Collection と Single を同時表示し、動詞だけの destination（deleteBookFlow 等）を主要グラフに増やしません。Navigation drawer に同じ一覧への別入口を足さず、正準ルートを1本にします。詳細画面の TopAppBar アクションに編集・削除をまとめ、フローティングメニューで動詞を羅列しない設計にします。

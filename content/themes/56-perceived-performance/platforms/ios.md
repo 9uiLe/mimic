@@ -1,0 +1,1 @@
+iOS では MetricKit の Hang Rate とアニメーション完了までの体感で 400ms 超を監視します。AsyncImage やリストセルは frame と redacted(reason: .placeholder) で高さを固定し、レイアウト跳ねを防ぎます。BookmarkStore のように @MainActor で即時 toggle し、Task 内 API 失敗時は previous へ必ず戻して Haptic とインラインエラーを出します。決済・Face ID 連動操作は楽観化せず ProgressView を明示します。Pull-to-refresh はキャッシュ先行表示（Stale-While-Revalidate）で遷移直後の白画面を避けます。
