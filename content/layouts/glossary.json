@@ -1,0 +1,29 @@
+{
+  "id": "glossary",
+  "crapScreen": true,
+  "axis": "reading-spine",
+  "coupling": "section",
+  "children": [
+    {
+      "archetype": "ThemeHeader",
+      "coupling": "pair",
+      "children": [
+        { "slot": "title", "salience": "focal" },
+        { "slot": "summary", "salience": "supporting" }
+      ]
+    },
+    {
+      "coupling": "cluster",
+      "children": [
+        {
+          "archetype": "TerminologyEntry",
+          "coupling": "atom",
+          "children": [
+            { "slot": "term", "salience": "secondary" },
+            { "slot": "definition", "salience": "supporting" }
+          ]
+        }
+      ]
+    }
+  ]
+}

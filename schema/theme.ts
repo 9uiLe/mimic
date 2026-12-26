@@ -72,11 +72,47 @@ export const platformEngineeringSchema = z.discriminatedUnion("status", [
   }),
 ]);
 
-export const completeThemeSchema = z.object({
+export const designEngineeringLaneSchema = z.object({
+  notes: nonEmpty,
+  formula: nonEmpty.optional(),
+  codeExample: codeExampleSchema.optional(),
+});
+
+export const designEngineeringSchema = z.object({
+  verdict: nonEmpty,
+  summary: nonEmpty,
+  formalizableShare: z.number().min(0).max(1).optional(),
+  definitions: z
+    .array(
+      z.object({
+        term: nonEmpty,
+        meaning: nonEmpty,
+      }),
+    )
+    .min(1),
+  codeExample: codeExampleSchema.extend({
+    language: z.literal("typescript"),
+  }),
+  boundary: z.object({
+    computable: z.array(nonEmpty).min(1),
+    tunable: z.array(nonEmpty).optional(),
+    humanJudgment: z.array(nonEmpty).min(1),
+  }),
+  lanes: z
+    .object({
+      "web-desktop": designEngineeringLaneSchema.optional(),
+      "web-mobile": designEngineeringLaneSchema.optional(),
+      ios: designEngineeringLaneSchema.optional(),
+      android: designEngineeringLaneSchema.optional(),
+    })
+    .optional(),
+});
+
+export const completeThemeObjectSchema = z.object({
   id: z.string().regex(/^\d{2}$/),
   slug: z.string().regex(/^\d{2}-[a-z0-9-]+$/),
   status: z.literal("complete"),
-  phase: z.number().int().min(1).max(9),
+  phase: z.number().int().min(1).max(11),
   title: z.object({
     ja: nonEmpty,
     en: nonEmpty,
@@ -118,13 +154,24 @@ export const completeThemeSchema = z.object({
   checklist: z.array(nonEmpty).min(3),
   relatedThemeIds: z.array(z.string().regex(/^\d{2}$/)).min(1),
   sourceIds: z.array(nonEmpty).min(2),
+  designEngineering: designEngineeringSchema.optional(),
 });
 
-export const queuedThemeSchema = z.object({
+export const completeThemeSchema = completeThemeObjectSchema.superRefine((theme, ctx) => {
+  if (theme.phase === 11 && !theme.designEngineering) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["designEngineering"],
+      message: "Phase 11 themes must include designEngineering.",
+    });
+  }
+});
+
+export const plannedThemeSchema = z.object({
   id: z.string().regex(/^\d{2}$/),
   slug: z.string().regex(/^\d{2}-[a-z0-9-]+$/),
-  status: z.literal("queued"),
-  phase: z.number().int().min(1).max(9),
+  status: z.literal("planned"),
+  phase: z.number().int().min(1).max(11),
   title: z.object({
     ja: nonEmpty,
     en: nonEmpty,
@@ -133,7 +180,7 @@ export const queuedThemeSchema = z.object({
 });
 
 export const catalogThemeSchema = z.discriminatedUnion("status", [
-  completeThemeSchema.pick({
+  completeThemeObjectSchema.pick({
     id: true,
     slug: true,
     status: true,
@@ -141,10 +188,11 @@ export const catalogThemeSchema = z.discriminatedUnion("status", [
     title: true,
     summary: true,
   }),
-  queuedThemeSchema,
+  plannedThemeSchema,
 ]);
 
-export type CompleteTheme = z.infer<typeof completeThemeSchema>;
-export type QueuedTheme = z.infer<typeof queuedThemeSchema>;
+export type CompleteTheme = z.infer<typeof completeThemeObjectSchema>;
+export type PlannedTheme = z.infer<typeof plannedThemeSchema>;
 export type Lane = z.infer<typeof laneSchema>;
 export type PlatformEngineering = z.infer<typeof platformEngineeringSchema>;
+export type DesignEngineering = z.infer<typeof designEngineeringSchema>;

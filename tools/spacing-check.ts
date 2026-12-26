@@ -11,7 +11,11 @@ import {
 
 const SCAN_ROOTS = ["site/src", "content", "tools"];
 const SCAN_EXTENSIONS = new Set([".css", ".astro", ".ts", ".tsx"]);
-const SKIP_FILES = new Set(["tools/spacing.ts", "tools/spacing-check.ts"]);
+const SKIP_FILES = new Set([
+  "tools/spacing.ts",
+  "tools/spacing-check.ts",
+  "tools/layout-compiler.ts",
+]);
 
 export async function checkSpacing(root = ROOT): Promise<SpacingIssue[]> {
   const issues: SpacingIssue[] = [];

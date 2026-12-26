@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { assertCrapInvariants } from "./crap";
 import { expect, test } from "./fixtures";
 import { assertSpacingScale } from "./spacing";
 
@@ -42,6 +43,7 @@ for (const viewport of [
         );
         expect(serious).toEqual([]);
         await assertSpacingScale(page);
+        await assertCrapInvariants(page, viewport.name as "desktop" | "mobile");
       });
     }
   });
@@ -85,11 +87,11 @@ for (const path of [
   });
 }
 
-test("platform lane tabs work", async ({ page }) => {
+test("platform lane matrix shows all four lanes", async ({ page }) => {
   await page.goto("./themes/09-mobile-touch-thumb-zone/", { waitUntil: "domcontentloaded" });
-  await page.getByRole("tab", { name: "Web PC" }).click();
+  const lanes = page.locator("#lanes [data-archetype='PlatformLaneSpec']");
+  await expect(lanes).toHaveCount(4);
   await expect(page.locator("#lanes").getByText("対象外。").first()).toBeVisible();
-  await page.locator("#lanes").getByRole("tab", { name: "iOS" }).click();
   await expect(page.locator("#lanes").getByText("44×44 pt のヒット領域を守る。")).toBeVisible();
 });
 

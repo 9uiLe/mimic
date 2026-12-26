@@ -3,9 +3,10 @@ import { join } from "node:path";
 import { curriculumSchema } from "../schema/curriculum";
 import { glossarySchema } from "../schema/glossary";
 import { guardrailCatalogSchema } from "../schema/guardrail";
-import { PILOT_THEME_IDS, PLATFORM_IDS } from "../schema/ids";
+import { PILOT_THEME_IDS, PLATFORM_IDS, THEME_COUNT } from "../schema/ids";
 import { sourceCatalogSchema } from "../schema/source";
 import { completeThemeSchema } from "../schema/theme";
+import { checkCrap } from "./crap-check";
 import { listThemeDirs, loadCompleteThemes, loadStaticContent } from "./load-content";
 import { CONTENT, ROOT } from "./paths";
 import { checkSpacing } from "./spacing-check";
@@ -34,10 +35,10 @@ export async function validateAll(): Promise<Issue[]> {
   }
 
   const ids = curriculum.themes.map((theme) => theme.id);
-  if (new Set(ids).size !== 38) {
+  if (new Set(ids).size !== THEME_COUNT) {
     issues.push({
       code: "catalog.count",
-      message: "Curriculum must register exactly 38 unique themes.",
+      message: "Curriculum must register exactly 50 unique themes.",
     });
   }
   const completeIds = curriculum.themes
@@ -179,7 +180,7 @@ export async function validateAll(): Promise<Issue[]> {
     if (!themeIds.has(rule.themeId))
       issues.push({ code: "ref.rule-theme", message: `${rule.id} theme missing` });
     if (!completeIds.includes(rule.themeId)) {
-      issues.push({ code: "rule.queued", message: `${rule.id} belongs to a queued theme` });
+      issues.push({ code: "rule.planned", message: `${rule.id} belongs to a planned theme` });
     }
     for (const sourceId of rule.sourceIds) {
       if (!sourceIds.has(sourceId))
@@ -215,6 +216,10 @@ export async function validateAll(): Promise<Issue[]> {
       code: "spacing.scale",
       message: `${issue.file}:${issue.line} ${issue.message}`,
     });
+  }
+
+  for (const issue of await checkCrap()) {
+    issues.push(issue);
   }
 
   return issues;

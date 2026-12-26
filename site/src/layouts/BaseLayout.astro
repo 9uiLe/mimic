@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../styles/crap.css";
 import { withBase } from "../lib/paths";
 
 interface Props {
@@ -20,9 +21,9 @@ const { title, description = "Design Knowledge — UI/UXデザイン学習サイ
   </head>
   <body>
     <a class="skip-link" href="#main">本文へスキップ</a>
-    <header class="site-header">
-      <a class="brand" href={withBase("/")}>mimic</a>
-      <nav class="nav" aria-label="主要">
+    <header class="site-header wrap" data-layout="row" data-coupling="group">
+      <a class="brand" href={withBase("/")} data-salience="secondary">mimic</a>
+      <nav class="nav" data-layout="row" data-coupling="pair" aria-label="主要">
         <a href={withBase("/")}>学習ハブ</a>
         <a href={withBase("/platforms/web-desktop/")}>Web PC</a>
         <a href={withBase("/platforms/web-mobile/")}>Web モバイル</a>
@@ -32,11 +33,11 @@ const { title, description = "Design Knowledge — UI/UXデザイン学習サイ
         <a href={withBase("/glossary/")}>用語集</a>
       </nav>
     </header>
-    <main id="main" class="wrap">
+    <main id="main" class="wrap" data-crap-screen data-axis="reading-spine" data-coupling="section">
       <slot />
     </main>
-    <footer class="site-footer">
-      <p>正本は content/。人向けページと AI 向け出力は同じ正本から生成します。</p>
+    <footer class="site-footer wrap">
+      <p data-salience="metadata">正本は content/。人向けページと AI 向け出力は同じ正本から生成します。</p>
     </footer>
   </body>
 </html>

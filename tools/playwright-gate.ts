@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { cpus } from "node:os";
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, chromium, expect, type Page } from "@playwright/test";
+import { assertCrapInvariants } from "../tests/e2e/crap";
 import { assertSpacingScale } from "../tests/e2e/spacing";
 
 const BASE_URL = "http://127.0.0.1:4321/mimic/";
@@ -61,7 +62,11 @@ async function waitForServer(): Promise<void> {
   throw new Error(`Timed out waiting for ${BASE_URL}`);
 }
 
-async function checkRenderedPage(page: Page, path: string): Promise<void> {
+async function checkRenderedPage(
+  page: Page,
+  path: string,
+  viewport: "desktop" | "mobile",
+): Promise<void> {
   const response = await page.goto(new URL(path, BASE_URL).href, {
     waitUntil: "domcontentloaded",
   });
@@ -80,6 +85,7 @@ async function checkRenderedPage(page: Page, path: string): Promise<void> {
   );
   expect(serious).toEqual([]);
   await assertSpacingScale(page);
+  await assertCrapInvariants(page, viewport);
 }
 
 async function checkDemoSpacing(page: Page, path: string): Promise<void> {
@@ -147,7 +153,7 @@ try {
               width: job.viewport.width,
               height: job.viewport.height,
             });
-            await checkRenderedPage(page, job.path);
+            await checkRenderedPage(page, job.path, job.viewport.name as "desktop" | "mobile");
             console.log(`ok ${job.viewport.name} ${job.path}`);
           } else {
             await page.setViewportSize({ width: 1280, height: 720 });
@@ -178,9 +184,9 @@ try {
   await page.goto(new URL("./themes/09-mobile-touch-thumb-zone/", BASE_URL).href, {
     waitUntil: "domcontentloaded",
   });
-  await page.getByRole("tab", { name: "Web PC" }).click();
+  const lanes = page.locator("#lanes [data-archetype='PlatformLaneSpec']");
+  await expect(lanes).toHaveCount(4);
   await expect(page.locator("#lanes").getByText("対象外。").first()).toBeVisible();
-  await page.locator("#lanes").getByRole("tab", { name: "iOS" }).click();
   await expect(page.locator("#lanes").getByText("44×44 pt のヒット領域を守る。")).toBeVisible();
   await interaction.close();
 

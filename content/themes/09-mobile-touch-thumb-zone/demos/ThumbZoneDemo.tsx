@@ -38,7 +38,13 @@ export default function ThumbZoneDemo() {
 
   return (
     <div className="demo" data-demo-id="thumb-heatmap" data-demo-state={mode}>
-      <div className="segmented" role="tablist" aria-label="親指ゾーン図の表示切替">
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="pair"
+        role="tablist"
+        aria-label="親指ゾーン図の表示切替"
+      >
         <button
           type="button"
           role="tab"
@@ -58,7 +64,13 @@ export default function ThumbZoneDemo() {
       </div>
       {showZones ? (
         <>
-          <div className="segmented" role="tablist" aria-label="持つ手">
+          <div
+            className="segmented"
+            data-layout="row"
+            data-coupling="pair"
+            role="tablist"
+            aria-label="持つ手"
+          >
             <button
               type="button"
               role="tab"
@@ -76,7 +88,13 @@ export default function ThumbZoneDemo() {
               左手で持つ
             </button>
           </div>
-          <div className="segmented" role="tablist" aria-label="強調するゾーン">
+          <div
+            className="segmented"
+            data-layout="row"
+            data-coupling="pair"
+            role="tablist"
+            aria-label="強調するゾーン"
+          >
             {(["all", "natural", "stretch", "hard"] as const).map((value) => (
               <button
                 key={value}
@@ -138,7 +156,7 @@ export default function ThumbZoneDemo() {
         )}
       </svg>
       {showZones ? (
-        <ul className="legend">
+        <ul className="legend" data-layout="row" data-coupling="group">
           {(["natural", "stretch", "hard"] as Zone[]).map((zone) => (
             <li key={zone}>
               <span className="swatch" style={{ background: FILL[zone] }} />

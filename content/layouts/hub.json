@@ -1,0 +1,81 @@
+{
+  "id": "hub",
+  "crapScreen": true,
+  "axis": "reading-spine",
+  "coupling": "section",
+  "children": [
+    {
+      "id": "hero",
+      "archetype": "ThemeHeader",
+      "coupling": "pair",
+      "inset": "cluster",
+      "children": [
+        { "slot": "title", "salience": "focal" },
+        { "slot": "summary", "salience": "supporting" }
+      ]
+    },
+    {
+      "id": "metrics",
+      "coupling": "group",
+      "layout": "card-grid",
+      "children": [
+        { "coupling": "atom", "inset": "group", "salience": "primary" },
+        { "coupling": "atom", "inset": "group", "salience": "primary" },
+        { "coupling": "atom", "inset": "group", "salience": "primary" }
+      ]
+    },
+    {
+      "id": "platforms",
+      "coupling": "cluster",
+      "crapScope": true,
+      "children": [
+        { "salience": "primary" },
+        {
+          "layout": "card-grid",
+          "coupling": "group",
+          "children": [
+            {
+              "archetype": "LearningHubCard",
+              "coupling": "pair",
+              "inset": "group",
+              "children": [
+                { "slot": "title", "salience": "secondary" },
+                { "slot": "summary", "salience": "supporting" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "complete",
+      "coupling": "cluster",
+      "crapScope": true,
+      "children": [
+        { "salience": "primary" },
+        {
+          "layout": "card-grid",
+          "coupling": "group",
+          "children": [
+            {
+              "archetype": "LearningHubCard",
+              "coupling": "pair",
+              "inset": "group",
+              "children": [
+                { "slot": "status", "salience": "metadata" },
+                { "slot": "title", "salience": "secondary" },
+                { "slot": "summary", "salience": "supporting" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curriculum",
+      "coupling": "cluster",
+      "crapScope": true,
+      "children": [{ "salience": "primary" }, { "salience": "supporting" }]
+    }
+  ]
+}

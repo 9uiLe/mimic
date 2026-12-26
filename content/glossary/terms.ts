@@ -317,4 +317,30 @@ export const terms: GlossaryTerm[] = [
     relatedIds: ["reflow"],
     themeIds: ["37"],
   },
+  {
+    id: "crap-domain-model",
+    ja: "CRAPドメインモデル",
+    en: "CRAP Domain Model",
+    definition:
+      "近接・整列・反復・対比を CouplingLevel、AxisContract、Archetype、SalienceTier として持ち、レイアウトを決定的に射影するモデル。",
+    relatedIds: ["visual-hierarchy", "semantic-grouping"],
+    themeIds: ["01"],
+  },
+  {
+    id: "coupling-level",
+    ja: "カップリング段階",
+    en: "Coupling Level",
+    definition: "子要素同士の間隔を atom / pair / group / cluster / section の意味段階で表す。",
+    relatedIds: ["crap-domain-model"],
+    themeIds: ["01"],
+  },
+  {
+    id: "salience-tier",
+    ja: "顕著性段階",
+    en: "Salience Tier",
+    definition:
+      "focal から metadata までの視覚的優先度。字サイズとウェイトはここからコンパイルする。",
+    relatedIds: ["visual-hierarchy", "crap-domain-model"],
+    themeIds: ["01"],
+  },
 ];

@@ -10,9 +10,11 @@ import { generateTokens } from "../tools/generate-tokens";
 import { validateAll } from "../tools/validate";
 
 describe("content validation", () => {
-  test("curriculum registers 38 themes and 5 pilots", () => {
-    expect(curriculum.themes).toHaveLength(38);
+  test("curriculum registers 50 themes and 5 pilots", () => {
+    expect(curriculum.themes).toHaveLength(50);
+    expect(curriculum.phases).toHaveLength(11);
     expect(curriculum.themes.filter((theme) => theme.status === "complete")).toHaveLength(5);
+    expect(curriculum.themes.filter((theme) => theme.status === "planned")).toHaveLength(45);
   });
 
   test("glossary and rules are populated", () => {
@@ -50,7 +52,10 @@ describe("generated outputs", () => {
     expect(a["rules.json"]).toContain("contrast-aa-text");
     expect(a["llms.txt"]).toContain("01-visual-hierarchy");
     expect(a["llms.txt"]).toContain("spacing-scale");
+    expect(a["llms.txt"]).toContain("CRAP Domain Model");
     expect(a["rules.json"]).toContain("spacing-scale");
+    expect(a["rules.json"]).toContain("crap-proximity-nesting");
+    expect(a["rules.json"]).toContain("plannedThemes");
     expect(a["web-desktop.md"]).toContain("対象外");
   });
 });

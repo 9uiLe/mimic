@@ -14,6 +14,7 @@
 
 # Generated token CSS (built from DTCG JSON)
 /site/src/styles/tokens.css
+/site/src/styles/crap.css
 
 # Local caches
 .DS_Store

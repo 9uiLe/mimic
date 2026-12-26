@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { crapDomain } from "../content/crap";
 import { PLATFORM_IDS, type PlatformId } from "../schema/ids";
 import { loadCompleteThemes, loadStaticContent } from "./load-content";
 import { DIST } from "./paths";
@@ -26,13 +27,14 @@ export async function generateAgentOutputs(
   const { curriculum, terms, rules, sources, platforms } = loadStaticContent();
   const themes = await loadCompleteThemes();
   const complete = curriculum.themes.filter((theme) => theme.status === "complete");
-  const queued = curriculum.themes.filter((theme) => theme.status === "queued");
+  const planned = curriculum.themes.filter((theme) => theme.status === "planned");
 
   const rulesJson = {
     generatedFrom: "content/",
     pagesBase: "/mimic/",
     completeThemes: complete.map((theme) => theme.slug),
-    queuedThemes: queued.map((theme) => theme.slug),
+    plannedThemes: planned.map((theme) => theme.slug),
+    crap: crapDomain,
     rules: [...rules].sort((a, b) => a.id.localeCompare(b.id)),
     sources: [...sources].sort((a, b) => a.id.localeCompare(b.id)),
   };
@@ -53,14 +55,25 @@ export async function generateAgentOutputs(
         `- ${theme.id} ${theme.title.ja} (${theme.title.en}): /mimic/themes/${theme.slug}/`,
     ),
     "",
-    "## Queued themes",
-    ...queued.map((theme) => `- ${theme.id} ${theme.title.ja}: queued`),
+    "## Planned themes",
+    ...planned.map((theme) => `- ${theme.id} ${theme.title.ja}: planned`),
     "",
     "## Platforms",
     ...PLATFORM_IDS.map((id) => `- ${platforms[id].title}: /mimic/agent/${id}.md`),
     "",
     "## Glossary",
     `- /mimic/glossary/ (${terms.length} terms)`,
+    "",
+    "## CRAP Domain Model",
+    `- ${crapDomain.summary}`,
+    `- Pipeline: ${crapDomain.pipeline.join(" -> ")}`,
+    `- Proximity: ${crapDomain.proximity.law}`,
+    ...crapDomain.proximity.coupling.map(
+      (entry) => `- coupling/inset ${entry.level} = ${entry.px}px (${entry.meaning})`,
+    ),
+    `- Contrast: ${crapDomain.contrast.law}`,
+    `- Alignment: ${crapDomain.alignment.law}`,
+    `- Repetition: ${crapDomain.repetition.law}`,
     "",
     "## Spacing scale",
     "- Non-zero padding, margin, gap, row-gap, column-gap, and inter-component whitespace must be 4, 8, 16, 24, or 32 px.",
