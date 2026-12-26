@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import tokens from "../content/tokens/tokens.json";
 import {
   CHROMA_MAX,
@@ -17,14 +19,21 @@ import {
   WCAG_AA_NORMAL,
 } from "../schema/tokens";
 import { generateTokens, renderTokensCss } from "../tools/generate-tokens";
+import { ROOT } from "../tools/paths";
+
+const NEUTRAL_TOKEN_NAMES = ["bg", "bg-elevated", "bg-subtle", "line", "line-strong"] as const;
+const NEUTRAL_CHROMA_MAX = 0.004;
+const WARM_HUE_MIN = 75;
+const WARM_HUE_MAX = 85;
+const WCAG_AAA_NORMAL = 7;
 
 describe("token schema", () => {
   test("accepts the repository token table", () => {
     const parsed = parseTokens(tokens);
     expect(parsed.type.h1.size.$value).toBe("24px");
     expect(parsed.space["48"].$value).toBe("48px");
-    expect(parsed.color.light.bg.$value).toBe("oklch(0.975 0.005 85)");
-    expect(parsed.color.dark.bg.$value).toBe("oklch(0.19 0.005 75)");
+    expect(parsed.color.light.bg.$value).toBe("oklch(0.98 0.002 252)");
+    expect(parsed.color.dark.bg.$value).toBe("oklch(0.17 0.003 252)");
     expect(parsed.duration.fast.$value).toBe("220ms");
     expect(parsed.duration.slow.$value).toBe("850ms");
   });
@@ -90,6 +99,18 @@ describe("token schema", () => {
       expect(
         contrastRatio(colors["line-strong"].$value, colors["bg-elevated"].$value) ?? 0,
       ).toBeGreaterThanOrEqual(WCAG_AA_NON_TEXT);
+      expect(
+        contrastRatio(colors["line-strong"].$value, colors["bg-subtle"].$value) ?? 0,
+      ).toBeGreaterThanOrEqual(WCAG_AA_NON_TEXT);
+      expect(contrastRatio(colors.ink.$value, colors.bg.$value) ?? 0).toBeGreaterThanOrEqual(
+        WCAG_AAA_NORMAL,
+      );
+      expect(
+        contrastRatio(colors.ink.$value, colors["bg-elevated"].$value) ?? 0,
+      ).toBeGreaterThanOrEqual(WCAG_AAA_NORMAL);
+      expect(
+        contrastRatio(colors.ink.$value, colors["bg-subtle"].$value) ?? 0,
+      ).toBeGreaterThanOrEqual(WCAG_AAA_NORMAL);
     }
 
     const lightFail = structuredClone(tokens);
@@ -138,7 +159,7 @@ describe("token schema", () => {
 
   test("rejects unsafe token values and keys", () => {
     const commented = structuredClone(tokens);
-    commented.color.light.bg.$value = "oklch(0.975 0.005 85) /* leak */";
+    commented.color.light.bg.$value = "oklch(0.98 0.002 252) /* leak */";
     expect(() => parseTokens(commented)).toThrow();
 
     const newline = structuredClone(tokens);
@@ -163,9 +184,9 @@ describe("generated token CSS", () => {
     expect(css).toContain(':root[data-color-mode="dark"]');
     expect(css).toContain("color-scheme: light;");
     expect(css).toContain("color-scheme: dark;");
-    expect(css).toContain("--color-bg: oklch(0.975 0.005 85);");
+    expect(css).toContain("--color-bg: oklch(0.98 0.002 252);");
     expect(css).toContain("--color-ink-secondary: oklch(0.4 0.02 252);");
-    expect(css).toContain("--color-bg: oklch(0.19 0.005 75);");
+    expect(css).toContain("--color-bg: oklch(0.17 0.003 252);");
     expect(css).toContain("--color-accent: oklch(0.75 0.1 252);");
     expect(css).toContain("--space-4: 4px;");
     expect(css).toContain("--space-48: 48px;");
@@ -179,9 +200,63 @@ describe("generated token CSS", () => {
   test("renderTokensCss keeps light defaults and dark overrides", () => {
     const css = renderTokensCss(parseTokens(tokens));
     const rootBlock = css.slice(css.indexOf(":root {"), css.indexOf("@media"));
-    expect(rootBlock).toContain("oklch(0.975 0.005 85)");
-    expect(rootBlock).not.toContain("oklch(0.19 0.005 75)");
-    expect(css).toContain(':root[data-color-mode="dark"] {\n  --color-bg: oklch(0.19 0.005 75);');
+    expect(rootBlock).toContain("oklch(0.98 0.002 252)");
+    expect(rootBlock).not.toContain("oklch(0.17 0.003 252)");
+    expect(css).toContain(':root[data-color-mode="dark"] {\n  --color-bg: oklch(0.17 0.003 252);');
     expect(css).toContain("--color-warning: oklch(0.8 0.145 68);");
+  });
+});
+
+describe("neutral hue and surface elevation", () => {
+  test("keeps neutral tokens cool and low-chroma in light and dark modes", () => {
+    const parsed = parseTokens(tokens);
+    for (const mode of COLOR_MODES) {
+      for (const name of NEUTRAL_TOKEN_NAMES) {
+        const value = parsed.color[mode][name].$value;
+        const parsedColor = parseOklch(value);
+        expect(parsedColor).not.toBeNull();
+        expect(oklchChroma(value) ?? 1).toBeLessThanOrEqual(NEUTRAL_CHROMA_MAX);
+        const hue = parsedColor?.h ?? 0;
+        const chroma = parsedColor?.c ?? 1;
+        if (chroma > 0) {
+          expect(hue < WARM_HUE_MIN || hue > WARM_HUE_MAX).toBe(true);
+          expect(hue).toBe(252);
+        }
+      }
+    }
+  });
+
+  test("orders light and dark surface lightness for elevation", () => {
+    const parsed = parseTokens(tokens);
+    const lightSubtle = oklchLightness(parsed.color.light["bg-subtle"].$value) ?? 0;
+    const lightBg = oklchLightness(parsed.color.light.bg.$value) ?? 0;
+    const lightElevated = oklchLightness(parsed.color.light["bg-elevated"].$value) ?? 0;
+    expect(lightSubtle).toBeLessThan(lightBg);
+    expect(lightBg).toBeLessThan(lightElevated);
+
+    const darkBg = oklchLightness(parsed.color.dark.bg.$value) ?? 0;
+    const darkSubtle = oklchLightness(parsed.color.dark["bg-subtle"].$value) ?? 0;
+    const darkElevated = oklchLightness(parsed.color.dark["bg-elevated"].$value) ?? 0;
+    expect(darkBg).toBeLessThan(darkSubtle);
+    expect(darkSubtle).toBeLessThan(darkElevated);
+  });
+});
+
+describe("site surface and accent CSS", () => {
+  test("lifts clickable cards and demos above recessed planned surfaces", async () => {
+    const css = await readFile(join(ROOT, "site/src/styles/global.css"), "utf8");
+    expect(css).toMatch(
+      /\.theme-card \{[^}]*color: var\(--color-ink\);[^}]*background: var\(--color-bg-elevated\);[^}]*border: 1px solid var\(--color-line\);/s,
+    );
+    expect(css).toMatch(
+      /\.theme-card\[data-status="planned"\] \{[^}]*background: var\(--color-bg-subtle\);/s,
+    );
+    expect(css).toMatch(/\.demo,\s*\.lane \{[^}]*border: 1px solid var\(--color-line\);/s);
+    expect(css).not.toMatch(/\.demo,\s*\.lane \{[^}]*--color-line-strong/s);
+    expect(css).toMatch(
+      /dt\[data-salience\],\s*dt\[data-salience\] a \{[^}]*color: var\(--color-ink\);/s,
+    );
+    expect(css).toMatch(/\.metric strong \{[^}]*color: var\(--color-ink\);/s);
+    expect(css).not.toMatch(/\.theme-card \{[^}]*color: inherit;/s);
   });
 });

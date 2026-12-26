@@ -198,12 +198,12 @@ main h3[data-salience] {
 dt[data-salience],
 dt[data-salience] a {
   font-weight: var(--type-h2-weight);
-  color: var(--color-accent);
+  color: var(--color-ink);
 }
 
 .metric strong {
   font-weight: var(--type-h2-weight);
-  color: var(--color-accent);
+  color: var(--color-ink);
 }
 
 .hero {
@@ -221,7 +221,7 @@ dt[data-salience] a {
 .demo,
 .lane {
   background: var(--color-bg-elevated);
-  border: 1px solid var(--color-line-strong);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
 }
 
@@ -235,9 +235,9 @@ dt[data-salience] a {
 .theme-card {
   display: block;
   text-decoration: none;
-  color: inherit;
-  background: var(--color-bg-subtle);
-  border: 0;
+  color: var(--color-ink);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
 }
 
