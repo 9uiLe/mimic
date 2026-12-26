@@ -235,7 +235,7 @@ dt[data-salience] a {
 .theme-card {
   display: block;
   text-decoration: none;
-  color: inherit;
+  color: var(--color-ink);
   background: var(--color-bg-subtle);
   border: 0;
   border-radius: var(--radius-md);
