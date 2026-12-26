@@ -8,7 +8,7 @@ function mix(brand: string, percent: number, other: string): string {
 }
 
 export default function BrandColorPaletteDemo() {
-  const [mode, setMode] = useState<Mode>("after");
+  const [mode, setMode] = useState<Mode>("before");
   const [roleFocus, setRoleFocus] = useState<RoleFocus>("none");
   const before = mode === "before";
 
@@ -77,28 +77,45 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
   const accent = "var(--color-accent)";
   const bg = "var(--color-bg)";
   const bgSubtle = "var(--color-bg-subtle)";
+  const bgElevated = "var(--color-bg-elevated)";
   const ink = "var(--color-ink)";
   const inkSecondary = "var(--color-ink-secondary)";
+  const onAccent = "var(--color-on-accent)";
   const line = "var(--color-line)";
   const danger = "var(--color-danger)";
   const dangerSoft = "var(--color-danger-soft)";
 
   const screenBg = before ? mix(accent, 62, bg) : bg;
   const headerBg = before ? mix(accent, 88, bg) : bg;
-  const cardBg = before ? mix(accent, 40, bg) : mix(accent, 6, bgSubtle);
-  const chipBg = before ? mix(accent, 18, bg) : mix(accent, 12, bg);
-  const chipFg = before ? ink : accent;
-  const secondaryText = inkSecondary;
+  const cardBg = before ? bgElevated : mix(accent, 6, bgSubtle);
+  const chipBg = before ? bgElevated : mix(accent, 12, bg);
+  const chipFg = before ? accent : accent;
+  const cardSecondary = inkSecondary;
   const headerInk = ink;
+  const headerMeta = inkSecondary;
+  const titleInk = ink;
+  const ctaPrimaryBg = before ? accent : undefined;
+  const ctaPrimaryFg = onAccent;
+  const subtleBtnBg = before ? bgElevated : undefined;
+  const subtleBtnFg = before ? ink : undefined;
 
   const focusRing = (role: RoleFocus) =>
-    roleFocus === role ? "0 0 0 2px var(--color-accent)" : "0 0 0 1px transparent";
+    roleFocus === role ? "0 0 0 2px var(--color-accent)" : "none";
+
+  const headerTextPanel = before
+    ? {
+        background: bgElevated,
+        borderRadius: "var(--radius-md)",
+        padding: "var(--space-8)",
+      }
+    : undefined;
 
   return (
     <div
       className="phone-frame"
       data-spacing-exempt={before ? "before-demo" : undefined}
       data-typography-exempt={before ? "before-demo" : undefined}
+      data-crap-exempt={before ? "before-demo" : undefined}
       style={{ background: screenBg, borderColor: line, maxWidth: "24rem", marginInline: "auto" }}
     >
       <div
@@ -109,12 +126,14 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
           boxShadow: focusRing("surface"),
         }}
       >
-        <p className="muted" data-salience="metadata" style={{ color: inkSecondary }}>
-          レシピ
-        </p>
-        <p data-salience="primary" style={{ color: headerInk }}>
-          今週の献立
-        </p>
+        <div style={headerTextPanel}>
+          <p className="muted" data-salience="metadata" style={{ color: headerMeta }}>
+            レシピ
+          </p>
+          <p data-salience="primary" style={{ color: headerInk }}>
+            今週の献立
+          </p>
+        </div>
       </div>
       <div
         data-coupling="group"
@@ -132,7 +151,7 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
             style={{
               background: cardBg,
               borderRadius: "var(--radius-lg)",
-              border: `1px solid ${before ? mix(accent, 70, bg) : line}`,
+              border: before ? `3px solid ${accent}` : `1px solid ${line}`,
               boxShadow: focusRing("surface"),
             }}
           >
@@ -147,10 +166,10 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
             >
               {item.tag}
             </span>
-            <p data-salience="primary" style={{ color: ink }}>
+            <p data-salience="primary" style={{ color: titleInk }}>
               {item.title}
             </p>
-            <p className="muted" data-salience="secondary" style={{ color: secondaryText }}>
+            <p className="muted" data-salience="secondary" style={{ color: cardSecondary }}>
               {item.time}
             </p>
           </article>
@@ -160,13 +179,8 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
           style={{
             width: "100%",
             boxShadow: focusRing("accent"),
-            ...(before
-              ? {
-                  border: `2px solid ${accent}`,
-                  color: ink,
-                  background: mix(accent, 28, bg),
-                }
-              : {}),
+            background: ctaPrimaryBg,
+            color: before ? ctaPrimaryFg : undefined,
           }}
         >
           調理を始める
@@ -176,9 +190,10 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
             className="cta-secondary"
             style={{
               flex: "1 1 0",
-              background: before ? mix(accent, 22, bg) : undefined,
-              color: ink,
+              background: subtleBtnBg,
+              color: subtleBtnFg,
               borderColor: before ? accent : undefined,
+              borderWidth: before ? "2px" : undefined,
             }}
           >
             保存
@@ -187,9 +202,10 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
             className="cta-flat"
             style={{
               flex: "1 1 0",
-              background: before ? mix(accent, 22, bg) : dangerSoft,
+              background: before ? subtleBtnBg : dangerSoft,
               color: before ? ink : danger,
               borderColor: before ? accent : danger,
+              borderWidth: before ? "2px" : undefined,
               boxShadow: focusRing("destructive"),
             }}
           >
@@ -219,7 +235,12 @@ function RatioBar({ before }: { before: boolean }) {
       ];
 
   return (
-    <div data-coupling="pair" data-inset="group">
+    <div
+      data-coupling="pair"
+      data-inset="group"
+      data-crap-exempt={before ? "before-demo" : undefined}
+      data-typography-exempt={before ? "before-demo" : undefined}
+    >
       <p className="muted" data-salience="metadata">
         {before ? "配色比率：およそ 33-33-33" : "配色比率：60-30-10"}
       </p>
