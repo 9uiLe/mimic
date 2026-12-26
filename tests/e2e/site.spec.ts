@@ -53,15 +53,14 @@ test("theme demos toggle before and after", async ({ page }) => {
   await assertSpacingScale(page);
 });
 
-test("theme pages keep spacing on scale in before and after", async ({ page }) => {
-  const themePages = [
-    "./themes/01-visual-hierarchy/",
-    "./themes/09-mobile-touch-thumb-zone/",
-    "./themes/17-accessibility/",
-    "./themes/18-multi-platform/",
-    "./themes/37-constraint-layout-responsive/",
-  ];
-  for (const path of themePages) {
+for (const path of [
+  "./themes/01-visual-hierarchy/",
+  "./themes/09-mobile-touch-thumb-zone/",
+  "./themes/17-accessibility/",
+  "./themes/18-multi-platform/",
+  "./themes/37-constraint-layout-responsive/",
+]) {
+  test(`theme ${path} keeps spacing on scale in before and after`, async ({ page }) => {
     await page.goto(path);
     const demos = page.locator("[data-demo-id]");
     const count = await demos.count();
@@ -80,8 +79,8 @@ test("theme pages keep spacing on scale in before and after", async ({ page }) =
         await assertSpacingScale(page);
       }
     }
-  }
-});
+  });
+}
 
 test("platform lane tabs work", async ({ page }) => {
   await page.goto("./themes/09-mobile-touch-thumb-zone/");

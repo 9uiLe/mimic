@@ -1,11 +1,30 @@
+import { existsSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
 
-const chromiumPath = process.env.CHROMIUM_PATH;
+function resolveChromiumPath(): string | undefined {
+  const fromEnv = process.env.CHROMIUM_PATH || process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+  if (fromEnv) return fromEnv;
+
+  for (const candidate of [
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/local/bin/google-chrome",
+  ]) {
+    if (existsSync(candidate)) return candidate;
+  }
+
+  return undefined;
+}
+
+const chromiumPath = resolveChromiumPath();
 
 export default defineConfig({
   testDir: "./tests/e2e",
   timeout: 60_000,
   fullyParallel: true,
+  workers: "100%",
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   use: {
