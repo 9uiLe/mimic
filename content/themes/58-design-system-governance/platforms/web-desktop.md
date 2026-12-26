@@ -1,0 +1,1 @@
+Web では JSDoc `@deprecated`、ESLint `no-restricted-imports`、Storybook の非推奨バッジで移行を可視化する。Design Tokens JSON を SSOT にし Style Dictionary から CSS 変数を生成する。破壊的変更は semver と CHANGELOG に載せ、jscodeshift / ts-morph で Codemod PR を先に出す。新規 PR だけ旧 API をラチェット禁止し、採用率ダッシュボードで生色・生余白の件数を週次集計する。1280×800 のドキュメントサイトで移行ガイドへ常にリンクする。

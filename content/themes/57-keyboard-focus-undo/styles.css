@@ -1,0 +1,95 @@
+[data-theme="57-keyboard-focus-undo"] .kb-focus-stage,
+[data-theme="57-keyboard-focus-undo"] .kb-undo-stage {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+[data-theme="57-keyboard-focus-undo"] .kb-sim-tab,
+[data-theme="57-keyboard-focus-undo"] .kb-toolbar-btn,
+[data-theme="57-keyboard-focus-undo"] .kb-modal-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--space-8) var(--space-16);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+}
+
+[data-theme="57-keyboard-focus-undo"] .kb-toolbar {
+  flex-wrap: wrap;
+}
+
+[data-theme="57-keyboard-focus-undo"] .kb-no-ring:focus,
+[data-theme="57-keyboard-focus-undo"] .kb-no-ring:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+[data-theme="57-keyboard-focus-undo"] .kb-ring:focus-visible,
+[data-theme="57-keyboard-focus-undo"] .kb-ring.kb-active {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+}
+
+[data-theme="57-keyboard-focus-undo"] .kb-modal {
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+}
+
+[data-theme="57-keyboard-focus-undo"] .kb-status {
+  margin-top: var(--space-8);
+}
+
+[data-theme="57-keyboard-focus-undo"] .kb-task-row {
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+[data-theme="57-keyboard-focus-undo"] .kb-delete-btn,
+[data-theme="57-keyboard-focus-undo"] .kb-delete-confirm {
+  min-height: 44px;
+  padding: var(--space-8) var(--space-16);
+  color: var(--color-danger);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+[data-theme="57-keyboard-focus-undo"] .kb-delete-confirm {
+  background: var(--color-danger);
+  color: var(--color-on-accent);
+  border-color: transparent;
+}
+
+[data-theme="57-keyboard-focus-undo"] .kb-confirm {
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  padding: var(--space-16);
+  background: var(--color-bg-elevated);
+}
+
+[data-theme="57-keyboard-focus-undo"] .kb-toast {
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+[data-theme="57-keyboard-focus-undo"] .kb-undo-btn {
+  min-height: 44px;
+}
+
+[data-theme="57-keyboard-focus-undo"] .kb-undo-stage:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

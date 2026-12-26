@@ -1,0 +1,1 @@
+Android ではタッチが主でも D-pad・キーボード・TalkBack のフォーカス順を崩さない。Compose の `Modifier.focusable()`、`focusGroup`、`focusProperties` でロービング tabindex を実装し、Dialog は標準でトラップされる。Undo は `Snackbar` の action で短い猶予を与え、Back キーでモーダルを閉じてもフォーカスを失わない。48dp タッチとフォーカス枠のコントラストを Material の focus indicator で揃える。Accessibility Scanner と Compose UI Test で矢印移動を検証する。
