@@ -43,10 +43,19 @@
             pkgs.noto-fonts
             pkgs.noto-fonts-cjk-sans
           ];
+          hookSetup = ''
+            if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+              current="$(git config --get core.hooksPath 2>/dev/null || true)"
+              if [ "$current" != ".githooks" ]; then
+                git config --local core.hooksPath .githooks
+              fi
+            fi
+          '';
         in
         {
           default = pkgs.mkShellNoCC {
             packages = shared;
+            shellHook = hookSetup;
           };
           verification = pkgs.mkShellNoCC {
             packages = shared ++ linuxVerify;

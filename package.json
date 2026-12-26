@@ -24,7 +24,8 @@
     "ci:verify": "bun tools/ci-verify.ts",
     "design:gate": "bun tools/playwright-gate.ts",
     "design:compare": "bun tools/playwright-compare.ts",
-    "format": "bunx biome check --write ."
+    "format": "bunx biome check --write .",
+    "hooks:install": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@astrojs/react": "7.1.11",
