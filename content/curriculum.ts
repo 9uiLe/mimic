@@ -333,6 +333,13 @@ export const curriculum: CurriculumCatalog = {
       summary: "60-30-10 と OKLCH で配色を体系化する。",
     },
     {
+      id: "51",
+      slug: "51-brand-color-selection",
+      phase: 9,
+      title: { ja: "ブランドカラーの決め方", en: "Brand Color Selection" },
+      summary: "ブランドの役割と制約から、使う色と使わない色を先に決める。",
+    },
+    {
       id: "39",
       slug: "39-component-selection",
       phase: 10,
@@ -415,13 +422,6 @@ export const curriculum: CurriculumCatalog = {
       phase: 11,
       title: { ja: "Chip / Badge / Tag / Tooltip", en: "Chip / Badge / Tag / Tooltip" },
       summary: "短い補助情報を、操作できるか・常時見えるかで部品を分ける。",
-    },
-    {
-      id: "51",
-      slug: "51-brand-color-selection",
-      phase: 9,
-      title: { ja: "ブランドカラーの決め方", en: "Brand Color Selection" },
-      summary: "ブランドの役割と制約から、使う色と使わない色を先に決める。",
     },
   ],
 };

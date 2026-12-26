@@ -58,6 +58,16 @@ export async function validateAll(): Promise<Issue[]> {
       message: "complete + planned must equal THEME_COUNT",
     });
   }
+  for (let index = 1; index < curriculum.themes.length; index += 1) {
+    const previous = curriculum.themes[index - 1];
+    const current = curriculum.themes[index];
+    if (previous && current && current.phase < previous.phase) {
+      issues.push({
+        code: "catalog.phase-order",
+        message: `Curriculum theme ${current.id} phase ${current.phase} must not precede theme ${previous.id} phase ${previous.phase}`,
+      });
+    }
+  }
   if (completeIds.length !== themes.length) {
     issues.push({
       code: "catalog.complete-count",
