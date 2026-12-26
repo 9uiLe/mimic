@@ -34,6 +34,7 @@ for (const viewport of [
         );
         expect(overflow).toBeLessThanOrEqual(1);
         const results = await new AxeBuilder({ page })
+          .setLegacyMode()
           .options({ resultTypes: ["violations"] })
           .analyze();
         const serious = results.violations.filter(
