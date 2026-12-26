@@ -1,0 +1,284 @@
+[data-theme="38-brand-color-oklch"] .brand-recipe-phone {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  margin-inline: auto;
+  max-width: 24rem;
+  overflow: hidden;
+}
+
+[data-theme="38-brand-color-oklch"] .brand-recipe-phone[data-brand-mode="before"] {
+  background: color-mix(in oklch, var(--color-accent) 62%, var(--color-bg));
+}
+
+[data-theme="38-brand-color-oklch"] .brand-recipe-phone[data-brand-mode="after"] {
+  background: var(--color-bg);
+}
+
+[data-theme="38-brand-color-oklch"] .brand-recipe-header {
+  padding: var(--space-16);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-brand-mode="before"]
+  .brand-recipe-header {
+  background: color-mix(in oklch, var(--color-accent) 88%, var(--color-bg));
+  border-bottom: 1px solid color-mix(in oklch, var(--color-accent) 70%, var(--color-bg));
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-brand-mode="after"]
+  .brand-recipe-header {
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-line);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-role-focus="surface"]
+  .brand-recipe-header {
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+[data-theme="38-brand-color-oklch"] .brand-recipe-header-text-before {
+  background: var(--color-bg-elevated);
+  border-radius: var(--radius-md);
+  padding: var(--space-8);
+}
+
+[data-theme="38-brand-color-oklch"] .brand-recipe-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+}
+
+[data-theme="38-brand-color-oklch"] .brand-recipe-card {
+  border-radius: var(--radius-lg);
+  padding: var(--space-16);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-brand-mode="before"]
+  .brand-recipe-card {
+  background: var(--color-bg-elevated);
+  border: 3px solid var(--color-accent);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-brand-mode="after"]
+  .brand-recipe-card {
+  background: color-mix(in oklch, var(--color-accent) 6%, var(--color-bg-subtle));
+  border: 1px solid var(--color-line);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-role-focus="surface"]
+  .brand-recipe-card {
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+[data-theme="38-brand-color-oklch"] .brand-recipe-chip {
+  display: inline-block;
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-brand-mode="before"]
+  .brand-recipe-chip {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-accent);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-brand-mode="before"]
+  .brand-recipe-chip {
+  color: var(--color-accent);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-brand-mode="after"]
+  .brand-recipe-chip {
+  background: color-mix(in oklch, var(--color-accent) 12%, var(--color-bg));
+  border: none;
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-brand-mode="after"]
+  .brand-recipe-chip {
+  color: var(--color-ink);
+}
+
+[data-theme="38-brand-color-oklch"] .brand-recipe-cta-primary {
+  display: block;
+  text-align: center;
+  width: 100%;
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-brand-mode="before"]
+  .brand-recipe-cta-primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-role-focus="accent"]
+  .brand-recipe-cta-primary {
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-brand-mode="before"]
+  .brand-recipe-cta-secondary {
+  background: var(--color-bg-elevated);
+  border: 2px solid var(--color-accent);
+  color: var(--color-ink);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-brand-mode="after"]
+  .brand-recipe-cta-secondary {
+  border: 1px solid var(--color-line);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-brand-mode="after"]
+  .brand-recipe-cta-secondary {
+  background: var(--color-bg-elevated);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-brand-mode="after"]
+  .brand-recipe-cta-secondary {
+  color: var(--color-ink);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-brand-mode="before"]
+  .brand-recipe-cta-flat {
+  background: var(--color-bg-elevated);
+  border: 2px solid var(--color-accent);
+  color: var(--color-ink);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-brand-mode="after"]
+  .brand-recipe-cta-flat {
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-recipe-phone[data-role-focus="destructive"]
+  .brand-recipe-cta-flat {
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+[data-theme="38-brand-color-oklch"] .brand-recipe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+[data-theme="38-brand-color-oklch"] .brand-recipe-actions > * {
+  flex: 1 1 0;
+}
+
+[data-theme="38-brand-color-oklch"] .brand-ratio-track {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  display: flex;
+  height: 32px;
+  overflow: hidden;
+}
+
+[data-theme="38-brand-color-oklch"] .brand-ratio-segment {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+[data-theme="38-brand-color-oklch"] .brand-ratio-segment-label {
+  background: var(--color-bg-elevated);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  padding: 0 var(--space-4);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-ratio-phone[data-brand-mode="before"]
+  [data-ratio-part="0"] {
+  background: color-mix(in oklch, var(--color-accent) 62%, var(--color-bg));
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-ratio-phone[data-brand-mode="before"]
+  [data-ratio-part="1"] {
+  background: color-mix(in oklch, var(--color-accent) 40%, var(--color-bg));
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-ratio-phone[data-brand-mode="before"]
+  [data-ratio-part="2"] {
+  background: var(--color-accent);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-ratio-phone[data-brand-mode="after"]
+  [data-ratio-part="0"] {
+  background: var(--color-bg);
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-ratio-phone[data-brand-mode="after"]
+  [data-ratio-part="1"] {
+  background: color-mix(in oklch, var(--color-accent) 6%, var(--color-bg-subtle));
+}
+
+[data-theme="38-brand-color-oklch"]
+  .brand-ratio-phone[data-brand-mode="after"]
+  [data-ratio-part="2"] {
+  background: var(--color-accent);
+}
+
+[data-theme="38-brand-color-oklch"] .brand-tone-track {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  display: flex;
+  overflow: hidden;
+}
+
+[data-theme="38-brand-color-oklch"] .brand-tone-step {
+  align-items: flex-end;
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  min-height: 32px;
+  padding-bottom: var(--space-4);
+}
+
+[data-theme="38-brand-color-oklch"] .brand-tone-step[data-tone-step="50"] {
+  background: color-mix(in oklch, var(--color-accent) 8%, var(--color-bg));
+}
+
+[data-theme="38-brand-color-oklch"] .brand-tone-step[data-tone-step="300"] {
+  background: color-mix(in oklch, var(--color-accent) 46%, var(--color-bg));
+}
+
+[data-theme="38-brand-color-oklch"] .brand-tone-step[data-tone-step="500"] {
+  background: var(--color-accent);
+}
+
+[data-theme="38-brand-color-oklch"] .brand-tone-step[data-tone-step="700"] {
+  background: color-mix(in oklch, var(--color-accent) 68%, var(--color-ink));
+}
+
+[data-theme="38-brand-color-oklch"] .brand-tone-step[data-tone-step="950"] {
+  background: color-mix(in oklch, var(--color-accent) 26%, var(--color-ink));
+}
+
+[data-theme="38-brand-color-oklch"] .brand-tone-step-label {
+  background: var(--color-bg-elevated);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  padding: 0 var(--space-4);
+}

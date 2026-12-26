@@ -15,7 +15,6 @@
   background: var(--dark-base);
   border: 1px solid var(--dark-border-strong);
   border-radius: var(--radius-lg);
-  color: var(--dark-text-primary);
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
@@ -107,11 +106,17 @@
 }
 
 [data-theme="27-dark-mode-elevation"] .dark-elevation-pill.is-muted {
-  background: var(--dark-accent-bg);
-  color: var(--dark-text-primary);
+  background: var(--color-accent-soft);
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-pill.is-muted {
+  color: var(--color-ink);
 }
 
 [data-theme="27-dark-mode-elevation"] .dark-elevation-pill.is-accent {
-  background: var(--dark-accent-bg);
-  color: var(--dark-accent-text);
+  background: var(--color-accent);
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-pill.is-accent {
+  color: var(--color-on-accent);
 }

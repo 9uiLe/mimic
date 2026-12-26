@@ -149,6 +149,7 @@ function ListPanel({
   return (
     <div
       className="lr-list-shell"
+      data-demo-panel={before ? "before" : undefined}
       data-spacing-exempt={before ? "before-demo" : undefined}
       data-typography-exempt={before ? "before-demo" : undefined}
     >
@@ -208,6 +209,7 @@ function TablePanel({
     return (
       <div
         className="lr-table-before-wrap"
+        data-demo-panel="before"
         data-spacing-exempt="before-demo"
         data-typography-exempt="before-demo"
       >
@@ -257,12 +259,12 @@ function TablePanel({
               {row.sub}
             </p>
           ) : null}
-          <dl className="lr-kv-meta" data-layout="stack" data-coupling="atom">
-            <div data-layout="row" data-coupling="atom">
+          <dl className="lr-kv-meta" data-layout="stack">
+            <div data-layout="row">
               <dt data-salience="metadata">日付</dt>
               <dd>{row.date}</dd>
             </div>
-            <div data-layout="row" data-coupling="atom">
+            <div data-layout="row">
               <dt data-salience="metadata">区分</dt>
               <dd>{row.cat}</dd>
             </div>

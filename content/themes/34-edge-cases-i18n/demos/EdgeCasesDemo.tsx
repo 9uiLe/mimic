@@ -136,7 +136,7 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
       <div
         dir={sample.rtl && !before ? "rtl" : "ltr"}
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="atom"
         style={{
           flexWrap: before ? "nowrap" : "wrap",
           alignItems: before ? "center" : "flex-start",
@@ -198,7 +198,6 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
         </MotionBlock>
         <div
           data-layout="row"
-          data-coupling="pair"
           style={{
             flexWrap: "wrap",
             width: before ? "auto" : "100%",

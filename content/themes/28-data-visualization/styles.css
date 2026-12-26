@@ -103,3 +103,126 @@
   border-radius: 999px;
   max-width: 100%;
 }
+
+[data-theme="28-data-visualization"] .chart-pie-slice[data-pie-slice="0"] {
+  fill: var(--color-accent);
+}
+
+[data-theme="28-data-visualization"] .chart-pie-slice[data-pie-slice="1"] {
+  fill: var(--color-ink-secondary);
+}
+
+[data-theme="28-data-visualization"] .chart-pie-slice[data-pie-slice="2"] {
+  fill: var(--color-ink-tertiary);
+}
+
+[data-theme="28-data-visualization"] .chart-pie-slice[data-pie-slice="3"],
+[data-theme="28-data-visualization"] .chart-pie-slice[data-pie-slice="6"] {
+  fill: var(--color-line);
+}
+
+[data-theme="28-data-visualization"] .chart-pie-slice[data-pie-slice="4"] {
+  fill: var(--color-bg-subtle);
+}
+
+[data-theme="28-data-visualization"] .chart-pie-slice[data-pie-slice="5"] {
+  fill: var(--color-accent-soft);
+}
+
+[data-theme="28-data-visualization"] .chart-swatch[data-pie-slice="0"] {
+  background-color: var(--color-accent);
+}
+
+[data-theme="28-data-visualization"] .chart-swatch[data-pie-slice="1"] {
+  background-color: var(--color-ink-secondary);
+}
+
+[data-theme="28-data-visualization"] .chart-swatch[data-pie-slice="2"] {
+  background-color: var(--color-ink-tertiary);
+}
+
+[data-theme="28-data-visualization"] .chart-swatch[data-pie-slice="3"],
+[data-theme="28-data-visualization"] .chart-swatch[data-pie-slice="6"] {
+  background-color: var(--color-line);
+}
+
+[data-theme="28-data-visualization"] .chart-swatch[data-pie-slice="4"] {
+  background-color: var(--color-bg-subtle);
+}
+
+[data-theme="28-data-visualization"] .chart-swatch[data-pie-slice="5"] {
+  background-color: var(--color-accent-soft);
+}
+
+[data-theme="28-data-visualization"] .chart-axis-fill-v1-before {
+  background-color: var(--color-accent);
+}
+
+[data-theme="28-data-visualization"] .chart-axis-fill-v2-before {
+  background-color: var(--color-accent-soft);
+}
+
+[data-theme="28-data-visualization"] .chart-axis-fill-v3-before {
+  background-color: var(--color-ink-secondary);
+}
+
+[data-theme="28-data-visualization"] .chart-axis-fill-muted-after {
+  background-color: var(--color-ink-tertiary);
+}
+
+[data-theme="28-data-visualization"] .chart-axis-fill-accent-after {
+  background-color: var(--color-accent);
+}
+
+[data-theme="28-data-visualization"] .chart-bar-fill-emphasis {
+  background-color: var(--color-accent);
+}
+
+[data-theme="28-data-visualization"] .chart-bar-fill-muted {
+  background-color: var(--color-ink-tertiary);
+}
+
+[data-theme="28-data-visualization"] .chart-retention-fill {
+  align-self: flex-end;
+  width: 100%;
+}
+
+[data-theme="28-data-visualization"] .chart-retention-fill[data-retention-fill="before-0"] {
+  height: 14%;
+}
+
+[data-theme="28-data-visualization"] .chart-retention-fill[data-retention-fill="before-1"] {
+  height: 26%;
+}
+
+[data-theme="28-data-visualization"] .chart-retention-fill[data-retention-fill="before-2"] {
+  height: 46%;
+}
+
+[data-theme="28-data-visualization"] .chart-retention-fill[data-retention-fill="after-0"] {
+  height: 94%;
+}
+
+[data-theme="28-data-visualization"] .chart-retention-fill[data-retention-fill="after-1"] {
+  height: 95%;
+}
+
+[data-theme="28-data-visualization"] .chart-retention-fill[data-retention-fill="after-2"] {
+  height: 96%;
+}
+
+[data-theme="28-data-visualization"] .chart-share-fill[data-share-fill="search"] {
+  width: 74.8%;
+}
+
+[data-theme="28-data-visualization"] .chart-share-fill[data-share-fill="home"] {
+  width: 59.4%;
+}
+
+[data-theme="28-data-visualization"] .chart-share-fill[data-share-fill="notice"] {
+  width: 39.6%;
+}
+
+[data-theme="28-data-visualization"] .chart-share-fill[data-share-fill="other"] {
+  width: 46.2%;
+}
