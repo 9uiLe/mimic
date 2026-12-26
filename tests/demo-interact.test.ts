@@ -210,10 +210,16 @@ describe("demo interactivity", () => {
     const content = await discoverContent();
     expect(content.demos.length).toBeGreaterThan(0);
 
-    for (const demo of content.demos) {
-      const module = (await import(
-        pathToFileURL(join(CONTENT, "themes", demo.slug, demo.file)).href
-      )) as DemoModule;
+    const loaded = await Promise.all(
+      content.demos.map(async (demo) => ({
+        demo,
+        module: (await import(
+          pathToFileURL(join(CONTENT, "themes", demo.slug, demo.file)).href
+        )) as DemoModule,
+      })),
+    );
+
+    for (const { demo, module } of loaded) {
       const Demo = module.default;
       expect(Demo).toBeTruthy();
 

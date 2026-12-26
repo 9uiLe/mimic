@@ -74,10 +74,10 @@ export const CI_TASKS: Record<CiTaskName, CiTask> = {
   },
   "astro-check": {
     name: "astro-check",
-    cmd: ["bunx", "astro", "check", "--root", "site"],
+    cmd: ["bunx", "astro", "check", "--root", "site", "--noSync"],
     reads: ["tokens.css", "crap.css"],
-    writes: ["site/.astro"],
-    dependsOn: ["build-site"],
+    writes: [],
+    dependsOn: ["tokens"],
     requireSuccess: [],
   },
 };

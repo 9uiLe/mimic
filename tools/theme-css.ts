@@ -28,7 +28,9 @@ export function checkScopedThemeCss(slug: string, css: string): ThemeCssIssue[] 
   }
 
   const scope = themeScopeSelector(slug);
-  const selectorPattern = new RegExp(`^\\[data-theme="${escapeRegExp(slug)}"\\](?:[\\s>+~.:[#]|$)`);
+  const selectorPattern = new RegExp(
+    `^\\[data-theme="${escapeRegExp(slug)}"\\](?!\\s*[+~])(?:[\\s>.:[#]|$)`,
+  );
 
   try {
     walkStylesheet(decoded, {
@@ -86,7 +88,8 @@ function decodeCssEscapes(css: string): string {
   return css.replace(/\\([0-9a-fA-F]{1,6}\s?|.)/g, (_match, body: string) => {
     if (/^[0-9a-fA-F]{1,6}\s?$/.test(body)) {
       const code = Number.parseInt(body.trim(), 16);
-      return Number.isFinite(code) ? String.fromCodePoint(code) : "";
+      if (!Number.isFinite(code) || code > 0x10ffff) return "\uFFFD";
+      return String.fromCodePoint(code);
     }
     return body;
   });

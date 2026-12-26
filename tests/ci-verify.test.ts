@@ -55,16 +55,17 @@ describe("CI DAG", () => {
     expect(
       concurrentTaskPairs().some(([left, right]) => left === "tsc" && right === "astro-check"),
     ).toBe(true);
-    expect(canRunConcurrently("build-site", "astro-check")).toBe(false);
+    expect(canRunConcurrently("build-site", "astro-check")).toBe(true);
     expect(canRunConcurrently("tokens", "build-site")).toBe(false);
     expect(canRunConcurrently("tsc", "astro-check")).toBe(true);
+    expect(CI_TASKS["astro-check"].cmd).toContain("--noSync");
+    expect(CI_TASKS["astro-check"].writes).toEqual([]);
   });
 
-  test("detects astro build and astro check writing site/.astro together", () => {
-    const conflicts = findConflictsBetween(["build-site", "astro-check"], "racy");
-    expect(conflicts.some((item) => item.includes("Write-Write conflict on site/.astro"))).toBe(
-      true,
-    );
+  test("keeps --noSync astro check from writing site/.astro beside the build", () => {
+    expect(findConflictsBetween(["build-site", "astro-check"], "racy")).toEqual([]);
+    expect(CI_TASKS["build-site"].writes).toContain("site/.astro");
+    expect(CI_TASKS["astro-check"].writes).toEqual([]);
   });
 
   test("detects a tokens.css writer racing a tokens.css reader", () => {
@@ -118,24 +119,28 @@ describe("CI verify runner", () => {
     expect(launched.some((item) => item.includes("design:gate"))).toBe(false);
   });
 
-  test("starts astro check after build without waiting for tsc", async () => {
+  test("starts astro check with the build without waiting for tsc", async () => {
     const tscHold = deferred();
+    const buildHold = deferred();
     const events: string[] = [];
     const verify = runCiVerify(async (cmd) => {
       const name = commandName(cmd);
       events.push(`start:${name}`);
       if (name === "tsc") await tscHold.promise;
+      if (name === "build-site") await buildHold.promise;
       if (name === "astro-check") {
-        events.push("astro-before-tsc-release");
+        events.push("astro-before-build-and-tsc-release");
         tscHold.resolve();
+        buildHold.resolve();
       }
       events.push(`end:${name}`);
       return 0;
     });
     const { code } = await verify;
     expect(code).toBe(0);
-    expect(events).toContain("astro-before-tsc-release");
-    expect(events.indexOf("start:astro-check")).toBeGreaterThan(events.indexOf("end:build-site"));
+    expect(events).toContain("astro-before-build-and-tsc-release");
+    expect(events.indexOf("start:astro-check")).toBeGreaterThan(events.indexOf("end:tokens"));
+    expect(events.indexOf("start:astro-check")).toBeLessThan(events.indexOf("end:build-site"));
     expect(events.indexOf("start:astro-check")).toBeLessThan(events.indexOf("end:tsc"));
   });
 });

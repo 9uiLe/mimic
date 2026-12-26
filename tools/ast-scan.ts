@@ -1,5 +1,5 @@
-import { access, readdir } from "node:fs/promises";
-import { join } from "node:path";
+import { access, readdir, readFile } from "node:fs/promises";
+import { join, relative } from "node:path";
 import ts from "typescript";
 import { isTypographyExemptReason } from "./typography";
 
@@ -57,6 +57,15 @@ export function stripCssCommentsPreservingLines(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, " "));
 }
 
+export type ScanFile = {
+  file: string;
+  rel: string;
+  source: string;
+};
+
+const parseCache = new Map<string, ts.SourceFile>();
+const corpusCache = new Map<string, Promise<ScanFile[]>>();
+
 export function parseSource(fileName: string, source: string): ts.SourceFile {
   const kind =
     fileName.endsWith(".tsx") || fileName.endsWith(".jsx")
@@ -64,7 +73,34 @@ export function parseSource(fileName: string, source: string): ts.SourceFile {
       : fileName.endsWith(".js")
         ? ts.ScriptKind.JS
         : ts.ScriptKind.TS;
-  return ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, kind);
+  const key = `${fileName}\0${kind}\0${source}`;
+  const cached = parseCache.get(key);
+  if (cached) return cached;
+  const sourceFile = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, kind);
+  parseCache.set(key, sourceFile);
+  return sourceFile;
+}
+
+export async function loadScanCorpus(
+  root: string,
+  roots: readonly string[] = SCAN_ROOTS,
+  extensions: Set<string> = SCAN_EXTENSIONS,
+): Promise<ScanFile[]> {
+  const key = `${root}\0${roots.join(",")}\0${[...extensions].sort().join(",")}`;
+  const cached = corpusCache.get(key);
+  if (cached) return cached;
+  const pending = (async () => {
+    const files = await listScanFiles(root, roots, extensions);
+    return Promise.all(
+      files.map(async (file) => ({
+        file,
+        rel: relative(root, file),
+        source: await readFile(file, "utf8"),
+      })),
+    );
+  })();
+  corpusCache.set(key, pending);
+  return pending;
 }
 
 export function scanScriptStyles(
