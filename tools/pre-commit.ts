@@ -1,9 +1,15 @@
+import { existsSync } from "node:fs";
+import { copyFile, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { ROOT } from "./paths";
 import {
+  checkoutIndexArgs,
   conflictIssuesForFile,
   type GuardIssue,
   generatedPathIssues,
   parseNameStatusZ,
+  rewriteSnapshotOutput,
   type StagedEntry,
   selectBiomeFiles,
   selectConflictScanPaths,
@@ -84,10 +90,60 @@ export async function readStagedContent(
 }
 
 function biomeCommand(hasCommand: CommandLookup, files: readonly string[]): string[] | null {
-  if (hasCommand("biome")) return ["biome", "check", ...files];
-  if (hasCommand("bunx")) return ["bunx", "biome", "check", ...files];
-  if (hasCommand("bun")) return ["bun", "x", "biome", "check", ...files];
+  if (hasCommand("biome")) return ["biome", "check", "--", ...files];
+  if (hasCommand("bunx")) return ["bunx", "biome", "check", "--", ...files];
+  if (hasCommand("bun")) return ["bun", "x", "biome", "check", "--", ...files];
   return null;
+}
+
+async function indexHasPath(run: CommandRunner, cwd: string, path: string): Promise<boolean> {
+  const result = await git(run, cwd, ["cat-file", "-e", `:${path}`]);
+  return result.code === 0;
+}
+
+async function checkoutStagedFiles(
+  run: CommandRunner,
+  cwd: string,
+  snapshotRoot: string,
+  files: readonly string[],
+): Promise<void> {
+  if (files.length === 0) return;
+  const result = await git(run, cwd, checkoutIndexArgs(snapshotRoot, files));
+  if (result.code !== 0) {
+    throw new Error(result.stderr.trim() || "git checkout-index failed");
+  }
+}
+
+async function materializeBiomeConfig(
+  run: CommandRunner,
+  cwd: string,
+  snapshotRoot: string,
+): Promise<void> {
+  const target = join(snapshotRoot, "biome.json");
+  if (await indexHasPath(run, cwd, "biome.json")) {
+    await checkoutStagedFiles(run, cwd, snapshotRoot, ["biome.json"]);
+    return;
+  }
+  const source = join(cwd, "biome.json");
+  if (existsSync(source)) {
+    await copyFile(source, target);
+  }
+}
+
+async function withStagedSnapshot<T>(
+  run: CommandRunner,
+  cwd: string,
+  files: readonly string[],
+  inspect: (snapshotRoot: string) => Promise<T>,
+): Promise<T> {
+  const snapshotRoot = await mkdtemp(join(tmpdir(), "mimic-pre-commit-"));
+  try {
+    await materializeBiomeConfig(run, cwd, snapshotRoot);
+    await checkoutStagedFiles(run, cwd, snapshotRoot, files);
+    return await inspect(snapshotRoot);
+  } finally {
+    await rm(snapshotRoot, { recursive: true, force: true });
+  }
 }
 
 export async function runPreCommit(deps: PreCommitDeps = {}): Promise<{
@@ -109,42 +165,50 @@ export async function runPreCommit(deps: PreCommitDeps = {}): Promise<{
   }
 
   const biomeFiles = selectBiomeFiles(entries);
-  if (biomeFiles.length > 0) {
-    const cmd = biomeCommand(hasCommand, biomeFiles);
-    if (!cmd) {
-      issues.push({
-        kind: "tool",
-        message: "biome is required to check staged files. Enter nix develop or install biome.",
-      });
-    } else {
-      const result = await run(cmd, cwd);
-      if (result.code !== 0) {
-        issues.push({
-          kind: "biome",
-          message: (result.stderr || result.stdout).trim() || "biome check failed for staged files",
-        });
-      }
-    }
-  }
-
   const nixFiles = selectNixFiles(entries);
-  if (nixFiles.length > 0) {
-    if (!hasCommand("nixfmt")) {
-      issues.push({
-        kind: "tool",
-        message:
-          "nixfmt is required to check staged .nix files. Enter nix develop so nixfmt is on PATH.",
-      });
-    } else {
-      const result = await run(["nixfmt", "--check", ...nixFiles], cwd);
-      if (result.code !== 0) {
-        issues.push({
-          kind: "nixfmt",
-          message:
-            (result.stderr || result.stdout).trim() || "nixfmt --check failed for staged files",
-        });
+  if (biomeFiles.length > 0 || nixFiles.length > 0) {
+    await withStagedSnapshot(run, cwd, [...biomeFiles, ...nixFiles], async (snapshotRoot) => {
+      if (biomeFiles.length > 0) {
+        const cmd = biomeCommand(hasCommand, biomeFiles);
+        if (!cmd) {
+          issues.push({
+            kind: "tool",
+            message: "biome is required to check staged files. Enter nix develop or install biome.",
+          });
+        } else {
+          const result = await run(cmd, snapshotRoot);
+          if (result.code !== 0) {
+            const raw = (result.stderr || result.stdout).trim();
+            issues.push({
+              kind: "biome",
+              message:
+                rewriteSnapshotOutput(raw, snapshotRoot) || "biome check failed for staged files",
+            });
+          }
+        }
       }
-    }
+
+      if (nixFiles.length > 0) {
+        if (!hasCommand("nixfmt")) {
+          issues.push({
+            kind: "tool",
+            message:
+              "nixfmt is required to check staged .nix files. Enter nix develop so nixfmt is on PATH.",
+          });
+        } else {
+          const result = await run(["nixfmt", "--check", "--", ...nixFiles], snapshotRoot);
+          if (result.code !== 0) {
+            const raw = (result.stderr || result.stdout).trim();
+            issues.push({
+              kind: "nixfmt",
+              message:
+                rewriteSnapshotOutput(raw, snapshotRoot) ||
+                "nixfmt --check failed for staged files",
+            });
+          }
+        }
+      }
+    });
   }
 
   for (const issue of issues) {

@@ -259,3 +259,22 @@ export function flakeEnablesRepoHooks(flakeSource: string): boolean {
     flakeSource.includes(".githooks")
   );
 }
+
+export function flakePreservesExistingHooksPath(flakeSource: string): boolean {
+  return (
+    flakeEnablesRepoHooks(flakeSource) &&
+    flakeSource.includes('[ -z "$current" ]') &&
+    flakeSource.includes("leaving it unchanged")
+  );
+}
+
+export function rewriteSnapshotOutput(output: string, snapshotRoot: string): string {
+  const normalized = snapshotRoot.replaceAll("\\", "/").replace(/\/+$/, "");
+  if (!normalized) return output;
+  return output.replaceAll(`${normalized}/`, "").replaceAll(normalized, "");
+}
+
+export function checkoutIndexArgs(snapshotRoot: string, files: readonly string[]): string[] {
+  const prefix = snapshotRoot.endsWith("/") ? snapshotRoot : `${snapshotRoot}/`;
+  return ["checkout-index", `--prefix=${prefix}`, "--", ...files];
+}

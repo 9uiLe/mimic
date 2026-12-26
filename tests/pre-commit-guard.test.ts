@@ -1,17 +1,20 @@
 import { describe, expect, test } from "bun:test";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rm, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ROOT } from "../tools/paths";
 import { runPreCommit } from "../tools/pre-commit";
 import {
+  checkoutIndexArgs,
   conflictIssuesForFile,
   findGeneratedStagedPaths,
   flakeEnablesRepoHooks,
+  flakePreservesExistingHooksPath,
   generatedPathIssues,
   hasUnresolvedConflictMarkers,
   isConflictFixturePath,
   parseNameStatusZ,
+  rewriteSnapshotOutput,
   type StagedEntry,
   selectBiomeFiles,
   selectNixFiles,
@@ -99,6 +102,19 @@ describe("pre-commit guard pure checks", () => {
       { status: "R", path: "b.ts", oldPath: "a.ts" },
     ]);
   });
+
+  test("rewrites snapshot prefixes and keeps checkout-index operands behind --", () => {
+    expect(rewriteSnapshotOutput("/tmp/snap/tools/a.ts: error", "/tmp/snap")).toBe(
+      "tools/a.ts: error",
+    );
+    expect(checkoutIndexArgs("/tmp/snap", ["-bad.nix", "tools/-bad.ts"])).toEqual([
+      "checkout-index",
+      "--prefix=/tmp/snap/",
+      "--",
+      "-bad.nix",
+      "tools/-bad.ts",
+    ]);
+  });
 });
 
 describe("pre-commit runner", () => {
@@ -124,8 +140,19 @@ describe("pre-commit runner", () => {
     });
     expect(code).toBe(0);
     expect(issues).toEqual([]);
-    expect(launched).toContainEqual(["biome", "check", "tools/pre-commit.ts"]);
-    expect(launched).toContainEqual(["nixfmt", "--check", "flake.nix"]);
+    expect(launched.some((cmd) => cmd[0] === "git" && cmd[1] === "checkout-index")).toBe(true);
+    expect(
+      launched.some(
+        (cmd) =>
+          cmd[0] === "git" &&
+          cmd[1] === "checkout-index" &&
+          cmd.includes("--") &&
+          cmd.includes("tools/pre-commit.ts") &&
+          cmd.includes("flake.nix"),
+      ),
+    ).toBe(true);
+    expect(launched).toContainEqual(["biome", "check", "--", "tools/pre-commit.ts"]);
+    expect(launched).toContainEqual(["nixfmt", "--check", "--", "flake.nix"]);
   });
 
   test("blocks staged generated files before formatters run", async () => {
@@ -272,12 +299,134 @@ describe("pre-commit git index integration", () => {
   });
 });
 
+async function gitOk(cwd: string, args: string[]): Promise<void> {
+  const proc = Bun.spawn(["git", ...args], { cwd, stdout: "pipe", stderr: "pipe" });
+  const code = await proc.exited;
+  if (code !== 0) {
+    throw new Error(await new Response(proc.stderr).text());
+  }
+}
+
+async function withTempRepo(prefix: string, run: (repo: string) => Promise<void>): Promise<void> {
+  const repo = await mkdtemp(join(tmpdir(), prefix));
+  try {
+    await gitOk(repo, ["init"]);
+    await gitOk(repo, ["config", "user.email", "hook@example.test"]);
+    await gitOk(repo, ["config", "user.name", "Hook Test"]);
+    await copyFile(join(ROOT, "biome.json"), join(repo, "biome.json"));
+    await run(repo);
+  } finally {
+    await rm(repo, { recursive: true, force: true });
+  }
+}
+
+function extractHookSetup(flake: string): string {
+  const match = flake.match(/hookSetup = ''\n([\s\S]*?)\n {10}'';/);
+  if (!match?.[1]) throw new Error("flake.nix is missing hookSetup");
+  return match[1]
+    .split("\n")
+    .map((line) => line.replace(/^ {12}/, ""))
+    .join("\n");
+}
+
+async function runHookSetup(
+  repo: string,
+  flake: string,
+): Promise<{ code: number; stderr: string }> {
+  const proc = Bun.spawn(["bash", "-lc", extractHookSetup(flake)], {
+    cwd: repo,
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+  const [stderr, code] = await Promise.all([new Response(proc.stderr).text(), proc.exited]);
+  return { code, stderr };
+}
+
+describe("pre-commit staged formatter integration", () => {
+  const formattedTs = "export const value = 1;\n";
+  const unformattedTs = "export const value=1\n";
+  const formattedNix = "{ }\n";
+  const unformattedNix = "{...}:\n{\n}\n";
+
+  test("fails when the index is unformatted even if the working tree is formatted", async () => {
+    await withTempRepo("mimic-hook-index-dirty-", async (repo) => {
+      await mkdir(join(repo, "tools"));
+      await writeFile(join(repo, "tools/partial.ts"), unformattedTs);
+      await gitOk(repo, ["add", "tools/partial.ts"]);
+      await writeFile(join(repo, "tools/partial.ts"), formattedTs);
+      const result = await runPreCommit({ cwd: repo });
+      expect(result.code).toBe(1);
+      expect(result.issues.some((issue) => issue.kind === "biome")).toBe(true);
+    });
+  });
+
+  test("passes when the index is formatted even if the working tree is unformatted", async () => {
+    await withTempRepo("mimic-hook-index-clean-", async (repo) => {
+      await mkdir(join(repo, "tools"));
+      await writeFile(join(repo, "tools/partial.ts"), formattedTs);
+      await gitOk(repo, ["add", "tools/partial.ts"]);
+      await writeFile(join(repo, "tools/partial.ts"), unformattedTs);
+      const result = await runPreCommit({ cwd: repo });
+      expect(result.code).toBe(0);
+    });
+  });
+
+  test("passes when a formatted staged file was deleted from the working tree", async () => {
+    await withTempRepo("mimic-hook-deleted-worktree-", async (repo) => {
+      await mkdir(join(repo, "tools"));
+      await writeFile(join(repo, "tools/partial.ts"), formattedTs);
+      await gitOk(repo, ["add", "tools/partial.ts"]);
+      await unlink(join(repo, "tools/partial.ts"));
+      const result = await runPreCommit({ cwd: repo });
+      expect(result.code).toBe(0);
+    });
+  });
+
+  test("does not treat leading-dash staged names as formatter options", async () => {
+    await withTempRepo("mimic-hook-dash-", async (repo) => {
+      await mkdir(join(repo, "tools"));
+      await writeFile(join(repo, "tools/-bad.ts"), formattedTs);
+      await writeFile(join(repo, "-bad.nix"), formattedNix);
+      await gitOk(repo, ["add", "--", "tools/-bad.ts", "-bad.nix"]);
+      const clean = await runPreCommit({ cwd: repo });
+      expect(clean.code).toBe(0);
+
+      await writeFile(join(repo, "tools/-bad.ts"), unformattedTs);
+      await writeFile(join(repo, "-bad.nix"), unformattedNix);
+      await gitOk(repo, ["add", "--", "tools/-bad.ts", "-bad.nix"]);
+      const dirty = await runPreCommit({ cwd: repo });
+      expect(dirty.code).toBe(1);
+      expect(dirty.issues.some((issue) => issue.kind === "biome" || issue.kind === "nixfmt")).toBe(
+        true,
+      );
+    });
+  });
+});
+
 describe("hook wiring", () => {
   test("flake.nix enables idempotent hooksPath setup", async () => {
     const flake = await readFile(join(ROOT, "flake.nix"), "utf8");
     expect(flakeEnablesRepoHooks(flake)).toBe(true);
+    expect(flakePreservesExistingHooksPath(flake)).toBe(true);
     expect(flake).toContain("git config --local core.hooksPath .githooks");
-    expect(flake).toContain('!= ".githooks"');
+    expect(flake).toContain('[ -z "$current" ]');
+  });
+
+  test("shellHook sets hooksPath only when unset and preserves a custom value", async () => {
+    const flake = await readFile(join(ROOT, "flake.nix"), "utf8");
+    await withTempRepo("mimic-hook-setup-", async (repo) => {
+      const unset = await runHookSetup(repo, flake);
+      expect(unset.code).toBe(0);
+      const installed = Bun.spawnSync(["git", "config", "--get", "core.hooksPath"], { cwd: repo });
+      expect(installed.stdout.toString().trim()).toBe(".githooks");
+
+      await gitOk(repo, ["config", "--local", "core.hooksPath", ".custom-hooks"]);
+      const preserved = await runHookSetup(repo, flake);
+      expect(preserved.code).toBe(0);
+      expect(preserved.stderr).toContain("leaving it unchanged");
+      const current = Bun.spawnSync(["git", "config", "--get", "core.hooksPath"], { cwd: repo });
+      expect(current.stdout.toString().trim()).toBe(".custom-hooks");
+    });
   });
 
   test("hook sources stay on local staged-file checks", async () => {
