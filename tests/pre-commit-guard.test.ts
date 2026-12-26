@@ -155,6 +155,41 @@ describe("pre-commit runner", () => {
     expect(launched).toContainEqual(["nixfmt", "--check", "--", "flake.nix"]);
   });
 
+  test("passes leading-dash names to checkout-index and formatters behind --", async () => {
+    const launched: string[][] = [];
+    const { code } = await runPreCommit({
+      cwd: "/virtual",
+      hasCommand: (name) => name === "biome" || name === "nixfmt",
+      run: async (cmd) => {
+        launched.push([...cmd]);
+        if (cmd[0] === "git" && cmd[1] === "diff") {
+          return {
+            code: 0,
+            stdout: ["A", "tools/-bad.ts", "A", "-bad.nix", ""].join("\0"),
+            stderr: "",
+          };
+        }
+        if (cmd[0] === "git" && cmd[1] === "show") {
+          return { code: 0, stdout: "export const n = 1;\n", stderr: "" };
+        }
+        return { code: 0, stdout: "", stderr: "" };
+      },
+    });
+    expect(code).toBe(0);
+    expect(
+      launched.some(
+        (cmd) =>
+          cmd[0] === "git" &&
+          cmd[1] === "checkout-index" &&
+          cmd.includes("--") &&
+          cmd.includes("tools/-bad.ts") &&
+          cmd.includes("-bad.nix"),
+      ),
+    ).toBe(true);
+    expect(launched).toContainEqual(["biome", "check", "--", "tools/-bad.ts"]);
+    expect(launched).toContainEqual(["nixfmt", "--check", "--", "-bad.nix"]);
+  });
+
   test("blocks staged generated files before formatters run", async () => {
     const generated = ["site", "dist", "index.html"].join("/");
     const launched: string[][] = [];
@@ -386,14 +421,21 @@ describe("pre-commit staged formatter integration", () => {
     await withTempRepo("mimic-hook-dash-", async (repo) => {
       await mkdir(join(repo, "tools"));
       await writeFile(join(repo, "tools/-bad.ts"), formattedTs);
-      await writeFile(join(repo, "-bad.nix"), formattedNix);
-      await gitOk(repo, ["add", "--", "tools/-bad.ts", "-bad.nix"]);
+      const staged = ["tools/-bad.ts"];
+      if (Bun.which("nixfmt")) {
+        await writeFile(join(repo, "-bad.nix"), formattedNix);
+        staged.push("-bad.nix");
+      }
+      await gitOk(repo, ["add", "--", ...staged]);
       const clean = await runPreCommit({ cwd: repo });
+      expect(clean.issues).toEqual([]);
       expect(clean.code).toBe(0);
 
       await writeFile(join(repo, "tools/-bad.ts"), unformattedTs);
-      await writeFile(join(repo, "-bad.nix"), unformattedNix);
-      await gitOk(repo, ["add", "--", "tools/-bad.ts", "-bad.nix"]);
+      if (Bun.which("nixfmt")) {
+        await writeFile(join(repo, "-bad.nix"), unformattedNix);
+      }
+      await gitOk(repo, ["add", "--", ...staged]);
       const dirty = await runPreCommit({ cwd: repo });
       expect(dirty.code).toBe(1);
       expect(dirty.issues.some((issue) => issue.kind === "biome" || issue.kind === "nixfmt")).toBe(
