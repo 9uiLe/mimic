@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 type DemoMode = "before" | "after";
-type Leading = "tight" | "comfortable" | "loose";
+type Leading = "tight" | "comfortable";
 type BodySize = "sm" | "md" | "lg";
 type Tracking = "tight" | "normal" | "wide";
 
@@ -56,7 +56,7 @@ export default function RecipeArticleDemo() {
               aria-selected={leading === "tight"}
               onClick={() => setLeading("tight")}
             >
-              行間 1.2
+              行間 1.35（詰め）
             </button>
             <button
               type="button"
@@ -64,15 +64,7 @@ export default function RecipeArticleDemo() {
               aria-selected={leading === "comfortable"}
               onClick={() => setLeading("comfortable")}
             >
-              行間 標準
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={leading === "loose"}
-              onClick={() => setLeading("loose")}
-            >
-              行間 ゆったり
+              行間 1.65（標準）
             </button>
           </div>
           <div
@@ -84,9 +76,9 @@ export default function RecipeArticleDemo() {
           >
             {(
               [
-                ["sm", "本文 13px"],
-                ["md", "本文 16px"],
-                ["lg", "本文 19px"],
+                ["sm", "本文 12px"],
+                ["md", "本文 15px"],
+                ["lg", "本文 18px"],
               ] as const
             ).map(([value, label]) => (
               <button
@@ -135,7 +127,7 @@ export default function RecipeArticleDemo() {
         tracking={mode === "before" ? "tight" : tracking}
       />
       <p className="demo-note" data-salience="supporting">
-        行間 1.2 では漢字の塊が上下にくっつき、視線が同じ行に戻りやすくなります。1.75
+        行間 1.35 では漢字の塊が上下に近づき、同じ行への視線の戻りが速くなります。1.65
         では行の通り道ができ、日本語の手順文が読み進めやすくなります。
       </p>
     </div>
@@ -207,12 +199,8 @@ function ArticlePanel({
       {!before ? (
         <p className="muted" data-salience="metadata">
           プレビュー：
-          {leading === "loose"
-            ? "ゆったり行間"
-            : leading === "comfortable"
-              ? "標準行間"
-              : "詰め行間"}
-          ／{bodySize === "sm" ? "小さめ本文" : bodySize === "md" ? "標準本文" : "やや大きめ本文"}／
+          {leading === "comfortable" ? "行間 1.65" : "行間 1.35"}／
+          {bodySize === "sm" ? "12px" : bodySize === "md" ? "15px" : "18px"}／
           {tracking === "tight" ? "字間詰め" : tracking === "wide" ? "字間広げ" : "字間標準"}
           （コンパイラの役割トークンのみ）
         </p>
