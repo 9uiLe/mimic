@@ -16,7 +16,7 @@ export default function ModalOverlayDemo() {
 
   useEffect(() => {
     if (!open) {
-      if (wasOpenRef.current) triggerRef.current?.focus();
+      if (wasOpenRef.current) triggerRef.current?.focus({ preventScroll: true });
       return;
     }
     wasOpenRef.current = true;
@@ -24,7 +24,7 @@ export default function ModalOverlayDemo() {
     const focusable = panel?.querySelector<HTMLElement>(
       'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
     );
-    focusable?.focus();
+    focusable?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setOpen(false);
@@ -134,13 +134,18 @@ export default function ModalOverlayDemo() {
             type="button"
             className="md-scrim"
             aria-label="オーバーレイの背面をタップして閉じる"
-            onClick={() =>
-              before && kind === "sheet"
-                ? closeOverlay("Before：スクリムタップで閉じましたが、閉じる手段が不明瞭でした。")
-                : kind !== "dialog" && !before
-                  ? closeOverlay("スクリムをタップしてシートを閉じました。")
-                  : undefined
-            }
+            disabled={!before && kind === "dialog"}
+            data-demo-intentional={!before && kind === "dialog" ? "preview" : undefined}
+            onClick={() => {
+              if (!before && kind === "dialog") return;
+              if (before && kind === "sheet") {
+                closeOverlay("Before：スクリムタップで閉じましたが、閉じる手段が不明瞭でした。");
+                return;
+              }
+              if (!before && kind !== "dialog") {
+                closeOverlay("スクリムをタップしてシートを閉じました。");
+              }
+            }}
           />
         ) : null}
         {open ? (

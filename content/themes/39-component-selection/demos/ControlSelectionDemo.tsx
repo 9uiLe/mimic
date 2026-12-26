@@ -381,7 +381,7 @@ export default function ControlSelectionDemo() {
                       type="button"
                       onClick={() => {
                         setSheetOpen(false);
-                        openPrefRef.current?.focus();
+                        openPrefRef.current?.focus({ preventScroll: true });
                       }}
                     >
                       閉じる
@@ -411,7 +411,7 @@ export default function ControlSelectionDemo() {
                             setPref(p);
                             setSheetOpen(false);
                             setQuery("");
-                            openPrefRef.current?.focus();
+                            openPrefRef.current?.focus({ preventScroll: true });
                           }}
                         >
                           <span>{p}</span>

@@ -96,7 +96,7 @@ function PickerPanel({ version }: { version: Version }) {
 
   useEffect(() => {
     if (!sheetOpen) {
-      if (wasSheetOpenRef.current) triggerRef.current?.focus();
+      if (wasSheetOpenRef.current) triggerRef.current?.focus({ preventScroll: true });
       return;
     }
     wasSheetOpenRef.current = true;
@@ -104,7 +104,7 @@ function PickerPanel({ version }: { version: Version }) {
     const focusable = panel?.querySelector<HTMLElement>(
       'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
     );
-    focusable?.focus();
+    focusable?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setSheetOpen(false);
