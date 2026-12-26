@@ -1,0 +1,234 @@
+[data-theme="53-optical-alignment-detail"] .optical-align-stage,
+[data-theme="53-optical-alignment-detail"] .nested-radius-stage,
+[data-theme="53-optical-alignment-detail"] .layered-shadow-stage {
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-16);
+}
+
+[data-theme="53-optical-alignment-detail"] .optical-align-play-row,
+[data-theme="53-optical-alignment-detail"] .optical-overshoot-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+}
+
+[data-theme="53-optical-alignment-detail"] .optical-align-play-target {
+  align-items: center;
+  background: var(--color-accent);
+  border-radius: 50%;
+  color: var(--color-on-accent);
+  display: flex;
+  height: 64px;
+  justify-content: center;
+  width: 64px;
+}
+
+[data-theme="53-optical-alignment-detail"] .optical-play-glyph {
+  color: inherit;
+  transition: transform var(--duration-fast) ease;
+}
+
+[data-theme="53-optical-alignment-detail"] .optical-play-glyph--corrected {
+  transform: translateX(3px);
+}
+
+[data-theme="53-optical-alignment-detail"] .optical-shape {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+[data-theme="53-optical-alignment-detail"] .optical-shape--square {
+  background: var(--color-accent);
+  border-radius: var(--space-4);
+  height: 36px;
+  width: 36px;
+}
+
+[data-theme="53-optical-alignment-detail"] .optical-shape--circle {
+  background: var(--color-accent);
+  border-radius: 50%;
+  height: 36px;
+  transition:
+    height var(--duration-fast) ease,
+    width var(--duration-fast) ease;
+  width: 36px;
+}
+
+[data-theme="53-optical-alignment-detail"] .optical-shape--overshoot {
+  height: 40px;
+  width: 40px;
+}
+
+[data-theme="53-optical-alignment-detail"] .nested-radius-field {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+[data-theme="53-optical-alignment-detail"] .nested-radius-field legend {
+  padding: 0;
+}
+
+[data-theme="53-optical-alignment-detail"] .nested-radius-step {
+  align-items: center;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--type-body-1-size);
+  font-weight: var(--type-body-1-weight);
+  height: 44px;
+  justify-content: center;
+  min-width: 44px;
+  padding: 0 var(--space-16);
+}
+
+[data-theme="53-optical-alignment-detail"] .nested-radius-step:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+[data-theme="53-optical-alignment-detail"] .nested-radius-outer {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-line-strong);
+  transition:
+    border-radius var(--duration-fast) ease,
+    padding var(--duration-fast) ease;
+}
+
+[data-theme="53-optical-alignment-detail"] .nested-radius-outer[data-outer="16"] {
+  border-radius: var(--space-16);
+}
+
+[data-theme="53-optical-alignment-detail"] .nested-radius-outer[data-outer="24"] {
+  border-radius: var(--space-24);
+}
+
+[data-theme="53-optical-alignment-detail"] .nested-radius-outer[data-outer="32"] {
+  border-radius: var(--space-32);
+}
+
+[data-theme="53-optical-alignment-detail"] .nested-radius-outer[data-pad="8"] {
+  padding: var(--space-8);
+}
+
+[data-theme="53-optical-alignment-detail"] .nested-radius-outer[data-pad="16"] {
+  padding: var(--space-16);
+}
+
+[data-theme="53-optical-alignment-detail"] .nested-radius-outer[data-pad="24"] {
+  padding: var(--space-24);
+}
+
+[data-theme="53-optical-alignment-detail"] .nested-radius-inner {
+  background: color-mix(in oklch, var(--color-accent) 12%, var(--color-bg));
+  border: 1px solid color-mix(in oklch, var(--color-accent) 35%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  transition: border-radius var(--duration-fast) ease;
+}
+
+[data-theme="53-optical-alignment-detail"]
+  .nested-radius-outer[data-nest="before"][data-outer="16"]
+  .nested-radius-inner {
+  border-radius: var(--space-16);
+}
+
+[data-theme="53-optical-alignment-detail"]
+  .nested-radius-outer[data-nest="before"][data-outer="24"]
+  .nested-radius-inner {
+  border-radius: var(--space-24);
+}
+
+[data-theme="53-optical-alignment-detail"]
+  .nested-radius-outer[data-nest="before"][data-outer="32"]
+  .nested-radius-inner {
+  border-radius: var(--space-32);
+}
+
+[data-theme="53-optical-alignment-detail"]
+  .nested-radius-outer[data-nest="after"][data-outer="16"][data-pad="8"]
+  .nested-radius-inner {
+  border-radius: var(--space-8);
+}
+
+[data-theme="53-optical-alignment-detail"]
+  .nested-radius-outer[data-nest="after"][data-outer="16"][data-pad="16"]
+  .nested-radius-inner,
+[data-theme="53-optical-alignment-detail"]
+  .nested-radius-outer[data-nest="after"][data-outer="16"][data-pad="24"]
+  .nested-radius-inner {
+  border-radius: 0;
+}
+
+[data-theme="53-optical-alignment-detail"]
+  .nested-radius-outer[data-nest="after"][data-outer="24"][data-pad="8"]
+  .nested-radius-inner {
+  border-radius: var(--space-16);
+}
+
+[data-theme="53-optical-alignment-detail"]
+  .nested-radius-outer[data-nest="after"][data-outer="24"][data-pad="16"]
+  .nested-radius-inner {
+  border-radius: var(--space-8);
+}
+
+[data-theme="53-optical-alignment-detail"]
+  .nested-radius-outer[data-nest="after"][data-outer="24"][data-pad="24"]
+  .nested-radius-inner {
+  border-radius: 0;
+}
+
+[data-theme="53-optical-alignment-detail"]
+  .nested-radius-outer[data-nest="after"][data-outer="32"][data-pad="8"]
+  .nested-radius-inner {
+  border-radius: var(--space-24);
+}
+
+[data-theme="53-optical-alignment-detail"]
+  .nested-radius-outer[data-nest="after"][data-outer="32"][data-pad="16"]
+  .nested-radius-inner {
+  border-radius: var(--space-16);
+}
+
+[data-theme="53-optical-alignment-detail"]
+  .nested-radius-outer[data-nest="after"][data-outer="32"][data-pad="24"]
+  .nested-radius-inner {
+  border-radius: var(--space-8);
+}
+
+[data-theme="53-optical-alignment-detail"] .layered-shadow-stage {
+  padding: var(--space-24);
+}
+
+[data-theme="53-optical-alignment-detail"] .layered-shadow-card {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  transition: box-shadow var(--duration-fast) ease;
+}
+
+[data-theme="53-optical-alignment-detail"] .layered-shadow-card--harsh {
+  box-shadow: 0 10px 24px color-mix(in oklch, var(--color-ink) 32%, transparent);
+}
+
+[data-theme="53-optical-alignment-detail"] .layered-shadow-card--layered {
+  box-shadow:
+    0 1px 2px color-mix(in oklch, var(--color-ink) 6%, transparent),
+    0 6px 16px color-mix(in oklch, var(--color-ink) 8%, transparent),
+    0 16px 32px color-mix(in oklch, var(--color-ink) 6%, transparent);
+}

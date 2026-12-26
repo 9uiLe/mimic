@@ -1,0 +1,154 @@
+[data-theme="54-iconography-imagery"] .icon-nav-stage,
+[data-theme="54-iconography-imagery"] .imagery-media-stage {
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-16);
+}
+
+[data-theme="54-iconography-imagery"] .icon-nav-bar {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(4, 1fr);
+  padding: var(--space-8);
+}
+
+[data-theme="54-iconography-imagery"] .icon-nav-item {
+  align-items: center;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-ink-secondary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--space-8) var(--space-4);
+}
+
+[data-theme="54-iconography-imagery"] .icon-nav-item--active {
+  background: color-mix(in oklch, var(--color-accent) 10%, transparent);
+  color: var(--color-accent);
+}
+
+[data-theme="54-iconography-imagery"] .icon-nav-glyph {
+  color: currentColor;
+  stroke-width: 1.75;
+}
+
+[data-theme="54-iconography-imagery"]
+  .icon-nav-item[data-icon-mode="before"][data-icon="home"]
+  .icon-nav-glyph {
+  stroke-width: 1.2;
+}
+
+[data-theme="54-iconography-imagery"]
+  .icon-nav-item[data-icon-mode="before"][data-icon="search"]
+  .icon-nav-glyph {
+  stroke-width: 2.8;
+}
+
+[data-theme="54-iconography-imagery"]
+  .icon-nav-item[data-icon-mode="before"][data-icon="bookmark"]
+  .icon-nav-glyph {
+  stroke-width: 1.5;
+}
+
+[data-theme="54-iconography-imagery"]
+  .icon-nav-item[data-icon-mode="before"][data-icon="settings"]
+  .icon-nav-glyph {
+  stroke-width: 2.4;
+}
+
+[data-theme="54-iconography-imagery"] .icon-nav-label {
+  color: var(--color-ink-secondary);
+  font-size: var(--type-body-2-size);
+  font-weight: var(--type-body-2-weight);
+  letter-spacing: var(--type-body-2-tracking);
+  line-height: var(--type-body-2-leading);
+  white-space: nowrap;
+}
+
+[data-theme="54-iconography-imagery"] .icon-nav-label--active {
+  color: var(--color-accent);
+  font-weight: var(--type-body-2-weight);
+}
+
+[data-theme="54-iconography-imagery"] .imagery-media-grid {
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+[data-theme="54-iconography-imagery"] .imagery-media-card {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+[data-theme="54-iconography-imagery"] .imagery-media-thumb {
+  align-items: center;
+  background: var(--color-bg-subtle);
+  color: var(--color-ink-secondary);
+  display: flex;
+  font-size: var(--type-body-2-size);
+  justify-content: center;
+  padding: var(--space-8);
+}
+
+[data-theme="54-iconography-imagery"] .imagery-media-thumb--fixed {
+  aspect-ratio: 16 / 9;
+  background: color-mix(in oklch, var(--color-accent) 14%, var(--color-bg-subtle));
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+[data-theme="54-iconography-imagery"] .imagery-media-thumb--loose[data-wide="true"] {
+  aspect-ratio: 2 / 1;
+}
+
+[data-theme="54-iconography-imagery"] .imagery-media-thumb--loose[data-wide="false"] {
+  aspect-ratio: 4 / 5;
+}
+
+[data-theme="54-iconography-imagery"] .imagery-media-meta {
+  align-items: center;
+  padding: var(--space-8);
+}
+
+[data-theme="54-iconography-imagery"] .imagery-avatar {
+  align-items: center;
+  border-radius: 50%;
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: var(--type-body-2-size);
+  font-weight: var(--type-body-2-weight);
+  height: 28px;
+  justify-content: center;
+  letter-spacing: var(--type-body-2-tracking);
+  line-height: var(--type-body-2-leading);
+  width: 28px;
+}
+
+[data-theme="54-iconography-imagery"] .imagery-avatar--initial {
+  background: color-mix(in oklch, var(--color-accent) 14%, var(--color-bg-subtle));
+  border: 1px solid var(--color-line);
+  color: var(--color-accent);
+}
+
+[data-theme="54-iconography-imagery"] .imagery-avatar--broken {
+  background: var(--color-bg-subtle);
+  border: 1px dashed var(--color-line);
+  color: var(--color-ink-tertiary);
+}
