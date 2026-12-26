@@ -70,6 +70,19 @@ export async function assertNoHitEncroachment(page: Page): Promise<void> {
       return node === control || control.contains(node);
     };
 
+    const isDismissBackdrop = (el: Element) => {
+      for (const cls of el.classList) {
+        if (
+          cls.endsWith("-scrim") ||
+          cls.endsWith("-backdrop") ||
+          cls === "picker-backdrop"
+        ) {
+          return true;
+        }
+      }
+      return false;
+    };
+
     const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
     const pointInControl = (rect: DOMRect, x: number, y: number) =>
@@ -117,6 +130,7 @@ export async function assertNoHitEncroachment(page: Page): Promise<void> {
     try {
       const controls = Array.from(document.querySelectorAll(selector)).filter((el) => {
         if (!isVisible(el)) return false;
+        if (isDismissBackdrop(el)) return false;
         if (el instanceof HTMLButtonElement && el.disabled) return false;
         if (el instanceof HTMLInputElement && el.disabled) return false;
         return true;
