@@ -1,25 +1,51 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { curriculum } from "../content/curriculum";
-import { terms } from "../content/glossary/terms";
-import { rules } from "../content/guardrails/rules";
+import { PHASE_COUNT, THEME_COUNT } from "../schema/ids";
+import { discoverContent } from "../tools/discover";
 import { generateAgentOutputs } from "../tools/generate-agent";
 import { generateTokens } from "../tools/generate-tokens";
 import { validateAll } from "../tools/validate";
 
 describe("content validation", () => {
-  test("curriculum registers 50 themes and 5 pilots", () => {
-    expect(curriculum.themes).toHaveLength(50);
-    expect(curriculum.phases).toHaveLength(11);
-    expect(curriculum.themes.filter((theme) => theme.status === "complete")).toHaveLength(5);
-    expect(curriculum.themes.filter((theme) => theme.status === "planned")).toHaveLength(45);
+  test("curriculum status is derived from discovered themes", async () => {
+    const content = await discoverContent();
+    const complete = content.curriculum.themes.filter((theme) => theme.status === "complete");
+    const planned = content.curriculum.themes.filter((theme) => theme.status === "planned");
+
+    expect(content.curriculum.themes).toHaveLength(THEME_COUNT);
+    expect(content.curriculum.phases).toHaveLength(PHASE_COUNT);
+    expect(complete.length + planned.length).toBe(THEME_COUNT);
+    expect(complete).toHaveLength(content.themes.length);
+    expect(complete.map((theme) => theme.slug).sort()).toEqual(
+      content.themes.map((theme) => theme.slug).sort(),
+    );
+    expect(content.curriculum.themes.find((theme) => theme.id === "51")?.status).toBe("planned");
+    expect(content.curriculum.themes.find((theme) => theme.id === "51")?.phase).toBe(9);
+    const phaseNine = content.curriculum.themes
+      .filter((theme) => theme.phase === 9)
+      .map((theme) => theme.id);
+    expect(phaseNine).toEqual(["37", "38", "51"]);
   });
 
-  test("glossary and rules are populated", () => {
-    expect(terms.length).toBeGreaterThan(20);
-    expect(rules.length).toBeGreaterThan(5);
+  test("glossary, sources, and demos stay unique after merge", async () => {
+    const content = await discoverContent();
+    expect(content.terms.length).toBeGreaterThan(20);
+    expect(content.rules.length).toBeGreaterThan(5);
+    expect(new Set(content.terms.map((term) => term.id)).size).toBe(content.terms.length);
+    expect(new Set(content.sources.map((source) => source.id)).size).toBe(content.sources.length);
+    expect(new Set(content.demos.map((demo) => demo.id)).size).toBe(content.demos.length);
+    expect(content.demos.map((demo) => demo.id).sort()).toEqual(
+      content.themes.flatMap((theme) => theme.demos.map((demo) => demo.id)).sort(),
+    );
+  });
+
+  test("every complete theme has guardrail coverage", async () => {
+    const content = await discoverContent();
+    for (const theme of content.themes) {
+      expect(content.rules.some((rule) => rule.themeId === theme.id)).toBe(true);
+    }
   });
 
   test("validateAll passes", async () => {
@@ -46,6 +72,8 @@ describe("generated outputs", () => {
     expect(css).toContain("--type-body-1-size: 15px;");
     expect(css).toContain("--type-body-2-size: 12px;");
     expect(css).toContain("--measure-body: 40em;");
+    expect(css).toContain("--duration-fast: 220ms;");
+    expect(css).toContain("--duration-slow: 850ms;");
     expect(css).not.toContain("--space-1:");
     expect(css).not.toContain("--space-3:");
     expect(css).not.toContain("--space-7:");
@@ -54,18 +82,24 @@ describe("generated outputs", () => {
   test("agent outputs are deterministic", async () => {
     const dirA = await mkdtemp(join(tmpdir(), "mimic-agent-a-"));
     const dirB = await mkdtemp(join(tmpdir(), "mimic-agent-b-"));
-    const a = await generateAgentOutputs(dirA);
-    const b = await generateAgentOutputs(dirB);
-    expect(a).toEqual(b);
-    expect(a["rules.json"]).toContain("contrast-aa-text");
-    expect(a["llms.txt"]).toContain("01-visual-hierarchy");
-    expect(a["llms.txt"]).toContain("spacing-scale");
-    expect(a["llms.txt"]).toContain("typography-roles");
-    expect(a["llms.txt"]).toContain("CRAP Domain Model");
-    expect(a["rules.json"]).toContain("spacing-scale");
-    expect(a["rules.json"]).toContain("typography-roles");
-    expect(a["rules.json"]).toContain("crap-proximity-nesting");
-    expect(a["rules.json"]).toContain("plannedThemes");
-    expect(a["web-desktop.md"]).toContain("対象外");
+    try {
+      const a = await generateAgentOutputs(dirA);
+      const b = await generateAgentOutputs(dirB);
+      expect(a).toEqual(b);
+      expect(a["rules.json"]).toContain("contrast-aa-text");
+      expect(a["llms.txt"]).toContain("01-visual-hierarchy");
+      expect(a["llms.txt"]).toContain("spacing-scale");
+      expect(a["llms.txt"]).toContain("typography-roles");
+      expect(a["llms.txt"]).toContain("CRAP Domain Model");
+      expect(a["rules.json"]).toContain("spacing-scale");
+      expect(a["rules.json"]).toContain("typography-roles");
+      expect(a["rules.json"]).toContain("crap-proximity-nesting");
+      expect(a["rules.json"]).toContain("plannedThemes");
+      expect(a["llms.txt"]).toContain("51 ブランドカラーの決め方");
+      expect(a["web-desktop.md"]).toContain("対象外");
+    } finally {
+      await rm(dirA, { recursive: true, force: true });
+      await rm(dirB, { recursive: true, force: true });
+    }
   });
 });

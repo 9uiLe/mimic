@@ -461,6 +461,160 @@ function isStyleTarget(expression: ts.Expression, sourceFile: ts.SourceFile): bo
   return expression.getText(sourceFile).endsWith(".style");
 }
 
+export function scanScriptMotion(fileName: string, source: string): StyleHit[] {
+  const sourceFile = parseSource(fileName, source);
+  const hits: StyleHit[] = [];
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxAttribute(node) && node.name.getText(sourceFile) === "style") {
+      collectMotionStyleInitializer(sourceFile, node.initializer, hits);
+    }
+    if (ts.isObjectLiteralExpression(node) && isStyleObject(node)) {
+      collectMotionObject(sourceFile, node, hits);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return hits;
+}
+
+export function scanAstroMotion(
+  fileName: string,
+  source: string,
+): { css: Array<{ css: string; offset: number }>; hits: StyleHit[] } {
+  const css: Array<{ css: string; offset: number }> = [];
+  const hits: StyleHit[] = [];
+  const frontmatter = extractFrontmatter(source);
+  if (frontmatter) {
+    hits.push(
+      ...scanScriptMotion(`${fileName}.ts`, frontmatter.text).map((hit) => ({
+        ...hit,
+        line: lineAt(source, frontmatter.offset) + hit.line - 1,
+      })),
+    );
+  }
+  for (const block of source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+    css.push({
+      css: block[1] ?? "",
+      offset: (block.index ?? 0) + block[0].indexOf(block[1] ?? ""),
+    });
+  }
+  for (const block of source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
+    const text = block[1] ?? "";
+    const offset = (block.index ?? 0) + block[0].indexOf(text);
+    hits.push(
+      ...scanScriptMotion(`${fileName}.ts`, text).map((hit) => ({
+        ...hit,
+        line: lineAt(source, offset) + hit.line - 1,
+      })),
+    );
+  }
+  const attr = /\sstyle\s*=\s*(?:(["'])([\s\S]*?)\1|\{`([\s\S]*?)`\}|\{\{([\s\S]*?)\}\})/gi;
+  for (const match of source.matchAll(attr)) {
+    if (match[2] !== undefined) {
+      css.push({ css: `x{${match[2]}}`, offset: match.index ?? 0 });
+      continue;
+    }
+    if (match[3] !== undefined) {
+      css.push({ css: `x{${match[3]}}`, offset: match.index ?? 0 });
+      continue;
+    }
+    if (match[4] !== undefined) {
+      const objectStart = (match.index ?? 0) + match[0].indexOf(match[4]);
+      const wrapped = `<div style={{${match[4]}}} />`;
+      hits.push(
+        ...scanScriptMotion(`${fileName}.tsx`, wrapped).map((hit) => ({
+          ...hit,
+          line: lineAt(source, objectStart) + hit.line - 1,
+        })),
+      );
+    }
+  }
+  return { css, hits };
+}
+
+function collectMotionStyleInitializer(
+  sourceFile: ts.SourceFile,
+  initializer: ts.JsxAttributeValue | undefined,
+  hits: StyleHit[],
+): void {
+  if (!initializer) return;
+  if (ts.isStringLiteral(initializer)) {
+    collectMotionCssText(sourceFile, initializer.text, initializer.getStart(sourceFile), hits);
+    return;
+  }
+  if (!ts.isJsxExpression(initializer) || !initializer.expression) return;
+  const expression = initializer.expression;
+  if (ts.isNoSubstitutionTemplateLiteral(expression) || ts.isStringLiteral(expression)) {
+    collectMotionCssText(sourceFile, expression.text, expression.getStart(sourceFile), hits);
+    return;
+  }
+  if (ts.isObjectLiteralExpression(expression)) {
+    collectMotionObject(sourceFile, expression, hits);
+  }
+}
+
+function collectMotionObject(
+  sourceFile: ts.SourceFile,
+  object: ts.ObjectLiteralExpression,
+  hits: StyleHit[],
+): void {
+  for (const property of object.properties) {
+    if (!ts.isPropertyAssignment(property) && !ts.isShorthandPropertyAssignment(property)) continue;
+    const rawName = property.name;
+    if (!rawName || ts.isComputedPropertyName(rawName)) continue;
+    const name = rawName.getText(sourceFile).replace(/["']/g, "");
+    const cssName = camelToKebab(name);
+    if (!isMotionProperty(cssName) && !isMotionProperty(name)) continue;
+    const value = ts.isPropertyAssignment(property)
+      ? expressionValue(property.initializer, sourceFile)
+      : name;
+    hits.push({
+      line: sourceFile.getLineAndCharacterOfPosition(property.getStart(sourceFile)).line + 1,
+      property: cssName,
+      value,
+      exempt: null,
+    });
+  }
+}
+
+function collectMotionCssText(
+  sourceFile: ts.SourceFile,
+  css: string,
+  start: number,
+  hits: StyleHit[],
+): void {
+  const declaration =
+    /(?:^|[{;}])\s*(transition-duration|animation-duration|transition-delay|animation-delay|transition|animation)\s*:\s*([^;}{]+)/gi;
+  for (const match of css.matchAll(declaration)) {
+    hits.push({
+      line: sourceFile.getLineAndCharacterOfPosition(start).line + 1,
+      property: (match[1] ?? "").toLowerCase(),
+      value: (match[2] ?? "").trim(),
+      exempt: null,
+    });
+  }
+}
+
+function isStyleObject(node: ts.ObjectLiteralExpression): boolean {
+  const parent = node.parent;
+  return Boolean(
+    parent &&
+      ((ts.isJsxExpression(parent) &&
+        parent.parent &&
+        ts.isJsxAttribute(parent.parent) &&
+        parent.parent.name.getText() === "style") ||
+        (ts.isVariableDeclaration(parent) &&
+          ts.isIdentifier(parent.name) &&
+          /style/i.test(parent.name.text))),
+  );
+}
+
+function isMotionProperty(name: string): boolean {
+  return /^(?:transition(?:-duration|-delay)?|animation(?:-duration|-delay)?|transitionDuration|animationDuration|transitionDelay|animationDelay)$/.test(
+    name,
+  );
+}
+
 function camelToKebab(name: string): string {
   return name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`);
 }

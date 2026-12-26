@@ -53,6 +53,7 @@ function sharedVars(tokens: DesignTokens): string {
       measure: tokens.measure,
       space: tokens.space,
       radius: tokens.radius,
+      duration: tokens.duration,
     } as unknown as TokenNode),
   );
 }

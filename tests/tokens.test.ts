@@ -21,6 +21,8 @@ describe("token schema", () => {
     expect(parsed.type.h1.size.$value).toBe("24px");
     expect(parsed.color.light.bg.$value).toBe("oklch(0.975 0.005 85)");
     expect(parsed.color.dark.bg.$value).toBe("oklch(0.19 0.005 75)");
+    expect(parsed.duration.fast.$value).toBe("220ms");
+    expect(parsed.duration.slow.$value).toBe("850ms");
   });
 
   test("defines 15 OKLCH tokens in both light and dark maps", () => {
@@ -128,6 +130,8 @@ describe("generated token CSS", () => {
     expect(css).toContain("--color-accent: oklch(0.75 0.1 252);");
     expect(css).toContain("--space-4: 4px;");
     expect(css).toContain("--type-h1-size: 24px;");
+    expect(css).toContain("--duration-fast: 220ms;");
+    expect(css).toContain("--duration-slow: 850ms;");
     expect(css).not.toContain("--color-light-bg:");
     expect(css).not.toContain("--color-dark-bg:");
   });

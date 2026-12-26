@@ -3,13 +3,16 @@ import { join } from "node:path";
 import { curriculumSchema } from "../schema/curriculum";
 import { glossarySchema } from "../schema/glossary";
 import { guardrailCatalogSchema } from "../schema/guardrail";
-import { PILOT_THEME_IDS, PLATFORM_IDS, THEME_COUNT } from "../schema/ids";
+import { PLATFORM_IDS, THEME_COUNT } from "../schema/ids";
 import { sourceCatalogSchema } from "../schema/source";
 import { completeThemeSchema } from "../schema/theme";
 import { parseTokens } from "../schema/tokens";
 import { checkCrap } from "./crap-check";
-import { listThemeDirs, loadCompleteThemes, loadStaticContent } from "./load-content";
+import { checkDemoContract } from "./demo-contract";
+import { tryDiscoverContent } from "./discover";
+import { checkMotion } from "./motion-check";
 import { CONTENT, ROOT } from "./paths";
+import { findDuplicatePlatformMarkdown, type PlatformMarkdownDoc } from "./platform-markdown";
 import { checkSpacing } from "./spacing-check";
 import { checkTypography } from "./typography-check";
 
@@ -17,7 +20,9 @@ export type Issue = { code: string; message: string };
 
 export async function validateAll(): Promise<Issue[]> {
   const issues: Issue[] = [];
-  const { curriculum, terms, rules, sources } = loadStaticContent();
+  const discovered = await tryDiscoverContent();
+  issues.push(...discovered.issues);
+  const { curriculum, terms, rules, sources, themes, demos } = discovered.content;
 
   const curriculumResult = curriculumSchema.safeParse(curriculum);
   if (!curriculumResult.success) {
@@ -40,22 +45,60 @@ export async function validateAll(): Promise<Issue[]> {
   if (new Set(ids).size !== THEME_COUNT) {
     issues.push({
       code: "catalog.count",
-      message: "Curriculum must register exactly 50 unique themes.",
+      message: `Curriculum must register exactly ${THEME_COUNT} unique themes.`,
     });
   }
   const completeIds = curriculum.themes
     .filter((theme) => theme.status === "complete")
     .map((theme) => theme.id);
-  for (const id of PILOT_THEME_IDS) {
-    if (!completeIds.includes(id)) {
-      issues.push({ code: "catalog.pilot", message: `Pilot theme ${id} must be complete.` });
+  const plannedCount = curriculum.themes.filter((theme) => theme.status === "planned").length;
+  if (completeIds.length + plannedCount !== THEME_COUNT) {
+    issues.push({
+      code: "catalog.status-count",
+      message: "complete + planned must equal THEME_COUNT",
+    });
+  }
+  for (let index = 1; index < curriculum.themes.length; index += 1) {
+    const previous = curriculum.themes[index - 1];
+    const current = curriculum.themes[index];
+    if (previous && current && current.phase < previous.phase) {
+      issues.push({
+        code: "catalog.phase-order",
+        message: `Curriculum theme ${current.id} phase ${current.phase} must not precede theme ${previous.id} phase ${previous.phase}`,
+      });
     }
   }
-  if (completeIds.length !== PILOT_THEME_IDS.length) {
+  if (completeIds.length !== themes.length) {
     issues.push({
       code: "catalog.complete-count",
-      message: "Only the 5 pilot themes should be complete in this release.",
+      message: "Derived complete themes must match discovered theme directories.",
     });
+  }
+  const discoveredIds = new Set(themes.map((theme) => theme.id));
+  for (const id of completeIds) {
+    if (!discoveredIds.has(id)) {
+      issues.push({
+        code: "catalog.complete-missing",
+        message: `Complete theme ${id} was not discovered under content/themes/`,
+      });
+    }
+  }
+  const demoIds = demos.map((demo) => demo.id);
+  if (new Set(demoIds).size !== demoIds.length) {
+    issues.push({ code: "demo.dup", message: "Discovered demo ids must be unique" });
+  }
+  const themeDemoIds = themes.flatMap((theme) => theme.demos.map((demo) => demo.id)).sort();
+  if (themeDemoIds.join(",") !== [...demoIds].sort().join(",")) {
+    issues.push({
+      code: "demo.registry",
+      message: "Auto-discovered demos must match complete theme demo declarations",
+    });
+  }
+  if (new Set(terms.map((term) => term.id)).size !== terms.length) {
+    issues.push({ code: "glossary.dup", message: "Duplicate glossary ids" });
+  }
+  if (new Set(sources.map((source) => source.id)).size !== sources.length) {
+    issues.push({ code: "source.dup", message: "Duplicate source ids" });
   }
 
   const termIds = new Set(terms.map((term) => term.id));
@@ -80,8 +123,8 @@ export async function validateAll(): Promise<Issue[]> {
     }
   }
 
-  const themes = await loadCompleteThemes();
-  const dirs = await listThemeDirs();
+  const dirs = discovered.content.discovered.map((item) => item.slug);
+  const platformDocs: PlatformMarkdownDoc[] = [];
   for (const theme of themes) {
     const parsed = completeThemeSchema.safeParse(theme);
     if (!parsed.success) {
@@ -113,20 +156,11 @@ export async function validateAll(): Promise<Issue[]> {
       const demoPath = join(CONTENT, "themes", theme.slug, demo.file);
       try {
         const source = await readFile(demoPath, "utf8");
-        if (!/before/i.test(source) || !/after/i.test(source)) {
+        for (const issue of checkDemoContract(`${theme.slug}/${demo.file}`, source)) {
           issues.push({
-            code: "demo.contract",
-            message: `${demo.id} must contain Before and After states`,
+            code: issue.code,
+            message: `${demo.id}: ${issue.message}`,
           });
-        }
-        if (!source.includes("data-demo-id") || !source.includes("data-demo-state")) {
-          issues.push({
-            code: "demo.attrs",
-            message: `${demo.id} must expose data-demo-id and data-demo-state`,
-          });
-        }
-        if (!source.includes("<button") && !source.includes('role="tab"')) {
-          issues.push({ code: "demo.keyboard", message: `${demo.id} must be keyboard operable` });
         }
       } catch {
         issues.push({ code: "demo.missing", message: `Missing demo file ${demo.file}` });
@@ -138,6 +172,7 @@ export async function validateAll(): Promise<Issue[]> {
       const mdPath = join(CONTENT, "themes", theme.slug, "platforms", `${platform}.md`);
       try {
         const md = await readFile(mdPath, "utf8");
+        platformDocs.push({ slug: theme.slug, platform, text: md, theme });
         if (md.trim().length < 40) {
           issues.push({ code: "lane.md", message: `${theme.slug} ${platform} markdown too short` });
         }
@@ -176,6 +211,16 @@ export async function validateAll(): Promise<Issue[]> {
     if (theme.checklist.length < 3) {
       issues.push({ code: "pillar.checklist", message: `${theme.slug} checklist incomplete` });
     }
+    if (!rules.some((rule) => rule.themeId === theme.id)) {
+      issues.push({
+        code: "rule.coverage",
+        message: `${theme.slug} needs at least one guardrail rule in content/guardrails/rules.ts or content/themes/${theme.slug}/guardrails.ts`,
+      });
+    }
+  }
+
+  for (const message of findDuplicatePlatformMarkdown(platformDocs)) {
+    issues.push({ code: "lane.md-duplicate", message });
   }
 
   for (const rule of rules) {
@@ -235,6 +280,13 @@ export async function validateAll(): Promise<Issue[]> {
 
   for (const issue of await checkCrap()) {
     issues.push(issue);
+  }
+
+  for (const issue of await checkMotion()) {
+    issues.push({
+      code: "motion.duration",
+      message: `${issue.file}:${issue.line} ${issue.message}`,
+    });
   }
 
   return issues;

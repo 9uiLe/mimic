@@ -125,6 +125,10 @@ export const tokensSchema = z
       "32": tokenLeaf,
     }),
     radius: z.record(z.string(), tokenLeaf),
+    duration: z.object({
+      fast: tokenLeaf.extend({ $value: z.string().regex(/^\d+ms$/) }),
+      slow: tokenLeaf.extend({ $value: z.string().regex(/^\d+ms$/) }),
+    }),
   })
   .superRefine((tokens, ctx) => {
     const sizes: number[] = [];

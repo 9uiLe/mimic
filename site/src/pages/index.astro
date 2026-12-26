@@ -1,11 +1,13 @@
 ---
-import { curriculum } from "../../../content/curriculum";
 import { platformOrder, platforms } from "../../../content/taxonomy";
+import { loadStaticContent } from "../../../tools/load-content";
 import HubFilter from "../components/HubFilter";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { withBase } from "../lib/paths";
 
+const { curriculum } = await loadStaticContent();
 const complete = curriculum.themes.filter((theme) => theme.status === "complete");
+const planned = curriculum.themes.filter((theme) => theme.status === "planned");
 const phaseLabel = Object.fromEntries(curriculum.phases.map((phase) => [phase.id, phase.title]));
 const cards = curriculum.themes.map((theme) => ({
   id: theme.id,
@@ -37,7 +39,7 @@ const cards = curriculum.themes.map((theme) => ({
       <span data-salience="metadata">学習フェーズ</span>
     </div>
     <div class="metric" data-coupling="atom" data-inset="group">
-      <strong data-salience="primary">5 パイロット完了</strong>
+      <strong data-salience="primary">{complete.length} テーマ公開中</strong>
       <span data-salience="metadata">ステータス</span>
     </div>
   </section>
@@ -81,7 +83,7 @@ const cards = curriculum.themes.map((theme) => ({
 
   <section data-coupling="cluster" data-crap-scope>
     <h2 data-salience="primary">全11フェーズのカリキュラム</h2>
-    <p data-salience="secondary">パイロット5テーマは公開中、残り45テーマは準備中です。実装済みテーマはスキーマと網羅検査で4本柱・4レーンを強制します。</p>
+    <p data-salience="secondary">{complete.length}テーマは公開中、残り{planned.length}テーマは準備中です。実装済みテーマはスキーマと網羅検査で4本柱・4レーンを強制します。</p>
     <HubFilter client:load themes={cards} />
   </section>
 </BaseLayout>

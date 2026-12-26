@@ -38,7 +38,7 @@ export async function generateAgentOutputs(outDir: string): Promise<Record<strin
 }
 
 async function buildAgentOutputs(): Promise<Record<string, string>> {
-  const { curriculum, terms, rules, sources, platforms } = loadStaticContent();
+  const { curriculum, terms, rules, sources, platforms } = await loadStaticContent();
   const themes = await loadCompleteThemes();
   const complete = curriculum.themes.filter((theme) => theme.status === "complete");
   const planned = curriculum.themes.filter((theme) => theme.status === "planned");
@@ -124,7 +124,7 @@ async function buildAgentOutputs(): Promise<Record<string, string>> {
 function renderPlatformGuardrails(
   platform: PlatformId,
   themes: Awaited<ReturnType<typeof loadCompleteThemes>>,
-  rules: ReturnType<typeof loadStaticContent>["rules"],
+  rules: Awaited<ReturnType<typeof loadStaticContent>>["rules"],
   title: string,
 ): string {
   const lines = [

@@ -148,10 +148,18 @@ function PlanCardPanel({
         クラウド同期・無制限プロジェクト・チーム共有が使えます。いつでも解約できます。
       </p>
       <div>
-        <button type="button" className={contrastOn ? "cta-primary" : "cta-flat"}>
+        <button
+          type="button"
+          className={contrastOn ? "cta-primary" : "cta-flat"}
+          data-demo-intentional="preview"
+        >
           Pro プランを開始する
         </button>
-        <button type="button" className={contrastOn ? "cta-secondary" : "cta-flat"}>
+        <button
+          type="button"
+          className={contrastOn ? "cta-secondary" : "cta-flat"}
+          data-demo-intentional="preview"
+        >
           今はスキップする
         </button>
       </div>
