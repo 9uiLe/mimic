@@ -1,6 +1,8 @@
 import { access, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import ts from "typescript";
+import { parseCached } from "./ast-program";
+import { enclosingBeforeDemoExempt } from "./exempt-scope";
 import { isTypographyExemptReason } from "./typography";
 
 export const SCAN_ROOTS = ["site/src", "content", "tools"] as const;
@@ -58,13 +60,7 @@ export function stripCssCommentsPreservingLines(source: string): string {
 }
 
 export function parseSource(fileName: string, source: string): ts.SourceFile {
-  const kind =
-    fileName.endsWith(".tsx") || fileName.endsWith(".jsx")
-      ? ts.ScriptKind.TSX
-      : fileName.endsWith(".js")
-        ? ts.ScriptKind.JS
-        : ts.ScriptKind.TS;
-  return ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, kind);
+  return parseCached(fileName, source);
 }
 
 export function scanScriptStyles(
@@ -392,26 +388,7 @@ function enclosingExempt(
   sourceFile: ts.SourceFile,
   kind: "typography" | "spacing",
 ): string | null {
-  const attrName = kind === "typography" ? "data-typography-exempt" : "data-spacing-exempt";
-  let current: ts.Node | undefined = node;
-  while (current) {
-    const opening = ts.isJsxElement(current)
-      ? current.openingElement
-      : ts.isJsxSelfClosingElement(current)
-        ? current
-        : ts.isJsxOpeningElement(current)
-          ? current
-          : null;
-    if (opening) {
-      for (const attr of opening.attributes.properties) {
-        if (!ts.isJsxAttribute(attr)) continue;
-        if (attr.name.getText(sourceFile) !== attrName) continue;
-        return jsxAttrLiteral(attr, sourceFile) ?? attr.getText(sourceFile);
-      }
-    }
-    current = current.parent;
-  }
-  return null;
+  return enclosingBeforeDemoExempt(node, sourceFile, kind);
 }
 
 function jsxAttrLiteral(node: ts.JsxAttribute, sourceFile: ts.SourceFile): string | null {

@@ -10,6 +10,7 @@ import { parseTokens } from "../schema/tokens";
 import { checkCrap } from "./crap-check";
 import { checkDemoContract } from "./demo-contract";
 import { tryDiscoverContent } from "./discover";
+import { checkGuardrails } from "./guardrail-check";
 import { checkMotion } from "./motion-check";
 import { CONTENT, ROOT } from "./paths";
 import { findDuplicatePlatformMarkdown, type PlatformMarkdownDoc } from "./platform-markdown";
@@ -285,6 +286,13 @@ export async function validateAll(): Promise<Issue[]> {
   for (const issue of await checkMotion()) {
     issues.push({
       code: "motion.duration",
+      message: `${issue.file}:${issue.line} ${issue.message}`,
+    });
+  }
+
+  for (const issue of (await checkGuardrails()).issues) {
+    issues.push({
+      code: issue.code,
       message: `${issue.file}:${issue.line} ${issue.message}`,
     });
   }

@@ -8,6 +8,7 @@ import {
   scanScriptStyles,
   stripCssCommentsPreservingLines,
 } from "./ast-scan";
+import { scanExemptSource } from "./exempt-scope";
 import { ROOT } from "./paths";
 import {
   checkSpacingCssValue,
@@ -38,6 +39,21 @@ export async function checkSpacing(root = ROOT): Promise<SpacingIssue[]> {
       issues.push(...scanAstro(rel, source));
     } else {
       issues.push(...scanScript(rel, source));
+    }
+    if (
+      (file.endsWith(".tsx") || file.endsWith(".astro") || file.endsWith(".ts")) &&
+      source.includes("data-spacing-exempt")
+    ) {
+      for (const issue of scanExemptSource(rel, source)) {
+        if (issue.property !== "data-spacing-exempt") continue;
+        issues.push({
+          file: issue.file,
+          line: issue.line,
+          property: issue.property,
+          value: issue.value,
+          message: issue.message,
+        });
+      }
     }
   }
   return issues;
@@ -114,6 +130,19 @@ function hitsToIssues(file: string, hits: ReturnType<typeof scanScriptStyles>): 
       continue;
     }
     if (hit.exempt === "before-demo") continue;
+    if (hit.exempt === "unresolved" || hit.exempt === "invalid-before-demo") {
+      issues.push({
+        file,
+        line: hit.line,
+        property: "data-spacing-exempt",
+        value: hit.exempt,
+        message:
+          hit.exempt === "unresolved"
+            ? "data-spacing-exempt value could not be statically resolved"
+            : 'data-spacing-exempt="before-demo" is allowed only under a top-level data-demo-panel="before"',
+      });
+      continue;
+    }
     if (hit.exempt) {
       issues.push({
         file,

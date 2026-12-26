@@ -74,7 +74,9 @@ describe("spacing scanners", () => {
           // gap note
           return (
             <div>
-              <div data-spacing-exempt="before-demo" style={{ padding: "12px" }} />
+              <div data-demo-panel="before">
+                <div data-spacing-exempt="before-demo" style={{ padding: "12px" }} />
+              </div>
               {false ? <span /> : <span style={{ marginTop: 20 }} />}
             </div>
           );

@@ -10,6 +10,7 @@
     "spacing:check": "bun tools/spacing-check.ts",
     "typography:check": "bun tools/typography-check.ts",
     "crap:check": "bun tools/crap-check.ts",
+    "guardrails:check": "bun tools/guardrail-check.ts",
     "generate:agent": "bun tools/generate-agent.ts",
     "dev": "bun run tokens && bunx astro dev --root site",
     "build:site": "bunx astro build --root site",

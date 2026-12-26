@@ -8,6 +8,7 @@ import {
   scanScriptStyles,
   stripCssCommentsPreservingLines,
 } from "./ast-scan";
+import { scanExemptSource } from "./exempt-scope";
 import { ROOT } from "./paths";
 import {
   checkTypographyCssValue,
@@ -40,6 +41,21 @@ export async function checkTypography(root = ROOT): Promise<TypographyIssue[]> {
       issues.push(...scanAstro(rel, source));
     } else {
       issues.push(...scanScript(rel, source));
+    }
+    if (
+      (file.endsWith(".tsx") || file.endsWith(".astro") || file.endsWith(".ts")) &&
+      source.includes("data-typography-exempt")
+    ) {
+      for (const issue of scanExemptSource(rel, source)) {
+        if (issue.property !== "data-typography-exempt") continue;
+        issues.push({
+          file: issue.file,
+          line: issue.line,
+          property: issue.property,
+          value: issue.value,
+          message: issue.message,
+        });
+      }
     }
   }
   return issues;
@@ -118,6 +134,19 @@ function hitsToIssues(file: string, hits: ReturnType<typeof scanScriptStyles>): 
         property: hit.property,
         value: hit.value,
         message: `data-typography-exempt must be one of before-demo, dynamic-type-demo, hierarchy-demo`,
+      });
+      continue;
+    }
+    if (hit.exempt === "unresolved" || hit.exempt === "invalid-before-demo") {
+      issues.push({
+        file,
+        line: hit.line,
+        property: "data-typography-exempt",
+        value: hit.exempt,
+        message:
+          hit.exempt === "unresolved"
+            ? "data-typography-exempt value could not be statically resolved"
+            : 'data-typography-exempt="before-demo" is allowed only under a top-level data-demo-panel="before"',
       });
       continue;
     }
