@@ -38,7 +38,7 @@ export async function checkCouplingNesting(
   for (const file of files) {
     const rel = relative(root, file);
     const source = await readSourceCached(file);
-    if (!source.includes("data-coupling")) continue;
+    if (!source.includes("data-coupling") && !source.includes("{...")) continue;
     if (file.endsWith(".astro")) issues.push(...scanAstroCoupling(rel, source));
     else if (file.endsWith(".tsx") || file.endsWith(".jsx")) {
       issues.push(...scanTsxCoupling(rel, source, analyzer));
@@ -73,49 +73,44 @@ function scanSourceFileCoupling(
     let nextOuter = outer;
     const opening = openingOf(node);
     if (opening) {
-      const attr = findAttr(opening, "data-coupling", sourceFile);
-      if (attr) {
-        const line = sourceFile.getLineAndCharacterOfPosition(attr.getStart(sourceFile)).line + 1;
-        const resolved = resolveCouplingScenarios(attr, ctx);
-        if (resolved.status === "unresolved") {
-          issues.push({
-            file,
-            line,
-            message: "data-coupling value could not be statically resolved",
-          });
-        } else if (resolved.status === "unknown") {
-          issues.push({
-            file,
-            line,
-            message: `data-coupling="${resolved.value}" is not one of atom, pair, group, cluster, section`,
-          });
-        } else {
-          const scenarios = resolved.scenarios;
-          const branchKeys = collectBranchKeys(attr);
-          const keyed = scenarios.map((scenario) => ({
-            ...scenario,
-            keys: [...scenario.keys, ...branchKeys],
-          }));
-          if (outer) {
-            const nested: CouplingIssue[] = [];
-            for (const inner of keyed) {
-              for (const parent of outer) {
-                if (!keysCompatible(inner.keys, parent.keys)) continue;
-                if (RANK[inner.value] >= RANK[parent.value]) {
-                  nested.push({
-                    file,
-                    line,
-                    message: `data-coupling="${inner.value}" is nested inside data-coupling="${parent.value}"`,
-                  });
-                }
+      const resolved = resolveOpeningCoupling(opening, sourceFile, ctx);
+      if (resolved.status === "unresolved") {
+        issues.push({
+          file,
+          line: resolved.line,
+          message: resolved.message,
+        });
+      } else if (resolved.status === "unknown") {
+        issues.push({
+          file,
+          line: resolved.line,
+          message: `data-coupling="${resolved.value}" is not one of atom, pair, group, cluster, section`,
+        });
+      } else if (resolved.status === "ok") {
+        const branchKeys = collectBranchKeys(resolved.node);
+        const keyed = resolved.scenarios.map((scenario) => ({
+          ...scenario,
+          keys: [...scenario.keys, ...branchKeys],
+        }));
+        if (outer && keyed.length) {
+          const nested: CouplingIssue[] = [];
+          for (const inner of keyed) {
+            for (const parent of outer) {
+              if (!keysCompatible(inner.keys, parent.keys)) continue;
+              if (RANK[inner.value] >= RANK[parent.value]) {
+                nested.push({
+                  file,
+                  line: resolved.line,
+                  message: `data-coupling="${inner.value}" is nested inside data-coupling="${parent.value}"`,
+                });
               }
             }
-            if (nested.length && !isInsideTopLevelBeforePanel(attr, sourceFile, analyzer)) {
-              issues.push(...nested);
-            }
           }
-          nextOuter = keyed;
+          if (nested.length && !isInsideTopLevelBeforePanel(resolved.node, sourceFile, analyzer)) {
+            issues.push(...nested);
+          }
         }
+        if (keyed.length) nextOuter = keyed;
       }
     }
     ts.forEachChild(node, (child) => visit(child, nextOuter));
@@ -251,6 +246,174 @@ type ResolvedCoupling =
   | { status: "ok"; scenarios: CouplingScenario[] }
   | { status: "unknown"; value: string }
   | { status: "unresolved" };
+
+type OpeningCoupling =
+  | { status: "none" }
+  | { status: "ok"; scenarios: CouplingScenario[]; node: ts.Node; line: number }
+  | { status: "unknown"; value: string; line: number }
+  | { status: "unresolved"; message: string; line: number };
+
+function resolveOpeningCoupling(
+  opening: ts.JsxOpeningElement | ts.JsxSelfClosingElement,
+  sourceFile: ts.SourceFile,
+  ctx: ResolveContext,
+): OpeningCoupling {
+  let current: OpeningCoupling = { status: "none" };
+  for (const attr of opening.attributes.properties) {
+    const line = sourceFile.getLineAndCharacterOfPosition(attr.getStart(sourceFile)).line + 1;
+    if (ts.isJsxAttribute(attr) && attr.name.getText(sourceFile) === "data-coupling") {
+      const resolved = resolveCouplingScenarios(attr, ctx);
+      if (resolved.status === "unresolved") {
+        return {
+          status: "unresolved",
+          line,
+          message: "data-coupling value could not be statically resolved",
+        };
+      }
+      if (resolved.status === "unknown") {
+        return { status: "unknown", value: resolved.value, line };
+      }
+      current = { status: "ok", scenarios: resolved.scenarios, node: attr, line };
+      continue;
+    }
+    if (!ts.isJsxSpreadAttribute(attr)) continue;
+    const spread = resolveSpreadCoupling(attr, ctx);
+    if (spread.status === "unresolved") {
+      return {
+        status: "unresolved",
+        line,
+        message: "JSX spread attribute could not be statically resolved",
+      };
+    }
+    if (spread.status === "unknown") {
+      return { status: "unknown", value: spread.value, line };
+    }
+    if (spread.status === "ok") {
+      current = mergeSpreadCoupling(current, spread.scenarios, attr, line);
+    }
+  }
+  return current;
+}
+
+function mergeSpreadCoupling(
+  current: OpeningCoupling,
+  spreadScenarios: Array<CouplingScenario | null>,
+  node: ts.Node,
+  line: number,
+): OpeningCoupling {
+  const previous = current.status === "ok" ? current.scenarios : [];
+  const next: CouplingScenario[] = [];
+  for (const spread of spreadScenarios) {
+    if (spread) {
+      next.push(spread);
+      continue;
+    }
+    next.push(...previous);
+  }
+  if (!next.length) return { status: "none" };
+  return { status: "ok", scenarios: next, node, line };
+}
+
+function resolveSpreadCoupling(
+  spread: ts.JsxSpreadAttribute,
+  ctx: ResolveContext,
+):
+  | { status: "none" }
+  | { status: "ok"; scenarios: Array<CouplingScenario | null> }
+  | { status: "unknown"; value: string }
+  | { status: "unresolved" } {
+  const objects = resolveSpreadObjects(spread.expression, ctx, new Set());
+  if (!objects) return { status: "unresolved" };
+  const scenarios: Array<CouplingScenario | null> = [];
+  let suppliesCoupling = false;
+  for (const object of objects) {
+    const resolved = couplingFromSpreadObject(object, ctx);
+    if (resolved.status === "unresolved") return resolved;
+    if (resolved.status === "unknown") return resolved;
+    if (resolved.status === "ok") {
+      suppliesCoupling = true;
+      scenarios.push(...resolved.scenarios);
+    } else {
+      scenarios.push(null);
+    }
+  }
+  if (!suppliesCoupling) return { status: "none" };
+  return { status: "ok", scenarios };
+}
+
+function couplingFromSpreadObject(
+  object: ts.ObjectLiteralExpression,
+  ctx: ResolveContext,
+): ResolvedCoupling | { status: "none" } {
+  let found: ts.Expression | null = null;
+  for (const property of object.properties) {
+    if (ts.isSpreadAssignment(property) || ts.isShorthandPropertyAssignment(property)) {
+      return { status: "unresolved" };
+    }
+    if (!ts.isPropertyAssignment(property)) return { status: "unresolved" };
+    const name = propertyName(property.name);
+    if (name === null) return { status: "unresolved" };
+    if (name === "data-coupling") found = property.initializer;
+  }
+  if (!found) return { status: "none" };
+  return scenariosFromExpression(found, ctx, new Set());
+}
+
+function resolveSpreadObjects(
+  expression: ts.Expression,
+  ctx: ResolveContext,
+  seen: Set<ts.Node>,
+): ts.ObjectLiteralExpression[] | null {
+  if (seen.has(expression)) return null;
+  seen.add(expression);
+  if (
+    ts.isParenthesizedExpression(expression) ||
+    ts.isAsExpression(expression) ||
+    ts.isSatisfiesExpression(expression) ||
+    ts.isNonNullExpression(expression)
+  ) {
+    return resolveSpreadObjects(expression.expression, ctx, seen);
+  }
+  if (ts.isObjectLiteralExpression(expression)) return [expression];
+  if (ts.isConditionalExpression(expression)) {
+    const whenTrue = resolveSpreadObjects(expression.whenTrue, ctx, new Set(seen));
+    const whenFalse = resolveSpreadObjects(expression.whenFalse, ctx, new Set(seen));
+    if (!whenTrue || !whenFalse) return null;
+    return [...whenTrue, ...whenFalse];
+  }
+  if (ts.isIdentifier(expression)) {
+    const declaration = findConstDecl(expression);
+    if (declaration?.initializer) return resolveSpreadObjects(declaration.initializer, ctx, seen);
+  }
+  void ctx;
+  return null;
+}
+
+function findConstDecl(identifier: ts.Identifier): ts.VariableDeclaration | null {
+  let current: ts.Node | undefined = identifier;
+  while (current) {
+    const statements =
+      ts.isSourceFile(current) || ts.isBlock(current)
+        ? current.statements
+        : ts.isFunctionLike(current) &&
+            "body" in current &&
+            current.body &&
+            ts.isBlock(current.body)
+          ? current.body.statements
+          : [];
+    for (const statement of statements) {
+      if (!ts.isVariableStatement(statement)) continue;
+      if (!(statement.declarationList.flags & ts.NodeFlags.Const)) continue;
+      for (const declaration of statement.declarationList.declarations) {
+        if (ts.isIdentifier(declaration.name) && declaration.name.text === identifier.text) {
+          return declaration;
+        }
+      }
+    }
+    current = current.parent;
+  }
+  return null;
+}
 
 function resolveCouplingScenarios(attr: ts.JsxAttribute, ctx: ResolveContext): ResolvedCoupling {
   if (!attr.initializer) return { status: "unresolved" };
@@ -422,17 +585,6 @@ function keysCompatible(left: string[], right: string[]): boolean {
 function openingOf(node: ts.Node): ts.JsxOpeningElement | ts.JsxSelfClosingElement | null {
   if (ts.isJsxElement(node)) return node.openingElement;
   if (ts.isJsxSelfClosingElement(node)) return node;
-  return null;
-}
-
-function findAttr(
-  opening: ts.JsxOpeningElement | ts.JsxSelfClosingElement,
-  name: string,
-  sourceFile: ts.SourceFile,
-): ts.JsxAttribute | null {
-  for (const attr of opening.attributes.properties) {
-    if (ts.isJsxAttribute(attr) && attr.name.getText(sourceFile) === name) return attr;
-  }
   return null;
 }
 

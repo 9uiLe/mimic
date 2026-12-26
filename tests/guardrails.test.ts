@@ -630,6 +630,44 @@ describe("GR-006 coupling nesting", () => {
       ).some((issue) => issue.message.includes("nested inside")),
     ).toBe(true);
   });
+
+  test("rejects coupling supplied through a JSX spread", () => {
+    expect(
+      scanTsxCoupling(
+        "spread-pair.tsx",
+        `
+          export function Demo() {
+            const p = { "data-coupling": "pair" };
+            return <div data-coupling="pair"><div {...p} /></div>;
+          }
+        `,
+      ).some((issue) => issue.message.includes("nested inside")),
+    ).toBe(true);
+    expect(
+      scanTsxCoupling(
+        "spread-unresolved.tsx",
+        `
+          export function Demo({ p }: { p: Record<string, string> }) {
+            return <div data-coupling="pair"><div {...p} /></div>;
+          }
+        `,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
+  });
+
+  test("allows a resolved JSX spread that cannot supply data-coupling", () => {
+    expect(
+      scanTsxCoupling(
+        "spread-safe.tsx",
+        `
+          export function Demo() {
+            const p = { className: "card" };
+            return <div data-coupling="pair"><div {...p} data-coupling="atom" /></div>;
+          }
+        `,
+      ),
+    ).toEqual([]);
+  });
 });
 
 describe("GR-007 CSS custom properties", () => {
@@ -681,14 +719,14 @@ describe("GR-007 CSS custom properties", () => {
         "fallback.tsx",
         `export function Demo() { return <div style={{ color: "var(--color-ink, #111)" }} />; }`,
         defined,
-      ).some((issue) => issue.message.includes("raw color")),
+      ).some((issue) => issue.message.includes("fallback")),
     ).toBe(true);
     expect(
       scanTsxVars(
         "accent-fallback.tsx",
         `export function Demo() { return <div style={{ color: "var(--color-accent, #123456)" }} />; }`,
         defined,
-      ).some((issue) => issue.message.includes("raw color")),
+      ).some((issue) => issue.message.includes("fallback")),
     ).toBe(true);
     expect(
       scanTsxVars(
@@ -703,6 +741,61 @@ describe("GR-007 CSS custom properties", () => {
         defined,
       ),
     ).toEqual([]);
+  });
+
+  test("rejects non-var fallbacks including named colors and CSS Color 4", async () => {
+    const defined = await loadDefinedProperties(ROOT);
+    expect(
+      scanTsxVars(
+        "oklch-fallback.tsx",
+        `export function Demo() { return <div style={{ color: "var(--color-ink, oklch(0.9 0.2 100))" }} />; }`,
+        defined,
+      ).some((issue) => issue.message.includes("fallback")),
+    ).toBe(true);
+    expect(
+      scanTsxVars(
+        "named-fallback.tsx",
+        `export function Demo() { return <div style={{ color: "var(--color-ink, white)" }} />; }`,
+        defined,
+      ).some((issue) => issue.message.includes("fallback")),
+    ).toBe(true);
+  });
+
+  test("does not treat commented custom-property declarations as defined", async () => {
+    const defined = await loadDefinedProperties(ROOT);
+    expect(
+      scanCssVars(
+        "comment-decl.css",
+        `/* --ghost: red; */ .bad { color: var(--ghost); }`,
+        defined,
+      ).some((issue) => issue.message.includes("--ghost")),
+    ).toBe(true);
+  });
+
+  test("fails closed on dynamic var() template references", async () => {
+    const defined = await loadDefinedProperties(ROOT);
+    expect(
+      scanTsxVars(
+        "dynamic-var.tsx",
+        `
+          export function Demo({ name }: { name: string }) {
+            return <div style={{ color: \`var(--\${name})\` }} />;
+          }
+        `,
+        defined,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
+  });
+
+  test("rejects whitespace-padded undefined custom properties", async () => {
+    const defined = await loadDefinedProperties(ROOT);
+    expect(
+      scanCssVars(
+        "spaced-missing.css",
+        `.bad { color: var( --definitely-missing ); }`,
+        defined,
+      ).some((issue) => issue.message.includes("--definitely-missing")),
+    ).toBe(true);
   });
 });
 

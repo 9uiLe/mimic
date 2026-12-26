@@ -81,7 +81,7 @@ export async function checkGuardrails(
   const couplingMs = performance.now() - couplingStarted;
 
   const cssVarStarted = performance.now();
-  const cssVars = await checkCssCustomProperties(root);
+  const cssVars = await checkCssCustomProperties(root, shared);
   const cssVarMs = performance.now() - cssVarStarted;
 
   const issues: GuardrailIssue[] = [

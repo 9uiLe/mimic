@@ -1,8 +1,16 @@
 import { readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import ts from "typescript";
-import { parseCached, readSourceCached, safeWalk } from "./ast-program";
+import {
+  type GuardrailAnalyzer,
+  parseCached,
+  readSourceCached,
+  safeWalk,
+  sourceFileFromAnalyzer,
+} from "./ast-program";
+import { stripCssCommentsPreservingLines } from "./ast-scan";
 import { isInsideTopLevelBeforePanel } from "./exempt-scope";
+import { type ResolveContext, resolveStaticStrings } from "./static-resolve";
 
 export type CssVarIssue = {
   file: string;
@@ -10,12 +18,14 @@ export type CssVarIssue = {
   message: string;
 };
 
-const VAR_PATTERN = /var\(\s*(--[A-Za-z0-9-]+)\s*(?:,\s*((?:[^()]|\([^()]*\))*))?\)/g;
 const DECL_PATTERN = /(--[A-Za-z0-9-]+)\s*:/g;
-const RAW_COLOR =
-  /#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b|rgba?\(|hsla?\(/i;
+const VAR_NAME = /^--[A-Za-z0-9-]+$/;
+const MAX_TEMPLATE_VALUES = 12;
 
-export async function checkCssCustomProperties(root: string): Promise<CssVarIssue[]> {
+export async function checkCssCustomProperties(
+  root: string,
+  analyzer?: GuardrailAnalyzer,
+): Promise<CssVarIssue[]> {
   const defined = await loadDefinedProperties(root);
   const issues: CssVarIssue[] = [];
   const files = await listScanFiles(root);
@@ -23,48 +33,48 @@ export async function checkCssCustomProperties(root: string): Promise<CssVarIssu
   for (const file of files) {
     const rel = relative(root, file);
     const source = await readSourceCached(file);
-    if (!source.includes("var(--")) continue;
+    if (!source.includes("var(")) continue;
     const fileDefined = await definedPropertiesForFile(root, rel, defined, themeDefined);
     if (file.endsWith(".css") || file.endsWith(".astro")) {
       issues.push(...scanCssVars(rel, source, fileDefined));
     } else if (file.endsWith(".tsx") || file.endsWith(".jsx")) {
-      const regexIssues = scanCssVars(rel, source, fileDefined);
-      if (regexIssues.some((issue) => issue.message.includes("raw color"))) {
-        issues.push(...scanTsxVars(rel, source, fileDefined));
-      } else {
-        issues.push(...regexIssues);
-      }
+      issues.push(...scanTsxVars(rel, source, fileDefined, analyzer));
     }
   }
   return issues;
 }
 
 export function scanCssVars(file: string, source: string, defined: Set<string>): CssVarIssue[] {
-  const local = new Set(defined);
-  for (const match of source.matchAll(DECL_PATTERN)) {
-    if (match[1]) local.add(match[1]);
-  }
-  return collectVarIssues(file, source, local, false);
+  const stripped = stripCssCommentsPreservingLines(source);
+  const local = collectDeclaredProperties(stripped, defined);
+  return collectVarIssues(file, stripped, local, false);
 }
 
-export function scanTsxVars(file: string, source: string, defined: Set<string>): CssVarIssue[] {
-  const sourceFile = parseCached(file, source);
-  const local = new Set(defined);
-  for (const match of source.matchAll(DECL_PATTERN)) {
-    if (match[1]) local.add(match[1]);
-  }
+export function scanTsxVars(
+  file: string,
+  source: string,
+  defined: Set<string>,
+  analyzer?: GuardrailAnalyzer,
+): CssVarIssue[] {
+  const sourceFile =
+    (analyzer ? sourceFileFromAnalyzer(analyzer, file) : undefined) ?? parseCached(file, source);
+  const local = collectDeclaredProperties(stripCssCommentsPreservingLines(source), defined);
+  const ctx: ResolveContext = { sourceFile, checker: analyzer?.checker };
   const issues: CssVarIssue[] = [];
   const visit = (node: ts.Node) => {
-    if (
-      ts.isStringLiteral(node) ||
-      ts.isNoSubstitutionTemplateLiteral(node) ||
-      ts.isTemplateExpression(node)
-    ) {
-      const text = ts.isTemplateExpression(node) ? node.getText(sourceFile) : node.text;
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       const line = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
       issues.push(
-        ...collectVarIssues(file, text, local, isInsideTopLevelBeforePanel(node, sourceFile), line),
+        ...collectVarIssues(
+          file,
+          node.text,
+          local,
+          isInsideTopLevelBeforePanel(node, sourceFile, analyzer),
+          line,
+        ),
       );
+    } else if (ts.isTemplateExpression(node)) {
+      issues.push(...scanTemplateVars(file, sourceFile, node, local, ctx, analyzer));
     }
     ts.forEachChild(node, visit);
   };
@@ -86,9 +96,7 @@ export async function loadDefinedProperties(root: string): Promise<Set<string>> 
   ]) {
     try {
       const source = await readSourceCached(join(root, file));
-      for (const match of source.matchAll(DECL_PATTERN)) {
-        if (match[1]) defined.add(match[1]);
-      }
+      for (const name of declaredPropertyNames(source)) defined.add(name);
     } catch {
       // Generated token CSS may be absent until `bun run tokens`.
     }
@@ -110,9 +118,7 @@ export async function definedPropertiesForFile(
     extra = new Set<string>();
     try {
       const source = await readSourceCached(join(root, theme, "styles.css"));
-      for (const match of source.matchAll(DECL_PATTERN)) {
-        if (match[1]) extra.add(match[1]);
-      }
+      for (const name of declaredPropertyNames(source)) extra.add(name);
     } catch {
       // Themes without a local stylesheet rely on the shared definition set.
     }
@@ -148,6 +154,72 @@ function flattenTokenNames(node: unknown, prefix: string[], names: string[]): vo
   }
 }
 
+function declaredPropertyNames(source: string): string[] {
+  const names: string[] = [];
+  for (const match of stripCssCommentsPreservingLines(source).matchAll(DECL_PATTERN)) {
+    if (match[1]) names.push(match[1]);
+  }
+  return names;
+}
+
+function collectDeclaredProperties(source: string, defined: Set<string>): Set<string> {
+  const local = new Set(defined);
+  for (const name of declaredPropertyNames(source)) local.add(name);
+  return local;
+}
+
+function scanTemplateVars(
+  file: string,
+  sourceFile: ts.SourceFile,
+  node: ts.TemplateExpression,
+  defined: Set<string>,
+  ctx: ResolveContext,
+  analyzer?: GuardrailAnalyzer,
+): CssVarIssue[] {
+  const line = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
+  const beforeDemo = isInsideTopLevelBeforePanel(node, sourceFile, analyzer);
+  const resolved = resolveTemplateStrings(node, ctx);
+  if (!resolved) {
+    if (templateMayContainVar(node)) {
+      return [
+        {
+          file,
+          line,
+          message: "CSS custom property reference could not be statically resolved",
+        },
+      ];
+    }
+    return [];
+  }
+  const issues: CssVarIssue[] = [];
+  for (const text of resolved) {
+    issues.push(...collectVarIssues(file, text, defined, beforeDemo, line));
+  }
+  return issues;
+}
+
+function templateMayContainVar(node: ts.TemplateExpression): boolean {
+  if (node.head.text.includes("var(")) return true;
+  return node.templateSpans.some((span) => span.literal.text.includes("var("));
+}
+
+function resolveTemplateStrings(node: ts.TemplateExpression, ctx: ResolveContext): string[] | null {
+  let prefixes = [node.head.text];
+  for (const span of node.templateSpans) {
+    const values = resolveStaticStrings(span.expression, ctx);
+    if (!values?.length) return null;
+    const next: string[] = [];
+    for (const prefix of prefixes) {
+      for (const value of values) {
+        next.push(`${prefix}${value}${span.literal.text}`);
+        if (next.length > MAX_TEMPLATE_VALUES) return null;
+      }
+    }
+    prefixes = next;
+  }
+  return prefixes;
+}
+
 function collectVarIssues(
   file: string,
   source: string,
@@ -156,34 +228,108 @@ function collectVarIssues(
   lineOffset = 1,
 ): CssVarIssue[] {
   const issues: CssVarIssue[] = [];
-  for (const match of source.matchAll(VAR_PATTERN)) {
-    const name = match[1];
-    const fallback = match[2]?.trim();
-    const line = lineOffset + source.slice(0, match.index ?? 0).split("\n").length - 1;
-    if (!name) {
+  let index = 0;
+  while (index < source.length) {
+    const start = source.indexOf("var(", index);
+    if (start < 0) break;
+    const line = lineOffset + source.slice(0, start).split("\n").length - 1;
+    const parsed = parseVarCall(source, start);
+    if (!parsed) {
       issues.push({
         file,
         line,
         message: "CSS custom property reference could not be statically resolved",
       });
+      index = start + 4;
       continue;
     }
-    if (!defined.has(name)) {
-      issues.push({
-        file,
-        line,
-        message: `${name} is not a defined CSS custom property`,
-      });
-    }
-    if (fallback && RAW_COLOR.test(fallback) && !beforeDemo) {
-      issues.push({
-        file,
-        line,
-        message: `var(${name}) fallback must not use a raw color literal`,
-      });
-    }
+    issues.push(...validateVarCall(file, line, parsed, defined, beforeDemo));
+    index = parsed.end;
   }
   return issues;
+}
+
+type ParsedVar = {
+  name: string;
+  fallback: string | null;
+  end: number;
+};
+
+function parseVarCall(source: string, start: number): ParsedVar | null {
+  let cursor = start + 4;
+  cursor = skipWs(source, cursor);
+  const nameStart = cursor;
+  if (source[cursor] !== "-" || source[cursor + 1] !== "-") return null;
+  cursor += 2;
+  while (cursor < source.length && /[A-Za-z0-9-]/.test(source[cursor] ?? "")) cursor += 1;
+  const name = source.slice(nameStart, cursor);
+  if (!VAR_NAME.test(name)) return null;
+  cursor = skipWs(source, cursor);
+  if (source[cursor] === ")") return { name, fallback: null, end: cursor + 1 };
+  if (source[cursor] !== ",") return null;
+  cursor += 1;
+  const fallbackStart = cursor;
+  const end = findMatchingParen(source, start + 3);
+  if (end < 0) return null;
+  return { name, fallback: source.slice(fallbackStart, end).trim(), end: end + 1 };
+}
+
+function findMatchingParen(source: string, openIndex: number): number {
+  let depth = 0;
+  for (let index = openIndex; index < source.length; index += 1) {
+    const char = source[index];
+    if (char === "(") depth += 1;
+    else if (char === ")") {
+      depth -= 1;
+      if (depth === 0) return index;
+    }
+  }
+  return -1;
+}
+
+function skipWs(source: string, index: number): number {
+  let cursor = index;
+  while (cursor < source.length && /\s/.test(source[cursor] ?? "")) cursor += 1;
+  return cursor;
+}
+
+function validateVarCall(
+  file: string,
+  line: number,
+  parsed: ParsedVar,
+  defined: Set<string>,
+  beforeDemo: boolean,
+): CssVarIssue[] {
+  const issues: CssVarIssue[] = [];
+  if (!defined.has(parsed.name)) {
+    issues.push({
+      file,
+      line,
+      message: `${parsed.name} is not a defined CSS custom property`,
+    });
+  }
+  if (parsed.fallback === null || parsed.fallback === "") return issues;
+  const nested = parseStandaloneVar(parsed.fallback);
+  if (nested) {
+    issues.push(...validateVarCall(file, line, nested, defined, beforeDemo));
+    return issues;
+  }
+  if (!beforeDemo) {
+    issues.push({
+      file,
+      line,
+      message: `var(${parsed.name}) fallback must be a CSS custom property reference`,
+    });
+  }
+  return issues;
+}
+
+function parseStandaloneVar(value: string): ParsedVar | null {
+  const trimmed = value.trim();
+  if (!trimmed.startsWith("var(")) return null;
+  const parsed = parseVarCall(trimmed, 0);
+  if (!parsed || parsed.end !== trimmed.length) return null;
+  return parsed;
 }
 
 async function listScanFiles(root: string): Promise<string[]> {
