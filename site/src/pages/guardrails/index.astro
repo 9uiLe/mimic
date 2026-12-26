@@ -8,24 +8,75 @@ const { rules, curriculum } = await loadStaticContent();
 const themeTitleById = Object.fromEntries(
   curriculum.themes.map((theme) => [theme.id, theme.title.ja]),
 );
+const categoryByThemeId = new Map(curriculum.themes.map((theme) => [theme.id, theme.category]));
+const groupedRules = curriculum.categories
+  .map((category) => ({
+    category,
+    items: rules.filter((rule) => categoryByThemeId.get(rule.themeId) === category.id),
+  }))
+  .filter((group) => group.items.length > 0);
 ---
 <BaseLayout title="ガードレール台帳" description="機械検知ルールの一覧">
   <header data-archetype="ThemeHeader" data-coupling="pair">
     <h1 data-slot="title" data-salience="focal">ガードレール台帳</h1>
     <p data-slot="summary" data-salience="secondary">
-      正本の content/guardrails/rules.ts から生成しています。AI 向けの機械可読版は
+      全{rules.length}ルールを{groupedRules.length}カテゴリで収録。正本の content/guardrails/rules.ts から生成しています。AI 向けの機械可読版は
       <a href={withBase("/agent/rules.json")}>/agent/rules.json</a> です。
     </p>
   </header>
-  {rules.map((rule) => (
-    <article class="card" data-archetype="GuardrailSpec" data-coupling="pair" data-inset="group">
-      <h2 data-slot="id" data-salience="primary">{rule.id}</h2>
-      <p data-slot="title" data-salience="secondary">{rule.title}</p>
-      <p data-slot="meta" data-salience="metadata">
-        テーマ {themeTitleById[rule.themeId]} ／ 検知 {rule.detect} ／ 自動修正 {rule.autofix} ／ 対象:
-        {rule.platforms.map((id) => platforms[id].title).join("、")}
-      </p>
-      <p data-slot="rationale" data-salience="secondary">{rule.rationale}</p>
-    </article>
-  ))}
+
+  <div class="ref-toolbar" data-coupling="group">
+    <div class="ref-controls" data-layout="row" data-coupling="pair">
+      <input
+        type="search"
+        class="ref-search"
+        data-ref-search
+        placeholder="ルールID・タイトル・対象で絞り込み"
+        aria-label="ガードレールを絞り込む"
+      />
+      <button type="button" class="ref-action" data-ref-expand data-salience="metadata">すべて展開</button>
+      <button type="button" class="ref-action" data-ref-collapse data-salience="metadata">すべて閉じる</button>
+      <span class="ref-count" data-ref-count data-ref-unit="件" data-salience="metadata" aria-live="polite">
+        {rules.length}件
+      </span>
+    </div>
+    <nav class="ref-index" data-layout="row" data-coupling="pair" aria-label="カテゴリ索引">
+      {groupedRules.map(({ category, items }) => (
+        <a href={`#group-${category.id}`} data-ref-jump={`group-${category.id}`} data-salience="metadata">
+          {category.title}（{items.length}）
+        </a>
+      ))}
+    </nav>
+  </div>
+
+  <div class="ref-groups" data-coupling="cluster">
+    {groupedRules.map(({ category, items }, idx) => (
+      <details id={`group-${category.id}`} class="ref-group" data-ref-group open={idx === 0}>
+        <summary class="ref-group-summary" data-salience="primary">
+          <span>{category.title}</span>
+          <span class="ref-group-count" data-salience="metadata">{items.length}件</span>
+        </summary>
+        <div class="ref-group-cards" data-coupling="group">
+          {items.map((rule) => (
+            <article class="card" data-archetype="GuardrailSpec" data-coupling="pair" data-inset="group" data-ref-item>
+              <h2 data-slot="id" data-salience="primary">{rule.id}</h2>
+              <p data-slot="title" data-salience="secondary">{rule.title}</p>
+              <p data-slot="meta" data-salience="metadata">
+                テーマ {themeTitleById[rule.themeId]} ／ 検知 {rule.detect} ／ 自動修正 {rule.autofix} ／ 対象:
+                {rule.platforms.map((id) => platforms[id].title).join("、")}
+              </p>
+              <p data-slot="rationale" data-salience="secondary">{rule.rationale}</p>
+            </article>
+          ))}
+        </div>
+      </details>
+    ))}
+  </div>
+
+  <p class="ref-empty" data-ref-empty data-salience="secondary" hidden>一致するガードレールはありません。</p>
+
+  <script>
+    import { bindReferenceFilter } from "../../lib/reference-filter";
+    bindReferenceFilter();
+  </script>
 </BaseLayout>

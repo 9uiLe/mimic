@@ -448,7 +448,7 @@ test("theme pages keep a quiet callout and whitespace grouping", async ({ page }
   }
 });
 
-test("theme type hierarchy uses bold h2, compact h3/dt, and 12px captions", async ({ page }) => {
+test("theme type hierarchy uses bold h2, compact h3/dt, and 13px captions", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
   const desktop = await page.evaluate(() => {
@@ -480,8 +480,8 @@ test("theme type hierarchy uses bold h2, compact h3/dt, and 12px captions", asyn
   expect(desktop.dt?.weight).toBe(600);
   expect(desktop.body?.size).toBeGreaterThan(13.4);
   expect(desktop.body?.size).toBeLessThan(14.6);
-  expect(desktop.caption?.size).toBeGreaterThan(11.4);
-  expect(desktop.caption?.size).toBeLessThan(12.6);
+  expect(desktop.caption?.size).toBeGreaterThan(12.4);
+  expect(desktop.caption?.size).toBeLessThan(13.6);
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileBody = await page

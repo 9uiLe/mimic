@@ -31,7 +31,7 @@ export {
   TYPE_ROLES,
 };
 
-export const ALLOWED_FONT_SIZES_PX = [22, 21, 17, 14, 12] as const;
+export const ALLOWED_FONT_SIZES_PX = [22, 21, 17, 14, 13] as const;
 export const ALLOWED_FONT_WEIGHTS = [400, 600, 700] as const;
 export const COMPACT_TYPE_SIZE_PX = 14;
 export const MOBILE_H1_SIZE_PX = 21;
