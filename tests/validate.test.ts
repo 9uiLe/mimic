@@ -81,7 +81,7 @@ describe("generated outputs", () => {
     expect(css).toContain("--type-h2-size: 17px;");
     expect(css).toContain("--type-body-1-size: 14px;");
     expect(css).toContain("--type-compact-size: 14px;");
-    expect(css).toContain("--type-body-2-size: 12px;");
+    expect(css).toContain("--type-body-2-size: 13px;");
     expect(css).toContain("@media (max-width: 640px)");
     expect(css).toContain("--type-h1-size: 21px;");
     expect(css).toContain("--type-h2-size: 17px;");

@@ -2,19 +2,70 @@
 import { loadStaticContent } from "../../../../tools/load-content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
-const { terms } = await loadStaticContent();
+const { curriculum, terms } = await loadStaticContent();
+const categoryByThemeId = new Map(curriculum.themes.map((theme) => [theme.id, theme.category]));
+const groupedTerms = curriculum.categories
+  .map((category) => ({
+    category,
+    items: terms.filter((term) => categoryByThemeId.get(term.themeIds[0] ?? "") === category.id),
+  }))
+  .filter((group) => group.items.length > 0);
 ---
 <BaseLayout title="用語集" description="日本語と英語のデザイン用語">
   <header data-archetype="ThemeHeader" data-coupling="pair">
     <h1 data-slot="title" data-salience="focal">用語集</h1>
-    <p data-slot="summary" data-salience="secondary">テーマ本文の用語は、この一覧の ID を参照します。</p>
+    <p data-slot="summary" data-salience="secondary">
+      全{terms.length}語を{groupedTerms.length}カテゴリで収録。テーマ本文の用語は、この一覧の ID を参照します。
+    </p>
   </header>
-  <dl data-coupling="cluster">
-    {terms.map((term) => (
-      <div data-archetype="TerminologyEntry" data-coupling="atom">
-        <dt id={term.id} data-slot="term" data-salience="primary">{term.ja}（{term.en}）</dt>
-        <dd data-slot="definition" data-salience="secondary">{term.definition}</dd>
-      </div>
+
+  <div class="ref-toolbar" data-coupling="group">
+    <div class="ref-controls" data-layout="row" data-coupling="pair">
+      <input
+        type="search"
+        class="ref-search"
+        data-ref-search
+        placeholder="用語・英語・定義で絞り込み"
+        aria-label="用語を絞り込む"
+      />
+      <button type="button" class="ref-action" data-ref-expand data-salience="metadata">すべて展開</button>
+      <button type="button" class="ref-action" data-ref-collapse data-salience="metadata">すべて閉じる</button>
+      <span class="ref-count" data-ref-count data-ref-unit="語" data-salience="metadata" aria-live="polite">
+        {terms.length}語
+      </span>
+    </div>
+    <nav class="ref-index" data-layout="row" data-coupling="pair" aria-label="カテゴリ索引">
+      {groupedTerms.map(({ category, items }) => (
+        <a href={`#group-${category.id}`} data-ref-jump={`group-${category.id}`} data-salience="metadata">
+          {category.title}（{items.length}）
+        </a>
+      ))}
+    </nav>
+  </div>
+
+  <div class="ref-groups" data-coupling="cluster">
+    {groupedTerms.map(({ category, items }, idx) => (
+      <details id={`group-${category.id}`} class="ref-group" data-ref-group open={idx === 0}>
+        <summary class="ref-group-summary" data-salience="primary">
+          <span>{category.title}</span>
+          <span class="ref-group-count" data-salience="metadata">{items.length}語</span>
+        </summary>
+        <dl class="ref-group-list" data-coupling="group">
+          {items.map((term) => (
+            <div data-archetype="TerminologyEntry" data-coupling="atom" data-ref-item>
+              <dt id={term.id} data-slot="term" data-salience="primary">{term.ja}（{term.en}）</dt>
+              <dd data-slot="definition" data-salience="secondary">{term.definition}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
     ))}
-  </dl>
+  </div>
+
+  <p class="ref-empty" data-ref-empty data-salience="secondary" hidden>一致する用語はありません。</p>
+
+  <script>
+    import { bindReferenceFilter } from "../../lib/reference-filter";
+    bindReferenceFilter();
+  </script>
 </BaseLayout>
