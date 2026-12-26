@@ -78,12 +78,13 @@ export default function EdgeCasesDemo() {
           After（適応レイアウト）
         </button>
       </div>
-      <RecipeCard dataCase={dataCase} before={before} />
+      <RecipeCard key={`${dataCase}-${mode}`} dataCase={dataCase} before={before} />
     </div>
   );
 }
 
 function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean }) {
+  const [tapNote, setTapNote] = useState("");
   const sample = CASES[dataCase];
   const title = sample.title === "" ? (before ? "" : "タイトル未設定のレシピ") : sample.title;
   const authorLabel =
@@ -202,14 +203,20 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
             flex: before ? "0 0 auto" : "1 1 auto",
           }}
         >
-          <button type="button" style={{ whiteSpace: "nowrap" }}>
+          <button
+            type="button"
+            style={{ whiteSpace: "nowrap" }}
+            onClick={() => setTapNote(`「${detailArrow}」をタップしました。`)}
+          >
             {detailArrow}
           </button>
-          <button type="button">保存</button>
+          <button type="button" onClick={() => setTapNote("保存をタップしました。")}>
+            保存
+          </button>
         </div>
       </div>
       <p className="status" data-salience="secondary" role="status">
-        {note}
+        {tapNote || note}
       </p>
       <p className="demo-note" data-salience="supporting">
         最長の訳文・空データ・RTL・大きな数値を標準のプレビュー条件にすると、固定寸法の弱点を早い段階で見つけられます。

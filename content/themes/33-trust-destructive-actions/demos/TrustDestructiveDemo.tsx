@@ -230,8 +230,8 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
       <p className="text-danger" data-salience="primary">
         元に戻せない操作：アカウント削除
       </p>
-      {stage === "idle" ? (
-        <>
+      {stage === "idle" || stage === "confirm" ? (
+        <div aria-hidden={dialogOpen ? true : undefined}>
           <h3 data-salience="primary">アカウント設定</h3>
           <p className="muted" data-salience="secondary">
             メール：user@example.com　保存したメモ：3件　プレミアム：有効
@@ -240,6 +240,7 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
             ref={triggerRef}
             type="button"
             className="text-danger"
+            tabIndex={dialogOpen ? -1 : undefined}
             onClick={() => {
               setStage("confirm");
               setTyped("");
@@ -248,7 +249,7 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
           >
             アカウントを削除
           </button>
-        </>
+        </div>
       ) : null}
       {stage === "deleted" ? (
         <>
