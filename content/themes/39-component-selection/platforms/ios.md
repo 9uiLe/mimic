@@ -1,0 +1,1 @@
+iOS では Human Interface Guidelines の Toggle・Picker・sheet の慣習が強く、部品の形そのものが「即時か／後で送るか」の約束になります。通知のような設定は Toggle と @AppStorage や onChange で即反映させ、保存ボタンを同画面に置きません。2〜4択は Picker の .segmented、多数は LabeledContent と .sheet + searchable の組み合わせが典型です。presentationDetents でシート高さを調整し、Dynamic Type 最大でも行が欠けないことを Preview で確認します。コードレビューで pickerStyle と保存フローの矛盾を探します。
