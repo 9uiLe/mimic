@@ -346,10 +346,13 @@ function SignupFlagged({ f, onNote }: { f: Flags; onNote: (text: string) => void
             readOnly
             value="8文字以上"
             aria-label="パスワード"
-            className={`plan-row signup-mock-input${dashed ? " signup-mock-input--dashed" : ""}`}
+            className="plan-row"
             style={{
+              width: "100%",
+              boxSizing: "border-box",
               padding: "var(--space-8) var(--space-16)",
               borderRadius: f.repetition ? "var(--radius-md)" : "0",
+              border: dashed ? "1px dashed var(--color-line)" : "1px solid var(--color-line)",
             }}
           />
         </div>
@@ -465,10 +468,14 @@ function FormFieldBroken({
         readOnly
         value={value}
         aria-label={label}
-        className={`signup-mock-input signup-mock-input--broken${dashed ? " signup-mock-input--dashed" : ""}`}
         style={{
-          borderRadius: radius,
+          width: "100%",
+          boxSizing: "border-box",
           padding: "10px 12px",
+          borderRadius: radius,
+          border: `1px ${dashed ? "dashed" : "solid"} var(--color-line)`,
+          background: "var(--color-bg-elevated)",
+          color: "var(--color-ink-secondary)",
         }}
       />
     </div>
