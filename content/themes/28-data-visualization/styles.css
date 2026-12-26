@@ -211,18 +211,18 @@
   height: 96%;
 }
 
-[data-theme="28-data-visualization"] .chart-share-fill[data-share-fill="search"] {
+[data-theme="28-data-visualization"] .chart-bar-fill[data-share-fill="search"] {
   width: 74.8%;
 }
 
-[data-theme="28-data-visualization"] .chart-share-fill[data-share-fill="home"] {
+[data-theme="28-data-visualization"] .chart-bar-fill[data-share-fill="home"] {
   width: 59.4%;
 }
 
-[data-theme="28-data-visualization"] .chart-share-fill[data-share-fill="notice"] {
+[data-theme="28-data-visualization"] .chart-bar-fill[data-share-fill="notice"] {
   width: 39.6%;
 }
 
-[data-theme="28-data-visualization"] .chart-share-fill[data-share-fill="other"] {
+[data-theme="28-data-visualization"] .chart-bar-fill[data-share-fill="other"] {
   width: 46.2%;
 }

@@ -106,17 +106,11 @@
 }
 
 [data-theme="27-dark-mode-elevation"] .dark-elevation-pill.is-muted {
-  background: var(--color-accent-soft);
-}
-
-[data-theme="27-dark-mode-elevation"] .dark-elevation-pill.is-muted {
-  color: var(--color-ink);
+  background: var(--dark-accent-bg);
+  color: var(--dark-text-primary);
 }
 
 [data-theme="27-dark-mode-elevation"] .dark-elevation-pill.is-accent {
-  background: var(--color-accent);
-}
-
-[data-theme="27-dark-mode-elevation"] .dark-elevation-pill.is-accent {
-  color: var(--color-on-accent);
+  background: var(--dark-accent-bg);
+  color: var(--dark-accent-text);
 }

@@ -80,6 +80,14 @@
   display: inline-block;
 }
 
+[data-theme="38-brand-color-oklch"] .brand-recipe-card [data-salience="primary"] {
+  color: var(--color-ink);
+}
+
+[data-theme="38-brand-color-oklch"] .brand-recipe-card [data-salience="secondary"] {
+  color: var(--color-ink-secondary);
+}
+
 [data-theme="38-brand-color-oklch"]
   .brand-recipe-phone[data-brand-mode="before"]
   .brand-recipe-chip {
@@ -89,7 +97,7 @@
 
 [data-theme="38-brand-color-oklch"]
   .brand-recipe-phone[data-brand-mode="before"]
-  .brand-recipe-chip {
+  .brand-recipe-chip[data-salience="metadata"] {
   color: var(--color-accent);
 }
 
@@ -102,8 +110,8 @@
 
 [data-theme="38-brand-color-oklch"]
   .brand-recipe-phone[data-brand-mode="after"]
-  .brand-recipe-chip {
-  color: var(--color-ink);
+  .brand-recipe-chip[data-salience="metadata"] {
+  color: var(--color-accent);
 }
 
 [data-theme="38-brand-color-oklch"] .brand-recipe-cta-primary {

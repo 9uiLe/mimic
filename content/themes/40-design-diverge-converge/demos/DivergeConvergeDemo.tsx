@@ -271,7 +271,7 @@ export default function DivergeConvergeDemo() {
                   className="diverge-score-card"
                   data-selected={selected ? "true" : undefined}
                 >
-                  <div data-layout="row" data-coupling="pair">
+                  <div data-layout="row" data-coupling="atom">
                     <strong data-salience="primary">{DIRECTIONS[direction].name}</strong>
                     <span data-salience="secondary">合計 {total(direction)} / 45</span>
                   </div>

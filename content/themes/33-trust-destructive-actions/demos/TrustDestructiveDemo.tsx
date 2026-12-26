@@ -235,7 +235,7 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
   };
 
   return (
-    <div data-coupling="pair" data-inset="group">
+    <div data-coupling="cluster" data-inset="group">
       <div
         className="phone-frame"
         data-spacing-exempt={isAfter ? undefined : "before-demo"}
@@ -287,7 +287,7 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
           <div
             ref={dialogRef}
             className="preview-card"
-            data-coupling="atom"
+            data-coupling="group"
             data-inset="group"
             role="dialog"
             aria-labelledby={`${inputId}-title`}
@@ -299,7 +299,7 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
             </h3>
             {isAfter ? (
               <>
-                <ul className="plain-list" data-salience="secondary">
+                <ul className="plain-list" data-coupling="atom" data-salience="secondary">
                   <li>保存したメモ3件と購入履歴が完全に削除され、元に戻せません。</li>
                   <li>
                     有効なプレミアムは自動では解約されません。App Store
@@ -307,7 +307,7 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
                   </li>
                   <li>同じメールアドレスで再登録しても、データは戻りません。</li>
                 </ul>
-                <label htmlFor={inputId}>
+                <label data-coupling="atom" htmlFor={inputId}>
                   <span data-salience="supporting">確認のため「削除」と入力</span>
                   <input
                     id={inputId}
@@ -323,7 +323,11 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
                 この操作は取り消せません。よろしいですか？
               </p>
             )}
-            <div data-layout="row" style={{ flexWrap: "wrap", gap: "var(--space-8)" }}>
+            <div
+              data-layout="row"
+              data-coupling="atom"
+              style={{ flexWrap: "wrap", gap: "var(--space-8)" }}
+            >
               <button type="button" onClick={closeDialog}>
                 キャンセル
               </button>

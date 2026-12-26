@@ -204,6 +204,7 @@ export default function ControlSelectionDemo() {
 
       <div
         className="phone-frame control-phone"
+        data-demo-panel={before ? "before" : undefined}
         data-spacing-exempt={before ? "before-demo" : undefined}
         data-typography-exempt={before ? "before-demo" : undefined}
       >
@@ -321,12 +322,7 @@ export default function ControlSelectionDemo() {
               <p className="muted" data-salience="metadata">
                 お住まいの都道府県（47個のラジオボタン）
               </p>
-              <div
-                className="pref-radio-scroll"
-                role="radiogroup"
-                aria-label="都道府県"
-                data-spacing-exempt="before-demo"
-              >
+              <div className="pref-radio-scroll" role="radiogroup" aria-label="都道府県">
                 {PREFS.map((p) => (
                   // biome-ignore lint/a11y/useSemanticElements: long radio list in before demo
                   <button

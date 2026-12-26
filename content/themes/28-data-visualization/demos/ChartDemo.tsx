@@ -247,7 +247,7 @@ export default function ChartDemo() {
         ) : (
           <ChartPanel dataCoupling="pair" dataInset="pair">
             {isBefore ? (
-              <ChartRow dataAxis="twin-comparison" dataCoupling="pair">
+              <ChartRow dataAxis="twin-comparison" dataCoupling="atom">
                 <svg
                   viewBox="0 0 152 152"
                   className="chart-pie"
