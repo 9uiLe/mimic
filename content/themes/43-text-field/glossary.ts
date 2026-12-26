@@ -28,14 +28,6 @@ export const terms: GlossaryTerm[] = [
     themeIds: ["43"],
   },
   {
-    id: "inline-validation",
-    ja: "インライン検証（Inline Validation）",
-    en: "Inline validation",
-    definition: "送信前に欄ごとに結果を示す検証。エラー文は原因と直し方を書く。",
-    relatedIds: ["validation-on-blur"],
-    themeIds: ["43"],
-  },
-  {
     id: "helper-text",
     ja: "補助文 / ヘルパーテキスト（Helper Text）",
     en: "Helper text",

@@ -29,14 +29,6 @@ export const terms: GlossaryTerm[] = [
     themeIds: ["46"],
   },
   {
-    id: "tabular-figures",
-    ja: "等幅数字（tabular-nums）",
-    en: "Tabular figures",
-    definition: "数字0〜9の幅を均一にし、金額・件数を縦に並べたとき桁位置を揃えるフォント機能。",
-    relatedIds: ["list-row-anatomy"],
-    themeIds: ["46"],
-  },
-  {
     id: "responsive-table-reflow",
     ja: "テーブルのリフロー（Card / KV）",
     en: "Responsive table reflow",
