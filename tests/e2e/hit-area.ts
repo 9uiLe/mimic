@@ -46,8 +46,16 @@ export async function assertNoHitEncroachment(page: Page): Promise<void> {
       if (style.opacity === "0") return false;
       if (style.clip !== "auto" && style.clip !== "") return false;
       if (style.clipPath !== "none" && style.clipPath !== "") return false;
+      if (el.closest("[inert], [aria-hidden='true']")) return false;
       const rect = el.getBoundingClientRect();
       return rect.width >= 2 && rect.height >= 2;
+    };
+
+    const visualRects = (el: Element) => {
+      const rects = Array.from(el.getClientRects()).filter(
+        (rect) => rect.width >= 2 && rect.height >= 2,
+      );
+      return rects.length > 0 ? rects : [el.getBoundingClientRect()];
     };
 
     const describe = (el: Element) => {
@@ -122,36 +130,43 @@ export async function assertNoHitEncroachment(page: Page): Promise<void> {
         if (rect.bottom <= 0 || rect.top >= vh || rect.right <= 0 || rect.left >= vw) {
           continue;
         }
-        const insetX = Math.min(2, Math.max(0, rect.width / 2 - 0.5));
-        const insetY = Math.min(2, Math.max(0, rect.height / 2 - 0.5));
-        const points: Array<[string, number, number]> = [
-          ["center", rect.left + rect.width / 2, rect.top + rect.height / 2],
-          ["top", rect.left + rect.width / 2, rect.top + insetY],
-          ["bottom", rect.left + rect.width / 2, rect.bottom - insetY],
-          ["left", rect.left + insetX, rect.top + rect.height / 2],
-          ["right", rect.right - insetX, rect.top + rect.height / 2],
-        ];
 
-        for (const [edge, x, y] of points) {
-          const sampled = samplePoint(rect, x, y);
-          if (!sampled) {
+        for (const fragment of visualRects(control)) {
+          const insetX = Math.min(2, Math.max(0, fragment.width / 2 - 0.5));
+          const insetY = Math.min(2, Math.max(0, fragment.height / 2 - 0.5));
+          const points: Array<[string, number, number]> = [
+            ["center", fragment.left + fragment.width / 2, fragment.top + fragment.height / 2],
+            ["top", fragment.left + fragment.width / 2, fragment.top + insetY],
+            ["bottom", fragment.left + fragment.width / 2, fragment.bottom - insetY],
+            ["left", fragment.left + insetX, fragment.top + fragment.height / 2],
+            ["right", fragment.right - insetX, fragment.top + fragment.height / 2],
+          ];
+
+          for (const [edge, x, y] of points) {
+            const sampled = samplePoint(fragment, x, y);
+            if (!sampled) {
+              found.push(
+                `${describe(control)} ${edge} point (${x.toFixed(1)}, ${y.toFixed(1)}) stayed outside the viewport`,
+              );
+              continue;
+            }
+            const [sx, sy] = sampled;
+            let hit = document.elementFromPoint(sx, sy);
+            if (!hit) {
+              const retry = samplePoint(
+                fragment,
+                fragment.left + fragment.width / 2,
+                fragment.top + fragment.height / 2,
+              );
+              if (retry) hit = document.elementFromPoint(retry[0], retry[1]);
+            }
+            if (ownsPoint(control, hit)) continue;
             found.push(
-              `${describe(control)} ${edge} point (${x.toFixed(1)}, ${y.toFixed(1)}) stayed outside the viewport`,
+              `${describe(control)} ${edge} point (${sx.toFixed(1)}, ${sy.toFixed(1)}) hit ${
+                hit ? describe(hit) : "nothing"
+              }`,
             );
-            continue;
           }
-          const [sx, sy] = sampled;
-          let hit = document.elementFromPoint(sx, sy);
-          if (!hit) {
-            const retry = samplePoint(rect, rect.left + rect.width / 2, rect.top + rect.height / 2);
-            if (retry) hit = document.elementFromPoint(retry[0], retry[1]);
-          }
-          if (ownsPoint(control, hit)) continue;
-          found.push(
-            `${describe(control)} ${edge} point (${sx.toFixed(1)}, ${sy.toFixed(1)}) hit ${
-              hit ? describe(hit) : "nothing"
-            }`,
-          );
         }
       }
     } finally {
