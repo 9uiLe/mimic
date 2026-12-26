@@ -120,7 +120,7 @@ export const theme = {
         source: `.plan-card { width: 100%; max-width: 35rem; margin-inline: auto; }
 .plan-card .title { flex: 1 1 auto; min-width: 0; }
 .plan-card .badge { flex: 0 0 auto; }
-.plan-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.plan-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 @container (width < 360px) {
   .plan-actions { flex-direction: column; }
 }`,
@@ -139,7 +139,7 @@ export const theme = {
       codeExample: {
         language: "css",
         title: "狭い幅では縦積みへ切り替える",
-        source: `.plan-actions { display: flex; gap: 0.5rem; }
+        source: `.plan-actions { display: flex; gap: var(--space-8); }
 @media (max-width: 360px) {
   .plan-actions { flex-direction: column; }
   .plan-actions .primary { order: -1; width: 100%; }

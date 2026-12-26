@@ -8,6 +8,7 @@ import { sourceCatalogSchema } from "../schema/source";
 import { completeThemeSchema } from "../schema/theme";
 import { listThemeDirs, loadCompleteThemes, loadStaticContent } from "./load-content";
 import { CONTENT, ROOT } from "./paths";
+import { checkSpacing } from "./spacing-check";
 
 export type Issue = { code: string; message: string };
 
@@ -207,6 +208,13 @@ export async function validateAll(): Promise<Issue[]> {
     await access(join(ROOT, "content/tokens/tokens.json"));
   } catch {
     issues.push({ code: "tokens.missing", message: "DTCG tokens.json is required" });
+  }
+
+  for (const issue of await checkSpacing()) {
+    issues.push({
+      code: "spacing.scale",
+      message: `${issue.file}:${issue.line} ${issue.message}`,
+    });
   }
 
   return issues;

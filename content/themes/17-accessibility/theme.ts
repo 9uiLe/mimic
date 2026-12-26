@@ -128,7 +128,7 @@ export const theme = {
         title: "拡大しても欠けない行",
         source: `.plan-row {
   min-height: 44px;
-  display: flex; flex-wrap: wrap; gap: 0.5rem;
+  display: flex; flex-wrap: wrap; gap: var(--space-8);
   align-items: center;
 }
 .plan-title { flex: 1 1 12rem; }`,

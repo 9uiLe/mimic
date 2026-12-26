@@ -140,4 +140,33 @@ export const rules: GuardrailRule[] = [
     rationale: "座標は測れる。その操作が主要かどうか、持ち方がどうかは機械には決められない。",
     sourceIds: ["hoober-hold-mobile", "apple-hig-layout"],
   },
+  {
+    id: "spacing-scale",
+    themeId: "01",
+    title: "padding・margin・gap とコンポーネント間の余白は 4 / 8 / 16 / 24 / 32 px に限定する",
+    platforms: ["web-desktop", "web-mobile", "ios", "android"],
+    detect: "possible",
+    autofix: "partial",
+    threshold: {
+      "web-desktop": "0 または 4, 8, 16, 24, 32 CSS px。auto は水平中央揃えのみ",
+      "web-mobile": "0 または 4, 8, 16, 24, 32 CSS px。auto は水平中央揃えのみ",
+      ios: "0 または 4, 8, 16, 24, 32 pt",
+      android: "0 または 4, 8, 16, 24, 32 dp",
+    },
+    tools: {
+      "web-desktop": [
+        "静的検査 tools/spacing-check.ts",
+        "Playwright getComputedStyle と兄弟要素の間隔計測",
+      ],
+      "web-mobile": [
+        "静的検査 tools/spacing-check.ts",
+        "Playwright 390px の getComputedStyle と兄弟要素の間隔計測",
+      ],
+      ios: ["SwiftLint カスタムルール", "XCUITest のフレーム間隔計測"],
+      android: ["Android Lint / detekt", "Compose UI Test の bounds 間隔計測"],
+    },
+    rationale:
+      "余白の値はトークンと描画結果から機械判定できる。スケール外の値は CI で落とす。どの段を使うかは階層の設計判断として残す。",
+    sourceIds: ["material-3-layout", "apple-hig-layout"],
+  },
 ];

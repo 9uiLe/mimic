@@ -134,8 +134,8 @@ export const theme = {
         source: `.editor { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; }
 .bottom-bar {
   position: sticky; bottom: 0;
-  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
-  display: flex; gap: 0.5rem;
+  padding: var(--space-16);
+  display: flex; gap: var(--space-8);
 }
 .bottom-bar .save { flex: 1; min-height: 44px; }`,
       },

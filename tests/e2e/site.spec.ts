@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { assertSpacingScale } from "./spacing";
 
 const pages = [
   "./",
@@ -37,6 +38,7 @@ for (const viewport of [
           (item) => item.impact === "serious" || item.impact === "critical",
         );
         expect(serious).toEqual([]);
+        await assertSpacingScale(page);
       });
     }
   });
@@ -48,6 +50,37 @@ test("theme demos toggle before and after", async ({ page }) => {
   await expect(demo).toHaveAttribute("data-demo-state", "after");
   await demo.getByRole("tab", { name: "Before（全部同じ強さ）" }).click();
   await expect(demo).toHaveAttribute("data-demo-state", "before");
+  await assertSpacingScale(page);
+});
+
+test("theme pages keep spacing on scale in before and after", async ({ page }) => {
+  const themePages = [
+    "./themes/01-visual-hierarchy/",
+    "./themes/09-mobile-touch-thumb-zone/",
+    "./themes/17-accessibility/",
+    "./themes/18-multi-platform/",
+    "./themes/37-constraint-layout-responsive/",
+  ];
+  for (const path of themePages) {
+    await page.goto(path);
+    const demos = page.locator("[data-demo-id]");
+    const count = await demos.count();
+    for (let index = 0; index < count; index += 1) {
+      const demo = demos.nth(index);
+      const before = demo.getByRole("tab", { name: /Before/ }).first();
+      if (await before.count()) {
+        await before.click();
+        await expect(demo).toHaveAttribute("data-demo-state", "before");
+        await assertSpacingScale(page);
+      }
+      const after = demo.getByRole("tab", { name: /After/ }).first();
+      if (await after.count()) {
+        await after.click();
+        await expect(demo).toHaveAttribute("data-demo-state", "after");
+        await assertSpacingScale(page);
+      }
+    }
+  }
 });
 
 test("platform lane tabs work", async ({ page }) => {
