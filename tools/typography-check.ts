@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseTokens } from "../schema/tokens";
+import { type GuardrailAnalyzer, getSharedAnalyzer } from "./ast-program";
 import {
   lineAt,
   loadScanCorpus,
@@ -8,6 +9,7 @@ import {
   scanScriptStyles,
   stripCssCommentsPreservingLines,
 } from "./ast-scan";
+import { scanExemptSource } from "./exempt-scope";
 import { ROOT } from "./paths";
 import {
   checkTypographyCssValue,
@@ -26,7 +28,11 @@ const SKIP_FILES = new Set([
   "schema/tokens.ts",
 ]);
 
-export async function checkTypography(root = ROOT): Promise<TypographyIssue[]> {
+export async function checkTypography(
+  root = ROOT,
+  analyzer?: GuardrailAnalyzer,
+): Promise<TypographyIssue[]> {
+  const shared = analyzer ?? (await getSharedAnalyzer(root));
   const issues: TypographyIssue[] = [];
   issues.push(...(await checkTypographyTokens(root)));
   const files = await loadScanCorpus(root);
@@ -35,9 +41,24 @@ export async function checkTypography(root = ROOT): Promise<TypographyIssue[]> {
     if (file.endsWith(".css")) {
       issues.push(...scanCss(rel, source));
     } else if (file.endsWith(".astro")) {
-      issues.push(...scanAstro(rel, source));
+      issues.push(...scanAstro(rel, source, shared));
     } else {
-      issues.push(...scanScript(rel, source));
+      issues.push(...scanScript(rel, source, shared));
+    }
+    if (
+      (file.endsWith(".tsx") || file.endsWith(".astro") || file.endsWith(".ts")) &&
+      source.includes("data-typography-exempt")
+    ) {
+      for (const issue of scanExemptSource(rel, source, shared)) {
+        if (issue.property !== "data-typography-exempt") continue;
+        issues.push({
+          file: issue.file,
+          line: issue.line,
+          property: issue.property,
+          value: issue.value,
+          message: issue.message,
+        });
+      }
     }
   }
   return issues;
@@ -90,9 +111,13 @@ export function scanCss(file: string, source: string): TypographyIssue[] {
   return issues;
 }
 
-export function scanAstro(file: string, source: string): TypographyIssue[] {
+export function scanAstro(
+  file: string,
+  source: string,
+  analyzer?: GuardrailAnalyzer,
+): TypographyIssue[] {
   const issues: TypographyIssue[] = [];
-  const scanned = scanAstroStyles(file, source, "typography");
+  const scanned = scanAstroStyles(file, source, "typography", analyzer);
   for (const block of scanned.css) {
     for (const issue of scanCss(file, block.css)) {
       issues.push({ ...issue, line: lineAt(source, block.offset) + issue.line - 1 });
@@ -102,8 +127,12 @@ export function scanAstro(file: string, source: string): TypographyIssue[] {
   return issues;
 }
 
-export function scanScript(file: string, source: string): TypographyIssue[] {
-  return hitsToIssues(file, scanScriptStyles(file, source, "typography"));
+export function scanScript(
+  file: string,
+  source: string,
+  analyzer?: GuardrailAnalyzer,
+): TypographyIssue[] {
+  return hitsToIssues(file, scanScriptStyles(file, source, "typography", analyzer));
 }
 
 function hitsToIssues(file: string, hits: ReturnType<typeof scanScriptStyles>): TypographyIssue[] {
@@ -116,6 +145,19 @@ function hitsToIssues(file: string, hits: ReturnType<typeof scanScriptStyles>): 
         property: hit.property,
         value: hit.value,
         message: `data-typography-exempt must be one of before-demo, dynamic-type-demo, hierarchy-demo`,
+      });
+      continue;
+    }
+    if (hit.exempt === "unresolved" || hit.exempt === "invalid-before-demo") {
+      issues.push({
+        file,
+        line: hit.line,
+        property: "data-typography-exempt",
+        value: hit.exempt,
+        message:
+          hit.exempt === "unresolved"
+            ? "data-typography-exempt value could not be statically resolved"
+            : 'data-typography-exempt="before-demo" is allowed only under a top-level data-demo-panel="before"',
       });
       continue;
     }

@@ -1,6 +1,13 @@
-import { access, readdir, readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import ts from "typescript";
+import {
+  type GuardrailAnalyzer,
+  parseCached,
+  safeWalk,
+  sourceFileFromAnalyzer,
+} from "./ast-program";
+import { enclosingBeforeDemoExempt } from "./exempt-scope";
 import { ROOT } from "./paths";
 import { isTypographyExemptReason } from "./typography";
 
@@ -31,23 +38,21 @@ export async function listScanFiles(
   await assertScanRoots(root, roots);
   const files: string[] = [];
   for (const scanRoot of roots) {
-    await walk(join(root, scanRoot), files, extensions);
+    await walk(join(root, scanRoot), files, extensions, root);
   }
   return files.sort();
 }
 
-async function walk(dir: string, files: string[], extensions: Set<string>): Promise<void> {
-  const entries = await readdir(dir, { withFileTypes: true });
-  for (const entry of entries) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (entry.name === "dist" || entry.name === "node_modules") continue;
-      await walk(path, files, extensions);
-      continue;
-    }
-    const ext = path.slice(path.lastIndexOf("."));
-    if (extensions.has(ext)) files.push(path);
-  }
+async function walk(
+  dir: string,
+  files: string[],
+  extensions: Set<string>,
+  root = dir,
+): Promise<void> {
+  await safeWalk(root, dir, files, (name) => {
+    const ext = name.slice(name.lastIndexOf("."));
+    return extensions.has(ext);
+  });
 }
 
 export function lineAt(source: string, index: number): number {
@@ -55,7 +60,47 @@ export function lineAt(source: string, index: number): number {
 }
 
 export function stripCssCommentsPreservingLines(source: string): string {
-  return source.replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, " "));
+  let stripped = "";
+  let index = 0;
+  while (index < source.length) {
+    const char = source[index] ?? "";
+    if (char === "'" || char === '"') {
+      const quote = char;
+      stripped += char;
+      index += 1;
+      while (index < source.length) {
+        const current = source[index] ?? "";
+        stripped += current;
+        index += 1;
+        if (current === "\\") {
+          if (index < source.length) {
+            stripped += source[index] ?? "";
+            index += 1;
+          }
+          continue;
+        }
+        if (current === quote) break;
+      }
+      continue;
+    }
+    if (char === "/" && source[index + 1] === "*") {
+      stripped += "  ";
+      index += 2;
+      while (index < source.length) {
+        if (source[index] === "*" && source[index + 1] === "/") {
+          stripped += "  ";
+          index += 2;
+          break;
+        }
+        stripped += source[index] === "\n" ? "\n" : " ";
+        index += 1;
+      }
+      continue;
+    }
+    stripped += char;
+    index += 1;
+  }
+  return stripped;
 }
 
 export type ScanFile = {
@@ -64,22 +109,10 @@ export type ScanFile = {
   source: string;
 };
 
-const parseCache = new Map<string, ts.SourceFile>();
 const corpusCache = new Map<string, Promise<ScanFile[]>>();
 
 export function parseSource(fileName: string, source: string): ts.SourceFile {
-  const kind =
-    fileName.endsWith(".tsx") || fileName.endsWith(".jsx")
-      ? ts.ScriptKind.TSX
-      : fileName.endsWith(".js")
-        ? ts.ScriptKind.JS
-        : ts.ScriptKind.TS;
-  const key = `${fileName}\0${kind}\0${source}`;
-  const cached = parseCache.get(key);
-  if (cached) return cached;
-  const sourceFile = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, kind);
-  parseCache.set(key, sourceFile);
-  return sourceFile;
+  return parseCached(fileName, source);
 }
 
 export function resetScanCorpusCache(): void {
@@ -138,18 +171,21 @@ export function scanScriptStyles(
   fileName: string,
   source: string,
   kind: "typography" | "spacing",
+  analyzer?: GuardrailAnalyzer,
 ): StyleHit[] {
-  const sourceFile = parseSource(fileName, source);
+  const sourceFile =
+    (analyzer ? sourceFileFromAnalyzer(analyzer, fileName) : undefined) ??
+    parseSource(fileName, source);
   const hits: StyleHit[] = [];
   const visit = (node: ts.Node) => {
     if (ts.isJsxAttribute(node)) {
-      collectJsxAttribute(sourceFile, node, kind, hits);
+      collectJsxAttribute(sourceFile, node, kind, hits, analyzer);
     }
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
-      collectStyleAssignment(sourceFile, node, kind, hits);
+      collectStyleAssignment(sourceFile, node, kind, hits, analyzer);
     }
     if (ts.isCallExpression(node)) {
-      collectSetProperty(sourceFile, node, kind, hits);
+      collectSetProperty(sourceFile, node, kind, hits, analyzer);
     }
     ts.forEachChild(node, visit);
   };
@@ -161,13 +197,14 @@ export function scanAstroStyles(
   fileName: string,
   source: string,
   kind: "typography" | "spacing",
+  analyzer?: GuardrailAnalyzer,
 ): { css: Array<{ css: string; offset: number }>; hits: StyleHit[] } {
   const css: Array<{ css: string; offset: number }> = [];
   const hits: StyleHit[] = [];
   const frontmatter = extractFrontmatter(source);
   if (frontmatter) {
     hits.push(
-      ...scanScriptStyles(`${fileName}.ts`, frontmatter.text, kind).map((hit) => ({
+      ...scanScriptStyles(`${fileName}.ts`, frontmatter.text, kind, analyzer).map((hit) => ({
         ...hit,
         line: lineAt(source, frontmatter.offset) + hit.line - 1,
       })),
@@ -184,7 +221,7 @@ export function scanAstroStyles(
     const text = block[1] ?? "";
     const offset = (block.index ?? 0) + block[0].indexOf(text);
     hits.push(
-      ...scanScriptStyles(`${fileName}.ts`, text, kind).map((hit) => ({
+      ...scanScriptStyles(`${fileName}.ts`, text, kind, analyzer).map((hit) => ({
         ...hit,
         line: lineAt(source, offset) + hit.line - 1,
       })),
@@ -205,7 +242,7 @@ export function scanAstroStyles(
       const objectStart = (match.index ?? 0) + match[0].indexOf(match[4]);
       const wrapped = `<div style={{${match[4]}}} />`;
       hits.push(
-        ...scanScriptStyles(`${fileName}.tsx`, wrapped, kind).map((hit) => ({
+        ...scanScriptStyles(`${fileName}.tsx`, wrapped, kind, analyzer).map((hit) => ({
           ...hit,
           line: lineAt(source, objectStart) + hit.line - 1,
         })),
@@ -257,10 +294,11 @@ function collectJsxAttribute(
   node: ts.JsxAttribute,
   kind: "typography" | "spacing",
   hits: StyleHit[],
+  analyzer?: GuardrailAnalyzer,
 ): void {
   const name = node.name.getText(sourceFile);
   const line = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
-  const exempt = enclosingExempt(node, sourceFile, kind);
+  const exempt = enclosingExempt(node, sourceFile, kind, analyzer);
 
   if (kind === "typography" && name === "data-typography-exempt") {
     const value = jsxAttrLiteral(node, sourceFile);
@@ -373,6 +411,7 @@ function collectStyleAssignment(
   node: ts.BinaryExpression,
   kind: "typography" | "spacing",
   hits: StyleHit[],
+  analyzer?: GuardrailAnalyzer,
 ): void {
   const left = node.left;
   let property: string | null = null;
@@ -392,7 +431,7 @@ function collectStyleAssignment(
         line: sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1,
         property: "style",
         value: left.getText(sourceFile),
-        exempt: enclosingExempt(node, sourceFile, kind),
+        exempt: enclosingExempt(node, sourceFile, kind, analyzer),
       });
       return;
     }
@@ -402,7 +441,7 @@ function collectStyleAssignment(
     line: sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1,
     property,
     value: expressionValue(node.right, sourceFile),
-    exempt: enclosingExempt(node, sourceFile, kind),
+    exempt: enclosingExempt(node, sourceFile, kind, analyzer),
   });
 }
 
@@ -411,13 +450,14 @@ function collectSetProperty(
   node: ts.CallExpression,
   kind: "typography" | "spacing",
   hits: StyleHit[],
+  analyzer?: GuardrailAnalyzer,
 ): void {
   if (!ts.isPropertyAccessExpression(node.expression)) return;
   if (node.expression.name.text !== "setProperty") return;
   if (!isStyleTarget(node.expression.expression, sourceFile)) return;
   const [nameArg, valueArg] = node.arguments;
   const line = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
-  const exempt = enclosingExempt(node, sourceFile, kind);
+  const exempt = enclosingExempt(node, sourceFile, kind, analyzer);
   if (!nameArg || !ts.isStringLiteral(nameArg)) {
     hits.push({ line, property: "style", value: node.getText(sourceFile), exempt });
     return;
@@ -458,27 +498,9 @@ function enclosingExempt(
   node: ts.Node,
   sourceFile: ts.SourceFile,
   kind: "typography" | "spacing",
+  analyzer?: GuardrailAnalyzer,
 ): string | null {
-  const attrName = kind === "typography" ? "data-typography-exempt" : "data-spacing-exempt";
-  let current: ts.Node | undefined = node;
-  while (current) {
-    const opening = ts.isJsxElement(current)
-      ? current.openingElement
-      : ts.isJsxSelfClosingElement(current)
-        ? current
-        : ts.isJsxOpeningElement(current)
-          ? current
-          : null;
-    if (opening) {
-      for (const attr of opening.attributes.properties) {
-        if (!ts.isJsxAttribute(attr)) continue;
-        if (attr.name.getText(sourceFile) !== attrName) continue;
-        return jsxAttrLiteral(attr, sourceFile) ?? attr.getText(sourceFile);
-      }
-    }
-    current = current.parent;
-  }
-  return null;
+  return enclosingBeforeDemoExempt(node, sourceFile, kind, analyzer);
 }
 
 function jsxAttrLiteral(node: ts.JsxAttribute, sourceFile: ts.SourceFile): string | null {
@@ -496,9 +518,7 @@ function literalFromExpression(expression: ts.Expression): string | null {
   }
   if (expression.kind === ts.SyntaxKind.UndefinedKeyword) return null;
   if (ts.isConditionalExpression(expression)) {
-    const whenTrue = literalFromExpression(expression.whenTrue);
-    const whenFalse = literalFromExpression(expression.whenFalse);
-    return whenTrue ?? whenFalse;
+    return null;
   }
   return null;
 }
