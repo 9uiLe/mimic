@@ -74,7 +74,10 @@ describe("generated outputs", () => {
     expect(css).toContain("--type-h1-size: 24px;");
     expect(css).toContain("--type-h2-size: 18px;");
     expect(css).toContain("--type-body-1-size: 15px;");
+    expect(css).toContain("--type-compact-size: 14px;");
     expect(css).toContain("--type-body-2-size: 12px;");
+    expect(css).toContain("@media (max-width: 640px)");
+    expect(css).toContain("--type-body-1-size: 14px;");
     expect(css).toContain("--measure-body: 40em;");
     expect(css).toContain("--duration-fast: 220ms;");
     expect(css).toContain("--duration-slow: 850ms;");

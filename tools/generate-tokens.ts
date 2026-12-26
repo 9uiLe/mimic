@@ -8,6 +8,7 @@ import {
   parseTokens,
 } from "../schema/tokens";
 import { ROOT } from "./paths";
+import { COMPACT_TYPE_SIZE_PX, MOBILE_BODY1_SIZE_PX, MOBILE_TYPE_MAX_WIDTH_PX } from "./typography";
 
 type TokenLeaf = {
   $value: unknown;
@@ -49,16 +50,19 @@ function colorVars(colors: ColorModeTokens, indent = "  "): string {
 }
 
 function sharedVars(tokens: DesignTokens): string {
-  return cssVars(
-    flatten({
-      font: tokens.font,
-      type: tokens.type,
-      measure: tokens.measure,
-      space: tokens.space,
-      radius: tokens.radius,
-      duration: tokens.duration,
-    }),
-  );
+  return [
+    cssVars(
+      flatten({
+        font: tokens.font,
+        type: tokens.type,
+        measure: tokens.measure,
+        space: tokens.space,
+        radius: tokens.radius,
+        duration: tokens.duration,
+      }),
+    ),
+    `  --type-compact-size: ${COMPACT_TYPE_SIZE_PX}px;`,
+  ].join("\n");
 }
 
 export function renderTokensCss(tokens: DesignTokens): string {
@@ -83,6 +87,12 @@ export function renderTokensCss(tokens: DesignTokens): string {
     "",
     ':root[data-color-mode="dark"] {',
     dark,
+    "}",
+    "",
+    `@media (max-width: ${MOBILE_TYPE_MAX_WIDTH_PX}px) {`,
+    "  :root {",
+    `    --type-body-1-size: ${MOBILE_BODY1_SIZE_PX}px;`,
+    "  }",
     "}",
     "",
   ].join("\n");

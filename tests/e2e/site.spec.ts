@@ -1,7 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
+import { PHASE_COUNT, THEME_COUNT } from "../../schema/ids";
 import { auditedPages, auditedThemePages } from "../../tools/audited-pages";
 import { assertCrapInvariants } from "./crap";
 import { expect, test } from "./fixtures";
+import {
+  assertHeaderAndTabHitAreas,
+  assertHubLinkTapTargets,
+  assertMinHitArea,
+  assertNoHitEncroachment,
+} from "./hit-area";
 import { assertSpacingScale } from "./spacing";
 import {
   assertDemoTypographyBehavior,
@@ -39,6 +46,7 @@ for (const viewport of [
         await assertSpacingScale(page);
         await assertTypographyRoles(page, viewport.name as "desktop" | "mobile");
         await assertCrapInvariants(page, viewport.name as "desktop" | "mobile");
+        await assertNoHitEncroachment(page);
       });
     }
   });
@@ -67,6 +75,7 @@ for (const path of themePages) {
         await expect(demo).toHaveAttribute("data-demo-state", "before");
         await assertSpacingScale(page);
         await assertTypographyRoles(page, "desktop");
+        await assertNoHitEncroachment(page);
       }
       const after = demo.getByRole("tab", { name: /After/ }).first();
       if (await after.count()) {
@@ -74,6 +83,7 @@ for (const path of themePages) {
         await expect(demo).toHaveAttribute("data-demo-state", "after");
         await assertSpacingScale(page);
         await assertTypographyRoles(page, "desktop");
+        await assertNoHitEncroachment(page);
       }
     }
   });
@@ -118,8 +128,7 @@ test("platform tabs switch with click and keyboard", async ({ page }) => {
   await expect(webPc).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowLeft");
   await expect(android).toHaveAttribute("aria-selected", "true");
-  const box = await webPc.boundingBox();
-  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await assertMinHitArea(webPc);
 });
 
 test("inline strong uses weight 600", async ({ page }) => {
@@ -229,19 +238,182 @@ test("mobile header collapses nav and keeps the dark-mode toggle visible", async
   const menu = page.locator(".nav-toggle");
   await expect(toggle).toBeVisible();
   await expect(menu).toBeVisible();
-  const toggleBox = await toggle.boundingBox();
-  const menuBox = await menu.boundingBox();
-  expect(toggleBox?.height ?? 0).toBeGreaterThanOrEqual(44);
-  expect(menuBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await expect(page.locator(".brand")).toHaveText("mimic");
+  await assertMinHitArea(toggle);
+  await assertMinHitArea(menu);
+  await expect(page.locator(".nav a")).toHaveCount(3);
+  await expect(page.locator(".nav a", { hasText: "学習ハブ" })).toHaveCount(1);
+  await expect(page.locator(".nav a", { hasText: "用語集" })).toHaveCount(1);
+  await expect(page.locator(".nav a", { hasText: "ガードレール" })).toHaveCount(1);
+  await expect(page.locator(".nav a", { hasText: "Web PC" })).toHaveCount(0);
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator(".nav a").first()).toBeHidden();
-  await menu.click();
+  await menu.focus();
+  await page.keyboard.press("Enter");
   await expect(menu).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator(".nav a").first()).toBeVisible();
+  await expect(page.locator("#primary-nav a").first()).toBeFocused();
+  await expect(page.locator("#primary-nav a").first()).toHaveText("学習ハブ");
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#primary-nav a", { hasText: "用語集" })).toBeFocused();
+  const nav = page.locator("#primary-nav");
+  await expect(nav).toBeVisible();
+  const layout = await nav.evaluate((el) => {
+    const style = getComputedStyle(el);
+    const links = Array.from(el.querySelectorAll("a")).map((link) => {
+      const rect = link.getBoundingClientRect();
+      return { top: rect.top, height: rect.height, width: rect.width };
+    });
+    return {
+      direction: style.flexDirection,
+      background: style.backgroundColor,
+      links,
+    };
+  });
+  expect(layout.direction).toBe("column");
+  expect(layout.links).toHaveLength(3);
+  for (const [index, link] of layout.links.entries()) {
+    expect(link.height).toBeGreaterThanOrEqual(44);
+    if (index > 0) {
+      expect(link.top).toBeGreaterThan(layout.links[index - 1]?.top ?? 0);
+    }
+  }
+  const first = layout.links[0];
+  const second = layout.links[1];
+  expect(Math.abs((first?.width ?? 0) - (second?.width ?? 0))).toBeLessThanOrEqual(1);
   await page.keyboard.press("Escape");
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator(".nav a").first()).toBeHidden();
   await expect(menu).toBeFocused();
+  await menu.click();
+  await expect(page.locator("#primary-nav a").first()).toBeFocused();
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(menu).toBeFocused();
+});
+
+test("theme detail terms are plain text and the glossary dictionary remains", async ({ page }) => {
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  const term = page.locator("#terms dt").first();
+  await expect(term).toBeVisible();
+  await expect(term.locator("a")).toHaveCount(0);
+  await expect(page.locator('#terms a[href*="/glossary/#"]')).toHaveCount(0);
+  const termType = await term.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return {
+      size: Number.parseFloat(style.fontSize),
+      weight: Number.parseInt(style.fontWeight, 10),
+    };
+  });
+  expect(termType.size).toBeGreaterThan(13.4);
+  expect(termType.size).toBeLessThan(14.6);
+  expect(termType.weight).toBe(600);
+
+  const glossary = await page.goto("./glossary/", { waitUntil: "domcontentloaded" });
+  expect(glossary?.ok()).toBeTruthy();
+  await expect(page.locator("h1")).toHaveText("用語集");
+  await expect(page.locator("dl dt[id]").first()).toBeVisible();
+});
+
+test("theme pages keep a quiet callout and whitespace grouping", async ({ page }) => {
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  const callout = page.locator(".callout").first();
+  await expect(callout).toBeVisible();
+  for (const mode of ["light", "dark"] as const) {
+    await page.evaluate((colorMode) => {
+      document.documentElement.dataset.colorMode = colorMode;
+    }, mode);
+    const metrics = await callout.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const heading = document.querySelector("main h2[data-salience]");
+      const card = document.querySelector(".card");
+      const row = document.querySelector("#terms dl > div");
+      return {
+        borderLeft: Number.parseFloat(style.borderLeftWidth),
+        radius: style.borderRadius,
+        background: style.backgroundColor,
+        color: getComputedStyle(el.querySelector("p") ?? el).color,
+        h2Border: heading ? getComputedStyle(heading).borderBottomWidth : "missing",
+        cardBorder: card ? getComputedStyle(card).borderBottomWidth : "0px",
+        rowBorder: row ? getComputedStyle(row).borderBottomWidth : "missing",
+      };
+    });
+    expect(metrics.borderLeft).toBe(0);
+    expect(metrics.radius).not.toBe("0px");
+    expect(metrics.h2Border).toBe("0px");
+    expect(metrics.rowBorder).toBe("0px");
+    const contrast = await callout.evaluate((el) => {
+      const toRgb = (value: string): [number, number, number] | null => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1;
+        canvas.height = 1;
+        const context = canvas.getContext("2d");
+        if (!context) return null;
+        context.fillStyle = value;
+        context.fillRect(0, 0, 1, 1);
+        const pixel = context.getImageData(0, 0, 1, 1).data;
+        return [pixel[0] ?? 0, pixel[1] ?? 0, pixel[2] ?? 0];
+      };
+      const channel = (value: number) => {
+        const scaled = value / 255;
+        return scaled <= 0.04045 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4;
+      };
+      const luminance = (rgb: [number, number, number]) =>
+        0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+      const fg = toRgb(getComputedStyle(el.querySelector("p") ?? el).color);
+      const bg = toRgb(getComputedStyle(el).backgroundColor);
+      if (!fg || !bg) return 0;
+      const lighter = Math.max(luminance(fg), luminance(bg));
+      const darker = Math.min(luminance(fg), luminance(bg));
+      return (lighter + 0.05) / (darker + 0.05);
+    });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+test("theme type hierarchy uses bold h2, compact h3/dt, and 12px captions", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  const desktop = await page.evaluate(() => {
+    const metrics = (selector: string) => {
+      const el = document.querySelector(selector);
+      if (!el) return null;
+      const style = getComputedStyle(el);
+      return {
+        size: Number.parseFloat(style.fontSize),
+        weight: Number.parseInt(style.fontWeight, 10),
+        color: style.color,
+      };
+    };
+    return {
+      h2: metrics("main h2[data-salience]"),
+      h3: metrics("main h3[data-salience]"),
+      dt: metrics("#terms dt"),
+      body: metrics("main p[data-salience='secondary']"),
+      caption: metrics("[data-salience='supporting']"),
+    };
+  });
+  expect(desktop.h2?.size).toBeGreaterThan(17.4);
+  expect(desktop.h2?.size).toBeLessThan(18.6);
+  expect(desktop.h2?.weight).toBe(700);
+  expect(desktop.h3?.size).toBeGreaterThan(13.4);
+  expect(desktop.h3?.size).toBeLessThan(14.6);
+  expect(desktop.h3?.weight).toBe(600);
+  expect(desktop.dt?.size).toBeGreaterThan(13.4);
+  expect(desktop.dt?.weight).toBe(600);
+  expect(desktop.body?.size).toBeGreaterThan(14.4);
+  expect(desktop.body?.size).toBeLessThan(15.6);
+  expect(desktop.caption?.size).toBeGreaterThan(11.4);
+  expect(desktop.caption?.size).toBeLessThan(12.6);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileBody = await page
+    .locator("main p[data-salience='secondary']")
+    .first()
+    .evaluate((el) => {
+      return Number.parseFloat(getComputedStyle(el).fontSize);
+    });
+  expect(mobileBody).toBeGreaterThan(13.4);
+  expect(mobileBody).toBeLessThan(14.6);
 });
 
 test("educational demos keep independent type controls", async ({ page }) => {
@@ -254,16 +426,35 @@ test("theme toggle persists light and dark preference", async ({ page }) => {
   await page.reload({ waitUntil: "domcontentloaded" });
   const toggle = page.locator("[data-theme-toggle]");
   await expect(toggle).toBeVisible();
-  await expect(toggle).toHaveText("ダークモード");
+  await expect(toggle).toHaveAttribute("aria-label", "ダークモードに切り替え");
   await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await expect(toggle).toHaveText("ダークモード");
+  await expect(toggle).toHaveAttribute("aria-label", "ライトモードに切り替え");
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
   await page.locator("[data-theme-toggle]").click();
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", "light");
   await expect(page.locator("[data-theme-toggle]")).toHaveAttribute("aria-pressed", "false");
+});
+
+test("hub lists each catalog theme once under phase headings", async ({ page }) => {
+  await page.goto("./", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".metric")).toHaveCount(0);
+  await expect(page.getByRole("tablist", { name: "フェーズ絞り込み" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "公開中のテーマ" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "全11フェーズのカリキュラム" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "全12フェーズのカリキュラム" })).toHaveCount(0);
+  await expect(page.locator(".hub-summary")).toHaveCount(1);
+  await expect(page.locator("main .theme-card")).toHaveCount(THEME_COUNT);
+  await expect(page.locator("main h2")).toHaveCount(PHASE_COUNT);
+  await expect(page.locator("#phase-1")).toBeVisible();
+  await expect(page.locator(`#phase-${PHASE_COUNT}`)).toBeVisible();
+  await expect(page.locator(".phase-toc a")).toHaveCount(PHASE_COUNT);
+  await expect(page.locator(".hub-aux a")).toHaveCount(4);
+  await assertHeaderAndTabHitAreas(page);
+  await assertHubLinkTapTargets(page);
+  await assertNoHitEncroachment(page);
 });
 
 test("agent outputs are served under /mimic/agent", async ({ request }) => {

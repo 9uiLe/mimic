@@ -1,23 +1,20 @@
 ---
 import { platformOrder, platforms } from "../../../content/taxonomy";
 import { loadStaticContent } from "../../../tools/load-content";
-import HubFilter from "../components/HubFilter";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { withBase } from "../lib/paths";
 
 const { curriculum } = await loadStaticContent();
 const complete = curriculum.themes.filter((theme) => theme.status === "complete");
 const planned = curriculum.themes.filter((theme) => theme.status === "planned");
-const phaseLabel = Object.fromEntries(curriculum.phases.map((phase) => [phase.id, phase.title]));
-const cards = curriculum.themes.map((theme) => ({
-  id: theme.id,
-  slug: theme.slug,
-  phase: theme.phase,
-  phaseLabel: phaseLabel[theme.phase] ?? "",
-  title: `${theme.title.ja}（${theme.title.en}）`,
-  status: theme.status,
-  href: withBase(`/themes/${theme.slug}/`),
+const themesByPhase = curriculum.phases.map((phase) => ({
+  phase,
+  themes: curriculum.themes.filter((theme) => theme.phase === phase.id),
 }));
+const summaryLine =
+  planned.length === 0
+    ? `${complete.length}テーマを${curriculum.phases.length}フェーズで公開中。`
+    : `${complete.length} / ${curriculum.themes.length} テーマ公開中 · ${curriculum.phases.length}フェーズ · 準備中 ${planned.length}。`;
 ---
 <BaseLayout title={curriculum.hub.title} description={curriculum.hub.summary} width="hub">
   <section class="hero" data-archetype="ThemeHeader" data-coupling="pair" data-inset="cluster">
@@ -29,61 +26,54 @@ const cards = curriculum.themes.map((theme) => ({
     </ul>
   </section>
 
-  <section data-layout="card-grid" data-coupling="group" aria-label="公開状況">
-    <div class="metric" data-coupling="atom" data-inset="group">
-      <strong data-salience="primary">{complete.length} / {curriculum.themes.length}</strong>
-      <span data-salience="metadata">公開済みテーマ</span>
-    </div>
-    <div class="metric" data-coupling="atom" data-inset="group">
-      <strong data-salience="primary">{curriculum.phases.length}</strong>
-      <span data-salience="metadata">学習フェーズ</span>
-    </div>
-    <div class="metric" data-coupling="atom" data-inset="group">
-      <strong data-salience="primary">{complete.length} テーマ公開中</strong>
-      <span data-salience="metadata">ステータス</span>
-    </div>
-  </section>
+  <p class="hub-summary" data-salience="secondary">{summaryLine}</p>
 
-  <section data-coupling="cluster" data-crap-scope>
-    <h2 data-salience="primary">プラットフォームから入る</h2>
-    <div data-layout="card-grid" data-coupling="group">
-      {platformOrder.map((id) => (
-        <a
-          class="theme-card"
-          data-archetype="LearningHubCard"
-          data-coupling="pair"
-          data-inset="group"
-          href={withBase(platforms[id].href)}
-        >
-          <h3 data-slot="title" data-salience="primary">{platforms[id].title}</h3>
-          <p data-slot="summary" data-salience="secondary">{platforms[id].summary}</p>
-        </a>
-      ))}
-    </div>
-  </section>
+  <nav class="phase-toc" data-layout="row" data-coupling="pair" aria-label="フェーズへ移動">
+    {curriculum.phases.map((phase) => (
+      <a href={`#phase-${phase.id}`} data-salience="metadata">Phase {phase.id}</a>
+    ))}
+  </nav>
 
-  <section data-coupling="cluster" data-crap-scope>
-    <h2 data-salience="primary">公開中のテーマ</h2>
-    <div data-layout="card-grid" data-coupling="group">
-      {complete.map((theme) => (
-        <a
-          class="theme-card"
-          data-archetype="LearningHubCard"
-          data-coupling="pair"
-          data-inset="group"
-          href={withBase(`/themes/${theme.slug}/`)}
-        >
-          <span class="status-pill" data-slot="status" data-salience="metadata">公開中</span>
-          <h3 data-slot="title" data-salience="primary">{theme.id}. {theme.title.ja}</h3>
-          <p data-slot="summary" data-salience="secondary">{theme.summary}</p>
-        </a>
-      ))}
-    </div>
-  </section>
+  <nav class="hub-aux" data-layout="row" data-coupling="pair" aria-label="プラットフォーム概要">
+    {platformOrder.map((id) => (
+      <a href={withBase(platforms[id].href)} data-salience="metadata">{platforms[id].title}</a>
+    ))}
+  </nav>
 
-  <section data-coupling="cluster" data-crap-scope>
-    <h2 data-salience="primary">全{curriculum.phases.length}フェーズのカリキュラム</h2>
-    <p data-salience="secondary">{complete.length}テーマは公開中、残り{planned.length}テーマは準備中です。実装済みテーマはスキーマと網羅検査で4本柱・4レーンを強制します。</p>
-    <HubFilter client:load themes={cards} />
-  </section>
+  {themesByPhase.map(({ phase, themes }) => (
+    <section id={`phase-${phase.id}`} data-coupling="cluster" data-crap-scope>
+      <h2 data-salience="primary">{phase.title}</h2>
+      <p data-salience="secondary">{phase.summary}</p>
+      <div data-layout="card-grid" data-coupling="group">
+        {themes.map((theme) =>
+          theme.status === "complete" ? (
+            <a
+              class="theme-card"
+              data-status={theme.status}
+              data-archetype="LearningHubCard"
+              data-coupling="pair"
+              data-inset="group"
+              href={withBase(`/themes/${theme.slug}/`)}
+            >
+              <span class="status-pill" data-slot="status" data-salience="metadata">公開中</span>
+              <h3 data-slot="title" data-salience="primary">{theme.id}. {theme.title.ja}</h3>
+              <p data-slot="summary" data-salience="secondary">{theme.summary}</p>
+            </a>
+          ) : (
+            <article
+              class="theme-card"
+              data-status={theme.status}
+              data-archetype="LearningHubCard"
+              data-coupling="pair"
+              data-inset="group"
+            >
+              <span class="status-pill" data-slot="status" data-salience="metadata">準備中</span>
+              <h3 data-slot="title" data-salience="primary">{theme.id}. {theme.title.ja}</h3>
+              <p data-slot="summary" data-salience="secondary">{theme.summary}</p>
+            </article>
+          ),
+        )}
+      </div>
+    </section>
+  ))}
 </BaseLayout>

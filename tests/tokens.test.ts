@@ -253,9 +253,7 @@ describe("site surface and accent CSS", () => {
     );
     expect(css).toMatch(/\.demo,\s*\.lane \{[^}]*border: 1px solid var\(--color-line\);/s);
     expect(css).not.toMatch(/\.demo,\s*\.lane \{[^}]*--color-line-strong/s);
-    expect(css).toMatch(
-      /dt\[data-salience\],\s*dt\[data-salience\] a \{[^}]*color: var\(--color-ink\);/s,
-    );
+    expect(css).toMatch(/dt\[data-salience="primary"\] \{[^}]*color: var\(--color-ink\);/s);
     expect(css).toMatch(/\.metric strong \{[^}]*color: var\(--color-ink\);/s);
     expect(css).not.toMatch(/\.theme-card \{[^}]*color: inherit;/s);
   });
