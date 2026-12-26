@@ -1,0 +1,5 @@
+[data-theme="15-design-tokens"]
+  .demo[data-demo-id="token-layers"][data-demo-state="after"][data-token-rebrand="on"] {
+  --color-accent: var(--color-success);
+  --color-accent-soft: var(--color-bg-subtle);
+}

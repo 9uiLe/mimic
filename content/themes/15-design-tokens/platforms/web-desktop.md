@@ -1,0 +1,1 @@
+Web PC では W3C DTCG 形式の Design Tokens JSON を正本とし、Style Dictionary で Semantic 名の CSS 変数だけをコンポーネントへ公開する。`prefers-color-scheme` や `data-theme` でマッピングを切り替え、hex 直書きを Stylelint で拒否する。コントラストは WCAG AA を Semantic 層で担保する。

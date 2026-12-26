@@ -1,0 +1,1 @@
+Android では Kotlin の enum または sealed class でバリアントを閉じ、Material 3 の Button 種別へ role をマッピングする。Composable への Bool 乱立を避け、Modifier での無制限装飾よりパラメータ化された variant を優先する。Paparazzi 等で 3×2 パターンを網羅し、TalkBack で破壊的 role を確認する。
