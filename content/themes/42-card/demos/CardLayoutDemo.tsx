@@ -15,12 +15,7 @@ export default function CardLayoutDemo() {
   const [layout, setLayout] = useState<Layout>("card");
 
   return (
-    <div
-      className="demo"
-      data-demo-id="card-layout"
-      data-demo-state={version}
-      data-theme="42-card"
-    >
+    <div className="demo" data-demo-id="card-layout" data-demo-state={version} data-theme="42-card">
       <div
         className="segmented"
         data-layout="row"
@@ -96,13 +91,13 @@ function RecipeStage({ version, layout }: { version: Version; layout: Layout }) 
         {before ? (
           <BeforeCard onLog={setLog} />
         ) : layout === "card" ? (
-          <div className="card-demo-grid" data-layout="stack" data-coupling="group">
+          <div className="card-demo-grid" data-layout="stack" data-coupling="atom">
             {RECIPES.map((r) => (
               <AfterCard key={r.title} recipe={r} onLog={setLog} />
             ))}
           </div>
         ) : (
-          <ul className="card-demo-list" data-layout="stack" data-coupling="pair">
+          <ul className="card-demo-list" data-layout="stack" data-coupling="atom">
             {RECIPES.map((r) => (
               <li key={r.title}>
                 <button

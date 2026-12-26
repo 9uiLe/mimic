@@ -127,7 +127,7 @@ function EmailFieldPanel({ version, scene }: { version: Version; scene: FieldSce
       >
         <p data-salience="primary">アカウント登録</p>
         {before ? (
-          <div data-layout="stack" data-coupling="pair">
+          <div data-layout="stack" data-coupling="atom">
             <input
               id={inputId}
               className="field-before-input"
@@ -155,7 +155,7 @@ function EmailFieldPanel({ version, scene }: { version: Version; scene: FieldSce
             <div
               className={`field-after-row${showError ? " is-error" : ""}${isFocused ? " is-focus" : ""}${disabled ? " is-disabled" : ""}`}
             >
-              <span className="field-affix" aria-hidden="true">
+              <span className="field-affix" data-salience="metadata" aria-hidden="true">
                 @
               </span>
               <input
@@ -187,7 +187,11 @@ function EmailFieldPanel({ version, scene }: { version: Version; scene: FieldSce
                 </button>
               ) : null}
             </div>
-            <p id={hintId} data-salience={showError ? "primary" : "supporting"} role={showError ? "alert" : undefined}>
+            <p
+              id={hintId}
+              data-salience={showError ? "primary" : "supporting"}
+              role={showError ? "alert" : undefined}
+            >
               {showError ? (
                 <>⚠ {liveError ?? validateEmail(text)}</>
               ) : showValid ? (

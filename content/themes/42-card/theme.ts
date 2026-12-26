@@ -88,8 +88,7 @@ export const theme = {
       "副次操作をカード内に置くかはプロダクト方針による。",
       "影か境界線かはブランドとテーマによる。",
     ],
-    realisticApproach:
-      "寸法・角丸・入れ子は CI で検査し、情報量とリスト行の選択はレビューで守る。",
+    realisticApproach: "寸法・角丸・入れ子は CI で検査し、情報量とリスト行の選択はレビューで守る。",
   },
   platformEngineering: {
     "web-desktop": {
@@ -212,7 +211,10 @@ export const theme = {
         "List では行、画像で選ぶ一覧では LazyVGrid と Card を使い分ける。",
         "accessibilityElement(children: .combine) でカードをひとまとめに読む。",
       ],
-      constraints: ["Dynamic Type でタイトル2行の高さを確保。", "Safe Area 内でグリッド gutter を一定に。"],
+      constraints: [
+        "Dynamic Type でタイトル2行の高さを確保。",
+        "Safe Area 内でグリッド gutter を一定に。",
+      ],
       interactions: ["VoiceOver で「レシピの詳細を開きます」など hint を付ける。"],
       detectionNotes: "Preview で最大 Dynamic Type と角丸関係を確認。",
       sourceIds: ["apple-hig-lists", "apple-hig-accessibility"],
@@ -224,7 +226,10 @@ export const theme = {
         "Elevated Card と ListItem を目的で使い分ける。",
         "48dp タップと ripple で押下を返す。",
       ],
-      constraints: ["フォントスケール拡大時も Media 比を維持。", "TalkBack でカード全体を1ノードに。"],
+      constraints: [
+        "フォントスケール拡大時も Media 比を維持。",
+        "TalkBack でカード全体を1ノードに。",
+      ],
       interactions: ["カード onClick で詳細へ、内部 IconButton は避ける。"],
       detectionNotes: "Compose semantics と elevation を UI Test で確認。",
       sourceIds: ["material-3-cards", "material-3-layout"],
@@ -236,9 +241,15 @@ export const theme = {
     "内側角丸が外側角丸 − 余白か。その一覧は画像で選ぶか属性比較かに合った形か。",
   ],
   relatedThemeIds: ["01", "17", "37", "41"],
-  sourceIds: ["material-3-cards", "apple-hig-layout", "apple-hig-lists", "wcag-target-size-minimum"],
+  sourceIds: [
+    "material-3-cards",
+    "apple-hig-layout",
+    "apple-hig-lists",
+    "wcag-target-size-minimum",
+  ],
   designEngineering: {
-    verdict: "角丸・余白・列数・画像高さ・面の差は計算できる。載せる情報とカードかリスト行かは人が判断する。",
+    verdict:
+      "角丸・余白・列数・画像高さ・面の差は計算できる。載せる情報とカードかリスト行かは人が判断する。",
     summary:
       "R_inner = max(0, R_outer − padding)、n = max(1, floor((W + gutter)/(W_min + gutter)))、gap_within < gap_between、H_media = W × ratioH/ratioW。",
     formalizableShare: 0.68,
@@ -274,7 +285,10 @@ const mediaHeight = (width: number, ratioW: number, ratioH: number) =>
       ],
     },
     lanes: {
-      ios: { notes: "pt 単位の CardRadius と aspectRatio。", formula: "R_inner = max(0, R_outer − padding)" },
+      ios: {
+        notes: "pt 単位の CardRadius と aspectRatio。",
+        formula: "R_inner = max(0, R_outer − padding)",
+      },
       android: {
         notes: "Card onClick と shape の入れ子。",
         formula: "minTouch = 48dp",

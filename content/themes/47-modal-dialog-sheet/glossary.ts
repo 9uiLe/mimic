@@ -5,7 +5,8 @@ export const terms: GlossaryTerm[] = [
     id: "modal-vs-non-modal",
     ja: "モーダルとノンモーダル",
     en: "Modal vs non-modal",
-    definition: "モーダルは閉じるまで背後を操作不能にする強制モード。ノンモーダルは背後と並行操作できる。",
+    definition:
+      "モーダルは閉じるまで背後を操作不能にする強制モード。ノンモーダルは背後と並行操作できる。",
     relatedIds: ["scrim-backdrop", "focus-trap"],
     themeIds: ["47"],
   },
@@ -29,7 +30,8 @@ export const terms: GlossaryTerm[] = [
     id: "focus-trap",
     ja: "フォーカストラップ",
     en: "Focus trap",
-    definition: "モーダル表示中にキーボードやスクリーンリーダーのフォーカスが背後へ抜けないように閉じ込める要件。",
+    definition:
+      "モーダル表示中にキーボードやスクリーンリーダーのフォーカスが背後へ抜けないように閉じ込める要件。",
     relatedIds: ["modal-vs-non-modal"],
     themeIds: ["47"],
   },
@@ -37,7 +39,8 @@ export const terms: GlossaryTerm[] = [
     id: "light-dismiss",
     ja: "ライトディスミス",
     en: "Light dismiss",
-    definition: "スクリムタップや下スワイプでキャンセルボタンなしに閉じる挙動。未保存入力があるときは無効にする。",
+    definition:
+      "スクリムタップや下スワイプでキャンセルボタンなしに閉じる挙動。未保存入力があるときは無効にする。",
     relatedIds: ["scrim-backdrop", "detent-snap-point"],
     themeIds: ["47"],
   },

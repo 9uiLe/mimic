@@ -47,7 +47,8 @@ export const theme = {
       "共通 ListRow で inset と最小高さを計算し、Amount 型で等幅数字を強制する。テーブルは minColWidth の合計で presentation を切り替える。",
   },
   engineering: {
-    conclusion: "行高・等幅数字・インセット・溢れ幅は検知可能。列の優先度とリフロー選択は文脈判断が必要。",
+    conclusion:
+      "行高・等幅数字・インセット・溢れ幅は検知可能。列の優先度とリフロー選択は文脈判断が必要。",
     detectability: "partial",
     autofix: "partial",
     checks: [
@@ -94,10 +95,7 @@ export const theme = {
       autofix: "partial",
       tools: ["axe", "Playwright"],
       impossibleReason: "どの列を主情報にするかはタスク依存。",
-      guardrails: [
-        "tabular-nums を金額列に適用する。",
-        "ホバー行はコントラストを過剰に上げない。",
-      ],
+      guardrails: ["tabular-nums を金額列に適用する。", "ホバー行はコントラストを過剰に上げない。"],
       codeExample: {
         language: "css",
         title: "等幅数字と末尾揃え",
@@ -208,9 +206,15 @@ export const theme = {
     "390px で多列表が潰れずカード/KV または固定列で読めるか。",
   ],
   relatedThemeIds: ["09", "17", "37", "41"],
-  sourceIds: ["wcag-target-size-minimum", "wcag-reflow", "mdn-font-variant-numeric", "material-3-lists"],
+  sourceIds: [
+    "wcag-target-size-minimum",
+    "wcag-reflow",
+    "mdn-font-variant-numeric",
+    "material-3-lists",
+  ],
   designEngineering: {
-    verdict: "行高・インセット・等幅数字・リフロー閾値は式で設計できる。列優先度と情報の引き算は人が決める。",
+    verdict:
+      "行高・インセット・等幅数字・リフロー閾値は式で設計できる。列優先度と情報の引き算は人が決める。",
     summary:
       "H_row は行数で 44/56/72pt、dividerInsetLeading = pad + icon + gap、tabular-nums 必須、sum(minColWidth) > viewport で card-kv。",
     formalizableShare: 0.8,
@@ -255,7 +259,10 @@ export function resolveTablePresentation(minColWidths: number[], viewport: numbe
       ],
     },
     lanes: {
-      ios: { notes: "listRowSeparatorLeading と monospacedDigit。", formula: "inset = 16 + 36 + 12" },
+      ios: {
+        notes: "listRowSeparatorLeading と monospacedDigit。",
+        formula: "inset = 16 + 36 + 12",
+      },
       android: {
         notes: "startIndent と tnum。",
         formula: "H_row >= 48dp on two-line rows",

@@ -50,8 +50,7 @@ export const terms: GlossaryTerm[] = [
     id: "list-row",
     ja: "リスト行（List Row）",
     en: "List row",
-    definition:
-      "同じ構造の項目を縦に並べた行。属性を縦に比べやすく、件数が多い一覧に向く。",
+    definition: "同じ構造の項目を縦に並べた行。属性を縦に比べやすく、件数が多い一覧に向く。",
     relatedIds: ["card-ui", "card-anatomy"],
     themeIds: ["42"],
   },

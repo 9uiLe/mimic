@@ -172,7 +172,10 @@ export const theme = {
         "fieldset/legend でラジオグループを明示する。",
         "Space でトグル、フォーカスリングで位置を示す。",
       ],
-      constraints: ["ネイティブ checkbox の見た目は CSS で行全体に拡張。", "role=switch は Enter/Space。"],
+      constraints: [
+        "ネイティブ checkbox の見た目は CSS で行全体に拡張。",
+        "role=switch は Enter/Space。",
+      ],
       interactions: ["Indeterminate は aria-checked=mixed。", "セグメントは roving tabindex。"],
       detectionNotes: "axe とキーボード操作で group と target-size を確認。",
       sourceIds: ["wcag-name-role-value", "material-3-checkbox", "material-3-switch"],
@@ -211,16 +214,25 @@ export const theme = {
     "親チェックボックスが一部選択で Indeterminate を示し、形で種類が見分けられるか。",
   ],
   relatedThemeIds: ["01", "09", "17", "39"],
-  sourceIds: ["material-3-switch", "material-3-checkbox", "wcag-target-size-minimum", "wcag-name-role-value"],
+  sourceIds: [
+    "material-3-switch",
+    "material-3-checkbox",
+    "wcag-target-size-minimum",
+    "wcag-name-role-value",
+  ],
   designEngineering: {
-    verdict: "形状比率・当たり判定・状態組み合わせ・親子集約は定義できる。部品選択とラベルは人が判断する。",
+    verdict:
+      "形状比率・当たり判定・状態組み合わせ・親子集約は定義できる。部品選択とラベルは人が判断する。",
     summary:
       "W_track ≈ 1.7×H_track、H_hit = max(44, H_row)、checkbox 3×4 状態、parent(children) で indeterminate。",
     formalizableShare: 0.66,
     definitions: [
       { term: "H_track", meaning: "スイッチのトラック高さ。目安 31pt。" },
       { term: "H_hit", meaning: "行全体または印の当たり判定。max(44, 見た目)。" },
-      { term: "parent", meaning: "子 checked 数から unchecked | checked | indeterminate を決める。" },
+      {
+        term: "parent",
+        meaning: "子 checked 数から unchecked | checked | indeterminate を決める。",
+      },
     ],
     codeExample: {
       language: "typescript",

@@ -181,7 +181,8 @@ export const theme = {
   sourceIds: ["wai-aria-dialog-practices", "material-3-dialogs", "apple-hig-alerts"],
   designEngineering: {
     verdict: "デテント・スクリム・解除閾値・深度は式で定義できる。割り込み要否は人が決める。",
-    summary: "detents 0.45/0.92 H、scrim 0.32〜0.48、dismiss 0.25H または 800pt/s、activeModalDepth <= 1。",
+    summary:
+      "detents 0.45/0.92 H、scrim 0.32〜0.48、dismiss 0.25H または 800pt/s、activeModalDepth <= 1。",
     formalizableShare: 0.85,
     definitions: [
       { term: "detent", meaning: "medium = max(240, 0.45H), large ≈ 0.92H。" },
@@ -197,7 +198,13 @@ export const theme = {
 }`,
     },
     boundary: {
-      computable: ["デテント比率", "スクリム不透明度帯", "下スワイプ閾値", "深度<=1", "同心角丸上限"],
+      computable: [
+        "デテント比率",
+        "スクリム不透明度帯",
+        "下スワイプ閾値",
+        "深度<=1",
+        "同心角丸上限",
+      ],
       tunable: ["medium 0.45 vs 0.5", "scrim 0.38", "角丸 20 vs 24"],
       humanJudgment: ["モーダルが本当に必要か", "ライトディスミス許可", "シート vs フルスクリーン"],
     },

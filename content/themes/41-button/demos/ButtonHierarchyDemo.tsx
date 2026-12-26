@@ -99,7 +99,9 @@ function SaveDialogPanel({ version, scene }: { version: Version; scene: BtnScene
   const triggerSave = () => {
     if (before) {
       setPressCount((c) => c + 1);
-      setLog(`「OK」を押しました（${pressCount + 1}回目）。処理中の表示がないため、何度でも押せます。`);
+      setLog(
+        `「OK」を押しました（${pressCount + 1}回目）。処理中の表示がないため、何度でも押せます。`,
+      );
       return;
     }
     setLog("「変更を保存」を押しました。処理中は同じボタンを受け付けません。");
@@ -114,18 +116,13 @@ function SaveDialogPanel({ version, scene }: { version: Version; scene: BtnScene
       <article
         className="btn-save-stage"
         data-inset="group"
-        data-coupling="pair"
         data-spacing-exempt={before ? "before-demo" : undefined}
         data-typography-exempt={before ? "before-demo" : undefined}
       >
         <p data-salience="primary">変更内容を保存しますか？</p>
         {before ? (
           <div data-layout="stack" data-coupling="pair">
-            <button
-              type="button"
-              className="cta-primary btn-before-ok"
-              onClick={triggerSave}
-            >
+            <button type="button" className="cta-primary btn-before-ok" onClick={triggerSave}>
               {showLoading ? <span className="btn-spinner" aria-hidden="true" /> : null}
               <span>{showLoading ? "" : "OK"}</span>
             </button>
@@ -157,6 +154,7 @@ function SaveDialogPanel({ version, scene }: { version: Version; scene: BtnScene
                 type="button"
                 className="cta-primary btn-primary"
                 disabled={disabled || showLoading}
+                data-demo-intentional={disabled ? "preview" : undefined}
                 aria-busy={showLoading}
                 style={idleWidthRef.current ? { minWidth: idleWidthRef.current } : undefined}
                 onClick={triggerSave}
@@ -193,13 +191,7 @@ function SaveDialogPanel({ version, scene }: { version: Version; scene: BtnScene
   );
 }
 
-function MotionSecondary({
-  disabled,
-  onPick,
-}: {
-  disabled: boolean;
-  onPick: () => void;
-}) {
+function MotionSecondary({ disabled, onPick }: { disabled: boolean; onPick: () => void }) {
   const [pressed, setPressed] = useState(false);
   return (
     <div data-layout="stack" data-coupling="atom">
@@ -210,6 +202,7 @@ function MotionSecondary({
         type="button"
         className="cta-secondary btn-secondary"
         disabled={disabled}
+        data-demo-intentional={disabled ? "preview" : undefined}
         aria-pressed={pressed}
         onPointerDown={() => setPressed(true)}
         onPointerUp={() => setPressed(false)}
@@ -228,7 +221,13 @@ function MotionTertiary({ disabled, onPick }: { disabled: boolean; onPick: () =>
       <span className="btn-role-tag" data-salience="metadata">
         Tertiary：優先度の低い操作
       </span>
-      <button type="button" className="cta-flat btn-tertiary" disabled={disabled} onClick={onPick}>
+      <button
+        type="button"
+        className="cta-flat btn-tertiary"
+        disabled={disabled}
+        data-demo-intentional={disabled ? "preview" : undefined}
+        onClick={onPick}
+      >
         キャンセル
       </button>
     </div>

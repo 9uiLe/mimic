@@ -28,7 +28,8 @@ export const rules: GuardrailRule[] = [
       "web-desktop": ["Playwright focus 追跡", "demo-contract"],
       "web-mobile": ["キーボード接続時の focus テスト"],
     },
-    rationale: "role=dialog は Escape 解除と起動元への focus return が必須。inert で背後を遮断する。",
+    rationale:
+      "role=dialog は Escape 解除と起動元への focus return が必須。inert で背後を遮断する。",
     sourceIds: ["wai-aria-dialog-practices", "wcag-focus-visible"],
   },
 ];

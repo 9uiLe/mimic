@@ -110,7 +110,12 @@ export default function ListRowDataTableDemo() {
         ) : (
           <TablePanel
             before={version === "before"}
-            onPick={() => setLog("テーブル行の詳細を開きます。")}
+            detailId={selectedId}
+            onPick={(id) => {
+              setSelectedId(id);
+              const title = TX.find((t) => t.id === id)?.title ?? "";
+              setLog(`「${title}」の詳細を表示しました。`);
+            }}
           />
         )}
       </div>
@@ -171,7 +176,12 @@ function ListPanel({
                   {before ? `${item.sub} · ${item.cat} · ${item.status}` : item.sub}
                 </span>
               </span>
-              <span className={before ? "lr-amount-before" : "lr-amount-after"}>{item.amount}</span>
+              <span
+                className={before ? "lr-amount-before" : "lr-amount-after"}
+                data-salience={before ? undefined : "primary"}
+              >
+                {item.amount}
+              </span>
               {!before ? (
                 <span className="lr-chevron" aria-hidden="true">
                   ›
@@ -185,7 +195,15 @@ function ListPanel({
   );
 }
 
-function TablePanel({ before, onPick }: { before: boolean; onPick: () => void }) {
+function TablePanel({
+  before,
+  detailId,
+  onPick,
+}: {
+  before: boolean;
+  detailId: string | null;
+  onPick: (id: string) => void;
+}) {
   if (before) {
     return (
       <div
@@ -212,7 +230,7 @@ function TablePanel({ before, onPick }: { before: boolean; onPick: () => void })
                 <td>{row.status}</td>
                 <td>{row.amount}</td>
                 <td>
-                  <button type="button" onClick={onPick}>
+                  <button type="button" onClick={() => onPick(row.id)}>
                     詳細
                   </button>
                 </td>
@@ -231,14 +249,20 @@ function TablePanel({ before, onPick }: { before: boolean; onPick: () => void })
             title={row.title}
             amount={row.amount}
             status={row.status}
-            onPick={onPick}
+            active={detailId === row.id}
+            onPick={() => onPick(row.id)}
           />
+          {detailId === row.id ? (
+            <p data-salience="supporting" className="lr-detail-pane">
+              {row.sub}
+            </p>
+          ) : null}
           <dl className="lr-kv-meta" data-layout="stack" data-coupling="atom">
-            <div data-layout="row" data-coupling="pair">
+            <div data-layout="row" data-coupling="atom">
               <dt data-salience="metadata">日付</dt>
               <dd>{row.date}</dd>
             </div>
-            <div data-layout="row" data-coupling="pair">
+            <div data-layout="row" data-coupling="atom">
               <dt data-salience="metadata">区分</dt>
               <dd>{row.cat}</dd>
             </div>
@@ -253,11 +277,13 @@ function KvHead({
   title,
   amount,
   status,
+  active,
   onPick,
 }: {
   title: string;
   amount: string;
   status: string;
+  active: boolean;
   onPick: () => void;
 }) {
   return (
@@ -266,9 +292,16 @@ function KvHead({
         <p data-salience="primary">{title}</p>
         <p data-salience="metadata">{status}</p>
       </div>
-      <div data-layout="row" data-coupling="pair">
-        <span className="lr-amount-after">{amount}</span>
-        <button type="button" className="lr-kv-detail" onClick={onPick}>
+      <div data-layout="row" data-coupling="atom">
+        <span className="lr-amount-after" data-salience="primary">
+          {amount}
+        </span>
+        <button
+          type="button"
+          className="lr-kv-detail"
+          aria-pressed={active}
+          onClick={onPick}
+        >
           詳細
         </button>
       </div>

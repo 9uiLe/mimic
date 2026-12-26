@@ -13,7 +13,8 @@ export const terms: GlossaryTerm[] = [
     id: "top-aligned-label",
     ja: "トップラベル（Top-aligned Label）",
     en: "Top-aligned label",
-    definition: "入力欄の上に常に表示するラベル。入力中も消えず、プレースホルダーの代わりにしない。",
+    definition:
+      "入力欄の上に常に表示するラベル。入力中も消えず、プレースホルダーの代わりにしない。",
     relatedIds: ["text-field", "helper-text"],
     themeIds: ["43"],
   },
@@ -21,7 +22,8 @@ export const terms: GlossaryTerm[] = [
     id: "validation-on-blur",
     ja: "ブラー時検証（Validation on Blur）",
     en: "Validation on blur",
-    definition: "フォーカスが外れた時点で入力を検証し、入力途中の未完成値を誤りとして示さない方式。",
+    definition:
+      "フォーカスが外れた時点で入力を検証し、入力途中の未完成値を誤りとして示さない方式。",
     relatedIds: ["inline-validation", "text-field"],
     themeIds: ["43"],
   },

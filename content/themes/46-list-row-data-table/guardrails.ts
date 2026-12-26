@@ -37,7 +37,8 @@ export const rules: GuardrailRule[] = [
       ios: ["SwiftLint カスタム（monospacedDigit）"],
       android: ["専用 AmountText 型"],
     },
-    rationale: "プロポーショナル数字だと桁がずれ比較コストが上がる。font-variant-numeric: tabular-nums で揃える。",
+    rationale:
+      "プロポーショナル数字だと桁がずれ比較コストが上がる。font-variant-numeric: tabular-nums で揃える。",
     sourceIds: ["mdn-font-variant-numeric", "apple-hig-typography"],
   },
 ];

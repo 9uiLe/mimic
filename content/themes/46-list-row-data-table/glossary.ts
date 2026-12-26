@@ -14,7 +14,8 @@ export const terms: GlossaryTerm[] = [
     id: "inset-hairline-divider",
     ja: "インセットヘアライン区切り線",
     en: "Inset hairline divider",
-    definition: "テキスト開始位置に揃えて引く極細の区切り線。アイコン列を一本の視覚レールとして認識させる。",
+    definition:
+      "テキスト開始位置に揃えて引く極細の区切り線。アイコン列を一本の視覚レールとして認識させる。",
     relatedIds: ["list-row-anatomy"],
     themeIds: ["46"],
   },
@@ -22,7 +23,8 @@ export const terms: GlossaryTerm[] = [
     id: "disclosure-indicator",
     ja: "ディスクロージャインジケータ（›）",
     en: "Disclosure indicator",
-    definition: "行タップで詳細へドリルダウンすることを示す末尾の山括弧。選択行や破壊的操作には付けない。",
+    definition:
+      "行タップで詳細へドリルダウンすることを示す末尾の山括弧。選択行や破壊的操作には付けない。",
     relatedIds: ["list-row-anatomy"],
     themeIds: ["46"],
   },

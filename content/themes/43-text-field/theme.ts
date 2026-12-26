@@ -185,7 +185,10 @@ export const theme = {
       status: "applies",
       role: "core",
       principles: ["16px 以上の入力文字。", "クリアボタンは 44px 当たり判定。"],
-      constraints: ["キーボードで helper が隠れる場合がある。", "type=tel/email で適切キーボード。"],
+      constraints: [
+        "キーボードで helper が隠れる場合がある。",
+        "type=tel/email で適切キーボード。",
+      ],
       interactions: ["フォーカスでズームしないサイズを維持。"],
       detectionNotes: "390px で高さと font-size を計測。",
       sourceIds: ["wcag-target-size-minimum", "mdn-input-element"],
@@ -225,7 +228,8 @@ export const theme = {
     "mdn-input-element",
   ],
   designEngineering: {
-    verdict: "寸法・近接・フォーカスリング・検証タイミングは定義できる。文言と必須項目は人が判断する。",
+    verdict:
+      "寸法・近接・フォーカスリング・検証タイミングは定義できる。文言と必須項目は人が判断する。",
     summary:
       "H_field = max(44, lineHeight + 2×padY)、gap_inner < gap_between_fields、blur 後に valid/invalid、invalid 後は input で再検証。",
     formalizableShare: 0.7,
@@ -256,7 +260,10 @@ function onEvent(phase: Phase, event: "input" | "blur", isValid: boolean): Phase
       humanJudgment: ["エラーと補助の文言", "必須項目", "入力欄の順序と削除"],
     },
     lanes: {
-      ios: { notes: "FocusState と frame(minHeight: 44)。", formula: "H_field = max(44, line + 2×padY)" },
+      ios: {
+        notes: "FocusState と frame(minHeight: 44)。",
+        formula: "H_field = max(44, line + 2×padY)",
+      },
       android: { notes: "OutlinedTextField と heightIn(48.dp)。", formula: "minTouch = 48dp" },
     },
   },
