@@ -1,0 +1,68 @@
+import type { GlossaryTerm } from "../../../schema/glossary";
+
+export const terms: GlossaryTerm[] = [
+  {
+    id: "entrance-exit-asymmetry",
+    ja: "出現と退場の非対称",
+    en: "Entrance / exit asymmetry",
+    definition: "開く時間より閉じる時間を短くし（目安 0.65 倍）、判断後は早く消す。",
+    relatedIds: ["motion-design"],
+    themeIds: ["66", "47"],
+  },
+  {
+    id: "backdrop-scrim",
+    ja: "背景スクリム",
+    en: "Backdrop scrim",
+    definition: "前面の層を示す半透明の幕。ダークではやや濃く、blur は補助。",
+    relatedIds: ["scrim-backdrop"],
+    themeIds: ["66", "47"],
+  },
+  {
+    id: "scrollbar-gutter-stable",
+    ja: "scrollbar-gutter: stable",
+    en: "Scrollbar gutter stable",
+    definition: "スクロールバー幅を常に確保し、モーダル開閉時の横ズレを防ぐ。",
+    relatedIds: ["modal-vs-non-modal"],
+    themeIds: ["66"],
+  },
+  {
+    id: "modal-focus-restoration",
+    ja: "モーダルのフォーカス復帰",
+    en: "Focus trap and restoration",
+    definition: "開いている間は内部だけで Tab が回り、閉じたらトリガーへ戻す。",
+    relatedIds: ["focus-trap"],
+    themeIds: ["66", "57", "47"],
+  },
+  {
+    id: "sheet-dismiss-threshold",
+    ja: "シート閉じる判定",
+    en: "Sheet dismiss threshold",
+    definition: "距離が高さの約35%超、または下向き速度が約500px/s超で閉じる。",
+    relatedIds: ["detent-snap-point"],
+    themeIds: ["66", "47"],
+  },
+  {
+    id: "nested-scroll-handoff",
+    ja: "スクロール引き継ぎ",
+    en: "Nested scroll handoff",
+    definition: "一覧が先頭のときだけシートのドラッグへジェスチャーを渡す。",
+    relatedIds: ["detent-snap-point"],
+    themeIds: ["66"],
+  },
+  {
+    id: "sheet-grabber-hit",
+    ja: "グラブハンドルのヒット領域",
+    en: "Sheet grabber hit area",
+    definition: "見た目 36×4px、当たり判定は高さ 44px 以上。",
+    relatedIds: ["target-size"],
+    themeIds: ["66"],
+  },
+  {
+    id: "scroll-edge-shadow",
+    ja: "スクロール境界の影",
+    en: "Scroll edge shadow",
+    definition: "続きがあるときだけヘッダー下・フッター上に薄い影か線を出す。",
+    relatedIds: ["list-row-anatomy"],
+    themeIds: ["66", "67"],
+  },
+];

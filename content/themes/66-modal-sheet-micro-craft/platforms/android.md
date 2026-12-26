@@ -1,0 +1,1 @@
+Android Material の `ModalBottomSheet` と標準 scrim／モーションを基本にし、`partiallyExpanded` と `expanded` でデテントを分けます。ドラッグでの dismiss は offset と velocity のしきい値で実装し、内側リストが先頭のときだけシートへジェスチャーを渡します。TalkBack とキーボードでフォーカスが背面へ行かないこと、フッターの `navigationBars` inset を守ることを確認します。scrimColor はテーマの surface に合わせて調整し、横スクロールバー問題は主に Web 側の関心事として分離して説明します。

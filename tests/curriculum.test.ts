@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { curriculum } from "../content/curriculum";
 import { theme as visualHierarchy } from "../content/themes/01-visual-hierarchy/theme";
 import { theme as button } from "../content/themes/41-button/theme";
-import { theme as avatarMedia } from "../content/themes/65-textfield-micro-craft/theme";
+import { theme as selectionMicroCraft } from "../content/themes/68-selection-controls-micro-craft/theme";
 import { curriculumCatalogSchema, flattenCategoryThemeIds } from "../schema/curriculum";
 import {
   CATEGORY_COUNT,
@@ -75,8 +75,8 @@ describe("curriculum catalog", () => {
     expect(
       completeThemeSchema.safeParse({ ...visualHierarchy, category: "not-a-category" }).success,
     ).toBe(false);
-    expect(completeThemeSchema.safeParse(avatarMedia).success).toBe(true);
-    expect(avatarMedia.id).toBe(String(THEME_COUNT).padStart(2, "0"));
+    expect(completeThemeSchema.safeParse(selectionMicroCraft).success).toBe(true);
+    expect(selectionMicroCraft.id).toBe(String(THEME_COUNT).padStart(2, "0"));
     expect(
       completeThemeSchema.safeParse({
         ...visualHierarchy,

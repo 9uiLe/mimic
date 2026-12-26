@@ -1,0 +1,1 @@
+Web PC では `label` で input と文言を包み、行全体をクリック可能にします。`:focus-visible` で 2px リングをキーボード操作時だけ出し、マウスクリックでは消えたままにします。Segmented は背景ピルを `transform: translateX` で動かし、各項目に不可視の太字ラベルで幅を確保します。ラジオグループは roving tabindex と矢印キーで選択を移し、Space で切り替えます。axe と Tab 走査で label 関連と focus-visible を検査します。

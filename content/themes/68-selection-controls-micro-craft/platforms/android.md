@@ -1,0 +1,1 @@
+Android Material 3 の Switch は押下中につまみがやや拡大します。`SingleChoiceSegmentedButtonRow` でピル移動を任せ、Checkbox は tri-state を必要なら明示します。`minimumInteractiveComponentSize()` で 48dp を満たし、行クリックと trailing コントロールを別 clickable に分離します。保存を伴う Switch は楽観更新とエラー時ロールバックを ViewModel 状態で表現します。

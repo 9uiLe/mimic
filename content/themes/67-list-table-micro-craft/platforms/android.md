@@ -1,0 +1,1 @@
+Android では `Divider` の start padding を leading アイコンに合わせ、trailing の IconButton は行クリックと別の clickable に分離します。`LazyColumn` の項目高さをプレースホルダーとデータで一致させ、広い表のみ薄い zebra を検討します。Accessibility Scanner で 48dp ターゲットと TalkBack の読み上げ順を確認します。

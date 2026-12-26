@@ -1,0 +1,1 @@
+iOS では `.sheet` / `presentationDetents([.medium, .large])` と `.presentationDragIndicator(.visible)` を基本にし、標準アニメを遅い独自 transition で上書きしません。未保存入力があるときは `interactiveDismissDisabled(true)` でライトディスミスを止めます。VoiceOver のフォーカスが背後へ抜けないこと、閉じたあとトリガーへアクセシビリティフォーカスを戻すことを確認します。下部は `safeAreaInset` またはシステム余白に任せ、カスタム dismiss では `dy > height * 0.35 || vy > 500` の考え方を踏襲します。
