@@ -4,7 +4,7 @@ export const curriculum: CurriculumCatalog = {
   hub: {
     title: "Design Knowledge — UI/UXデザイン学習ハブ",
     summary:
-      "これからデザインを学ぶエンジニアが、シニアプロダクトデザイナー水準の判断力を身につけるための全11フェーズ・51テーマの学習サイトです。",
+      "これからデザインを学ぶエンジニアが、シニアプロダクトデザイナー水準の判断力を身につけるための全11フェーズ・52テーマの学習サイトです。",
     audience: "デザインを言語化しにくいエンジニアと、その人が使う AI エージェント",
     pillars: [
       "具体例（Before / After デモ）",
@@ -326,11 +326,14 @@ export const curriculum: CurriculumCatalog = {
       summary: "座標ではなく Hug / Fill / 優先度で幅の変化に耐える。",
     },
     {
-      id: "38",
-      slug: "38-brand-color-oklch",
+      id: "52",
+      slug: "52-brand-personality-principles",
       phase: 9,
-      title: { ja: "ブランドカラー設計と配色システム", en: "Brand Color & OKLCH" },
-      summary: "60-30-10 と OKLCH で配色を体系化する。",
+      title: {
+        ja: "ブランド人格とデザイン原則の決め方",
+        en: "Brand Personality & Design Principles",
+      },
+      summary: "人格と原則を先に決め、This-Not-That と Tone Spectrum で判断を揃える。",
     },
     {
       id: "51",
@@ -338,6 +341,13 @@ export const curriculum: CurriculumCatalog = {
       phase: 9,
       title: { ja: "ブランドカラーの決め方", en: "Brand Color Selection" },
       summary: "ブランドの役割と制約から、使う色と使わない色を先に決める。",
+    },
+    {
+      id: "38",
+      slug: "38-brand-color-oklch",
+      phase: 9,
+      title: { ja: "ブランドカラー設計と配色システム", en: "Brand Color & OKLCH" },
+      summary: "60-30-10 と OKLCH で配色を体系化する。",
     },
     {
       id: "39",
