@@ -174,7 +174,8 @@ export async function assertCrapInvariants(
           if (rgb && getComputedStyle(current).backgroundColor !== "rgba(0, 0, 0, 0)") return rgb;
           current = current.parentElement;
         }
-        return [255, 255, 255];
+        const bodyBg = parseRgb(getComputedStyle(document.body).backgroundColor);
+        return bodyBg ?? [255, 255, 255];
       };
 
       for (const el of Array.from(document.querySelectorAll("[data-salience]"))) {

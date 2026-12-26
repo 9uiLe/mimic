@@ -87,6 +87,20 @@ test("educational demos keep independent type controls", async ({ page }) => {
   await assertDemoTypographyBehavior(page);
 });
 
+test("theme toggle persists light and dark preference", async ({ page }) => {
+  await page.goto("./", { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => localStorage.removeItem("mimic-theme"));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  const toggle = page.locator("[data-theme-toggle]");
+  await expect(toggle).toBeVisible();
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.locator("[data-theme-toggle]").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
 test("agent outputs are served under /mimic/agent", async ({ request }) => {
   const rules = await request.get("/mimic/agent/rules.json");
   expect(rules.ok()).toBeTruthy();

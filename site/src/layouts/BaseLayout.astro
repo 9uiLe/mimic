@@ -15,6 +15,16 @@ const { title, description = "Design Knowledge — UI/UXデザイン学習サイ
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      (function () {
+        try {
+          var theme = localStorage.getItem("mimic-theme");
+          if (theme === "light" || theme === "dark") {
+            document.documentElement.setAttribute("data-theme", theme);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -32,6 +42,15 @@ const { title, description = "Design Knowledge — UI/UXデザイン学習サイ
         <a href={withBase("/guardrails/")} data-salience="metadata">ガードレール</a>
         <a href={withBase("/glossary/")} data-salience="metadata">用語集</a>
       </nav>
+      <button
+        type="button"
+        class="theme-toggle"
+        data-theme-toggle
+        data-salience="metadata"
+        aria-pressed="false"
+      >
+        ダークモード
+      </button>
     </header>
     <main id="main" class="wrap" data-crap-screen data-axis="reading-spine" data-coupling="section">
       <slot />
@@ -39,5 +58,51 @@ const { title, description = "Design Knowledge — UI/UXデザイン学習サイ
     <footer class="site-footer wrap">
       <p data-salience="metadata">正本は content/。人向けページと AI 向け出力は同じ正本から生成します。</p>
     </footer>
+    <script is:inline>
+      (function () {
+        var storageKey = "mimic-theme";
+        var root = document.documentElement;
+        var button = document.querySelector("[data-theme-toggle]");
+        if (!button) return;
+
+        function storedTheme() {
+          try {
+            var value = localStorage.getItem(storageKey);
+            return value === "light" || value === "dark" ? value : null;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function systemTheme() {
+          return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+
+        function currentTheme() {
+          var explicit = root.getAttribute("data-theme");
+          if (explicit === "light" || explicit === "dark") return explicit;
+          return storedTheme() || systemTheme();
+        }
+
+        function applyTheme(theme) {
+          root.setAttribute("data-theme", theme);
+          try {
+            localStorage.setItem(storageKey, theme);
+          } catch (e) {}
+          syncButton(theme);
+        }
+
+        function syncButton(theme) {
+          var dark = theme === "dark";
+          button.setAttribute("aria-pressed", dark ? "true" : "false");
+          button.textContent = dark ? "ライトモード" : "ダークモード";
+        }
+
+        syncButton(currentTheme());
+        button.addEventListener("click", function () {
+          applyTheme(currentTheme() === "dark" ? "light" : "dark");
+        });
+      })();
+    </script>
   </body>
 </html>

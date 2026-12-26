@@ -14,6 +14,7 @@ const viewports = [
   { name: "desktop", width: 1280, height: 800 },
   { name: "mobile", width: 390, height: 844 },
 ];
+const colorModes = ["light", "dark"] as const;
 const themePages = await auditedThemePages();
 
 function resolveChromiumPath(): string | undefined {
@@ -45,15 +46,27 @@ async function waitForServer(): Promise<void> {
   throw new Error(`Timed out waiting for ${BASE_URL}`);
 }
 
+async function applyColorMode(page: Page, mode: "light" | "dark"): Promise<void> {
+  await page.emulateMedia({ colorScheme: mode });
+  await page.evaluate((theme) => {
+    localStorage.removeItem("mimic-theme");
+    document.documentElement.setAttribute("data-theme", theme);
+  }, mode);
+}
+
 async function checkRenderedPage(
   page: Page,
   path: string,
   viewport: "desktop" | "mobile",
+  mode: "light" | "dark",
 ): Promise<void> {
+  await page.emulateMedia({ colorScheme: mode });
   const response = await page.goto(new URL(path, BASE_URL).href, {
     waitUntil: "domcontentloaded",
   });
   expect(response?.ok()).toBeTruthy();
+  await applyColorMode(page, mode);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", mode);
   await expect(page.locator("h1")).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
@@ -115,8 +128,10 @@ try {
   });
 
   const workerCount = Math.max(1, cpus().length);
-  const renderJobs = viewports.flatMap((viewport) =>
-    pages.map((path) => ({ kind: "render" as const, viewport, path })),
+  const renderJobs = colorModes.flatMap((mode) =>
+    viewports.flatMap((viewport) =>
+      pages.map((path) => ({ kind: "render" as const, viewport, path, mode })),
+    ),
   );
   const demoJobs = themePages.map((path) => ({ kind: "demo" as const, path }));
   const jobs = [...renderJobs, ...demoJobs];
@@ -139,8 +154,13 @@ try {
               width: job.viewport.width,
               height: job.viewport.height,
             });
-            await checkRenderedPage(page, job.path, job.viewport.name as "desktop" | "mobile");
-            console.log(`ok ${job.viewport.name} ${job.path}`);
+            await checkRenderedPage(
+              page,
+              job.path,
+              job.viewport.name as "desktop" | "mobile",
+              job.mode,
+            );
+            console.log(`ok ${job.mode} ${job.viewport.name} ${job.path}`);
           } else {
             await page.setViewportSize({ width: 1280, height: 720 });
             await checkDemoSpacing(page, job.path);
@@ -176,6 +196,26 @@ try {
   await expect(page.locator("#lanes").getByText("対象外。").first()).toBeVisible();
   await expect(page.locator("#lanes").getByText("44×44 pt のヒット領域を守る。")).toBeVisible();
   await assertDemoTypographyBehavior(page);
+
+  await page.goto(new URL("./", BASE_URL).href, { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => localStorage.removeItem("mimic-theme"));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  const toggle = page.locator("[data-theme-toggle]");
+  await expect(toggle).toBeVisible();
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  const darkAxe = await new AxeBuilder({ page })
+    .setLegacyMode()
+    .options({ resultTypes: ["violations"] })
+    .analyze();
+  expect(
+    darkAxe.violations.filter((item) => item.impact === "serious" || item.impact === "critical"),
+  ).toEqual([]);
+  await page.locator("[data-theme-toggle]").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await interaction.close();
 
   for (const path of ["/mimic/agent/rules.json", "/mimic/agent/llms.txt", "/mimic/agent/ios.md"]) {

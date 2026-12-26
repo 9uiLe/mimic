@@ -1,6 +1,12 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { parseTokens } from "../schema/tokens";
+import {
+  COLOR_TOKEN_NAMES,
+  type ColorModeTokens,
+  type DesignTokens,
+  parseOklch,
+  parseTokens,
+} from "../schema/tokens";
 import { ROOT } from "./paths";
 
 type TokenNode = {
@@ -23,14 +29,66 @@ function flatten(node: TokenNode, prefix: string[] = []): Array<[string, string]
   return entries;
 }
 
+function cssVars(entries: Array<[string, string]>, indent = "  "): string {
+  return entries.map(([name, value]) => `${indent}--${name}: ${value};`).join("\n");
+}
+
+function formatOklch(value: string): string {
+  const parsed = parseOklch(value);
+  if (!parsed) return value;
+  return `oklch(${parsed.l} ${parsed.c} ${parsed.h})`;
+}
+
+function colorVars(colors: ColorModeTokens, indent = "  "): string {
+  return COLOR_TOKEN_NAMES.map(
+    (name) => `${indent}--color-${name}: ${formatOklch(colors[name].$value)};`,
+  ).join("\n");
+}
+
+function sharedVars(tokens: DesignTokens): string {
+  return cssVars(
+    flatten({
+      font: tokens.font,
+      type: tokens.type,
+      measure: tokens.measure,
+      space: tokens.space,
+      radius: tokens.radius,
+    } as unknown as TokenNode),
+  );
+}
+
+export function renderTokensCss(tokens: DesignTokens): string {
+  const light = `${colorVars(tokens.color.light)}\n  color-scheme: light;`;
+  const dark = `${colorVars(tokens.color.dark)}\n  color-scheme: dark;`;
+  return [
+    ":root {",
+    sharedVars(tokens),
+    light,
+    "}",
+    "",
+    "@media (prefers-color-scheme: dark) {",
+    '  :root:not([data-theme="light"]) {',
+    colorVars(tokens.color.dark, "    "),
+    "    color-scheme: dark;",
+    "  }",
+    "}",
+    "",
+    '[data-theme="light"] {',
+    light,
+    "}",
+    "",
+    '[data-theme="dark"] {',
+    dark,
+    "}",
+    "",
+  ].join("\n");
+}
+
 export async function generateTokens(): Promise<string> {
   const parsed = parseTokens(
     JSON.parse(await readFile(join(ROOT, "content/tokens/tokens.json"), "utf8")) as unknown,
   );
-  const vars = flatten(parsed as unknown as TokenNode)
-    .map(([name, value]) => `  --${name}: ${value};`)
-    .join("\n");
-  const css = `:root {\n${vars}\n}\n`;
+  const css = renderTokensCss(parsed);
   const out = join(ROOT, "site/src/styles/tokens.css");
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, css);
