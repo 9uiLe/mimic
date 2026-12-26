@@ -22,10 +22,11 @@ describe("content validation", () => {
       content.themes.map((theme) => theme.slug).sort(),
     );
     expect(content.curriculum.themes.find((theme) => theme.id === "51")?.phase).toBe(9);
+    expect(content.curriculum.themes.find((theme) => theme.id === "52")?.phase).toBe(9);
     const phaseNine = content.curriculum.themes
       .filter((theme) => theme.phase === 9)
       .map((theme) => theme.id);
-    expect(phaseNine).toEqual(["37", "38", "51"]);
+    expect(phaseNine).toEqual(["37", "52", "51", "38"]);
   });
 
   test("glossary, sources, and demos stay unique after merge", async () => {
