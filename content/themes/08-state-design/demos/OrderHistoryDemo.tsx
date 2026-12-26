@@ -82,9 +82,9 @@ export default function OrderHistoryDemo() {
 
 function OrderList({ degraded }: { degraded?: boolean }) {
   return (
-    <div data-coupling="pair">
+    <div data-coupling="group">
       {ORDERS.map((order) => (
-        <article key={order.shop} className="plan-row" data-coupling="group">
+        <article key={order.shop} className="plan-row" data-coupling="pair">
           <div data-layout="row" data-coupling="atom">
             <strong data-salience="primary">{order.shop}</strong>
             <span
