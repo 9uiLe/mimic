@@ -169,7 +169,7 @@ function SignupPanel({
       data-inset="group"
     >
       {before ? (
-        <>
+        <div>
           <p
             data-salience="supporting"
             style={{
@@ -281,7 +281,7 @@ function SignupPanel({
               あとで登録する
             </button>
           </div>
-        </>
+        </div>
       ) : allOn ? (
         <SignupClean onNote={onNote} />
       ) : (

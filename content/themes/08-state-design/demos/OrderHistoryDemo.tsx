@@ -82,10 +82,10 @@ export default function OrderHistoryDemo() {
 
 function OrderList({ degraded }: { degraded?: boolean }) {
   return (
-    <div data-coupling="group">
+    <>
       {ORDERS.map((order) => (
-        <article key={order.shop} className="plan-row" data-coupling="pair">
-          <div data-layout="row" data-coupling="atom">
+        <article key={order.shop} className="plan-row" data-coupling="atom">
+          <div data-layout="row">
             <strong data-salience="primary">{order.shop}</strong>
             <span
               className={degraded && order.status === "配達中" ? undefined : "text-accent"}
@@ -98,7 +98,7 @@ function OrderList({ degraded }: { degraded?: boolean }) {
           <p data-salience="metadata">{order.price}</p>
         </article>
       ))}
-    </div>
+    </>
   );
 }
 

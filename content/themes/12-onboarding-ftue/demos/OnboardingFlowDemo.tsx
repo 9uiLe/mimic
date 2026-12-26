@@ -183,7 +183,7 @@ function AfterPanel({
   onReset: () => void;
 }) {
   return (
-    <>
+    <div data-coupling="pair">
       <h3 data-salience="primary">起動即ホーム：まず1つ目のタスクを体験</h3>
       <p data-salience="secondary">
         カルーセルも会員登録壁も置かず、サンプル入りの実画面を即表示。「最初の成功体験（Aha
@@ -194,17 +194,17 @@ function AfterPanel({
           今日の予定を1件追加してみる（登録不要）
         </button>
       ) : (
-        <div data-coupling="pair" data-inset="group">
+        <div data-coupling="atom" data-inset="group">
           <p className="text-success" data-salience="primary">
             ✓ 予定を追加しました！（Aha Moment 達成）
           </p>
           {!askedNotif ? (
-            <div data-coupling="atom">
+            <>
               <p data-salience="secondary">
                 「開始10分前にリマインドしますか？」—
                 ユーザーが通知のメリットを理解した瞬間に初めてプリパーミッションを提示します。
               </p>
-              <div data-layout="row">
+              <div data-layout="row" className="onboarding-reminder-actions">
                 <button type="button" className="cta-primary" onClick={onEnableReminder}>
                   リマインドをONにする
                 </button>
@@ -212,9 +212,9 @@ function AfterPanel({
                   リセット
                 </button>
               </div>
-            </div>
+            </>
           ) : (
-            <div data-coupling="atom">
+            <>
               <p data-salience="secondary">
                 ここで初めて OS
                 の通知許可ダイアログを表示。起動直後に出す場合と比べて許可率が大幅に上がります。
@@ -222,10 +222,10 @@ function AfterPanel({
               <button type="button" onClick={onReset}>
                 デモをリセット
               </button>
-            </div>
+            </>
           )}
         </div>
       )}
-    </>
+    </div>
   );
 }
