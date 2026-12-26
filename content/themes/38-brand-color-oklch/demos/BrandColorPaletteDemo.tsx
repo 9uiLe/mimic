@@ -8,7 +8,7 @@ function mix(brand: string, percent: number, other: string): string {
 }
 
 export default function BrandColorPaletteDemo() {
-  const [mode, setMode] = useState<Mode>("before");
+  const [mode, setMode] = useState<Mode>("after");
   const [roleFocus, setRoleFocus] = useState<RoleFocus>("none");
   const before = mode === "before";
 
@@ -79,7 +79,6 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
   const bgSubtle = "var(--color-bg-subtle)";
   const ink = "var(--color-ink)";
   const inkSecondary = "var(--color-ink-secondary)";
-  const onAccent = "var(--color-on-accent)";
   const line = "var(--color-line)";
   const danger = "var(--color-danger)";
   const dangerSoft = "var(--color-danger-soft)";
@@ -87,13 +86,13 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
   const screenBg = before ? mix(accent, 62, bg) : bg;
   const headerBg = before ? mix(accent, 88, bg) : bg;
   const cardBg = before ? mix(accent, 40, bg) : mix(accent, 6, bgSubtle);
-  const chipBg = before ? accent : mix(accent, 12, bg);
-  const chipFg = before ? onAccent : accent;
-  const secondaryText = before ? "var(--color-ink-tertiary)" : inkSecondary;
-  const headerInk = before ? onAccent : ink;
+  const chipBg = before ? mix(accent, 18, bg) : mix(accent, 12, bg);
+  const chipFg = before ? ink : accent;
+  const secondaryText = inkSecondary;
+  const headerInk = ink;
 
-  const outline = (role: RoleFocus) =>
-    roleFocus === role ? "2px solid var(--color-accent)" : "1px solid transparent";
+  const focusRing = (role: RoleFocus) =>
+    roleFocus === role ? "0 0 0 2px var(--color-accent)" : "0 0 0 1px transparent";
 
   return (
     <div
@@ -107,14 +106,10 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
           padding: "var(--space-16)",
           background: headerBg,
           borderBottom: `1px solid ${before ? mix(accent, 70, bg) : line}`,
-          boxShadow: outline("surface"),
+          boxShadow: focusRing("surface"),
         }}
       >
-        <p
-          className="muted"
-          data-salience="metadata"
-          style={{ color: before ? onAccent : inkSecondary }}
-        >
+        <p className="muted" data-salience="metadata" style={{ color: inkSecondary }}>
           レシピ
         </p>
         <p data-salience="primary" style={{ color: headerInk }}>
@@ -138,7 +133,7 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
               background: cardBg,
               borderRadius: "var(--radius-lg)",
               border: `1px solid ${before ? mix(accent, 70, bg) : line}`,
-              boxShadow: outline("surface"),
+              boxShadow: focusRing("surface"),
             }}
           >
             <span
@@ -147,12 +142,12 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
               style={{
                 background: chipBg,
                 color: chipFg,
-                border: before ? `1px solid ${onAccent}` : "none",
+                border: before ? `1px solid ${accent}` : "none",
               }}
             >
               {item.tag}
             </span>
-            <p data-salience="primary" style={{ color: before ? onAccent : ink }}>
+            <p data-salience="primary" style={{ color: ink }}>
               {item.title}
             </p>
             <p className="muted" data-salience="secondary" style={{ color: secondaryText }}>
@@ -164,8 +159,14 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
           className="cta-primary"
           style={{
             width: "100%",
-            boxShadow: outline("accent"),
-            border: before ? `2px solid ${onAccent}` : undefined,
+            boxShadow: focusRing("accent"),
+            ...(before
+              ? {
+                  border: `2px solid ${accent}`,
+                  color: ink,
+                  background: mix(accent, 28, bg),
+                }
+              : {}),
           }}
         >
           調理を始める
@@ -175,9 +176,9 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
             className="cta-secondary"
             style={{
               flex: "1 1 0",
-              background: before ? mix(accent, 80, bg) : undefined,
-              color: before ? onAccent : undefined,
-              borderColor: before ? onAccent : undefined,
+              background: before ? mix(accent, 22, bg) : undefined,
+              color: ink,
+              borderColor: before ? accent : undefined,
             }}
           >
             保存
@@ -186,10 +187,10 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
             className="cta-flat"
             style={{
               flex: "1 1 0",
-              background: before ? mix(accent, 80, bg) : dangerSoft,
-              color: before ? onAccent : danger,
-              borderColor: before ? onAccent : danger,
-              boxShadow: outline("destructive"),
+              background: before ? mix(accent, 22, bg) : dangerSoft,
+              color: before ? ink : danger,
+              borderColor: before ? accent : danger,
+              boxShadow: focusRing("destructive"),
             }}
           >
             {before ? "共有" : "削除"}
@@ -241,11 +242,20 @@ function RatioBar({ before }: { before: boolean }) {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "var(--type-body-2-size)",
-              color: part.pct < 20 ? "var(--color-on-accent)" : "var(--color-ink)",
             }}
           >
-            {part.pct}%
+            <span
+              className="muted"
+              data-salience="metadata"
+              style={{
+                color: "var(--color-ink)",
+                background: "var(--color-bg-elevated)",
+                borderRadius: "var(--radius-sm)",
+                padding: "0 var(--space-4)",
+              }}
+            >
+              {part.pct}%
+            </span>
           </div>
         ))}
       </div>
@@ -301,9 +311,10 @@ function TonalStrip() {
               }}
             >
               <span
+                className="muted"
+                data-salience="metadata"
                 style={{
                   fontFamily: "var(--font-mono)",
-                  fontSize: "var(--type-body-2-size)",
                   background: "var(--color-bg-elevated)",
                   borderRadius: "var(--radius-sm)",
                   padding: "0 var(--space-4)",

@@ -13,6 +13,11 @@ const CHECKLIST = [
   "60pt 前後のアイコンで埋もれないか",
 ];
 
+const INK_LUMA_LIGHT = 0.18;
+const INK_LUMA_DARK = 0.93;
+const LIGHT_FGCSS = "oklch(0.99 0.01 0)";
+const DARK_FGCSS = "oklch(0.16 0.02 265)";
+
 function linearize(c: number): number {
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 }
@@ -45,8 +50,51 @@ function fmt(n: number): string {
 
 type SwatchPick = { name: string; L: number; C: number; H: number; css: string };
 
+function foregroundOnBrand(pick: SwatchPick): {
+  color: string;
+  ratioLight: number;
+  ratioDark: number;
+} {
+  const yBg = luminanceFromOklch(pick.L, pick.C, pick.H);
+  const lightOnBg = contrastRatio(1, yBg);
+  const darkOnBg = contrastRatio(INK_LUMA_LIGHT, yBg);
+  const lightOnBgDarkInk = contrastRatio(INK_LUMA_DARK, yBg);
+  const useLightFg = lightOnBg >= 4.5 && lightOnBg >= darkOnBg && lightOnBg >= lightOnBgDarkInk;
+  const color = useLightFg ? LIGHT_FGCSS : DARK_FGCSS;
+  const yFg = useLightFg ? 1 : INK_LUMA_LIGHT;
+  return {
+    color,
+    ratioLight: contrastRatio(yFg, yBg),
+    ratioDark: contrastRatio(useLightFg ? 1 : INK_LUMA_DARK, yBg),
+  };
+}
+
+const CALIBRATED_BY_SCENARIO: Record<Scenario, SwatchPick> = {
+  finance: {
+    name: "調整したブランド色（金融）",
+    L: 0.52,
+    C: 0.15,
+    H: 258,
+    css: "oklch(0.52 0.15 258)",
+  },
+  recipe: {
+    name: "調整したブランド色（レシピ）",
+    L: 0.55,
+    C: 0.14,
+    H: 52,
+    css: "oklch(0.55 0.14 52)",
+  },
+  creative: {
+    name: "調整したブランド色（創作）",
+    L: 0.56,
+    C: 0.16,
+    H: 305,
+    css: "oklch(0.56 0.16 305)",
+  },
+};
+
 export default function BrandColorSelectionDemo() {
-  const [version, setVersion] = useState<Version>("before");
+  const [version, setVersion] = useState<Version>("after");
   const [taste, setTaste] = useState<Taste>("yellow");
   const [scenario, setScenario] = useState<Scenario>("finance");
   const [checks, setChecks] = useState<boolean[]>(() => CHECKLIST.map(() => false));
@@ -109,7 +157,7 @@ export default function BrandColorSelectionDemo() {
           </button>
         </div>
       ) : null}
-      <BrandSimulator before={before} taste={taste} />
+      <BrandSimulator before={before} taste={taste} scenario={scenario} />
       <div
         className="segmented"
         data-layout="row"
@@ -144,19 +192,14 @@ export default function BrandColorSelectionDemo() {
       </div>
       <ScenarioBoard scenario={scenario} />
       {!before ? (
-        <fieldset
-          data-coupling="pair"
-          data-inset="group"
-          style={{ border: "none", padding: 0, margin: 0 }}
-        >
+        <fieldset data-coupling="pair" data-inset="group" className="brand-check-fieldset">
           <legend data-salience="primary">制約チェックリスト（候補を落とす門）</legend>
           <ul className="plain-list" data-coupling="atom">
             {CHECKLIST.map((label, index) => (
               <li
                 key={label}
                 data-layout="row"
-                data-coupling="pair"
-                style={{ alignItems: "center" }}
+                style={{ alignItems: "center", gap: "var(--space-8)" }}
               >
                 <input
                   id={`check-${index}`}
@@ -176,7 +219,15 @@ export default function BrandColorSelectionDemo() {
   );
 }
 
-function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
+function BrandSimulator({
+  before,
+  taste,
+  scenario,
+}: {
+  before: boolean;
+  taste: Taste;
+  scenario: Scenario;
+}) {
   const yellow: SwatchPick = {
     name: "好みの純黄",
     L: 0.93,
@@ -191,48 +242,38 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
     H: 27,
     css: "oklch(0.63 0.23 27)",
   };
-  const calibrated: SwatchPick = {
-    name: "調整したブランド色",
-    L: 0.52,
-    C: 0.15,
-    H: 258,
-    css: "oklch(0.52 0.15 258)",
-  };
-  const pick = before ? (taste === "yellow" ? yellow : red) : calibrated;
+  const pick = before ? (taste === "yellow" ? yellow : red) : CALIBRATED_BY_SCENARIO[scenario];
 
-  const yBrand = luminanceFromOklch(pick.L, pick.C, pick.H);
-  const whiteOn = contrastRatio(1, yBrand);
-  const labelOk = whiteOn >= 4.5;
+  const fg = foregroundOnBrand(pick);
+  const labelOk = fg.ratioLight >= 4.5 && fg.ratioDark >= 4.5;
+  const noteRatio = Math.min(fg.ratioLight, fg.ratioDark);
 
   const note = before
     ? taste === "yellow"
-      ? `白ラベルとのコントラストは約 ${fmt(whiteOn)}。警告の黄とも色相が重なりやすい候補です。`
-      : `白ラベルとのコントラストは約 ${fmt(whiteOn)}。主要ボタンがエラー表示と同系に見える候補です。`
-    : `手順後は ${fmt(whiteOn)}。状態バッジと分離し、L ${pick.L.toFixed(2)}・C ${pick.C.toFixed(2)} に収めています。`;
+      ? `CTA の実測コントラストは Light ${fmt(fg.ratioLight)} / Dark ${fmt(fg.ratioDark)}。警告の黄とも色相が重なりやすい候補です。`
+      : `CTA の実測コントラストは Light ${fmt(fg.ratioLight)} / Dark ${fmt(fg.ratioDark)}。主要ボタンがエラー表示と同系に見える候補です。`
+    : `手順後は Light ${fmt(fg.ratioLight)} / Dark ${fmt(fg.ratioDark)}。シナリオ ${scenario === "finance" ? "金融" : scenario === "recipe" ? "レシピ" : "創作"} の H ${pick.H}° で状態バッジと分離し、L ${pick.L.toFixed(2)}・C ${pick.C.toFixed(2)} に収めています。`;
 
   return (
     <div
-      data-coupling="pair"
+      data-coupling="group"
       data-inset="group"
-      data-spacing-exempt={before ? "before-demo" : undefined}
-      data-typography-exempt={before ? "before-demo" : undefined}
+      data-crap-exempt={before ? "before-demo" : undefined}
     >
-      <div
-        data-layout="row"
-        data-coupling="pair"
-        style={{ alignItems: "center", flexWrap: "wrap" }}
-      >
-        <span
-          aria-hidden="true"
-          style={{
-            width: "28px",
-            height: "28px",
-            borderRadius: "var(--radius-sm)",
-            background: pick.css,
-            border: "1px solid var(--color-line-strong)",
-          }}
-        />
-        <span data-salience="secondary">{pick.name}</span>
+      <div data-layout="stack" data-coupling="pair">
+        <div data-layout="row" data-coupling="atom" style={{ alignItems: "center" }}>
+          <span
+            aria-hidden="true"
+            style={{
+              width: "28px",
+              height: "28px",
+              borderRadius: "var(--radius-sm)",
+              background: pick.css,
+              border: "1px solid var(--color-line-strong)",
+            }}
+          />
+          <span data-salience="secondary">{pick.name}</span>
+        </div>
         <span className="muted" data-salience="metadata" style={{ fontFamily: "var(--font-mono)" }}>
           L {pick.L.toFixed(2)} · C {pick.C.toFixed(2)} · H {pick.H}°
         </span>
@@ -240,7 +281,7 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
       <div
         className="preview-card"
         data-coupling="pair"
-        data-inset="group"
+        data-inset="pair"
         style={{ background: "var(--color-bg-elevated)" }}
       >
         <p className="muted" data-salience="metadata">
@@ -251,13 +292,12 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
           style={{
             width: "100%",
             background: pick.css,
-            color: "var(--color-on-accent)",
-            opacity: labelOk ? 1 : 0.85,
+            color: fg.color,
           }}
         >
           はじめる
         </span>
-        <div data-layout="row" data-coupling="pair" style={{ flexWrap: "wrap" }}>
+        <div data-layout="row" style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-8)" }}>
           {[
             { label: "エラー", color: "var(--color-danger)" },
             { label: "警告", color: "var(--color-warning)" },
@@ -268,7 +308,11 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
               key={badge.label}
               className="badge"
               data-salience="metadata"
-              style={{ background: `color-mix(in oklch, ${badge.color} 18%, var(--color-bg))` }}
+              style={{
+                background: "var(--color-bg-elevated)",
+                color: "var(--color-ink)",
+                border: `1px solid color-mix(in oklch, ${badge.label === "ブランド" ? pick.css : badge.color} 35%, var(--color-line))`,
+              }}
             >
               {badge.label}
             </span>
@@ -277,7 +321,9 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
       </div>
       <p className="demo-note" data-salience="supporting">
         <strong>
-          {labelOk ? "コントラスト 4.5:1 以上" : "コントラスト 4.5:1 未満 — 候補から外す"}
+          {labelOk
+            ? `コントラスト 4.5:1 以上（実測 min ${fmt(noteRatio)}）`
+            : `コントラスト 4.5:1 未満（min ${fmt(noteRatio)}）— 候補から外す`}
         </strong>
         {note}
       </p>
@@ -335,7 +381,7 @@ function ScenarioBoard({ scenario }: { scenario: Scenario }) {
   return (
     <div data-coupling="pair" data-inset="group">
       {current.steps.map((step) => (
-        <article key={step.title} className="metric" data-coupling="pair" data-inset="group">
+        <article key={step.title} className="metric" data-inset="group">
           <p data-salience="primary">{step.title}</p>
           <p className="muted" data-salience="secondary">
             {step.body}
