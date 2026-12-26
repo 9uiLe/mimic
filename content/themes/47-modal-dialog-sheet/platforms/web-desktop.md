@@ -1,0 +1,1 @@
+Web PC では `role="dialog"` と `aria-modal="true"` を付け、表示中は背後へ `inert` と `aria-hidden` を適用する。フォーカスはダイアログ内に留め、Escape で閉じて起動ボタンへ `focus()` を戻す。`<dialog showModal>` はカスタムスタイルと組み合わせる前に要件を確認し、デモの phone-frame では div ベースの実装で同等の挙動を検証する。Headless UI や APG パターンに沿い、完了通知を中央 dialog にしない。

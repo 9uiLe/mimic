@@ -1,0 +1,1 @@
+Android Compose では `LazyColumn` と `ListItem` で leading / headline / trailing スロットを守る。金額は `FontFeatureSettings("tnum")` 相当と `TextAlign.End`。`Modifier.heightIn(min = 48.dp)` でタップ精度を確保する。狭い幅では `LazyVerticalGrid` の表をやめ、1レコード1カードの KV 行へリフローする。Material 3 のリスト仕様に沿い、区切りは `HorizontalDivider` の `startIndent` でインセットする。UI Test で最小高さと桁揃えを計測する。

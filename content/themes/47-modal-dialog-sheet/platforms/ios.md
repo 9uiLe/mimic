@@ -1,0 +1,1 @@
+iOS では `sheet` と `presentationDetents` で medium/large を定義し、`presentationDragIndicator(.visible)` でグラバーを出す。`interactiveDismissDisabled(dirty)` で未保存時の誤スワイプを防ぐ。Alert は破壊的確認に限定し、ボタンは具体的動詞にする。同時 sheet は1つを原則とし Enum で管理する。VoiceOver はモーダル内にフォーカスが閉じることを確認する。

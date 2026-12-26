@@ -1,0 +1,54 @@
+[data-theme="48-toast-banner-alert"] .fb-stage {
+  position: relative;
+  min-height: 280px;
+}
+
+[data-theme="48-toast-banner-alert"] .fb-banner {
+  padding: var(--space-8) var(--space-16);
+  background: var(--color-accent-soft);
+  border-bottom: 1px solid var(--color-line);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+[data-theme="48-toast-banner-alert"] .fb-inline-alert {
+  padding: var(--space-8) var(--space-16);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--color-danger) 8%, var(--color-bg));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+[data-theme="48-toast-banner-alert"] .fb-toast-bad,
+[data-theme="48-toast-banner-alert"] .fb-toast-good {
+  position: absolute;
+  left: var(--space-16);
+  right: var(--space-16);
+  bottom: var(--space-24);
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-line);
+  text-align: left;
+}
+
+[data-theme="48-toast-banner-alert"] .fb-toast-bad {
+  background: var(--color-danger);
+  color: var(--color-bg);
+}
+
+[data-theme="48-toast-banner-alert"] .fb-toast-good {
+  background: var(--color-bg-elevated);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-16);
+  min-height: 44px;
+}
+
+[data-theme="48-toast-banner-alert"] .fb-undo {
+  font-weight: var(--type-h2-weight);
+  color: var(--color-accent);
+}

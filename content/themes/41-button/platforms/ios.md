@@ -1,0 +1,1 @@
+iOS では SwiftUI の `Button` に `borderedProminent` を Primary 限定で使い、Secondary は `bordered`、Tertiary は `plain` で階層を作る。`frame(minHeight: 44)` で HIG の当たり判定を満たし、Disabled は `reason` を `footnote` で直下に表示する。Loading は `ProgressView` とラベル差し替えで、GeometryReader で記録した idle 幅を `minWidth` に渡してレイアウトシフトを防ぐ。VoiceOver では `accessibilityValue` に処理中や無効理由を載せる。

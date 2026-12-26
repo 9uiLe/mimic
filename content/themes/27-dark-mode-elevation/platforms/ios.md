@@ -1,0 +1,1 @@
+iOS では systemBackground と secondary/tertiary の段階に乗せ、シート表示時は elevated バリアントへ切り替える。Asset Catalog で Any/Dark ペアを持ち、SF Symbol や PNG ロゴを暗所用に差し替える。SwiftLint で Color.white を禁止し、dark の UI テストでカード縁の 1px stroke が残るか見る。

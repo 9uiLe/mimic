@@ -1,0 +1,1 @@
+Android では Compose Canvas やチャートライブラリで棒を常にベースライン 0 から描画する。Material 3 の primary 色は強調 1 系列にだけ使い、残りは surfaceVariant 系でニュートラルに揃える。fontScale 拡大時は凡例をグラフ下へ落とし、横スクロール凡例は最終手段とする。TalkBack の contentDescription に「検索が最多」など結論文を含め、色だけに頼らない。

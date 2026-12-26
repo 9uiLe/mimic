@@ -1,0 +1,1 @@
+Android 13 以降は POST_NOTIFICATIONS を実行時に求めます。複数権限を起動時にまとめず、チャンネルごとに販促は初期オフにできる設計にします。shouldShowRequestPermissionRationale を使い、説明シートのあとシステムダイアログへ進み、拒否後は設定 deep link でチャンネル単位に案内します。
