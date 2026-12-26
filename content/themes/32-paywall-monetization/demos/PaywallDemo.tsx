@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 
 type DemoMode = "before" | "after";
 
@@ -20,14 +20,7 @@ const MAZE = [
 
 export default function PaywallDemo() {
   const [mode, setMode] = useState<DemoMode>("before");
-  const beforeTabRef = useRef<HTMLButtonElement>(null);
-  const afterTabRef = useRef<HTMLButtonElement>(null);
   const panelBase = useId();
-
-  useEffect(() => {
-    if (mode === "before") beforeTabRef.current?.focus();
-    else afterTabRef.current?.focus();
-  }, [mode]);
 
   return (
     <div className="demo" data-demo-id="paywall-trial" data-demo-state={mode}>
@@ -39,7 +32,6 @@ export default function PaywallDemo() {
         aria-label="ペイウォールの Before / After"
       >
         <button
-          ref={beforeTabRef}
           type="button"
           role="tab"
           id={`${panelBase}-tab-before`}
@@ -50,7 +42,6 @@ export default function PaywallDemo() {
           Before（あいまい・迷路）
         </button>
         <button
-          ref={afterTabRef}
           type="button"
           role="tab"
           id={`${panelBase}-tab-after`}
@@ -146,7 +137,6 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
             <button
               type="button"
               className="cta-primary"
-              data-demo-intentional="preview"
               onClick={() =>
                 setLog("開始しました。いつ、いくら請求されるかは画面に書かれていません。")
               }
@@ -155,9 +145,8 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
             </button>
             <button
               type="button"
-              className="cta-flat"
+              className="cta-flat paywall-manage-hidden"
               data-salience="metadata"
-              data-demo-intentional="preview"
               onClick={() => {
                 setStep(1);
                 setLog("");
@@ -175,7 +164,6 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
               <button
                 type="button"
                 className="cta-primary"
-                data-demo-intentional="preview"
                 onClick={() => {
                   setStep(0);
                   setLog("引き止めに応じて、解約をやめました。");
@@ -185,9 +173,8 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
               </button>
               <button
                 type="button"
-                className="cta-secondary"
+                className="cta-secondary paywall-leave-weak"
                 data-salience="metadata"
-                data-demo-intentional="preview"
                 onClick={() => {
                   if (step === 5) {
                     setStep(6);
@@ -275,7 +262,7 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
               ? "年額は月あたり ¥400。月額を12か月続けるより ¥2,400 安い計算です。"
               : "月額はいつでもやめやすい代わりに、年額より月あたりの負担が大きくなります。"}
           </p>
-          <ol data-salience="secondary">
+          <ol className="trial-timeline" data-salience="secondary">
             <li>今日：無料で開始。請求はありません。</li>
             <li>5日目：無料期間の終了が近いことを通知します。</li>
             <li>7日目：{plan === "year" ? "年額 ¥4,800" : "月額 ¥600"} で自動更新されます。</li>

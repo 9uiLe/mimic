@@ -1,17 +1,10 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 
 type DemoMode = "before" | "after";
 
 export default function ConsentDemo() {
   const [mode, setMode] = useState<DemoMode>("before");
-  const beforeTabRef = useRef<HTMLButtonElement>(null);
-  const afterTabRef = useRef<HTMLButtonElement>(null);
   const panelBase = useId();
-
-  useEffect(() => {
-    if (mode === "before") beforeTabRef.current?.focus();
-    else afterTabRef.current?.focus();
-  }, [mode]);
 
   return (
     <div className="demo" data-demo-id="consent-trial" data-demo-state={mode}>
@@ -23,7 +16,6 @@ export default function ConsentDemo() {
         aria-label="無料トライアル同意画面の Before / After"
       >
         <button
-          ref={beforeTabRef}
           type="button"
           role="tab"
           id={`${panelBase}-tab-before`}
@@ -34,7 +26,6 @@ export default function ConsentDemo() {
           Before（ダークパターン）
         </button>
         <button
-          ref={afterTabRef}
           type="button"
           role="tab"
           id={`${panelBase}-tab-after`}
@@ -125,7 +116,7 @@ function ConsentPanel({ variant }: { variant: DemoMode }) {
         </p>
         <p data-salience="primary">プレミアムを7日間無料で試す</p>
         <p data-salience="secondary">限定オファー。今だけ特別価格でご案内します。</p>
-        <label className="toggle" data-demo-intentional="preview">
+        <label className="toggle">
           <input
             type="checkbox"
             checked={darkOptIn}
@@ -136,7 +127,6 @@ function ConsentPanel({ variant }: { variant: DemoMode }) {
         <button
           type="button"
           className="cta-primary"
-          data-demo-intentional="preview"
           onClick={() =>
             setDarkResult(
               darkOptIn
@@ -149,9 +139,8 @@ function ConsentPanel({ variant }: { variant: DemoMode }) {
         </button>
         <button
           type="button"
-          className="cta-flat"
+          className="cta-flat shame-link"
           data-salience="metadata"
-          data-demo-intentional="preview"
           onClick={() =>
             setDarkResult(
               "閉じました。ただし「損してもいい」と自分で宣言させられた感覚が残ります。",
@@ -192,6 +181,7 @@ function ConsentPanel({ variant }: { variant: DemoMode }) {
         <button
           type="button"
           className="cta-secondary"
+          aria-pressed={ethical === "yes"}
           onClick={() => setEthical((current) => (current === "yes" ? "none" : "yes"))}
         >
           受け取る{ethical === "yes" ? "（選択中）" : ""}
@@ -199,6 +189,7 @@ function ConsentPanel({ variant }: { variant: DemoMode }) {
         <button
           type="button"
           className="cta-secondary"
+          aria-pressed={ethical === "no"}
           onClick={() => setEthical((current) => (current === "no" ? "none" : "no"))}
         >
           受け取らない{ethical === "no" ? "（選択中）" : ""}

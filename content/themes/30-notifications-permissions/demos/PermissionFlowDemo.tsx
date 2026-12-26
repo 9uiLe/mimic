@@ -148,52 +148,58 @@ export default function PermissionFlowDemo() {
           data-inset="group"
           data-spacing-exempt="before-demo"
         >
-          {coldIndex < COLD_LAUNCH_QUEUE.length ? (
-            <>
-              <p className="text-danger" data-salience="primary">
-                {COLD_LAUNCH_QUEUE[coldIndex]!.title}
-              </p>
-              <p className="demo-note" data-salience="secondary">
-                {COLD_LAUNCH_QUEUE[coldIndex]!.body}
-              </p>
-              <div data-layout="row" data-coupling="pair">
+          {(() => {
+            const currentCold = COLD_LAUNCH_QUEUE[coldIndex];
+            if (coldIndex < COLD_LAUNCH_QUEUE.length && currentCold) {
+              return (
+                <>
+                  <p className="text-danger" data-salience="primary">
+                    {currentCold.title}
+                  </p>
+                  <p className="demo-note" data-salience="secondary">
+                    {currentCold.body}
+                  </p>
+                  <div data-layout="row" data-coupling="pair">
+                    <button
+                      type="button"
+                      className="cta-secondary"
+                      onClick={() => handleColdChoice(false)}
+                    >
+                      許可しない（反射的拒否）
+                    </button>
+                    <button
+                      type="button"
+                      className="cta-primary"
+                      onClick={() => handleColdChoice(true)}
+                    >
+                      許可
+                    </button>
+                  </div>
+                </>
+              );
+            }
+            return (
+              <>
+                <p data-salience="primary">
+                  初回起動の割り込み終了（拒否: {coldDeniedCount} / 3 件）
+                </p>
+                <p className="demo-note" data-salience="secondary">
+                  iOS では OS の権限ダイアログは原則 1
+                  回しか出せない。初回で拒否されると、あとで本当に必要になっても設定アプリでの手動変更が必要になる。
+                </p>
                 <button
                   type="button"
                   className="cta-secondary"
-                  onClick={() => handleColdChoice(false)}
+                  onClick={() => {
+                    setColdIndex(0);
+                    setColdDeniedCount(0);
+                  }}
                 >
-                  許可しない（反射的拒否）
+                  もう一度体験する
                 </button>
-                <button
-                  type="button"
-                  className="cta-primary"
-                  onClick={() => handleColdChoice(true)}
-                >
-                  許可
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <p data-salience="primary">
-                初回起動の割り込み終了（拒否: {coldDeniedCount} / 3 件）
-              </p>
-              <p className="demo-note" data-salience="secondary">
-                iOS では OS の権限ダイアログは原則 1
-                回しか出せない。初回で拒否されると、あとで本当に必要になっても設定アプリでの手動変更が必要になる。
-              </p>
-              <button
-                type="button"
-                className="cta-secondary"
-                onClick={() => {
-                  setColdIndex(0);
-                  setColdDeniedCount(0);
-                }}
-              >
-                もう一度体験する
-              </button>
-            </>
-          )}
+              </>
+            );
+          })()}
         </div>
       ) : (
         <AfterFlow key={afterKey} onReset={resetAfter} />

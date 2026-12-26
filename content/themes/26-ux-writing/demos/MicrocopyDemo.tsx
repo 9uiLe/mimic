@@ -8,6 +8,8 @@ const SCENARIO_LABELS = {
   error: "エラー回復",
 } satisfies Record<Scenario, string>;
 
+const SCENARIO_TABS = ["dialog", "error"] as const satisfies readonly Scenario[];
+
 const MODE_LABELS = {
   before: "Before: システム都合",
   after: "After: ユーザー起点",
@@ -36,7 +38,7 @@ export default function MicrocopyDemo() {
         role="tablist"
         aria-label="マイクロコピーのシナリオ"
       >
-        {(Object.keys(SCENARIO_LABELS) as Scenario[]).map((key) => (
+        {SCENARIO_TABS.map((key) => (
           <button
             key={key}
             type="button"
