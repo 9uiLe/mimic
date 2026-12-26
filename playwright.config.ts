@@ -39,6 +39,7 @@ export default defineConfig({
         "--disable-sync",
         "--mute-audio",
         "--no-first-run",
+        "--no-sandbox",
       ],
     },
   },
