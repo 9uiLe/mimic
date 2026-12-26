@@ -1,0 +1,1 @@
+iOS では `AsyncImage` と `scaledToFill`＋`clipped()` で cover を実現し、Circle に 1pt 相当の内側ストロークを付ける。カルーセルは `ScrollView(.horizontal)` と `.scrollTargetBehavior(.viewAligned)` で Peek とスナップを両立し、VoiceOver でスライド位置を読み上げる。

@@ -1,0 +1,1 @@
+Android では Coil の `ContentScale.Crop` と `Modifier.aspectRatio` で枠を先に確保する。アバターは `CircleShape` と 1dp の `border`、失敗時はイニシャル `Text`（サイズ ≈ 0.4×直径）。`HorizontalPager` の `contentPadding` で Peek を作り、インジケータと前後操作を必ず付ける。
