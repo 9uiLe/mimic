@@ -50,13 +50,14 @@ const title = "x";
 ---
 <style>.card { font-size: 16px; }</style>
 <div style="line-height: 1.7"></div>
-<div style={{ fontSize: "20px" }}></div>
-<div style={\`font-size: 20px\`}></div>`,
+<div style={{ fontSize: "21px" }}></div>
+<div style={\`font-size: 22px\`}></div>`,
     );
     const values = issues.map((issue) => issue.value);
     expect(values).toContain("16px");
     expect(values).toContain("1.7");
-    expect(values).toContain("20px");
+    expect(values).toContain("21px");
+    expect(values).toContain("22px");
   });
 
   test("scanScript reads TSX style objects, JSX attrs, comments, and After branches", () => {

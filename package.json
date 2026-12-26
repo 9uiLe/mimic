@@ -12,7 +12,7 @@
     "crap:check": "bun tools/crap-check.ts",
     "generate:agent": "bun tools/generate-agent.ts",
     "dev": "bun run tokens && bunx astro dev --root site",
-    "build:site": "bunx astro build --root site && bun run generate:agent",
+    "build:site": "bunx astro build --root site",
     "build": "bun run tokens && bun run build:site",
     "preview": "bunx astro preview --root site",
     "typecheck": "bunx tsc --noEmit",

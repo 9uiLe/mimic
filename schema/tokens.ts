@@ -113,8 +113,9 @@ export const tokensSchema = z
           message: `type.${role}.tracking must be ${spec.tracking}`,
         });
       }
-      sizes.push(spec.sizePx);
-      if (spec.sizePx < MIN_TYPE_SIZE_PX) {
+      const parsedSize = Number.parseFloat(node.size.$value);
+      sizes.push(parsedSize);
+      if (!Number.isFinite(parsedSize) || parsedSize < MIN_TYPE_SIZE_PX) {
         ctx.addIssue({
           code: "custom",
           message: `minimum type size must be >= ${MIN_TYPE_SIZE_PX}px`,
@@ -177,8 +178,17 @@ export const tokensSchema = z
         }
       }
     }
+    visitKeys(tokens, (key) => {
+      if (key.startsWith("$")) return;
+      if (!/^[a-z0-9-]+$/.test(key)) {
+        ctx.addIssue({
+          code: "custom",
+          message: `token key ${key} must match /^[a-z0-9-]+$/`,
+        });
+      }
+    });
     visitValues(tokens, (value) => {
-      if (typeof value === "string" && /[;{}]/.test(value)) {
+      if (typeof value === "string" && /[;{}\r\n]|\/\*|\*\//.test(value)) {
         ctx.addIssue({
           code: "custom",
           message: `token value ${value} contains unsafe CSS punctuation`,
@@ -193,13 +203,41 @@ export const tokensSchema = z
 export type DesignTokens = z.infer<typeof tokensSchema>;
 
 export function parseTokens(raw: unknown): DesignTokens {
+  assertTokenKeys(raw);
   return tokensSchema.parse(raw);
+}
+
+function assertTokenKeys(node: unknown): void {
+  if (Array.isArray(node)) {
+    for (const child of node) assertTokenKeys(child);
+    return;
+  }
+  if (!node || typeof node !== "object") return;
+  for (const [key, child] of Object.entries(node)) {
+    if (!key.startsWith("$") && !/^[a-z0-9-]+$/.test(key)) {
+      throw new Error(`token key ${key} must match /^[a-z0-9-]+$/`);
+    }
+    assertTokenKeys(child);
+  }
 }
 
 export function oklchLightness(value: string): number | null {
   const match = /^oklch\(\s*([0-9.]+)/.exec(value);
   if (!match?.[1]) return null;
   return Number(match[1]);
+}
+
+function visitKeys(node: unknown, visit: (key: string) => void): void {
+  if (Array.isArray(node)) {
+    for (const child of node) visitKeys(child, visit);
+    return;
+  }
+  if (node && typeof node === "object") {
+    for (const [key, child] of Object.entries(node)) {
+      visit(key);
+      visitKeys(child, visit);
+    }
+  }
 }
 
 function visitValues(node: unknown, visit: (value: unknown) => void): void {

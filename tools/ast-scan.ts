@@ -126,7 +126,6 @@ export function scanAstroStyles(
 
   const attr = /\sstyle\s*=\s*(?:(["'])([\s\S]*?)\1|\{`([\s\S]*?)`\}|\{\{([\s\S]*?)\}\})/gi;
   for (const match of source.matchAll(attr)) {
-    const line = lineAt(source, match.index ?? 0);
     if (match[2] !== undefined) {
       css.push({ css: `x{${match[2]}}`, offset: match.index ?? 0 });
       continue;
@@ -136,11 +135,12 @@ export function scanAstroStyles(
       continue;
     }
     if (match[4] !== undefined) {
-      const wrapped = `const __style = {${match[4]}};`;
+      const objectStart = (match.index ?? 0) + match[0].indexOf(match[4]);
+      const wrapped = `<div style={{${match[4]}}} />`;
       hits.push(
         ...scanScriptStyles(`${fileName}.tsx`, wrapped, kind).map((hit) => ({
           ...hit,
-          line,
+          line: lineAt(source, objectStart) + hit.line - 1,
         })),
       );
     }

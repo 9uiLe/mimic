@@ -51,12 +51,19 @@ describe("spacing scanners", () => {
     expect(issues.some((issue) => issue.value === "16px")).toBe(false);
   });
 
-  test("scanAstro reads style blocks and inline attributes", () => {
+  test("scanAstro reads all four style channels", () => {
     const issues = scanAstro(
       "fixture.astro",
-      `<style>.card { padding: 12px; }</style><div style="margin-top: 20px"></div>`,
+      `<style>.card { padding: 10px; }</style>
+<div style="margin-top: 12px"></div>
+<div style={{ padding: "14px" }}></div>
+<div style={\`gap: 18px\`}></div>`,
     );
-    expect(issues.map((issue) => issue.value)).toEqual(["12px", "20px"]);
+    const values = issues.map((issue) => issue.value);
+    expect(values).toContain("10px");
+    expect(values).toContain("12px");
+    expect(values).toContain("14px");
+    expect(values).toContain("18px");
   });
 
   test("scanScript detects spacing after comments and in After branches", () => {
