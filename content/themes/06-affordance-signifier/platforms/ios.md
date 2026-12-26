@@ -1,0 +1,1 @@
+iOS では List と Form の標準パターン（disclosure indicator・Toggle・value 表示）を崩さず、plain な Text への onTapGesture だけに頼りません。SettingsRowRole のように役割から UI を決め、destructive は role と confirmationDialog を組み合わせます。VoiceOver でボタンと見出しが混同されないよう traits を整えます。

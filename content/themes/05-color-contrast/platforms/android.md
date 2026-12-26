@@ -1,0 +1,1 @@
+Android では MaterialTheme.colorScheme の surface / primary / error を役割どおり使い、装飾用の任意色を state に流用しません。Snackbar や Alert にアイコンと文言を併載し、Dynamic Color 有効時も error container のコントラストを Accessibility Scanner で確認します。
