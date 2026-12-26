@@ -118,6 +118,78 @@ export function NestedDemoPanelDemo() {
   );
 }
 
+export function IndexShiftLiveButtonDemo() {
+  const [mode, setMode] = useState<"before" | "after">("after");
+  const [ready, setReady] = useState(true);
+  const [count, setCount] = useState(0);
+  return (
+    <div data-demo-id="index-shift-live" data-demo-state={mode}>
+      <div role="tablist" aria-label="mode">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "before"}
+          onClick={() => setMode("before")}
+        >
+          Before
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "after"}
+          onClick={() => setMode("after")}
+        >
+          After
+        </button>
+      </div>
+      {ready ? (
+        <button type="button" onClick={() => setReady(false)}>
+          Prepare
+        </button>
+      ) : null}
+      <button type="button" onClick={() => setCount((value) => value + 1)}>
+        Reveal
+      </button>
+      <p>Count {count}</p>
+    </div>
+  );
+}
+
+export function SwitchedPanelDeadButtonDemo() {
+  const [surface, setSurface] = useState<"live" | "dead">("live");
+  const [count, setCount] = useState(0);
+  return (
+    <div data-demo-id="switched-dead" data-demo-state={surface}>
+      <div role="tablist" aria-label="surface">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={surface === "live"}
+          onClick={() => setSurface("live")}
+        >
+          Live
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={surface === "dead"}
+          onClick={() => setSurface("dead")}
+        >
+          Dead
+        </button>
+      </div>
+      {surface === "live" ? (
+        <button type="button" onClick={() => setCount((value) => value + 1)}>
+          Apply
+        </button>
+      ) : (
+        <button type="button">Apply</button>
+      )}
+      <p>Count {count}</p>
+    </div>
+  );
+}
+
 export function NamedDialogDemo() {
   const [open, setOpen] = useState(false);
   return (

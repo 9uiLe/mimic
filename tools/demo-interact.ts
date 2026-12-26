@@ -71,9 +71,31 @@ export function assertInitialMountGuards(demoId: string, node: HTMLElement): voi
 }
 
 function controlLabel(control: HTMLElement): string {
-  return (
-    control.closest("label")?.textContent?.trim() ?? control.textContent?.trim() ?? control.tagName
-  );
+  const labelled =
+    control.closest("label")?.textContent?.trim() ||
+    control.textContent?.trim() ||
+    control.getAttribute("aria-label")?.trim() ||
+    "";
+  return labelled || control.tagName;
+}
+
+export function panelIdentity(node: HTMLElement): string {
+  const state = node.getAttribute("data-demo-state") ?? "";
+  const selected = [
+    ...node.querySelectorAll<HTMLElement>(
+      "[role='tab'][aria-selected='true'], [aria-pressed='true']",
+    ),
+  ]
+    .map((element) => (element.textContent ?? "").trim())
+    .join("/");
+  return `${state}|${selected}`;
+}
+
+function actionOccurrence(node: HTMLElement, control: HTMLElement): number {
+  const label = controlLabel(control);
+  return currentActionControls(node)
+    .filter((candidate) => controlLabel(candidate) === label)
+    .indexOf(control);
 }
 
 async function clickAndRequireChange(
@@ -90,8 +112,8 @@ async function clickAndRequireChange(
   assertRenderedGuards(demoId, node);
 }
 
-function panelControlKey(node: HTMLElement, control: HTMLElement, index: number): string {
-  return `${node.getAttribute("data-demo-state") ?? ""}:${controlKey(control, index)}`;
+function panelControlKey(node: HTMLElement, control: HTMLElement): string {
+  return `${panelIdentity(node)}:${control.tagName}:${control.getAttribute("role") ?? ""}:${controlLabel(control)}:${actionOccurrence(node, control)}`;
 }
 
 export async function assertPanelActionButtons(
@@ -101,15 +123,15 @@ export async function assertPanelActionButtons(
 ): Promise<void> {
   while (true) {
     const controls = currentActionControls(node);
-    const nextIndex = controls.findIndex((control, index) => {
-      if (seen.has(panelControlKey(node, control, index))) return false;
+    const nextIndex = controls.findIndex((control) => {
+      if (seen.has(panelControlKey(node, control))) return false;
       if (isInertControl(control)) return false;
       return true;
     });
     if (nextIndex < 0) return;
     const control = controls[nextIndex];
     if (!control) return;
-    seen.add(panelControlKey(node, control, nextIndex));
+    seen.add(panelControlKey(node, control));
     await clickAndRequireChange(demoId, node, control);
   }
 }

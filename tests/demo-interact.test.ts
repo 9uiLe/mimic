@@ -25,8 +25,10 @@ import { intentionalMarkError } from "./demo-intentional";
 import {
   AutoFocusOnMountDemo,
   DeadBeforeButtonDemo,
+  IndexShiftLiveButtonDemo,
   NamedDialogDemo,
   NestedDemoPanelDemo,
+  SwitchedPanelDeadButtonDemo,
   UnnamedDialogDemo,
   UnnamedNativeDialogDemo,
 } from "./fixtures/guardrail-demos";
@@ -177,6 +179,24 @@ describe("demo interactivity", () => {
       await expect(assertLiveControls("dead-before", live.demo)).rejects.toThrow(/dead control/);
     } finally {
       await unmount(live.root, live.host);
+    }
+  });
+
+  test("GR-009 does not re-click a live button after a sibling unmount shifts its index", async () => {
+    const { host, root, demo } = await renderDemo(IndexShiftLiveButtonDemo);
+    try {
+      await assertLiveControls("index-shift-live", demo);
+    } finally {
+      await unmount(root, host);
+    }
+  });
+
+  test("GR-009 fail-closes a same-label dead button that appears after a mode switch", async () => {
+    const { host, root, demo } = await renderDemo(SwitchedPanelDeadButtonDemo);
+    try {
+      await expect(assertLiveControls("switched-dead", demo)).rejects.toThrow(/dead control/);
+    } finally {
+      await unmount(root, host);
     }
   });
 

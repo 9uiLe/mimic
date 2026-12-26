@@ -89,6 +89,7 @@ export function isInertControl(control: Element): boolean {
   if (control.hasAttribute("disabled")) return true;
   if (control.getAttribute("aria-disabled") === "true") return true;
   if (control.getAttribute("aria-selected") === "true") return true;
+  if (control.closest("[inert], [aria-hidden='true']")) return true;
   const current = control.getAttribute("aria-current");
   return current === "page" || current === "true" || current === "location";
 }
