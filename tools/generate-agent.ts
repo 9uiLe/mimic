@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { crapDomain } from "../content/crap";
+import { INSET_PX } from "../schema/crap";
 import { PLATFORM_IDS, type PlatformId } from "../schema/ids";
 import { loadCompleteThemes, loadStaticContent } from "./load-content";
 import { AGENT_OUT } from "./paths";
@@ -83,16 +84,20 @@ async function buildAgentOutputs(): Promise<Record<string, string>> {
     `- Pipeline: ${crapDomain.pipeline.join(" -> ")}`,
     `- Proximity: ${crapDomain.proximity.law}`,
     ...crapDomain.proximity.coupling.map(
-      (entry) => `- coupling/inset ${entry.level} = ${entry.px}px (${entry.meaning})`,
+      (entry) => `- coupling ${entry.level} = ${entry.px}px (${entry.meaning})`,
+    ),
+    ...crapDomain.proximity.coupling.map(
+      (entry) => `- inset ${entry.level} = ${INSET_PX[entry.level]}px`,
     ),
     `- Contrast: ${crapDomain.contrast.law}`,
     `- Alignment: ${crapDomain.alignment.law}`,
     `- Repetition: ${crapDomain.repetition.law}`,
     "",
     "## Spacing scale",
-    "- Non-zero padding, margin, gap, row-gap, column-gap, and inter-component whitespace must be 4, 8, 16, 24, or 32 px.",
+    "- Non-zero padding, margin, gap, row-gap, column-gap, and inter-component whitespace must be 4, 8, 16, 24, 32, or 48 px.",
     "- 0 is allowed for resets. auto is allowed only for horizontal centering such as margin-inline: auto.",
-    "- Use tokens --space-4, --space-8, --space-16, --space-24, --space-32.",
+    "- Use tokens --space-4, --space-8, --space-16, --space-24, --space-32, --space-48. data-coupling=section uses 48px.",
+    "- Card and demo inset padding stays 16px or 24px.",
     "- Guardrail id: spacing-scale. See /mimic/agent/rules.json and /mimic/guardrails/.",
     "",
     "## Compact typography",
@@ -101,6 +106,7 @@ async function buildAgentOutputs(): Promise<Record<string, string>> {
     "- body-1 prose measure is --measure-body: 40em (600px).",
     "- SalienceTier maps as focal->heading-1, primary->heading-2, secondary->body-1, supporting/metadata->body-2.",
     "- Guardrail id: typography-roles. Static check: tools/typography-check.ts. Runtime check: design:gate.",
+    "- Rendered tuples must match a role exactly. strong, b, h3, dt, and .toc items may use weight 600 with the surrounding role size, leading, and tracking.",
     "",
   ].join("\n");
 

@@ -3,7 +3,15 @@ import { z } from "zod";
 export const COUPLING_LEVELS = ["atom", "pair", "group", "cluster", "section"] as const;
 export type CouplingLevel = (typeof COUPLING_LEVELS)[number];
 
-export const COUPLING_PX: Record<CouplingLevel, 4 | 8 | 16 | 24 | 32> = {
+export const COUPLING_PX: Record<CouplingLevel, 4 | 8 | 16 | 24 | 48> = {
+  atom: 4,
+  pair: 8,
+  group: 16,
+  cluster: 24,
+  section: 48,
+};
+
+export const INSET_PX: Record<CouplingLevel, 4 | 8 | 16 | 24 | 32> = {
   atom: 4,
   pair: 8,
   group: 16,

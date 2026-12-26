@@ -13,13 +13,26 @@ export const TYPE_ROLE_SPECS = {
   "body-2": { sizePx: 12, leading: 1.5, weight: 400, tracking: "0.01em" },
 } as const;
 
+/** Semibold emphasis derived from the compact roles. Size, leading, and tracking still match a role. */
+export const TYPE_EMPHASIS_WEIGHT = 600;
+export const TYPE_EMPHASIS_SELECTORS = [
+  "strong",
+  "b",
+  "h3",
+  "dt",
+  "dt a",
+  ".toc li",
+  ".toc a",
+] as const;
+export const TYPE_EMPHASIS_SELECTOR = TYPE_EMPHASIS_SELECTORS.join(", ");
+
 export const MEASURE_BODY_EM = 40;
 export const MEASURE_BODY_MAX_EM = 42;
 export const MEASURE_BODY_PX = 600;
 export const MIN_TYPE_SIZE_PX = 12;
 export const BODY1_LEADING_MIN = 1.6;
 export const BODY1_LEADING_MAX = 1.85;
-export const ALLOWED_SPACING_PX = [4, 8, 16, 24, 32] as const;
+export const ALLOWED_SPACING_PX = [4, 8, 16, 24, 32, 48] as const;
 export const INK_DELTA_L_MIN = 0.08;
 export const WCAG_AA_NORMAL = 4.5;
 export const WCAG_AA_NON_TEXT = 3;
@@ -124,6 +137,7 @@ export const tokensSchema = z
       "16": tokenLeaf,
       "24": tokenLeaf,
       "32": tokenLeaf,
+      "48": tokenLeaf,
     }),
     radius: z.record(z.string(), tokenLeaf),
     duration: z.object({

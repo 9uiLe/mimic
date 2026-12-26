@@ -8,9 +8,16 @@ interface Props {
   title: string;
   description?: string;
   themeSlug?: string;
+  width?: "hub" | "reading";
 }
 
-const { title, description = "Design Knowledge — UI/UXデザイン学習サイト", themeSlug } = Astro.props;
+const {
+  title,
+  description = "Design Knowledge — UI/UXデザイン学習サイト",
+  themeSlug,
+  width = "reading",
+} = Astro.props;
+const wrapClass = width === "hub" ? "wrap" : "wrap wrap-reading";
 ---
 <!doctype html>
 <html lang="ja">
@@ -19,6 +26,7 @@ const { title, description = "Design Knowledge — UI/UXデザイン学習サイ
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
       (function () {
+        document.documentElement.classList.add("js");
         try {
           var mode = localStorage.getItem("mimic-color-mode");
           if (mode === "light" || mode === "dark") {
@@ -33,9 +41,18 @@ const { title, description = "Design Knowledge — UI/UXデザイン学習サイ
   </head>
   <body>
     <a class="skip-link" href="#main">本文へスキップ</a>
-    <header class="site-header wrap" data-layout="row" data-coupling="group">
+    <header class:list={["site-header", wrapClass]} data-layout="row" data-coupling="group">
       <a class="brand" href={withBase("/")} data-salience="primary">mimic</a>
-      <nav class="nav" data-layout="row" data-coupling="pair" aria-label="主要">
+      <button
+        type="button"
+        class="nav-toggle"
+        data-nav-toggle
+        aria-expanded="false"
+        aria-controls="primary-nav"
+      >
+        メニュー
+      </button>
+      <nav id="primary-nav" class="nav" data-layout="row" data-coupling="pair" aria-label="主要">
         <a href={withBase("/")} data-salience="metadata">学習ハブ</a>
         <a href={withBase("/platforms/web-desktop/")} data-salience="metadata">Web PC</a>
         <a href={withBase("/platforms/web-mobile/")} data-salience="metadata">Web モバイル</a>
@@ -54,10 +71,10 @@ const { title, description = "Design Knowledge — UI/UXデザイン学習サイ
         ダークモード
       </button>
     </header>
-    <main id="main" class="wrap" data-crap-screen data-axis="reading-spine" data-coupling="section" data-theme={themeSlug}>
+    <main id="main" class:list={[wrapClass]} data-crap-screen data-axis="reading-spine" data-coupling="section" data-theme={themeSlug}>
       <slot />
     </main>
-    <footer class="site-footer wrap">
+    <footer class:list={["site-footer", wrapClass]}>
       <p data-salience="metadata">正本は content/。人向けページと AI 向け出力は同じ正本から生成します。</p>
     </footer>
     <script is:inline>
@@ -110,6 +127,36 @@ const { title, description = "Design Knowledge — UI/UXデザイン学習サイ
           if (storedMode()) return;
           syncButton(systemMode());
         });
+      })();
+    </script>
+    <script is:inline>
+      (function () {
+        var header = document.querySelector(".site-header");
+        var toggle = document.querySelector("[data-nav-toggle]");
+        var nav = document.getElementById("primary-nav");
+        if (!header || !toggle || !nav) return;
+        var mobile = window.matchMedia("(max-width: 640px)");
+
+        function setOpen(open) {
+          header.classList.toggle("nav-open", open);
+          toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+
+        function syncForViewport() {
+          if (!mobile.matches) setOpen(false);
+        }
+
+        toggle.addEventListener("click", function () {
+          setOpen(toggle.getAttribute("aria-expanded") !== "true");
+        });
+        document.addEventListener("keydown", function (event) {
+          if (event.key !== "Escape") return;
+          if (toggle.getAttribute("aria-expanded") !== "true") return;
+          setOpen(false);
+          toggle.focus();
+        });
+        mobile.addEventListener("change", syncForViewport);
+        syncForViewport();
       })();
     </script>
   </body>

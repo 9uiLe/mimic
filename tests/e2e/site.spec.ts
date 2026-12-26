@@ -3,7 +3,11 @@ import { auditedPages, auditedThemePages } from "../../tools/audited-pages";
 import { assertCrapInvariants } from "./crap";
 import { expect, test } from "./fixtures";
 import { assertSpacingScale } from "./spacing";
-import { assertDemoTypographyBehavior, assertTypographyRoles } from "./typography";
+import {
+  assertDemoTypographyBehavior,
+  assertTypographyRoles,
+  collectTypographyIssues,
+} from "./typography";
 
 const pages = await auditedPages();
 const themePages = await auditedThemePages();
@@ -79,8 +83,165 @@ test("platform lane matrix shows all four lanes", async ({ page }) => {
   await page.goto("./themes/09-mobile-touch-thumb-zone/", { waitUntil: "domcontentloaded" });
   const lanes = page.locator("#lanes [data-archetype='PlatformLaneSpec']");
   await expect(lanes).toHaveCount(4);
+  await expect(page.locator("#lanes [data-platform-tabs='ready']")).toBeVisible();
+  await expect(page.locator("#lanes").getByRole("tab", { name: "Web PC" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(page.locator("#lanes").getByText("対象外。").first()).toBeVisible();
+  await page.locator("#lanes").getByRole("tab", { name: "iOS" }).click();
   await expect(page.locator("#lanes").getByText("44×44 pt のヒット領域を守る。")).toBeVisible();
+});
+
+test("platform tabs switch with click and keyboard", async ({ page }) => {
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  const tablist = page.locator("#lanes [role='tablist']");
+  await expect(tablist).toBeVisible();
+  const webPc = tablist.getByRole("tab", { name: "Web PC" });
+  const webMobile = tablist.getByRole("tab", { name: "Web モバイル" });
+  const ios = tablist.getByRole("tab", { name: "iOS" });
+  const android = tablist.getByRole("tab", { name: "Android" });
+  await expect(webPc).toHaveAttribute("aria-selected", "true");
+  await expect(webPc).toHaveAttribute("aria-controls", /.+/);
+  await webMobile.click();
+  await expect(webMobile).toHaveAttribute("aria-selected", "true");
+  await expect(webPc).toHaveAttribute("aria-selected", "false");
+  await expect(page.locator("#lanes").getByRole("tabpanel")).toHaveCount(1);
+  await expect(page.locator("#lanes").getByRole("heading", { name: "Web モバイル" })).toBeVisible();
+  await expect(page.locator("#lanes").getByRole("heading", { name: "Web PC" })).toBeHidden();
+  await webMobile.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(ios).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("End");
+  await expect(android).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Home");
+  await expect(webPc).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowLeft");
+  await expect(android).toHaveAttribute("aria-selected", "true");
+  const box = await webPc.boundingBox();
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+});
+
+test("inline strong uses weight 600", async ({ page }) => {
+  await page.goto("./themes/09-mobile-touch-thumb-zone/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#lanes [data-platform-tabs='ready']")).toBeVisible();
+  const weight = await page
+    .locator("#lanes strong")
+    .first()
+    .evaluate((el) => {
+      return Number.parseInt(getComputedStyle(el).fontWeight, 10);
+    });
+  expect(weight).toBe(600);
+});
+
+test("typography gate keeps strict role tuples and scoped emphasis", async ({ page }) => {
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  await assertTypographyRoles(page, "desktop");
+
+  const emphasis = await page.evaluate(() => {
+    const weightOf = (selector: string) => {
+      const el = document.querySelector(selector);
+      return el ? Number.parseInt(getComputedStyle(el).fontWeight, 10) : Number.NaN;
+    };
+    return {
+      strong: weightOf("main strong"),
+      h3: weightOf("main h3"),
+      dt: weightOf("dt"),
+      toc: weightOf(".toc a"),
+    };
+  });
+  expect(emphasis).toEqual({ strong: 600, h3: 600, dt: 600, toc: 600 });
+
+  const broken = [
+    "h1, h1[data-salience] { font-weight: 400 !important; }",
+    "h2, h2[data-salience] { font-weight: 400 !important; }",
+    "p, p[data-salience] { font-weight: 700 !important; }",
+  ];
+  for (const css of broken) {
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.addStyleTag({ content: css });
+    const issues = await collectTypographyIssues(page, "desktop");
+    expect(issues.length).toBeGreaterThan(0);
+  }
+});
+
+test("platform tabs keep CLS low when hydration scripts are delayed", async ({ page }) => {
+  await page.addInitScript(() => {
+    const state = window as Window & { __cls?: number };
+    state.__cls = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const shift = entry as PerformanceEntry & { hadRecentInput?: boolean; value?: number };
+        if (!shift.hadRecentInput) state.__cls = (state.__cls ?? 0) + (shift.value ?? 0);
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() === "script") {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+    }
+    await route.continue();
+  });
+
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#lanes [role='tablist']")).toBeVisible();
+  await expect(page.locator("#lanes").getByRole("tabpanel")).toHaveCount(1);
+  const before = await page.locator("#lanes").boundingBox();
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("#lanes [data-platform-tabs='ready']")).toBeVisible();
+  const after = await page.locator("#lanes").boundingBox();
+  const cls = await page.evaluate(() => (window as Window & { __cls?: number }).__cls ?? 0);
+  expect(cls).toBeLessThanOrEqual(0.1);
+  expect(Math.abs((after?.height ?? 0) - (before?.height ?? 0))).toBeLessThanOrEqual(1);
+});
+
+test("platform tab SSR markup includes the tablist and hides later panels", async ({ request }) => {
+  const response = await request.get("./themes/01-visual-hierarchy/");
+  expect(response.ok()).toBeTruthy();
+  const html = await response.text();
+  expect(html).toContain('role="tablist"');
+  expect(html).toContain('role="tabpanel"');
+  expect(html).toContain("hidden");
+});
+
+test("theme pages use 48px section spacing and a centered reading measure", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  const metrics = await page.locator("main").evaluate((el) => {
+    const style = getComputedStyle(el);
+    return {
+      gap: Number.parseFloat(style.rowGap || style.gap),
+      width: el.getBoundingClientRect().width,
+    };
+  });
+  expect(metrics.gap).toBeGreaterThanOrEqual(47.5);
+  expect(metrics.gap).toBeLessThanOrEqual(48.5);
+  expect(metrics.width).toBeLessThanOrEqual(768);
+  await page.goto("./", { waitUntil: "domcontentloaded" });
+  const hubWidth = await page.locator("main").evaluate((el) => el.getBoundingClientRect().width);
+  expect(hubWidth).toBeGreaterThan(768);
+});
+
+test("mobile header collapses nav and keeps the dark-mode toggle visible", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  const toggle = page.locator("[data-theme-toggle]");
+  const menu = page.locator(".nav-toggle");
+  await expect(toggle).toBeVisible();
+  await expect(menu).toBeVisible();
+  const toggleBox = await toggle.boundingBox();
+  const menuBox = await menu.boundingBox();
+  expect(toggleBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+  expect(menuBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(".nav a").first()).toBeHidden();
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".nav a").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(".nav a").first()).toBeHidden();
+  await expect(menu).toBeFocused();
 });
 
 test("educational demos keep independent type controls", async ({ page }) => {
