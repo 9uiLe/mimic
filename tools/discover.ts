@@ -7,7 +7,12 @@ import { rules as defaultRules } from "../content/guardrails/rules";
 import { sources as defaultSources } from "../content/sources/sources";
 import { platforms } from "../content/taxonomy";
 import type { Curriculum, CurriculumCatalog } from "../schema/curriculum";
-import { curriculumCatalogSchema, curriculumSchema } from "../schema/curriculum";
+import {
+  curriculumCatalogSchema,
+  curriculumSchema,
+  expandCurriculumCatalog,
+  expandedCurriculumCatalogSchema,
+} from "../schema/curriculum";
 import type { GlossaryTerm } from "../schema/glossary";
 import { glossarySchema, glossaryTermSchema } from "../schema/glossary";
 import type { GuardrailRule } from "../schema/guardrail";
@@ -106,12 +111,19 @@ async function discoverUncached(
 ): Promise<{ content: ResolvedContent; issues: DiscoveryIssue[] }> {
   const issues: DiscoveryIssue[] = [];
   const contentRoot = options.contentRoot ?? CONTENT;
-  const catalog = options.catalog ?? defaultCatalog;
+  const incomingCatalog = options.catalog ?? defaultCatalog;
   const coreTerms = options.coreTerms ?? defaultTerms;
   const coreSources = options.coreSources ?? defaultSources;
   const coreRules = options.coreRules ?? defaultRules;
 
-  const catalogResult = curriculumCatalogSchema.safeParse(catalog);
+  const incomingCatalogResult = curriculumCatalogSchema.safeParse(incomingCatalog);
+  if (!incomingCatalogResult.success) {
+    issues.push({ code: "schema.catalog", message: incomingCatalogResult.error.message });
+  }
+  const catalog = expandCurriculumCatalog(
+    incomingCatalogResult.success ? incomingCatalogResult.data : incomingCatalog,
+  );
+  const catalogResult = expandedCurriculumCatalogSchema.safeParse(catalog);
   if (!catalogResult.success) {
     issues.push({ code: "schema.catalog", message: catalogResult.error.message });
   }
