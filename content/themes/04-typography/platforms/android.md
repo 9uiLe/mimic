@@ -1,0 +1,1 @@
+Android では MaterialTheme.typography の段階だけを使い、Compose Text の lineHeight を本文用に広めに設定します。FontFeature の tabular figures を金額・数量に適用し、フォントスケール拡大時は縦積みや折り返しへ切り替えます。固定高さの ListItem に長文を入れないことが、タイポグラフィとレイアウトの両方の前提です。
