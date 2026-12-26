@@ -77,6 +77,7 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
   const accent = "var(--color-accent)";
   const bg = "var(--color-bg)";
   const bgSubtle = "var(--color-bg-subtle)";
+  const bgElevated = "var(--color-bg-elevated)";
   const ink = "var(--color-ink)";
   const inkSecondary = "var(--color-ink-secondary)";
   const onAccent = "var(--color-on-accent)";
@@ -86,20 +87,28 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
 
   const screenBg = before ? mix(accent, 62, bg) : bg;
   const headerBg = before ? mix(accent, 88, bg) : bg;
-  const cardBg = before ? mix(accent, 40, bg) : mix(accent, 6, bgSubtle);
-  const chipBg = before ? mix(accent, 14, bgSubtle) : mix(accent, 12, bg);
+  const cardBg = before ? bgElevated : mix(accent, 6, bgSubtle);
+  const chipBg = before ? bgElevated : mix(accent, 12, bg);
   const chipFg = before ? accent : accent;
-  const cardSecondary = before ? ink : inkSecondary;
-  const headerInk = before ? onAccent : ink;
-  const headerMeta = before ? onAccent : inkSecondary;
+  const cardSecondary = inkSecondary;
+  const headerInk = ink;
+  const headerMeta = inkSecondary;
   const titleInk = ink;
   const ctaPrimaryBg = before ? accent : undefined;
   const ctaPrimaryFg = onAccent;
-  const subtleBtnBg = before ? mix(accent, 22, bgSubtle) : undefined;
+  const subtleBtnBg = before ? bgElevated : undefined;
   const subtleBtnFg = before ? ink : undefined;
 
   const focusRing = (role: RoleFocus) =>
     roleFocus === role ? "0 0 0 2px var(--color-accent)" : "none";
+
+  const headerTextPanel = before
+    ? {
+        background: bgElevated,
+        borderRadius: "var(--radius-md)",
+        padding: "var(--space-8)",
+      }
+    : undefined;
 
   return (
     <div
@@ -117,12 +126,14 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
           boxShadow: focusRing("surface"),
         }}
       >
-        <p className="muted" data-salience="metadata" style={{ color: headerMeta }}>
-          レシピ
-        </p>
-        <p data-salience="primary" style={{ color: headerInk }}>
-          今週の献立
-        </p>
+        <div style={headerTextPanel}>
+          <p className="muted" data-salience="metadata" style={{ color: headerMeta }}>
+            レシピ
+          </p>
+          <p data-salience="primary" style={{ color: headerInk }}>
+            今週の献立
+          </p>
+        </div>
       </div>
       <div
         data-coupling="group"
@@ -140,7 +151,7 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
             style={{
               background: cardBg,
               borderRadius: "var(--radius-lg)",
-              border: `1px solid ${before ? mix(accent, 70, bg) : line}`,
+              border: before ? `3px solid ${accent}` : `1px solid ${line}`,
               boxShadow: focusRing("surface"),
             }}
           >
@@ -181,7 +192,8 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
               flex: "1 1 0",
               background: subtleBtnBg,
               color: subtleBtnFg,
-              borderColor: before ? line : undefined,
+              borderColor: before ? accent : undefined,
+              borderWidth: before ? "2px" : undefined,
             }}
           >
             保存
@@ -192,7 +204,8 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
               flex: "1 1 0",
               background: before ? subtleBtnBg : dangerSoft,
               color: before ? ink : danger,
-              borderColor: before ? line : danger,
+              borderColor: before ? accent : danger,
+              borderWidth: before ? "2px" : undefined,
               boxShadow: focusRing("destructive"),
             }}
           >

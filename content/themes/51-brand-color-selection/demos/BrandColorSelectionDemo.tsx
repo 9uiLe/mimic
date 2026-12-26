@@ -13,29 +13,33 @@ const CHECKLIST = [
   "60pt 前後のアイコンで埋もれないか",
 ];
 
-function linearize(c: number): number {
-  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+function linearize(channel: number): number {
+  return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
 }
 
-function luminanceFromOklch(L: number, C: number, H: number): number {
-  const hr = (H * Math.PI) / 180;
-  const a = C * Math.cos(hr);
-  const b = C * Math.sin(hr);
-  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
-  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
-  const s_ = L - 0.0894841775 * a - 1.291485548 * b;
-  const l = l_ * l_ * l_;
-  const m = m_ * m_ * m_;
-  const s = s_ * s_ * s_;
-  const r = Math.min(1, Math.max(0, 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s));
-  const g = Math.min(1, Math.max(0, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s));
-  const bb = Math.min(1, Math.max(0, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s));
-  return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(bb);
+function hexToRgb(hex: string): { r: number; g: number; b: number } {
+  const normalized = hex.replace("#", "");
+  const value = Number.parseInt(normalized, 16);
+  return {
+    r: (value >> 16) & 255,
+    g: (value >> 8) & 255,
+    b: value & 255,
+  };
 }
 
-function contrastRatio(y1: number, y2: number): number {
-  const hi = Math.max(y1, y2);
-  const lo = Math.min(y1, y2);
+function relativeLuminanceFromHex(hex: string): number {
+  const { r, g, b } = hexToRgb(hex);
+  const rs = linearize(r / 255);
+  const gs = linearize(g / 255);
+  const bs = linearize(b / 255);
+  return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+}
+
+function contrastFromHex(bgHex: string, fgHex: string): number {
+  const yBg = relativeLuminanceFromHex(bgHex);
+  const yFg = relativeLuminanceFromHex(fgHex);
+  const hi = Math.max(yBg, yFg);
+  const lo = Math.min(yBg, yFg);
   return (hi + 0.05) / (lo + 0.05);
 }
 
@@ -43,22 +47,56 @@ function fmt(n: number): string {
   return `${n.toFixed(1)}:1`;
 }
 
-const INK_L = 0.2;
-const PAPER_L = 0.99;
+type HexPair = { bgHex: string; fgHex: string };
 
-function foregroundOnBrand(L: number, C: number, H: number): string {
-  const yBrand = luminanceFromOklch(L, C, H);
-  const yPaper = luminanceFromOklch(PAPER_L, 0.01, 0);
-  const yInk = luminanceFromOklch(INK_L, 0.02, 0);
-  return contrastRatio(yBrand, yPaper) >= contrastRatio(yBrand, yInk)
-    ? "oklch(0.99 0.01 0)"
-    : "oklch(0.2 0.02 0)";
+type BrandCandidate = {
+  name: string;
+  L: number;
+  C: number;
+  H: number;
+  swatchHex: string;
+  cta: HexPair;
+};
+
+const YELLOW_TASTE: BrandCandidate = {
+  name: "好みの純黄",
+  L: 0.93,
+  C: 0.19,
+  H: 102,
+  swatchHex: "#facc15",
+  cta: { bgHex: "#facc15", fgHex: "#111827" },
+};
+
+const RED_TASTE: BrandCandidate = {
+  name: "好みの純赤",
+  L: 0.63,
+  C: 0.23,
+  H: 27,
+  swatchHex: "#b91c1c",
+  cta: { bgHex: "#b91c1c", fgHex: "#ffffff" },
+};
+
+const CALIBRATED: BrandCandidate = {
+  name: "調整したブランド色",
+  L: 0.52,
+  C: 0.15,
+  H: 258,
+  swatchHex: "#3d5a9a",
+  cta: { bgHex: "#3d5a9a", fgHex: "#ffffff" },
+};
+
+const STATUS_BADGES: { label: string; pair: HexPair }[] = [
+  { label: "エラー", pair: { bgHex: "#fef2f2", fgHex: "#991b1b" } },
+  { label: "警告", pair: { bgHex: "#fffbeb", fgHex: "#92400e" } },
+  { label: "成功", pair: { bgHex: "#ecfdf5", fgHex: "#047857" } },
+];
+
+function brandBadgePair(candidate: BrandCandidate): HexPair {
+  return { bgHex: candidate.cta.bgHex, fgHex: candidate.cta.fgHex };
 }
 
-type SwatchPick = { name: string; L: number; C: number; H: number; css: string };
-
 export default function BrandColorSelectionDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [taste, setTaste] = useState<Taste>("yellow");
   const [scenario, setScenario] = useState<Scenario>("finance");
   const [checks, setChecks] = useState<boolean[]>(() => CHECKLIST.map(() => false));
@@ -184,44 +222,19 @@ export default function BrandColorSelectionDemo() {
 }
 
 function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
-  const yellow: SwatchPick = {
-    name: "好みの純黄",
-    L: 0.93,
-    C: 0.19,
-    H: 102,
-    css: "oklch(0.93 0.19 102)",
-  };
-  const red: SwatchPick = {
-    name: "好みの純赤",
-    L: 0.63,
-    C: 0.23,
-    H: 27,
-    css: "oklch(0.63 0.23 27)",
-  };
-  const calibrated: SwatchPick = {
-    name: "調整したブランド色",
-    L: 0.52,
-    C: 0.15,
-    H: 258,
-    css: "oklch(0.52 0.15 258)",
-  };
-  const pick = before ? (taste === "yellow" ? yellow : red) : calibrated;
+  const candidate = before ? (taste === "yellow" ? YELLOW_TASTE : RED_TASTE) : CALIBRATED;
 
-  const ctaColor = foregroundOnBrand(pick.L, pick.C, pick.H);
-  const yBrand = luminanceFromOklch(pick.L, pick.C, pick.H);
-  const yCtaFg = luminanceFromOklch(
-    ctaColor.startsWith("oklch(0.99") ? PAPER_L : INK_L,
-    ctaColor.startsWith("oklch(0.99") ? 0.01 : 0.02,
-    0,
-  );
-  const ctaOnBrand = contrastRatio(yBrand, yCtaFg);
-  const labelOk = ctaOnBrand >= 4.5;
+  const { bgHex, fgHex } = candidate.cta;
+  const ctaRatio = contrastFromHex(bgHex, fgHex);
+  const labelOk = ctaRatio >= 4.5;
 
   const note = before
     ? taste === "yellow"
-      ? `CTA の前景・背景コントラストは約 ${fmt(ctaOnBrand)}。警告の黄とも色相が重なりやすい候補です。`
-      : `CTA の前景・背景コントラストは約 ${fmt(ctaOnBrand)}。主要ボタンがエラー表示と同系に見える候補です。`
-    : `手順後は ${fmt(ctaOnBrand)}。状態バッジと分離し、L ${pick.L.toFixed(2)}・C ${pick.C.toFixed(2)} に収めています。`;
+      ? `CTA（${bgHex} / ${fgHex}）のコントラストは ${fmt(ctaRatio)}。警告の黄とも色相が重なりやすい候補です。`
+      : `CTA（${bgHex} / ${fgHex}）のコントラストは ${fmt(ctaRatio)}。主要ボタンがエラー表示と同系に見える候補です。`
+    : `手順後の CTA は ${fmt(ctaRatio)}。状態バッジと分離し、L ${candidate.L.toFixed(2)}・C ${candidate.C.toFixed(2)} に収めています。`;
+
+  const badges = [...STATUS_BADGES, { label: "ブランド", pair: brandBadgePair(candidate) }];
 
   return (
     <div
@@ -239,14 +252,14 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
               width: "28px",
               height: "28px",
               borderRadius: "var(--radius-sm)",
-              background: pick.css,
+              backgroundColor: candidate.swatchHex,
               border: "1px solid var(--color-line-strong)",
             }}
           />
-          <span data-salience="secondary">{pick.name}</span>
+          <span data-salience="secondary">{candidate.name}</span>
         </div>
         <span className="muted" data-salience="metadata" style={{ fontFamily: "var(--font-mono)" }}>
-          L {pick.L.toFixed(2)} · C {pick.C.toFixed(2)} · H {pick.H}°
+          L {candidate.L.toFixed(2)} · C {candidate.C.toFixed(2)} · H {candidate.H}°
         </span>
       </div>
       <div
@@ -262,28 +275,22 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
           className="cta-primary"
           style={{
             width: "100%",
-            background: pick.css,
-            color: ctaColor,
+            backgroundColor: bgHex,
+            color: fgHex,
             opacity: 1,
           }}
         >
           はじめる
         </span>
         <div data-layout="row" style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-8)" }}>
-          {[
-            { label: "エラー", accent: "var(--color-danger)" },
-            { label: "警告", accent: "var(--color-warning)" },
-            { label: "成功", accent: "var(--color-success)" },
-            { label: "ブランド", accent: pick.css },
-          ].map((badge) => (
+          {badges.map((badge) => (
             <span
               key={badge.label}
               className="badge"
               data-salience="metadata"
               style={{
-                background: "var(--color-bg-elevated)",
-                color: "var(--color-ink-secondary)",
-                border: `1px solid color-mix(in oklch, ${badge.accent} 40%, var(--color-line))`,
+                backgroundColor: badge.pair.bgHex,
+                color: badge.pair.fgHex,
               }}
             >
               {badge.label}
