@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { auditedPages, auditedThemePages } from "../../tools/audited-pages";
 import { assertCrapInvariants } from "./crap";
 import { expect, test } from "./fixtures";
+import { assertCompactHitArea, assertHeaderAndTabHitAreas } from "./hit-area";
 import { assertSpacingScale } from "./spacing";
 import {
   assertDemoTypographyBehavior,
@@ -118,8 +119,7 @@ test("platform tabs switch with click and keyboard", async ({ page }) => {
   await expect(webPc).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowLeft");
   await expect(android).toHaveAttribute("aria-selected", "true");
-  const box = await webPc.boundingBox();
-  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await assertCompactHitArea(webPc, { maxVisualHeight: 36 });
 });
 
 test("inline strong uses weight 600", async ({ page }) => {
@@ -229,15 +229,43 @@ test("mobile header collapses nav and keeps the dark-mode toggle visible", async
   const menu = page.locator(".nav-toggle");
   await expect(toggle).toBeVisible();
   await expect(menu).toBeVisible();
-  const toggleBox = await toggle.boundingBox();
-  const menuBox = await menu.boundingBox();
-  expect(toggleBox?.height ?? 0).toBeGreaterThanOrEqual(44);
-  expect(menuBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await expect(page.locator(".brand")).toHaveText("mimic");
+  await assertCompactHitArea(toggle, { maxVisualHeight: 36 });
+  await assertCompactHitArea(menu, { maxVisualHeight: 36 });
+  await expect(page.locator(".nav a")).toHaveCount(3);
+  await expect(page.locator(".nav a", { hasText: "学習ハブ" })).toHaveCount(1);
+  await expect(page.locator(".nav a", { hasText: "用語集" })).toHaveCount(1);
+  await expect(page.locator(".nav a", { hasText: "ガードレール" })).toHaveCount(1);
+  await expect(page.locator(".nav a", { hasText: "Web PC" })).toHaveCount(0);
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator(".nav a").first()).toBeHidden();
   await menu.click();
   await expect(menu).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator(".nav a").first()).toBeVisible();
+  const nav = page.locator("#primary-nav");
+  await expect(nav).toBeVisible();
+  const layout = await nav.evaluate((el) => {
+    const style = getComputedStyle(el);
+    const links = Array.from(el.querySelectorAll("a")).map((link) => {
+      const rect = link.getBoundingClientRect();
+      return { top: rect.top, height: rect.height, width: rect.width };
+    });
+    return {
+      direction: style.flexDirection,
+      background: style.backgroundColor,
+      links,
+    };
+  });
+  expect(layout.direction).toBe("column");
+  expect(layout.links).toHaveLength(3);
+  for (const [index, link] of layout.links.entries()) {
+    expect(link.height).toBeGreaterThanOrEqual(44);
+    if (index > 0) {
+      expect(link.top).toBeGreaterThan(layout.links[index - 1]?.top ?? 0);
+    }
+  }
+  const first = layout.links[0];
+  const second = layout.links[1];
+  expect(Math.abs((first?.width ?? 0) - (second?.width ?? 0))).toBeLessThanOrEqual(1);
   await page.keyboard.press("Escape");
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator(".nav a").first()).toBeHidden();
@@ -254,16 +282,32 @@ test("theme toggle persists light and dark preference", async ({ page }) => {
   await page.reload({ waitUntil: "domcontentloaded" });
   const toggle = page.locator("[data-theme-toggle]");
   await expect(toggle).toBeVisible();
-  await expect(toggle).toHaveText("ダークモード");
+  await expect(toggle).toHaveAttribute("aria-label", "ダークモードに切り替え");
   await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await expect(toggle).toHaveText("ダークモード");
+  await expect(toggle).toHaveAttribute("aria-label", "ライトモードに切り替え");
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
   await page.locator("[data-theme-toggle]").click();
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", "light");
   await expect(page.locator("[data-theme-toggle]")).toHaveAttribute("aria-pressed", "false");
+});
+
+test("hub lists each of the 52 themes once under phase headings", async ({ page }) => {
+  await page.goto("./", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".metric")).toHaveCount(0);
+  await expect(page.getByRole("tablist", { name: "フェーズ絞り込み" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "公開中のテーマ" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "全11フェーズのカリキュラム" })).toHaveCount(0);
+  await expect(page.locator(".hub-summary")).toHaveCount(1);
+  await expect(page.locator("main .theme-card")).toHaveCount(52);
+  await expect(page.locator("main h2")).toHaveCount(11);
+  await expect(page.locator("#phase-1")).toBeVisible();
+  await expect(page.locator("#phase-11")).toBeVisible();
+  await expect(page.locator(".phase-toc a")).toHaveCount(11);
+  await expect(page.locator(".hub-aux a")).toHaveCount(4);
+  await assertHeaderAndTabHitAreas(page);
 });
 
 test("agent outputs are served under /mimic/agent", async ({ request }) => {

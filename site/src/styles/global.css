@@ -170,12 +170,53 @@ summary:focus-visible,
 }
 
 .brand,
-.nav a {
+.nav a,
+.phase-toc a,
+.hub-aux a {
   text-decoration: none;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .brand {
   color: var(--color-ink);
+}
+
+.site-header .nav {
+  flex: 1;
+}
+
+.theme-icon,
+.nav-toggle-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.theme-icon-sun {
+  display: none;
+}
+
+html[data-color-mode="dark"] .theme-icon-moon {
+  display: none;
+}
+
+html[data-color-mode="dark"] .theme-icon-sun {
+  display: block;
+}
+
+.phase-toc,
+.hub-aux {
+  padding-block: var(--space-8);
+}
+
+.phase-toc a,
+.hub-aux a {
+  color: var(--color-ink-secondary);
 }
 
 main h2[data-salience] {
@@ -276,8 +317,33 @@ dl > div {
 }
 
 .platform-tablist button {
-  min-height: 44px;
+  position: relative;
+  min-height: 36px;
+  min-width: 36px;
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: var(--type-body-2-size);
+  font-weight: var(--type-body-2-weight);
+  line-height: var(--type-body-2-leading);
+  letter-spacing: var(--type-body-2-tracking);
+}
+
+.platform-tablist button::after,
+.segmented button::after,
+.theme-toggle::after,
+.nav-toggle::after,
+.cta-secondary::after,
+.cta-flat::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
   min-width: 44px;
+  min-height: 44px;
+  transform: translate(-50%, -50%);
 }
 
 .platform-tablist button[aria-selected="true"] {
@@ -315,13 +381,50 @@ html:not(.js) .platform-tabs [hidden] {
 .phone-bottom button,
 .sheet button,
 .dialog-actions button {
-  min-height: 44px;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-line);
   background: var(--color-bg-elevated);
   color: var(--color-ink);
   padding: var(--space-8) var(--space-16);
   cursor: pointer;
+}
+
+.toggle,
+.cta-primary,
+.phone-bottom button,
+.sheet button,
+.dialog-actions button {
+  min-height: 44px;
+}
+
+.segmented button,
+.theme-toggle,
+.nav-toggle,
+.cta-secondary,
+.cta-flat {
+  position: relative;
+  min-height: 36px;
+  padding: var(--space-4) var(--space-8);
+}
+
+.theme-toggle,
+.nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-ink-secondary);
+}
+
+.cta-secondary,
+.cta-flat {
+  border-color: transparent;
 }
 
 .segmented button[aria-selected="true"] {
@@ -341,7 +444,7 @@ html:not(.js) .platform-tabs [hidden] {
 
 .cta-secondary,
 .cta-flat {
-  background: var(--color-bg-subtle);
+  background: transparent;
 }
 
 .plan-card,
@@ -511,18 +614,17 @@ ol {
 
 .nav-toggle {
   display: none;
-  min-width: 44px;
-  min-height: 44px;
   cursor: pointer;
-  font-size: var(--type-body-2-size);
-  font-weight: var(--type-body-2-weight);
-  line-height: var(--type-body-2-leading);
-  letter-spacing: var(--type-body-2-tracking);
 }
 
 @media (max-width: 640px) {
   .site-header {
     align-items: center;
+    justify-content: space-between;
+  }
+
+  .site-header .nav {
+    flex: none;
   }
 
   html.js .nav-toggle {
@@ -535,11 +637,32 @@ ol {
     display: none;
   }
 
+  html:not(.js) .site-header .nav,
   html.js .site-header.nav-open .nav {
     display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
     order: 3;
     width: 100%;
-    padding-block-start: var(--space-8);
+    padding: var(--space-8);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+  }
+
+  html:not(.js) .site-header .nav a,
+  html.js .site-header.nav-open .nav a {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    padding-inline: var(--space-8);
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  html:not(.js) .site-header .nav a:last-child,
+  html.js .site-header.nav-open .nav a:last-child {
+    border-bottom: 0;
   }
 }
 
