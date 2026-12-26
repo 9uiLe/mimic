@@ -50,7 +50,6 @@
   font-size: var(--type-body-2-size);
 }
 
-
 [data-theme="45-select-picker-combobox"] .picker-chips {
   flex-wrap: wrap;
 }
