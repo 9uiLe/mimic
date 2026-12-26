@@ -14,12 +14,12 @@ export default function PlacementDemo() {
     if (!sheetOpen) return;
     const dialog = dialogRef.current;
     const first = dialog?.querySelector<HTMLElement>("button");
-    first?.focus();
+    first?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setSheetOpen(false);
       setNote("シートを閉じました。");
-      moreRef.current?.focus();
+      moreRef.current?.focus({ preventScroll: true });
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -148,7 +148,7 @@ export default function PlacementDemo() {
                 setNote(
                   "シートから「このメモを削除」を選びました。意図して開いたシートの中なので、誤操作になりにくい流れです。",
                 );
-                moreRef.current?.focus();
+                moreRef.current?.focus({ preventScroll: true });
               }}
             >
               このメモを削除
@@ -158,7 +158,7 @@ export default function PlacementDemo() {
               onClick={() => {
                 setSheetOpen(false);
                 setNote("シートを閉じました。");
-                moreRef.current?.focus();
+                moreRef.current?.focus({ preventScroll: true });
               }}
             >
               キャンセル

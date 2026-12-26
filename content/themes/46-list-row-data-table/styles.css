@@ -130,8 +130,15 @@
 }
 
 [data-theme="46-list-row-data-table"] .lr-kv-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
   margin: 0;
   padding: 0 var(--space-16) var(--space-8);
+}
+
+[data-theme="46-list-row-data-table"] .lr-kv-meta [data-layout="row"] {
+  gap: var(--space-4);
 }
 
 [data-theme="46-list-row-data-table"] .lr-kv-meta dt {
