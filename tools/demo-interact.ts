@@ -17,16 +17,18 @@ import {
 } from "./demo-guardrails";
 
 export function fingerprint(root: HTMLElement): string {
-  const fields = [...root.querySelectorAll("input, button, [role='tab']")]
-    .map((element) => {
-      if ("checked" in element && "type" in element) {
-        const input = element as HTMLInputElement;
-        return `${input.type}:${input.checked}:${input.value}`;
-      }
-      return `${element.getAttribute("aria-selected") ?? ""}:${element.getAttribute("aria-pressed") ?? ""}:${element.textContent ?? ""}`;
-    })
-    .join("|");
-  return `${root.getAttribute("data-demo-state") ?? ""}|${fields}|${root.innerHTML}`;
+  const fields: string[] = [];
+  for (const element of root.querySelectorAll("input, button, [role='tab']")) {
+    if ("checked" in element && "type" in element) {
+      const input = element as HTMLInputElement;
+      fields.push(`${input.type}:${input.checked}:${input.value}`);
+      continue;
+    }
+    fields.push(
+      `${element.getAttribute("aria-selected") ?? ""}:${element.getAttribute("aria-pressed") ?? ""}:${element.textContent ?? ""}`,
+    );
+  }
+  return `${root.getAttribute("data-demo-state") ?? ""}|${fields.join("|")}|${root.innerHTML}`;
 }
 
 export function structuralPath(root: HTMLElement, control: HTMLElement): string {
@@ -62,11 +64,22 @@ function controlIdentityBase(root: HTMLElement, control: HTMLElement): string {
 }
 
 export function controlIdentity(root: HTMLElement, control: HTMLElement): string {
-  const base = controlIdentityBase(root, control);
-  const occurrence = currentControls(root)
-    .filter((candidate) => controlIdentityBase(root, candidate) === base)
-    .indexOf(control);
-  return `${base}:${occurrence}`;
+  return identityMap(root).get(control) ?? `${controlIdentityBase(root, control)}:0`;
+}
+
+function identityMap(
+  root: HTMLElement,
+  controls = currentControls(root),
+): Map<HTMLElement, string> {
+  const counts = new Map<string, number>();
+  const identities = new Map<HTMLElement, string>();
+  for (const control of controls) {
+    const base = controlIdentityBase(root, control);
+    const occurrence = counts.get(base) ?? 0;
+    counts.set(base, occurrence + 1);
+    identities.set(control, `${base}:${occurrence}`);
+  }
+  return identities;
 }
 
 export function controlKey(control: HTMLElement, index: number): string {
@@ -221,28 +234,37 @@ export async function assertPanelActionButtons(
     if (state.clicks > 240) {
       throw new Error(`${demoId} live-control scan exceeded the click budget`);
     }
-    const controls = currentActionControls(node);
-    const pending = controls.filter((control) => {
+    const controls = currentControls(node);
+    const identities = identityMap(node, controls);
+    const actionControls = controls.filter(
+      (control) => !isPreviewControl(control) && !isModeSwitchControl(control),
+    );
+    const pending = actionControls.filter((control) => {
       const mode = panelIdentity(node);
       if (state.seenElements.get(control) === mode) return false;
-      const modeKey = `${mode}:${controlIdentity(node, control)}`;
+      const modeKey = `${mode}:${identities.get(control) ?? controlIdentity(node, control)}`;
       if (state.seenKeys.has(modeKey)) return false;
       if (isInertControl(control)) return false;
       return true;
     });
     const next =
       (state.preferNew
-        ? pending.find((control) => !state.previousIdentities.has(controlIdentity(node, control)))
+        ? pending.find(
+            (control) =>
+              !state.previousIdentities.has(
+                identities.get(control) ?? controlIdentity(node, control),
+              ),
+          )
         : undefined) ?? pending[0];
     if (!next) {
       state.preferNew = false;
       return;
     }
-    const key = controlIdentity(node, next);
+    const key = identities.get(next) ?? controlIdentity(node, next);
     const mode = panelIdentity(node);
     const modeKey = `${mode}:${key}`;
     const identitiesBefore = new Set(
-      currentActionControls(node).map((control) => controlIdentity(node, control)),
+      actionControls.map((control) => identities.get(control) ?? controlIdentity(node, control)),
     );
     state.seenElements.set(next, mode);
     state.seenKeys.add(modeKey);
@@ -263,8 +285,9 @@ export async function assertPanelActionButtons(
 
 function requeueUnresolvedControls(node: HTMLElement, state: LiveScanState): void {
   const mode = panelIdentity(node);
+  const identities = identityMap(node);
   for (const control of currentActionControls(node)) {
-    const identity = controlIdentity(node, control);
+    const identity = identities.get(control) ?? controlIdentity(node, control);
     if (state.live.get(identity)) continue;
     state.seenElements.delete(control);
     state.seenKeys.delete(`${mode}:${identity}`);
@@ -274,8 +297,9 @@ function requeueUnresolvedControls(node: HTMLElement, state: LiveScanState): voi
 function deadControlError(demoId: string, node: HTMLElement, state: LiveScanState): string | null {
   for (const [key, changed] of state.live) {
     if (changed) continue;
+    const identities = identityMap(node);
     const sample = currentActionControls(node).find(
-      (control) => controlIdentity(node, control) === key,
+      (control) => (identities.get(control) ?? controlIdentity(node, control)) === key,
     );
     const label = sample ? controlLabel(sample) : key;
     return `${demoId} control "${label}" is a dead control`;
@@ -317,15 +341,19 @@ export async function assertLiveControls(demoId: string, node: HTMLElement): Pro
       throw new Error(`${demoId} live-control scan exceeded the click budget`);
     }
     const switches = currentModeSwitches(node);
+    const identities = identityMap(node);
     const next = switches.find((control) => {
-      if (seenSwitchKeys.has(`${panelIdentity(node)}:${controlIdentity(node, control)}`)) {
+      const identity = identities.get(control) ?? controlIdentity(node, control);
+      if (seenSwitchKeys.has(`${panelIdentity(node)}:${identity}`)) {
         return false;
       }
       if (isActiveModeSwitch(control) || isInertControl(control)) return false;
       return true;
     });
     if (!next) break;
-    seenSwitchKeys.add(`${panelIdentity(node)}:${controlIdentity(node, next)}`);
+    seenSwitchKeys.add(
+      `${panelIdentity(node)}:${identities.get(next) ?? controlIdentity(node, next)}`,
+    );
     state.clicks += 1;
     await clickAndRequireChange(demoId, node, next);
     await assertPanelActionButtons(demoId, node, state);

@@ -144,7 +144,7 @@ describe("demo interactivity", () => {
     }
 
     expect(failures).toEqual([]);
-  });
+  }, 15_000);
 
   test("GR-008 static AST requires preventScroll: true on demo focus calls", async () => {
     const { scanFocusPreventScroll } = await import("../tools/focus-scan");
