@@ -22,6 +22,7 @@ export const BODY1_LEADING_MAX = 1.85;
 export const ALLOWED_SPACING_PX = [4, 8, 16, 24, 32] as const;
 export const INK_DELTA_L_MIN = 0.08;
 export const WCAG_AA_NORMAL = 4.5;
+export const WCAG_AA_NON_TEXT = 3;
 export const CHROMA_MAX = 0.18;
 
 export const COLOR_MODES = ["light", "dark"] as const;
@@ -298,6 +299,26 @@ function refineColorMode(mode: ColorMode, colors: ColorModeTokens, ctx: z.Refine
     colors["accent-soft"].$value,
     ctx,
   );
+  requireContrast(mode, "ink", colors.ink.$value, "accent-soft", colors["accent-soft"].$value, ctx);
+  requireContrast(mode, "ink", colors.ink.$value, "danger-soft", colors["danger-soft"].$value, ctx);
+  requireContrast(
+    mode,
+    "line-strong",
+    colors["line-strong"].$value,
+    "bg",
+    colors.bg.$value,
+    ctx,
+    WCAG_AA_NON_TEXT,
+  );
+  requireContrast(
+    mode,
+    "line-strong",
+    colors["line-strong"].$value,
+    "bg-elevated",
+    colors["bg-elevated"].$value,
+    ctx,
+    WCAG_AA_NON_TEXT,
+  );
 }
 
 function requireContrast(
@@ -307,6 +328,7 @@ function requireContrast(
   backgroundName: string,
   background: string,
   ctx: z.RefinementCtx,
+  minimum = WCAG_AA_NORMAL,
 ): void {
   const ratio = contrastRatio(foreground, background);
   if (ratio === null) {
@@ -316,10 +338,10 @@ function requireContrast(
     });
     return;
   }
-  if (ratio < WCAG_AA_NORMAL) {
+  if (ratio < minimum) {
     ctx.addIssue({
       code: "custom",
-      message: `${mode} ${foregroundName} contrast ${ratio.toFixed(2)} < ${WCAG_AA_NORMAL} against ${backgroundName}`,
+      message: `${mode} ${foregroundName} contrast ${ratio.toFixed(2)} < ${minimum} against ${backgroundName}`,
     });
   }
 }
@@ -345,6 +367,7 @@ export function parseOklch(value: string): { l: number; c: number; h: number } |
   const c = Number(match[2]);
   const h = Number(match[3]);
   if (![l, c, h].every(Number.isFinite)) return null;
+  if (l < 0 || l > 1 || c < 0 || h < 0 || h > 360) return null;
   return { l, c, h };
 }
 
@@ -396,18 +419,42 @@ export function relativeLuminance(rgb: [number, number, number]): number {
 export function oklchToLinearSrgb(value: string): [number, number, number] | null {
   const parsed = parseOklch(value);
   if (!parsed) return null;
-  const a = parsed.c * Math.cos((parsed.h * Math.PI) / 180);
-  const b = parsed.c * Math.sin((parsed.h * Math.PI) / 180);
-  const l_ = parsed.l + 0.3963377774 * a + 0.2158037573 * b;
-  const m_ = parsed.l - 0.1055613458 * a - 0.0638541728 * b;
-  const s_ = parsed.l - 0.0894841775 * a - 1.291485548 * b;
-  const l = l_ ** 3;
+  return gamutMapLinearSrgb(parsed.l, parsed.c, parsed.h);
+}
+
+function oklchChannelsToLinearSrgb(l: number, c: number, h: number): [number, number, number] {
+  const a = c * Math.cos((h * Math.PI) / 180);
+  const b = c * Math.sin((h * Math.PI) / 180);
+  const l_ = l + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = l - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = l - 0.0894841775 * a - 1.291485548 * b;
+  const l3 = l_ ** 3;
   const m = m_ ** 3;
   const s = s_ ** 3;
-  const r = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
-  const g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
-  const b2 = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s;
-  return [clamp01(r), clamp01(g), clamp01(b2)];
+  return [
+    4.0767416621 * l3 - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l3 + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l3 - 0.7034186147 * m + 1.707614701 * s,
+  ];
+}
+
+function inSrgbGamut(rgb: [number, number, number]): boolean {
+  return rgb.every((channel) => channel >= 0 && channel <= 1);
+}
+
+function gamutMapLinearSrgb(l: number, c: number, h: number): [number, number, number] {
+  const raw = oklchChannelsToLinearSrgb(l, c, h);
+  if (inSrgbGamut(raw)) return raw;
+
+  let low = 0;
+  let high = c;
+  for (let step = 0; step < 24; step += 1) {
+    const mid = (low + high) / 2;
+    if (inSrgbGamut(oklchChannelsToLinearSrgb(l, mid, h))) low = mid;
+    else high = mid;
+  }
+  const mapped = oklchChannelsToLinearSrgb(l, low, h);
+  return [clamp01(mapped[0]), clamp01(mapped[1]), clamp01(mapped[2])];
 }
 
 function clamp01(value: number): number {

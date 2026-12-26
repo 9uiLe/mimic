@@ -20,9 +20,9 @@ const { title, description = "Design Knowledge — UI/UXデザイン学習サイ
     <script is:inline>
       (function () {
         try {
-          var theme = localStorage.getItem("mimic-theme");
-          if (theme === "light" || theme === "dark") {
-            document.documentElement.setAttribute("data-theme", theme);
+          var mode = localStorage.getItem("mimic-color-mode");
+          if (mode === "light" || mode === "dark") {
+            document.documentElement.setAttribute("data-color-mode", mode);
           }
         } catch (e) {}
       })();
@@ -62,12 +62,13 @@ const { title, description = "Design Knowledge — UI/UXデザイン学習サイ
     </footer>
     <script is:inline>
       (function () {
-        var storageKey = "mimic-theme";
+        var storageKey = "mimic-color-mode";
         var root = document.documentElement;
         var button = document.querySelector("[data-theme-toggle]");
         if (!button) return;
+        var media = window.matchMedia("(prefers-color-scheme: dark)");
 
-        function storedTheme() {
+        function storedMode() {
           try {
             var value = localStorage.getItem(storageKey);
             return value === "light" || value === "dark" ? value : null;
@@ -76,33 +77,38 @@ const { title, description = "Design Knowledge — UI/UXデザイン学習サイ
           }
         }
 
-        function systemTheme() {
-          return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        function systemMode() {
+          return media.matches ? "dark" : "light";
         }
 
-        function currentTheme() {
-          var explicit = root.getAttribute("data-theme");
+        function currentMode() {
+          var explicit = root.getAttribute("data-color-mode");
           if (explicit === "light" || explicit === "dark") return explicit;
-          return storedTheme() || systemTheme();
+          return storedMode() || systemMode();
         }
 
-        function applyTheme(theme) {
-          root.setAttribute("data-theme", theme);
-          try {
-            localStorage.setItem(storageKey, theme);
-          } catch (e) {}
-          syncButton(theme);
+        function syncButton(mode) {
+          button.setAttribute("aria-pressed", mode === "dark" ? "true" : "false");
+          button.textContent = "ダークモード";
         }
 
-        function syncButton(theme) {
-          var dark = theme === "dark";
-          button.setAttribute("aria-pressed", dark ? "true" : "false");
-          button.textContent = dark ? "ライトモード" : "ダークモード";
+        function applyMode(mode, persist) {
+          root.setAttribute("data-color-mode", mode);
+          if (persist) {
+            try {
+              localStorage.setItem(storageKey, mode);
+            } catch (e) {}
+          }
+          syncButton(mode);
         }
 
-        syncButton(currentTheme());
+        syncButton(currentMode());
         button.addEventListener("click", function () {
-          applyTheme(currentTheme() === "dark" ? "light" : "dark");
+          applyMode(currentMode() === "dark" ? "light" : "dark", true);
+        });
+        media.addEventListener("change", function () {
+          if (storedMode()) return;
+          syncButton(systemMode());
         });
       })();
     </script>

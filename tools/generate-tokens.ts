@@ -9,22 +9,25 @@ import {
 } from "../schema/tokens";
 import { ROOT } from "./paths";
 
-type TokenNode = {
-  $type?: string;
-  $value?: unknown;
-  [key: string]: unknown;
+type TokenLeaf = {
+  $value: unknown;
 };
 
-function flatten(node: TokenNode, prefix: string[] = []): Array<[string, string]> {
-  if (node && typeof node === "object" && "$value" in node) {
+function isTokenLeaf(node: unknown): node is TokenLeaf {
+  return Boolean(node && typeof node === "object" && "$value" in node);
+}
+
+function flatten(node: unknown, prefix: string[] = []): Array<[string, string]> {
+  if (isTokenLeaf(node)) {
     const value = node.$value;
     const cssValue = Array.isArray(value) ? value.join(", ") : String(value);
     return [[prefix.join("-"), cssValue]];
   }
+  if (!node || typeof node !== "object") return [];
   const entries: Array<[string, string]> = [];
-  for (const [key, child] of Object.entries(node)) {
+  for (const [key, child] of Object.entries(node as Record<string, unknown>)) {
     if (key.startsWith("$")) continue;
-    entries.push(...flatten(child as TokenNode, [...prefix, key]));
+    entries.push(...flatten(child, [...prefix, key]));
   }
   return entries;
 }
@@ -54,7 +57,7 @@ function sharedVars(tokens: DesignTokens): string {
       space: tokens.space,
       radius: tokens.radius,
       duration: tokens.duration,
-    } as unknown as TokenNode),
+    }),
   );
 }
 
@@ -68,17 +71,17 @@ export function renderTokensCss(tokens: DesignTokens): string {
     "}",
     "",
     "@media (prefers-color-scheme: dark) {",
-    '  :root:not([data-theme="light"]) {',
+    '  :root:not([data-color-mode="light"]) {',
     colorVars(tokens.color.dark, "    "),
     "    color-scheme: dark;",
     "  }",
     "}",
     "",
-    '[data-theme="light"] {',
+    ':root[data-color-mode="light"] {',
     light,
     "}",
     "",
-    '[data-theme="dark"] {',
+    ':root[data-color-mode="dark"] {',
     dark,
     "}",
     "",

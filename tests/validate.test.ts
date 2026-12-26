@@ -60,8 +60,8 @@ describe("generated outputs", () => {
     expect(css).toContain("--color-bg:");
     expect(css).toContain("oklch(");
     expect(css).toContain("@media (prefers-color-scheme: dark)");
-    expect(css).toContain('[data-theme="light"]');
-    expect(css).toContain('[data-theme="dark"]');
+    expect(css).toContain(':root[data-color-mode="light"]');
+    expect(css).toContain(':root[data-color-mode="dark"]');
     expect(css).toContain("--space-4: 4px;");
     expect(css).toContain("--space-8: 8px;");
     expect(css).toContain("--space-16: 16px;");

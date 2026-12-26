@@ -8,9 +8,12 @@ import {
   INK_DELTA_L_MIN,
   oklchChroma,
   oklchLightness,
+  oklchToLinearSrgb,
+  parseOklch,
   parseTokens,
   TEXT_FOREGROUNDS,
   TEXT_SURFACES,
+  WCAG_AA_NON_TEXT,
   WCAG_AA_NORMAL,
 } from "../schema/tokens";
 import { generateTokens, renderTokensCss } from "../tools/generate-tokens";
@@ -74,6 +77,18 @@ describe("token schema", () => {
       expect(
         contrastRatio(colors.accent.$value, colors["accent-soft"].$value) ?? 0,
       ).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
+      expect(
+        contrastRatio(colors.ink.$value, colors["accent-soft"].$value) ?? 0,
+      ).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
+      expect(
+        contrastRatio(colors.ink.$value, colors["danger-soft"].$value) ?? 0,
+      ).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
+      expect(
+        contrastRatio(colors["line-strong"].$value, colors.bg.$value) ?? 0,
+      ).toBeGreaterThanOrEqual(WCAG_AA_NON_TEXT);
+      expect(
+        contrastRatio(colors["line-strong"].$value, colors["bg-elevated"].$value) ?? 0,
+      ).toBeGreaterThanOrEqual(WCAG_AA_NON_TEXT);
     }
 
     const lightFail = structuredClone(tokens);
@@ -95,6 +110,29 @@ describe("token schema", () => {
     const clone = structuredClone(tokens);
     clone.color.light.danger.$value = "oklch(0.48 0.22 24)";
     expect(() => parseTokens(clone)).toThrow();
+  });
+
+  test("rejects out-of-range OKLCH values", () => {
+    expect(parseOklch("oklch(2.5 0.05 250)")).toBeNull();
+    const clone = structuredClone(tokens);
+    clone.color.light.bg.$value = "oklch(2.5 0.05 250)";
+    expect(() => parseTokens(clone)).toThrow();
+  });
+
+  test("maps out-of-gamut OKLCH into sRGB by reducing chroma", () => {
+    for (const value of [
+      tokens.color.light.success.$value,
+      tokens.color.light.warning.$value,
+      tokens.color.light["danger-soft"].$value,
+      tokens.color.dark.danger.$value,
+    ]) {
+      const rgb = oklchToLinearSrgb(value);
+      expect(rgb).not.toBeNull();
+      for (const channel of rgb ?? []) {
+        expect(channel).toBeGreaterThanOrEqual(0);
+        expect(channel).toBeLessThanOrEqual(1);
+      }
+    }
   });
 
   test("rejects unsafe token values and keys", () => {
@@ -119,9 +157,9 @@ describe("generated token CSS", () => {
     const css = await generateTokens();
     expect(css).toContain(":root {");
     expect(css).toContain("@media (prefers-color-scheme: dark)");
-    expect(css).toContain(':root:not([data-theme="light"])');
-    expect(css).toContain('[data-theme="light"]');
-    expect(css).toContain('[data-theme="dark"]');
+    expect(css).toContain(':root:not([data-color-mode="light"])');
+    expect(css).toContain(':root[data-color-mode="light"]');
+    expect(css).toContain(':root[data-color-mode="dark"]');
     expect(css).toContain("color-scheme: light;");
     expect(css).toContain("color-scheme: dark;");
     expect(css).toContain("--color-bg: oklch(0.975 0.005 85);");
@@ -141,7 +179,7 @@ describe("generated token CSS", () => {
     const rootBlock = css.slice(css.indexOf(":root {"), css.indexOf("@media"));
     expect(rootBlock).toContain("oklch(0.975 0.005 85)");
     expect(rootBlock).not.toContain("oklch(0.19 0.005 75)");
-    expect(css).toContain('[data-theme="dark"] {\n  --color-bg: oklch(0.19 0.005 75);');
+    expect(css).toContain(':root[data-color-mode="dark"] {\n  --color-bg: oklch(0.19 0.005 75);');
     expect(css).toContain("--color-warning: oklch(0.8 0.145 68);");
   });
 });
