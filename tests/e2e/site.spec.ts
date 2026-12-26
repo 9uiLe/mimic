@@ -272,6 +272,131 @@ test("mobile header collapses nav and keeps the dark-mode toggle visible", async
   await expect(menu).toBeFocused();
 });
 
+test("theme detail terms are plain text and the glossary dictionary remains", async ({ page }) => {
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  const term = page.locator("#terms dt").first();
+  await expect(term).toBeVisible();
+  await expect(term.locator("a")).toHaveCount(0);
+  await expect(page.locator('#terms a[href*="/glossary/#"]')).toHaveCount(0);
+  const termType = await term.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return {
+      size: Number.parseFloat(style.fontSize),
+      weight: Number.parseInt(style.fontWeight, 10),
+    };
+  });
+  expect(termType.size).toBeGreaterThan(13.4);
+  expect(termType.size).toBeLessThan(14.6);
+  expect(termType.weight).toBe(600);
+
+  const glossary = await page.goto("./glossary/", { waitUntil: "domcontentloaded" });
+  expect(glossary?.ok()).toBeTruthy();
+  await expect(page.locator("h1")).toHaveText("用語集");
+  await expect(page.locator("dl dt[id]").first()).toBeVisible();
+});
+
+test("theme pages keep a quiet callout and whitespace grouping", async ({ page }) => {
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  const callout = page.locator(".callout").first();
+  await expect(callout).toBeVisible();
+  for (const mode of ["light", "dark"] as const) {
+    await page.evaluate((colorMode) => {
+      document.documentElement.dataset.colorMode = colorMode;
+    }, mode);
+    const metrics = await callout.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const heading = document.querySelector("main h2[data-salience]");
+      const card = document.querySelector(".card");
+      const row = document.querySelector("#terms dl > div");
+      return {
+        borderLeft: Number.parseFloat(style.borderLeftWidth),
+        radius: style.borderRadius,
+        background: style.backgroundColor,
+        color: getComputedStyle(el.querySelector("p") ?? el).color,
+        h2Border: heading ? getComputedStyle(heading).borderBottomWidth : "missing",
+        cardBorder: card ? getComputedStyle(card).borderBottomWidth : "0px",
+        rowBorder: row ? getComputedStyle(row).borderBottomWidth : "missing",
+      };
+    });
+    expect(metrics.borderLeft).toBe(0);
+    expect(metrics.radius).not.toBe("0px");
+    expect(metrics.h2Border).toBe("0px");
+    expect(metrics.rowBorder).toBe("0px");
+    const contrast = await callout.evaluate((el) => {
+      const toRgb = (value: string): [number, number, number] | null => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1;
+        canvas.height = 1;
+        const context = canvas.getContext("2d");
+        if (!context) return null;
+        context.fillStyle = value;
+        context.fillRect(0, 0, 1, 1);
+        const pixel = context.getImageData(0, 0, 1, 1).data;
+        return [pixel[0] ?? 0, pixel[1] ?? 0, pixel[2] ?? 0];
+      };
+      const channel = (value: number) => {
+        const scaled = value / 255;
+        return scaled <= 0.04045 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4;
+      };
+      const luminance = (rgb: [number, number, number]) =>
+        0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+      const fg = toRgb(getComputedStyle(el.querySelector("p") ?? el).color);
+      const bg = toRgb(getComputedStyle(el).backgroundColor);
+      if (!fg || !bg) return 0;
+      const lighter = Math.max(luminance(fg), luminance(bg));
+      const darker = Math.min(luminance(fg), luminance(bg));
+      return (lighter + 0.05) / (darker + 0.05);
+    });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+test("theme type hierarchy uses bold h2, compact h3/dt, and 12px captions", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  const desktop = await page.evaluate(() => {
+    const metrics = (selector: string) => {
+      const el = document.querySelector(selector);
+      if (!el) return null;
+      const style = getComputedStyle(el);
+      return {
+        size: Number.parseFloat(style.fontSize),
+        weight: Number.parseInt(style.fontWeight, 10),
+        color: style.color,
+      };
+    };
+    return {
+      h2: metrics("main h2[data-salience]"),
+      h3: metrics("main h3[data-salience]"),
+      dt: metrics("#terms dt"),
+      body: metrics("main p[data-salience='secondary']"),
+      caption: metrics("[data-salience='supporting']"),
+    };
+  });
+  expect(desktop.h2?.size).toBeGreaterThan(17.4);
+  expect(desktop.h2?.size).toBeLessThan(18.6);
+  expect(desktop.h2?.weight).toBe(700);
+  expect(desktop.h3?.size).toBeGreaterThan(13.4);
+  expect(desktop.h3?.size).toBeLessThan(14.6);
+  expect(desktop.h3?.weight).toBe(600);
+  expect(desktop.dt?.size).toBeGreaterThan(13.4);
+  expect(desktop.dt?.weight).toBe(600);
+  expect(desktop.body?.size).toBeGreaterThan(14.4);
+  expect(desktop.body?.size).toBeLessThan(15.6);
+  expect(desktop.caption?.size).toBeGreaterThan(11.4);
+  expect(desktop.caption?.size).toBeLessThan(12.6);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileBody = await page
+    .locator("main p[data-salience='secondary']")
+    .first()
+    .evaluate((el) => {
+      return Number.parseFloat(getComputedStyle(el).fontSize);
+    });
+  expect(mobileBody).toBeGreaterThan(13.4);
+  expect(mobileBody).toBeLessThan(14.6);
+});
+
 test("educational demos keep independent type controls", async ({ page }) => {
   await assertDemoTypographyBehavior(page);
 });

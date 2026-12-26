@@ -15,7 +15,7 @@ export async function collectTypographyIssues(
   page: Page,
   viewport: "desktop" | "mobile",
 ): Promise<string[]> {
-  const tuples = renderedRoleTuples();
+  const tuples = renderedRoleTuples(viewport);
 
   return page.evaluate(
     ({
@@ -127,10 +127,19 @@ export async function collectTypographyIssues(
         ) {
           return true;
         }
-        return (
+        if (
           el.matches(emphasisSelector) &&
           weight === emphasisWeight &&
           allowed.some((tuple) => matchesMetrics(size, lineHeight, tracking, tuple))
+        ) {
+          return true;
+        }
+        const h2 = allowed.find((tuple) => Math.abs(tuple.fontSize - 18) <= sizeTolerance);
+        return Boolean(
+          h2 &&
+            el.matches("h2") &&
+            weight === 700 &&
+            matchesMetrics(size, lineHeight, tracking, h2),
         );
       };
 

@@ -219,27 +219,22 @@ html[data-color-mode="dark"] .theme-icon-sun {
   color: var(--color-ink-secondary);
 }
 
-main h2[data-salience] {
-  padding-bottom: var(--space-8);
-  border-bottom: 1px solid var(--color-line);
+h2[data-salience="primary"] {
+  font-weight: var(--type-h1-weight);
 }
 
-main h3[data-salience] {
-  font-size: var(--type-body-1-size);
+h3[data-salience="primary"],
+dt[data-salience="primary"] {
+  font-size: var(--type-compact-size);
   font-weight: var(--type-h2-weight);
   line-height: var(--type-body-1-leading);
   letter-spacing: var(--type-body-1-tracking);
+  color: var(--color-ink);
 }
 
 .toc li,
 .toc a {
   font-weight: var(--type-h2-weight);
-}
-
-dt[data-salience],
-dt[data-salience] a {
-  font-weight: var(--type-h2-weight);
-  color: var(--color-ink);
 }
 
 .metric strong {
@@ -255,7 +250,6 @@ dt[data-salience] a {
 .card {
   background: transparent;
   border: 0;
-  border-bottom: 1px solid var(--color-line);
   border-radius: 0;
 }
 
@@ -267,10 +261,9 @@ dt[data-salience] a {
 }
 
 .callout {
-  background: var(--color-accent-soft);
+  background: var(--color-bg-subtle);
   border: 0;
-  border-left: 4px solid var(--color-accent);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  border-radius: var(--radius-md);
 }
 
 .theme-card {
@@ -299,7 +292,6 @@ dt[data-salience] a {
 
 dl > div {
   padding-block: var(--space-8);
-  border-bottom: 1px solid var(--color-line);
 }
 
 .platform-tabs {
