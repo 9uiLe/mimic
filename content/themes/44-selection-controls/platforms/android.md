@@ -1,0 +1,1 @@
+Android では `Switch` の `onCheckedChange` で設定を即時反映し、近くに `Button("保存")` を置かないようにします。食事は `TriStateCheckbox` の親と `Checkbox` 子を `heightIn(48.dp)` の行に並べ、行全体 `clickable` でトグルします。受け取りは `RadioButton` グループ、期間は `SingleChoiceSegmentedButtonRow` を使い、印の形でチェック・ラジオ・スイッチ・セグメントを見分けさせます。

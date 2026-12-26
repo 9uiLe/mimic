@@ -1,0 +1,1 @@
+iOS では `Toggle` を通知のオン・オフに使い、`onChange` で UserDefaults へ即書き込みします。食事リマインドは `CheckRow` の `Button` で行全体を 44pt 以上にし、`CheckState.parent` で「すべて」を mixed にします。受け取り方法は `Picker` か `Radio` グループ、表示期間は `SegmentedPickerStyle` で 2〜4 択を見せます。VoiceOver の `accessibilityValue` に「一部選択」を載せます。

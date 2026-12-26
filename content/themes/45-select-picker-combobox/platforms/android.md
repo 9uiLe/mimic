@@ -1,0 +1,1 @@
+Android では `ModalBottomSheet` に `SearchBar` と `LazyColumn` を組み合わせ、`heightIn(max = viewport * 0.6f)` でスクロール領域を制限します。複数選択は `FilterChip` または `AssistChip` で外せるようにし、トリガーは「n 件選択中」を表示します。4 択以下は `SingleChoiceSegmentedButtonRow` を使い、5〜10 件は `ExposedDropdownMenuBox`、それ以上はシートへエスカレーションします。
