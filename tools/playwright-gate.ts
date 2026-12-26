@@ -87,7 +87,7 @@ async function assertNoNestedDemoPanels(page: Page): Promise<void> {
     (nestedSelector) => document.querySelector(nestedSelector) !== null,
     NESTED_DEMO_PANEL_SELECTOR,
   );
-  expect(nested).toBe(false);
+  expect(nested, "GR-011 nested [data-demo-panel] [data-demo-panel] is forbidden").toBe(false);
 }
 
 async function checkRenderedPage(
