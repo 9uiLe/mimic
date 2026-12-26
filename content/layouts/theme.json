@@ -1,0 +1,109 @@
+{
+  "id": "theme",
+  "crapScreen": true,
+  "axis": "reading-spine",
+  "coupling": "section",
+  "children": [
+    {
+      "id": "header",
+      "archetype": "ThemeHeader",
+      "coupling": "pair",
+      "children": [
+        { "slot": "kicker", "salience": "metadata" },
+        { "slot": "title", "salience": "focal" },
+        { "slot": "summary", "salience": "supporting" }
+      ]
+    },
+    {
+      "id": "toc",
+      "coupling": "pair",
+      "inset": "group",
+      "children": [{ "salience": "secondary" }, { "salience": "supporting" }]
+    },
+    {
+      "id": "tldr",
+      "coupling": "pair",
+      "inset": "group",
+      "crapScope": true,
+      "children": [
+        { "salience": "primary" },
+        { "salience": "secondary" },
+        { "salience": "supporting" }
+      ]
+    },
+    {
+      "id": "terms",
+      "coupling": "cluster",
+      "crapScope": true,
+      "children": [
+        { "salience": "primary" },
+        {
+          "archetype": "TerminologyEntry",
+          "coupling": "atom",
+          "children": [
+            { "slot": "term", "salience": "secondary" },
+            { "slot": "definition", "salience": "supporting" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "demos",
+      "coupling": "cluster",
+      "crapScope": true,
+      "children": [
+        { "salience": "primary" },
+        {
+          "archetype": "BeforeAfterSpec",
+          "coupling": "group",
+          "children": [
+            { "slot": "title", "salience": "secondary" },
+            { "slot": "caption", "salience": "supporting" },
+            { "slot": "demo", "axis": "twin-comparison", "coupling": "pair" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lanes",
+      "coupling": "cluster",
+      "crapScope": true,
+      "children": [
+        { "salience": "primary" },
+        {
+          "axis": "lane-matrix",
+          "coupling": "group",
+          "children": [
+            {
+              "archetype": "PlatformLaneSpec",
+              "coupling": "pair",
+              "inset": "group",
+              "children": [
+                { "slot": "title", "salience": "secondary" },
+                { "slot": "body", "salience": "supporting" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "engineering",
+      "coupling": "cluster",
+      "crapScope": true,
+      "children": [
+        { "salience": "primary" },
+        {
+          "archetype": "DesignEngineeringSpec",
+          "coupling": "group",
+          "children": [
+            { "slot": "conclusion", "salience": "supporting" },
+            { "slot": "checks", "axis": "formula-table" },
+            { "slot": "causes", "salience": "supporting" },
+            { "slot": "approach", "salience": "supporting" }
+          ]
+        }
+      ]
+    }
+  ]
+}

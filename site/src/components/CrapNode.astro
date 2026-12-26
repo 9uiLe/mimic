@@ -1,0 +1,16 @@
+---
+import type { CrapAttrs } from "../lib/crap";
+import { crapAttrs } from "../lib/crap";
+
+interface Props extends CrapAttrs {
+  as?: string;
+  id?: string;
+  class?: string;
+}
+
+const { as = "div", id, class: className, ...crap } = Astro.props;
+const Tag = as;
+---
+<Tag id={id} class={className} {...crapAttrs(crap)}>
+  <slot />
+</Tag>

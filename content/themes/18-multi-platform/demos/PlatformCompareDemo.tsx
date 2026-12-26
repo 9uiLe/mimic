@@ -12,7 +12,13 @@ export default function PlatformCompareDemo() {
 
   return (
     <div className="demo" data-demo-id="platform-compare" data-demo-state={mode}>
-      <div className="segmented" role="tablist" aria-label="実行環境">
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="pair"
+        role="tablist"
+        aria-label="実行環境"
+      >
         {(
           [
             ["web", "Web"],
@@ -31,7 +37,13 @@ export default function PlatformCompareDemo() {
           </button>
         ))}
       </div>
-      <div className="segmented" role="tablist" aria-label="適応の切替">
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="pair"
+        role="tablist"
+        aria-label="適応の切替"
+      >
         <button
           type="button"
           role="tab"
@@ -49,7 +61,13 @@ export default function PlatformCompareDemo() {
           After（環境の慣習に適応）
         </button>
       </div>
-      <div className="segmented" role="tablist" aria-label="比較するパターン">
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="pair"
+        role="tablist"
+        aria-label="比較するパターン"
+      >
         {(
           [
             ["nav", "ナビゲーション"],
@@ -68,7 +86,7 @@ export default function PlatformCompareDemo() {
           </button>
         ))}
       </div>
-      <div className="platform-demo">
+      <div className="platform-demo" data-coupling="pair" data-inset="group">
         <p className="demo-kicker">
           実行環境:{" "}
           {platform === "web" ? "Web" : platform === "ios" ? "iOS (iPhone)" : "Android (Pixel)"} ／{" "}
@@ -85,7 +103,7 @@ export default function PlatformCompareDemo() {
 function NavPreview({ platform, after }: { platform: PlatformKind; after: boolean }) {
   if (!after) {
     return (
-      <div className="preview-card">
+      <div className="preview-card" data-coupling="atom" data-inset="group">
         <div className="preview-nav ios-like">
           <span>‹ 設定</span>
           <strong>通知設定</strong>
@@ -100,7 +118,7 @@ function NavPreview({ platform, after }: { platform: PlatformKind; after: boolea
   }
   if (platform === "web") {
     return (
-      <div className="preview-card">
+      <div className="preview-card" data-coupling="atom" data-inset="group">
         <div className="preview-nav web-like">
           <a href="#settings">設定へ戻る</a>
           <strong>通知設定</strong>
@@ -113,7 +131,7 @@ function NavPreview({ platform, after }: { platform: PlatformKind; after: boolea
   }
   if (platform === "ios") {
     return (
-      <div className="preview-card">
+      <div className="preview-card" data-coupling="atom" data-inset="group">
         <div className="preview-nav ios-like">
           <span>‹ 設定</span>
           <strong>通知設定</strong>
@@ -124,7 +142,7 @@ function NavPreview({ platform, after }: { platform: PlatformKind; after: boolea
     );
   }
   return (
-    <div className="preview-card">
+    <div className="preview-card" data-coupling="atom" data-inset="group">
       <div className="preview-nav android-like">
         <span>←</span>
         <strong>通知設定</strong>
@@ -137,7 +155,7 @@ function NavPreview({ platform, after }: { platform: PlatformKind; after: boolea
 function ActionPreview({ platform, after }: { platform: PlatformKind; after: boolean }) {
   if (!after) {
     return (
-      <div className="preview-card">
+      <div className="preview-card" data-coupling="atom" data-inset="group">
         <div className="preview-nav">
           <strong>メモ一覧</strong>
           <span>＋ 新規</span>
@@ -152,7 +170,7 @@ function ActionPreview({ platform, after }: { platform: PlatformKind; after: boo
   }
   if (platform === "android") {
     return (
-      <div className="preview-card">
+      <div className="preview-card" data-coupling="atom" data-inset="group">
         <strong>メモ一覧</strong>
         <p>・デザインレビューのメモ</p>
         <p>・リリース前チェックリスト</p>
@@ -163,7 +181,7 @@ function ActionPreview({ platform, after }: { platform: PlatformKind; after: boo
   }
   if (platform === "ios") {
     return (
-      <div className="preview-card">
+      <div className="preview-card" data-coupling="atom" data-inset="group">
         <div className="preview-nav">
           <strong>メモ一覧</strong>
           <span>＋ 新規</span>
@@ -174,7 +192,7 @@ function ActionPreview({ platform, after }: { platform: PlatformKind; after: boo
     );
   }
   return (
-    <div className="preview-card">
+    <div className="preview-card" data-coupling="atom" data-inset="group">
       <div className="preview-nav">
         <strong>メモ一覧</strong>
         <button type="button" className="cta-primary">
@@ -190,7 +208,7 @@ function ActionPreview({ platform, after }: { platform: PlatformKind; after: boo
 function DialogPreview({ platform, after }: { platform: PlatformKind; after: boolean }) {
   const iosLike = after ? platform === "ios" : true;
   return (
-    <div className="preview-card">
+    <div className="preview-card" data-coupling="atom" data-inset="group">
       <div className={`dialog-preview ${iosLike && after ? "center" : "start"}`}>
         <strong>下書きを削除しますか？</strong>
         <p>この操作は取り消せません。</p>

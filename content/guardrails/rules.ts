@@ -169,4 +169,78 @@ export const rules: GuardrailRule[] = [
       "余白の値はトークンと描画結果から機械判定できる。スケール外の値は CI で落とす。どの段を使うかは階層の設計判断として残す。",
     sourceIds: ["material-3-layout", "apple-hig-layout"],
   },
+  {
+    id: "crap-proximity-nesting",
+    themeId: "01",
+    title: "入れ子のグループでは内側の gap を外側より小さくする",
+    platforms: ["web-desktop", "web-mobile", "ios", "android"],
+    detect: "possible",
+    autofix: "partial",
+    threshold: {
+      "web-desktop":
+        "innerGap < outerGap。coupling は atom 4 / pair 8 / group 16 / cluster 24 / section 32",
+      "web-mobile":
+        "innerGap < outerGap。coupling は atom 4 / pair 8 / group 16 / cluster 24 / section 32",
+      ios: "innerGap < outerGap。同じ 4/8/16/24/32 の意味段階",
+      android: "innerGap < outerGap。同じ 4/8/16/24/32 の意味段階",
+    },
+    tools: {
+      "web-desktop": ["tools/crap-check.ts", "Playwright DOM geometry"],
+      "web-mobile": ["tools/crap-check.ts", "Playwright 390px DOM geometry"],
+      ios: ["レイアウト検査", "XCUITest のフレーム間隔計測"],
+      android: ["Compose UI Test の bounds 間隔計測"],
+    },
+    rationale:
+      "近接は coupling と inset の意味段階から機械判定できる。どの段階を割り当てるかは情報設計の判断として残す。",
+    sourceIds: ["nng-visual-hierarchy", "material-3-layout"],
+  },
+  {
+    id: "crap-contrast-focal",
+    themeId: "01",
+    title: "1画面・1セクションの focal は最大1つとし、SalienceTier から字組みを決める",
+    platforms: ["web-desktop", "web-mobile", "ios", "android"],
+    detect: "possible",
+    autofix: "impossible",
+    tools: {
+      "web-desktop": ["静的 IR 検査", "Playwright computed font-size と axe-core"],
+      "web-mobile": ["静的 IR 検査", "Playwright computed font-size と axe-core"],
+      ios: ["Accessibility Audit", "Dynamic Type 検査"],
+      android: ["Accessibility Scanner", "Compose UI Test"],
+    },
+    rationale:
+      "focal の個数と字組みの序列は測れる。何を主役にするかは画面目的の判断が必要で、自動では決めない。",
+    sourceIds: ["nng-visual-hierarchy", "wcag-contrast-minimum"],
+  },
+  {
+    id: "crap-alignment-axis",
+    themeId: "01",
+    title: "reading-spine の左端と twin-comparison の上端を軸契約どおり揃える",
+    platforms: ["web-desktop", "web-mobile", "ios", "android"],
+    detect: "possible",
+    autofix: "partial",
+    tools: {
+      "web-desktop": ["Playwright 左端 x 座標と twin 上端の計測"],
+      "web-mobile": ["Playwright 左端 x 座標の計測"],
+      ios: ["XCUITest フレーム座標"],
+      android: ["Compose UI Test bounds"],
+    },
+    rationale: "整列のずれは座標で測れる。どの軸契約を使うかは画面構造の設計判断。",
+    sourceIds: ["nng-visual-hierarchy", "apple-hig-layout"],
+  },
+  {
+    id: "crap-repetition-archetype",
+    themeId: "01",
+    title: "同じ Archetype の兄弟は同じスロット順と構造契約で描画する",
+    platforms: ["web-desktop", "web-mobile", "ios", "android"],
+    detect: "possible",
+    autofix: "partial",
+    tools: {
+      "web-desktop": ["Archetype slot grammar 検査", "Playwright data-slot 順の検査"],
+      "web-mobile": ["Archetype slot grammar 検査", "Playwright data-slot 順の検査"],
+      ios: ["コンポーネント契約検査"],
+      android: ["コンポーネント契約検査"],
+    },
+    rationale: "反復はスロット文法で機械判定できる。どの Archetype を使うかは情報の種類で決める。",
+    sourceIds: ["nng-visual-hierarchy", "material-3"],
+  },
 ];

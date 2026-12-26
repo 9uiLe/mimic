@@ -1,0 +1,38 @@
+{
+  "id": "platform",
+  "crapScreen": true,
+  "axis": "reading-spine",
+  "coupling": "section",
+  "children": [
+    {
+      "archetype": "ThemeHeader",
+      "coupling": "pair",
+      "children": [
+        { "slot": "title", "salience": "focal" },
+        { "slot": "summary", "salience": "supporting" }
+      ]
+    },
+    {
+      "coupling": "cluster",
+      "crapScope": true,
+      "children": [
+        { "salience": "primary" },
+        {
+          "layout": "card-grid",
+          "coupling": "group",
+          "children": [
+            {
+              "archetype": "LearningHubCard",
+              "coupling": "pair",
+              "inset": "group",
+              "children": [
+                { "slot": "title", "salience": "secondary" },
+                { "slot": "summary", "salience": "supporting" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

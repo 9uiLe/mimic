@@ -35,8 +35,10 @@ export async function assertSpacingScale(page: Page): Promise<void> {
 
       const exemptionIsValid = (el: Element) => {
         const demo = el.closest("[data-demo-id]");
+        const beforePanel = el.closest("[data-demo-panel='before']");
         return Boolean(
-          demo && demo.getAttribute("data-demo-state") === "before" && demo.contains(el),
+          demo?.contains(el) &&
+            (demo.getAttribute("data-demo-state") === "before" || Boolean(beforePanel)),
         );
       };
 

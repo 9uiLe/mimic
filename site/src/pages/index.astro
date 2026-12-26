@@ -18,49 +18,70 @@ const cards = curriculum.themes.map((theme) => ({
 }));
 ---
 <BaseLayout title={curriculum.hub.title} description={curriculum.hub.summary}>
-  <section class="hero">
-    <h1>{curriculum.hub.title}</h1>
-    <p>{curriculum.hub.summary}</p>
-    <p>{curriculum.hub.audience}向けです。各テーマでは4本柱を必ず扱います。</p>
-    <ul>
-      {curriculum.hub.pillars.map((pillar) => <li>{pillar}</li>)}
+  <section class="hero" data-archetype="ThemeHeader" data-coupling="pair" data-inset="cluster">
+    <h1 data-slot="title" data-salience="focal">{curriculum.hub.title}</h1>
+    <p data-slot="summary" data-salience="supporting">{curriculum.hub.summary}</p>
+    <p data-salience="supporting">{curriculum.hub.audience}向けです。各テーマでは4本柱を必ず扱います。</p>
+    <ul data-coupling="atom">
+      {curriculum.hub.pillars.map((pillar) => <li data-salience="supporting">{pillar}</li>)}
     </ul>
   </section>
 
-  <section class="metrics" aria-label="公開状況">
-    <div class="metric"><strong>{complete.length} / {curriculum.themes.length}</strong>公開済みテーマ</div>
-    <div class="metric"><strong>9</strong>学習フェーズ</div>
-    <div class="metric"><strong>5 パイロット完了</strong>ステータス</div>
+  <section data-layout="card-grid" data-coupling="group" aria-label="公開状況">
+    <div class="metric" data-coupling="atom" data-inset="group">
+      <strong data-salience="primary">{complete.length} / {curriculum.themes.length}</strong>
+      <span data-salience="metadata">公開済みテーマ</span>
+    </div>
+    <div class="metric" data-coupling="atom" data-inset="group">
+      <strong data-salience="primary">11</strong>
+      <span data-salience="metadata">学習フェーズ</span>
+    </div>
+    <div class="metric" data-coupling="atom" data-inset="group">
+      <strong data-salience="primary">5 パイロット完了</strong>
+      <span data-salience="metadata">ステータス</span>
+    </div>
   </section>
 
-  <section>
-    <h2>プラットフォームから入る</h2>
-    <div class="platform-grid">
+  <section data-coupling="cluster" data-crap-scope>
+    <h2 data-salience="primary">プラットフォームから入る</h2>
+    <div data-layout="card-grid" data-coupling="group">
       {platformOrder.map((id) => (
-        <a class="theme-card" href={withBase(platforms[id].href)}>
-          <h3>{platforms[id].title}</h3>
-          <p>{platforms[id].summary}</p>
+        <a
+          class="theme-card"
+          data-archetype="LearningHubCard"
+          data-coupling="pair"
+          data-inset="group"
+          href={withBase(platforms[id].href)}
+        >
+          <h3 data-slot="title" data-salience="secondary">{platforms[id].title}</h3>
+          <p data-slot="summary" data-salience="supporting">{platforms[id].summary}</p>
         </a>
       ))}
     </div>
   </section>
 
-  <section>
-    <h2>公開中のテーマ</h2>
-    <div class="theme-grid">
+  <section data-coupling="cluster" data-crap-scope>
+    <h2 data-salience="primary">公開中のテーマ</h2>
+    <div data-layout="card-grid" data-coupling="group">
       {complete.map((theme) => (
-        <a class="theme-card" href={withBase(`/themes/${theme.slug}/`)}>
-          <span class="status-pill">公開中</span>
-          <h3>{theme.id}. {theme.title.ja}</h3>
-          <p class="muted">{theme.summary}</p>
+        <a
+          class="theme-card"
+          data-archetype="LearningHubCard"
+          data-coupling="pair"
+          data-inset="group"
+          href={withBase(`/themes/${theme.slug}/`)}
+        >
+          <span class="status-pill" data-slot="status">公開中</span>
+          <h3 data-slot="title" data-salience="secondary">{theme.id}. {theme.title.ja}</h3>
+          <p data-slot="summary" data-salience="supporting">{theme.summary}</p>
         </a>
       ))}
     </div>
   </section>
 
-  <section>
-    <h2>全9フェーズのカリキュラム</h2>
-    <p class="muted">パイロット5テーマは公開中、残り33テーマは準備中です。実装済みテーマはスキーマと網羅検査で4本柱・4レーンを強制します。</p>
+  <section data-coupling="cluster" data-crap-scope>
+    <h2 data-salience="primary">全11フェーズのカリキュラム</h2>
+    <p data-salience="supporting">パイロット5テーマは公開中、残り45テーマは準備中です。実装済みテーマはスキーマと網羅検査で4本柱・4レーンを強制します。</p>
     <HubFilter client:load themes={cards} />
   </section>
 </BaseLayout>

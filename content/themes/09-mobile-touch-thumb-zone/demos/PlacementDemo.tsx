@@ -10,7 +10,13 @@ export default function PlacementDemo() {
 
   return (
     <div className="demo" data-demo-id="placement" data-demo-state={mode}>
-      <div className="segmented" role="tablist" aria-label="メモ編集画面の配置切替">
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="pair"
+        role="tablist"
+        aria-label="メモ編集画面の配置切替"
+      >
         <button
           type="button"
           role="tab"
@@ -35,7 +41,7 @@ export default function PlacementDemo() {
         </button>
       </div>
       <div className="phone-frame">
-        <div className="phone-nav">
+        <div className="phone-nav" data-layout="row" data-coupling="pair" data-inset="group">
           {!isAfter ? (
             <button
               type="button"
@@ -68,14 +74,14 @@ export default function PlacementDemo() {
             <span />
           )}
         </div>
-        <div className="phone-body">
+        <div className="phone-body" data-coupling="atom" data-inset="group">
           <h3>週末の買い物リスト</h3>
           {["牛乳", "卵", "トマト", "食パン", "コーヒー豆"].map((item) => (
             <p key={item}>{item}</p>
           ))}
         </div>
         {isAfter ? (
-          <div className="phone-bottom">
+          <div className="phone-bottom" data-layout="row" data-coupling="pair" data-inset="group">
             <button
               type="button"
               onClick={() => {
@@ -99,7 +105,13 @@ export default function PlacementDemo() {
           </div>
         ) : null}
         {isAfter && sheetOpen ? (
-          <div className="sheet" role="dialog" aria-label="メモの操作">
+          <div
+            className="sheet"
+            data-coupling="pair"
+            data-inset="group"
+            role="dialog"
+            aria-label="メモの操作"
+          >
             <button
               type="button"
               className="danger-soft"
@@ -124,7 +136,7 @@ export default function PlacementDemo() {
           </div>
         ) : null}
       </div>
-      <p className="status" role="status">
+      <p className="status" data-inset="group" role="status">
         {note}
       </p>
       <p className="demo-note">

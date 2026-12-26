@@ -10,15 +10,15 @@ export default function PlanCardDemo() {
   const [useContrast, setUseContrast] = useState(true);
   const [useSpacing, setUseSpacing] = useState(true);
 
-  const isAfter = mode === "after";
-  const sizeOn = isAfter && useSize;
-  const weightOn = isAfter && useWeight;
-  const contrastOn = isAfter && useContrast;
-  const spacingOn = isAfter && useSpacing;
-
   return (
     <div className="demo" data-demo-id="plan-card" data-demo-state={mode}>
-      <div className="segmented" role="tablist" aria-label="プラン確認カードの表示切替">
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="pair"
+        role="tablist"
+        aria-label="プラン確認カードの表示切替"
+      >
         <button
           type="button"
           role="tab"
@@ -44,69 +44,26 @@ export default function PlanCardDemo() {
         />
         スクイントテスト（画面をぼかして確認）
       </label>
-      <article
-        className="plan-card"
-        style={{
-          padding: spacingOn ? "var(--space-24)" : "var(--space-16)",
-          filter: squint ? "blur(4px)" : "none",
-        }}
-      >
-        <p
-          style={{
-            fontSize: sizeOn ? "0.75rem" : "0.875rem",
-            fontWeight: weightOn ? 550 : 400,
-            color: contrastOn ? "var(--color-ink-tertiary)" : "var(--color-ink)",
-            marginBottom: spacingOn ? "var(--space-4)" : "var(--space-8)",
-          }}
-        >
-          Pro プラン（月額）
-        </p>
-        <p
-          style={{
-            fontSize: sizeOn ? "1.75rem" : "0.875rem",
-            fontWeight: weightOn ? 650 : 400,
-            lineHeight: 1.25,
-            marginBottom: "var(--space-8)",
-          }}
-        >
-          ¥1,200 / 月
-        </p>
-        <p
-          style={{
-            color: contrastOn ? "var(--color-ink-secondary)" : "var(--color-ink)",
-            marginBottom: spacingOn ? "var(--space-16)" : "var(--space-8)",
-          }}
-        >
-          クラウド同期・無制限プロジェクト・チーム共有が使えます。いつでも解約できます。
-        </p>
-        <div style={{ display: "grid", gap: "var(--space-8)" }}>
-          <button
-            type="button"
-            className={contrastOn ? "cta-primary" : "cta-flat"}
-            style={{ fontWeight: weightOn ? 650 : 400, fontSize: sizeOn ? "0.95rem" : "0.875rem" }}
-          >
-            Pro プランを開始する
-          </button>
-          <button
-            type="button"
-            className={contrastOn ? "cta-secondary" : "cta-flat"}
-            style={{ fontSize: sizeOn ? "0.8rem" : "0.875rem" }}
-          >
-            今はスキップする
-          </button>
-        </div>
-        <p
-          style={{
-            marginTop: spacingOn ? "var(--space-16)" : "var(--space-8)",
-            fontSize: sizeOn ? "0.7rem" : "0.875rem",
-            color: contrastOn ? "var(--color-ink-tertiary)" : "var(--color-ink)",
-          }}
-        >
-          7日間の無料トライアル後、自動更新されます。
-        </p>
-      </article>
-      {isAfter ? (
-        <fieldset className="demo-vars">
+      <div data-axis="twin-comparison" data-coupling="pair">
+        <PlanCardPanel
+          panel="before"
+          squint={squint}
+          sizeOn={false}
+          weightOn={false}
+          contrastOn={false}
+          spacingOn={false}
+        />
+        <PlanCardPanel
+          panel="after"
+          squint={squint}
+          sizeOn={useSize}
+          weightOn={useWeight}
+          contrastOn={useContrast}
+          spacingOn={useSpacing}
+        />
+      </div>
+      {mode === "after" ? (
+        <fieldset className="demo-vars" data-coupling="pair" data-inset="group">
           <legend>4つの変数を個別にオン・オフして試す</legend>
           <label className="toggle">
             <input
@@ -142,11 +99,64 @@ export default function PlanCardDemo() {
           </label>
         </fieldset>
       ) : null}
-      <p className="demo-note">
+      <p className="demo-note" data-salience="supporting">
         スクイントテストをオンにすると差が一目瞭然です。Before
         は全体が均質な灰色の塊に見えますが、After
         は文字が読めなくても「価格」と「開始ボタン」の位置が瞬時にわかります。
       </p>
     </div>
+  );
+}
+
+function PlanCardPanel({
+  panel,
+  squint,
+  sizeOn,
+  weightOn,
+  contrastOn,
+  spacingOn,
+}: {
+  panel: DemoMode;
+  squint: boolean;
+  sizeOn: boolean;
+  weightOn: boolean;
+  contrastOn: boolean;
+  spacingOn: boolean;
+}) {
+  const before = panel === "before";
+  return (
+    <article
+      className="plan-card"
+      data-demo-panel={panel}
+      data-spacing-exempt={before ? "before-demo" : undefined}
+      data-crap-exempt={before ? "before-demo" : undefined}
+      data-crap-scope={before ? undefined : ""}
+      data-coupling="atom"
+      data-inset={spacingOn ? "group" : "pair"}
+      style={{ filter: squint ? "blur(4px)" : "none" }}
+    >
+      <p data-salience={sizeOn ? "metadata" : "supporting"}>Pro プラン（月額）</p>
+      <p
+        data-salience={sizeOn ? "focal" : "supporting"}
+        data-polarity={contrastOn ? "neutral" : undefined}
+        style={{ fontWeight: weightOn ? 700 : 400 }}
+      >
+        ¥1,200 / 月
+      </p>
+      <p data-salience="supporting">
+        クラウド同期・無制限プロジェクト・チーム共有が使えます。いつでも解約できます。
+      </p>
+      <div>
+        <button type="button" className={contrastOn ? "cta-primary" : "cta-flat"}>
+          Pro プランを開始する
+        </button>
+        <button type="button" className={contrastOn ? "cta-secondary" : "cta-flat"}>
+          今はスキップする
+        </button>
+      </div>
+      <p data-salience={sizeOn ? "metadata" : "supporting"}>
+        7日間の無料トライアル後、自動更新されます。
+      </p>
+    </article>
   );
 }

@@ -1,0 +1,27 @@
+{
+  "id": "guardrails",
+  "crapScreen": true,
+  "axis": "reading-spine",
+  "coupling": "section",
+  "children": [
+    {
+      "archetype": "ThemeHeader",
+      "coupling": "pair",
+      "children": [
+        { "slot": "title", "salience": "focal" },
+        { "slot": "summary", "salience": "supporting" }
+      ]
+    },
+    {
+      "archetype": "GuardrailSpec",
+      "coupling": "pair",
+      "inset": "group",
+      "children": [
+        { "slot": "id", "salience": "secondary" },
+        { "slot": "title", "salience": "supporting" },
+        { "slot": "meta", "salience": "metadata" },
+        { "slot": "rationale", "salience": "supporting" }
+      ]
+    }
+  ]
+}

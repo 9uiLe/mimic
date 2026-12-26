@@ -30,7 +30,13 @@ export default function ConstraintCardDemo() {
 
   return (
     <div className="demo" data-demo-id="constraint-card" data-demo-state={layout}>
-      <div className="segmented" role="tablist" aria-label="画面幅">
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="pair"
+        role="tablist"
+        aria-label="画面幅"
+      >
         {(Object.keys(VIEWPORTS) as Viewport[]).map((key) => (
           <button
             key={key}
@@ -43,7 +49,13 @@ export default function ConstraintCardDemo() {
           </button>
         ))}
       </div>
-      <div className="segmented" role="tablist" aria-label="レイアウト切替">
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="pair"
+        role="tablist"
+        aria-label="レイアウト切替"
+      >
         <button
           type="button"
           role="tab"
@@ -62,17 +74,29 @@ export default function ConstraintCardDemo() {
         </button>
       </div>
       <div className="scaled-frame" style={{ maxWidth: "100%" }}>
-        <div className="logical-frame" style={{ width: `min(100%, ${vp.width}px)` }}>
+        <div
+          className="logical-frame"
+          data-inset="group"
+          style={{ width: `min(100%, ${vp.width}px)` }}
+        >
           <p className="muted">{vp.label}</p>
           <article
             className="plan-card"
+            data-coupling="pair"
+            data-inset="group"
+            data-spacing-exempt={before ? "before-demo" : undefined}
+            data-crap-exempt={before ? "before-demo" : undefined}
             style={{
               width: before ? 360 : "100%",
               maxWidth: before ? undefined : 560,
               marginInline: before ? undefined : "auto",
             }}
           >
-            <div className="plan-head" style={{ flexWrap: before ? "nowrap" : "wrap" }}>
+            <div
+              className="plan-head"
+              data-layout="row"
+              style={{ flexWrap: before ? "nowrap" : "wrap" }}
+            >
               <strong
                 style={{
                   width: before ? 220 : "auto",
@@ -87,7 +111,11 @@ export default function ConstraintCardDemo() {
               <span className="badge">人気</span>
             </div>
             <p className="muted">毎週の献立を自動で提案します。買い物リストもまとめて作れます。</p>
-            <div className="plan-actions" style={{ flexDirection: stacked ? "column" : "row" }}>
+            <div
+              className="plan-actions"
+              data-layout={stacked ? "stack" : "row"}
+              style={{ flexDirection: stacked ? "column" : "row" }}
+            >
               {stacked ? (
                 <span className="cta-primary">このプランを始める</span>
               ) : (

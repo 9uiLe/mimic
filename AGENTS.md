@@ -15,6 +15,19 @@ mimic の正本は `content/` です。人向け GitHub Pages と AI 向け出�
 
 ローカルでは `bun run build` のあと `site/dist/agent/` に同じファイルが出ます。
 
+## CRAP Domain Model
+
+Contrast / Repetition / Alignment / Proximity は場当たりの CSS ではなく、ドメイン原始型の決定的な射影です。
+
+`content/` → CRAP Domain IR → Layout Compiler → GitHub Pages UI / AI 向け出力 / Mechanical CRAP Invariant Gate
+
+- Proximity: `coupling` は子同士の gap、`inset` は枠内 padding。段階は atom 4 / pair 8 / group 16 / cluster 24 / section 32。入れ子では innerGap < outerGap。
+- Contrast: `SalienceTier` は focal / primary / secondary / supporting / metadata。1画面・1セクションの focal は最大1つ。字組みはコンパイラが決める。
+- Alignment: `AxisContract` は reading-spine / twin-comparison / lane-matrix / formula-table。
+- Repetition: Archetype と固定スロット順。兄弟インスタンスは同じ構造契約を守る。
+
+ページテンプレートに `--space-*`、font-size、整列の直書きは置きません。
+
 ## 検査
 
 Bun・TypeScript・Playwright は Nix 環境のものを使います。
@@ -26,7 +39,7 @@ nix develop path:. --command bun run quality:test
 nix develop path:.#verification --command bun run design:gate
 ```
 
-実装済みテーマは、4本柱（デモ、用語、課題とメカニズム、機械検知）と4レーン（Web PC / Web モバイル / iOS / Android）が欠けているとビルドが失敗します。対象外レーンは理由を明示します。
+実装済みテーマは、4本柱（デモ、用語、課題とメカニズム、機械検知）と4レーン（Web PC / Web モバイル / iOS / Android）が欠けているとビルドが失敗します。対象外レーンは理由を明示します。カリキュラムは11フェーズ・50テーマです。
 
 ## 余白スケール
 

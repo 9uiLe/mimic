@@ -14,7 +14,13 @@ export default function DynamicTypeDemo() {
 
   return (
     <div className="demo" data-demo-id="dynamic-type" data-demo-state={mode}>
-      <div className="segmented" role="tablist" aria-label="アクセシビリティデモの表示切替">
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="pair"
+        role="tablist"
+        aria-label="アクセシビリティデモの表示切替"
+      >
         <button
           type="button"
           role="tab"
@@ -32,7 +38,13 @@ export default function DynamicTypeDemo() {
           After（最小高さ・折り返し）
         </button>
       </div>
-      <div className="segmented" role="tablist" aria-label="文字サイズ">
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="pair"
+        role="tablist"
+        aria-label="文字サイズ"
+      >
         {(
           [
             ["100", "標準 100%"],
@@ -52,9 +64,15 @@ export default function DynamicTypeDemo() {
         ))}
       </div>
       {showBefore ? (
-        <div className="a11y-panel">
+        <div
+          className="a11y-panel"
+          data-coupling="pair"
+          data-inset="group"
+          data-spacing-exempt="before-demo"
+          data-crap-exempt="before-demo"
+        >
           <p className="text-danger">Before: 固定高さ（height: 48px）＋ 1行切り捨て</p>
-          <div className="plan-row clipped">
+          <div className="plan-row clipped" data-layout="row">
             <span style={{ fontSize: titleSize }}>年額プレミアムプラン（20%お得）</span>
             <span style={{ fontSize: subSize }}>¥9,800/年</span>
           </div>
@@ -69,9 +87,9 @@ export default function DynamicTypeDemo() {
           </p>
         </div>
       ) : (
-        <div className="a11y-panel">
+        <div className="a11y-panel" data-coupling="pair" data-inset="group">
           <p className="text-success">After: 最小高さ（min-height）＋ 拡大時は縦積みと折り返し</p>
-          <div className={`plan-row ${stacked ? "stacked" : ""}`}>
+          <div className={`plan-row ${stacked ? "stacked" : ""}`} data-layout="row">
             <span style={{ fontSize: titleSize }}>年額プレミアムプラン（20%お得）</span>
             <span style={{ fontSize: subSize }}>¥9,800/年</span>
           </div>
