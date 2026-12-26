@@ -102,6 +102,7 @@ export default function StackDemo() {
           className="tba-primary-btn"
           onClick={() => {
             const pick = PICKS[cycle.current % PICKS.length];
+            if (!pick) return;
             cycle.current += 1;
             add(`${pick.id}-${cycle.current}`, pick.text);
           }}

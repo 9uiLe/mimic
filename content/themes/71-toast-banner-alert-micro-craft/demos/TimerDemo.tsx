@@ -12,11 +12,17 @@ export default function TimerDemo() {
   const tick = () => {
     setLevel((current) => {
       const i = LEVELS.indexOf(current);
-      if (i < 0 || i >= LEVELS.length - 1) {
+      const lastIndex = LEVELS.length - 1;
+      if (i < 0 || i >= lastIndex) {
         setVisible(false);
         return "100";
       }
-      return LEVELS[i + 1];
+      const next = LEVELS[i + 1] ?? "100";
+      if (next === "0") {
+        setVisible(false);
+        return "100";
+      }
+      return next;
     });
   };
 

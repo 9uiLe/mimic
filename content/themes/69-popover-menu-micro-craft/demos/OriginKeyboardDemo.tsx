@@ -46,8 +46,10 @@ export default function OriginKeyboardDemo() {
       (item) => item.keys.some((k) => k.startsWith(q)) || item.label.startsWith(q),
     );
     if (hit >= 0) {
+      const item = MENU_ITEMS[hit];
+      if (!item) return;
       moveActive(hit);
-      setNote(`「${q}」で「${MENU_ITEMS[hit].label}」へ移動しました。`);
+      setNote(`「${q}」で「${item.label}」へ移動しました。`);
     } else {
       setNote(`「${q}」に一致する項目はありません。`);
     }

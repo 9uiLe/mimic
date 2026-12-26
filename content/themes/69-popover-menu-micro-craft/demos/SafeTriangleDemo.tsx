@@ -121,6 +121,7 @@ export default function SafeTriangleDemo() {
 
   const replayStep = () => {
     const start = REPLAY_PATH[0];
+    if (!start) return;
     apexRef.current = start;
     setApex(start);
     setOpen(true);
@@ -135,7 +136,9 @@ export default function SafeTriangleDemo() {
       return;
     }
     setReplayIndex(next);
-    applyPoint(REPLAY_PATH[next], true);
+    const point = REPLAY_PATH[next];
+    if (!point) return;
+    applyPoint(point, true);
   };
 
   const triPoints =
