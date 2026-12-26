@@ -296,12 +296,7 @@ function KvHead({
         <span className="lr-amount-after" data-salience="primary">
           {amount}
         </span>
-        <button
-          type="button"
-          className="lr-kv-detail"
-          aria-pressed={active}
-          onClick={onPick}
-        >
+        <button type="button" className="lr-kv-detail" aria-pressed={active} onClick={onPick}>
           詳細
         </button>
       </div>
