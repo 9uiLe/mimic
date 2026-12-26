@@ -1,0 +1,1 @@
+iOS では HIG のアラートは破壊的確認向けであり、入力検証の主戦場は各 TextField の下です。常時見えるラベルと `textContentType` / `keyboardType` でエラー予防し、Reward Early, Punish Late を `@FocusState` と blur で実装します。VoiceOver ではラベル・値・エラーが意味のある順で読まれるよう並べ、色だけで状態を伝えません。送信時にフィールド内容を消さず、修正が通った瞬間にエラーを解除します。
