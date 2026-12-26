@@ -93,13 +93,22 @@ function FittsPanel({
   const outline = showArea ? "2px dashed var(--color-accent)" : undefined;
 
   return (
-    <div
+    <fieldset
       className="phone-frame"
       data-demo-panel={panel}
       data-spacing-exempt={!after ? "before-demo" : undefined}
       data-typography-exempt={!after ? "before-demo" : undefined}
+      aria-label="タップ練習。ボタン以外を押すとミスになります。"
+      onClick={onMiss}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onMiss();
+        }
+      }}
+      style={{ border: "none", margin: 0, padding: 0 }}
     >
-      <div className="phone-nav" data-layout="row" data-coupling="pair" data-inset="group">
+      <div data-layout="row" data-coupling="pair" data-inset="group">
         <span data-salience="primary">注文内容の確認</span>
         {!after ? (
           <button
@@ -116,7 +125,7 @@ function FittsPanel({
           </button>
         ) : null}
       </div>
-      <div className="phone-body" data-coupling="group" data-inset="group">
+      <div data-coupling="group" data-inset="group" style={{ flex: 1 }}>
         {[
           ["トマトパスタ", "¥1,200"],
           ["サラダ", "¥480"],
@@ -166,7 +175,7 @@ function FittsPanel({
         >
           <button
             type="button"
-            style={{ height: 24, padding: "0 8px", outline }}
+            style={{ height: 24, padding: "0 var(--space-8)", outline }}
             onClick={(event) => {
               event.stopPropagation();
               onHit();
@@ -177,7 +186,7 @@ function FittsPanel({
           </button>
           <button
             type="button"
-            style={{ height: 24, padding: "0 8px", outline }}
+            style={{ height: 24, padding: "0 var(--space-8)", outline }}
             onClick={(event) => {
               event.stopPropagation();
               onHit();
@@ -188,9 +197,6 @@ function FittsPanel({
           </button>
         </div>
       )}
-      <button type="button" className="cta-secondary" onClick={onMiss} data-coupling="pair">
-        ボタン以外をタップした扱い（ミス）
-      </button>
-    </div>
+    </fieldset>
   );
 }

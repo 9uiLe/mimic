@@ -134,6 +134,17 @@ export default function RecipeArticleDemo() {
   );
 }
 
+function bodySalience(
+  leading: Leading,
+  bodySize: BodySize,
+  tracking: Tracking,
+): "supporting" | "secondary" | "metadata" {
+  if (bodySize === "lg") return "secondary";
+  if (bodySize === "sm" || leading === "tight") return "supporting";
+  if (tracking === "tight") return "metadata";
+  return "secondary";
+}
+
 function ArticlePanel({
   panel,
   body,
@@ -148,13 +159,8 @@ function ArticlePanel({
   tracking: Tracking;
 }) {
   const before = panel === "before";
-  const customType =
-    before || leading !== "comfortable" || bodySize !== "md" || tracking !== "normal";
-  const lineHeight = leading === "tight" ? 1.2 : 1.75;
-  const size = bodySize === "sm" ? 13 : bodySize === "md" ? 16 : 19;
-  const letterSpacing = tracking === "tight" ? "-0.04em" : tracking === "wide" ? "0.08em" : "0";
 
-  const bodyCopy = customType ? (
+  const bodyCopy = before ? (
     <div
       data-demo-panel="before"
       data-typography-exempt="before-demo"
@@ -163,16 +169,16 @@ function ArticlePanel({
       <p
         data-salience="secondary"
         style={{
-          fontSize: before ? 13 : size,
-          lineHeight: before ? 1.2 : lineHeight,
-          letterSpacing: before ? "-0.02em" : letterSpacing,
+          fontSize: 13,
+          lineHeight: 1.2,
+          letterSpacing: "-0.02em",
         }}
       >
         {body}
       </p>
     </div>
   ) : (
-    <p data-salience="secondary">{body}</p>
+    <p data-salience={bodySalience(leading, bodySize, tracking)}>{body}</p>
   );
 
   return (
@@ -188,6 +194,15 @@ function ArticlePanel({
       <p data-salience="metadata">基本のレシピ · 15分</p>
       <p data-salience="primary">にんにくとオリーブオイルのパスタ</p>
       {bodyCopy}
+      {!before ? (
+        <p className="muted" data-salience="metadata">
+          プレビュー：
+          {leading === "comfortable" ? "ゆったり行間" : "詰め行間"}／
+          {bodySize === "sm" ? "小さめ本文" : bodySize === "md" ? "標準本文" : "やや大きめ本文"}／
+          {tracking === "tight" ? "字間詰め" : tracking === "wide" ? "字間広げ" : "字間標準"}
+          （コンパイラの役割トークンのみ）
+        </p>
+      ) : null}
     </article>
   );
 }

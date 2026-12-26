@@ -51,7 +51,13 @@ export default function SettingsRowDemo() {
         onNote={setNote}
         onToggle={setPushOn}
       />
-      <p className="status" data-coupling="atom" data-inset="pair" data-salience="supporting">
+      <p
+        className="status"
+        data-coupling="atom"
+        data-inset="pair"
+        data-salience="supporting"
+        aria-live="polite"
+      >
         {note}
       </p>
     </div>
@@ -74,68 +80,6 @@ function SettingsTable({
   const before = panel === "before";
   const after = !before;
 
-  const row = (label: string, meta: string, role: "nav" | "read" | "toggle" | "destructive") => {
-    const hint =
-      role === "nav"
-        ? "押せる・遷移"
-        : role === "toggle"
-          ? "押せる・切替"
-          : role === "destructive"
-            ? "押せる・破壊的"
-            : "押せない";
-    const showChevron = after && role === "nav";
-    const showSwitch = after && role === "toggle";
-
-    return (
-      <button
-        key={label}
-        type="button"
-        className={role === "destructive" && after ? "text-danger danger-soft" : undefined}
-        style={{
-          width: "100%",
-          textAlign: "left",
-          border: "none",
-          background: "transparent",
-          cursor: role === "read" && !before ? "default" : "pointer",
-          marginTop: role === "destructive" && after ? 16 : 0,
-          opacity: role === "read" && before ? 1 : 1,
-        }}
-        disabled={role === "read" && after}
-        onClick={() => {
-          if (role === "read") {
-            onNote(
-              before
-                ? "「メールアドレス」をタップしましたが、何も起きません。見た目が他の行と同じなので押せると思い込みます。"
-                : "表示専用の行です。押しても何も起きません。",
-            );
-            return;
-          }
-          if (role === "nav")
-            onNote(`「${label}」の詳細画面へ移動します。右端のシェブロンが手がかりでした。`);
-          if (role === "toggle") {
-            onToggle(!pushOn);
-            onNote(`プッシュ通知を ${pushOn ? "オフ" : "オン"} に切り替えました。`);
-          }
-          if (role === "destructive")
-            onNote("アカウント削除の確認画面へ進みます。危険色と離れた配置が手がかりです。");
-        }}
-      >
-        <div data-layout="row" data-coupling="pair">
-          <span data-salience="secondary">{label}</span>
-          <span data-salience="metadata">
-            {showSwitch ? (pushOn ? "オン" : "オフ") : meta}
-            {showChevron ? " ›" : ""}
-          </span>
-        </div>
-        {after && showHints ? (
-          <span className="muted" data-salience="metadata">
-            {hint}
-          </span>
-        ) : null}
-      </button>
-    );
-  };
-
   return (
     <div
       className="plan-card"
@@ -147,11 +91,196 @@ function SettingsTable({
       data-inset="group"
     >
       <p data-salience="primary">プロフィール</p>
-      {row("龍弥", "編集", "nav")}
-      {row("メールアドレス", "tatsuya@example.com", "read")}
-      {row("プッシュ通知", pushOn ? "オン" : "オフ", "toggle")}
-      {row("プランを管理", "", "nav")}
-      {row("アカウントを削除", "", "destructive")}
+      <SettingsNavRow
+        after={after}
+        showHints={showHints}
+        label="龍弥"
+        meta="編集"
+        onPress={() => onNote("「龍弥」の詳細画面へ移動します。右端のシェブロンが手がかりでした。")}
+      />
+      <SettingsReadRow
+        before={before}
+        after={after}
+        showHints={showHints}
+        label="メールアドレス"
+        value="tatsuya@example.com"
+        onMispress={() =>
+          onNote(
+            before
+              ? "「メールアドレス」をタップしましたが、何も起きません。見た目が他の行と同じなので押せると思い込みます。"
+              : "表示専用の行です。押しても何も起きません。",
+          )
+        }
+      />
+      <SettingsToggleRow
+        before={before}
+        after={after}
+        showHints={showHints}
+        label="プッシュ通知"
+        pushOn={pushOn}
+        onToggle={() => {
+          onToggle(!pushOn);
+          onNote(`プッシュ通知を ${pushOn ? "オフ" : "オン"} に切り替えました。`);
+        }}
+      />
+      <SettingsNavRow
+        after={after}
+        showHints={showHints}
+        label="プランを管理"
+        meta=""
+        onPress={() => onNote("「プランを管理」の詳細画面へ移動します。")}
+      />
+      <SettingsDestructiveRow
+        after={after}
+        showHints={showHints}
+        label="アカウントを削除"
+        onPress={() =>
+          onNote("アカウント削除の確認画面へ進みます。危険色と離れた配置が手がかりです。")
+        }
+      />
     </div>
+  );
+}
+
+function RowMeta({ after, showHints, hint }: { after: boolean; showHints: boolean; hint: string }) {
+  if (!after || !showHints) return null;
+  return (
+    <span className="muted" data-salience="metadata">
+      {hint}
+    </span>
+  );
+}
+
+function SettingsNavRow({
+  after,
+  showHints,
+  label,
+  meta,
+  onPress,
+}: {
+  after: boolean;
+  showHints: boolean;
+  label: string;
+  meta: string;
+  onPress: () => void;
+}) {
+  return (
+    <button type="button" onClick={onPress} style={{ width: "100%", textAlign: "left" }}>
+      <div data-layout="row" data-coupling="pair">
+        <span data-salience="secondary">{label}</span>
+        <span data-salience="metadata">
+          {meta}
+          {after ? " ›" : ""}
+        </span>
+      </div>
+      <RowMeta after={after} showHints={showHints} hint="押せる・遷移" />
+    </button>
+  );
+}
+
+function SettingsReadRow({
+  before,
+  after,
+  showHints,
+  label,
+  value,
+  onMispress,
+}: {
+  before: boolean;
+  after: boolean;
+  showHints: boolean;
+  label: string;
+  value: string;
+  onMispress: () => void;
+}) {
+  if (before) {
+    return (
+      <button type="button" onClick={onMispress} style={{ width: "100%", textAlign: "left" }}>
+        <div data-layout="row" data-coupling="pair">
+          <span data-salience="secondary">{label}</span>
+          <span data-salience="metadata">{value}</span>
+        </div>
+      </button>
+    );
+  }
+
+  return (
+    <div data-inset="pair">
+      <div data-layout="row" data-coupling="pair">
+        <span data-salience="secondary">{label}</span>
+        <span data-salience="metadata">{value}</span>
+      </div>
+      <RowMeta after={after} showHints={showHints} hint="押せない" />
+    </div>
+  );
+}
+
+function SettingsToggleRow({
+  before,
+  after,
+  showHints,
+  label,
+  pushOn,
+  onToggle,
+}: {
+  before: boolean;
+  after: boolean;
+  showHints: boolean;
+  label: string;
+  pushOn: boolean;
+  onToggle: () => void;
+}) {
+  const stateLabel = pushOn ? "オン" : "オフ";
+  if (before) {
+    return (
+      <button type="button" onClick={onToggle} style={{ width: "100%", textAlign: "left" }}>
+        <div data-layout="row" data-coupling="pair">
+          <span data-salience="secondary">{label}</span>
+          <span data-salience="metadata">{stateLabel}</span>
+        </div>
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={pushOn}
+      onClick={onToggle}
+      style={{ width: "100%", textAlign: "left" }}
+    >
+      <div data-layout="row" data-coupling="pair">
+        <span data-salience="secondary">{label}</span>
+        <span data-salience="metadata">{stateLabel}</span>
+      </div>
+      <RowMeta after={after} showHints={showHints} hint="押せる・切替" />
+    </button>
+  );
+}
+
+function SettingsDestructiveRow({
+  after,
+  showHints,
+  label,
+  onPress,
+}: {
+  after: boolean;
+  showHints: boolean;
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={after ? "text-danger danger-soft" : undefined}
+      style={{ width: "100%", textAlign: "left" }}
+      onClick={onPress}
+    >
+      <div data-layout="row" data-coupling="pair">
+        <span data-salience="secondary">{label}</span>
+      </div>
+      <RowMeta after={after} showHints={showHints} hint="押せる・破壊的" />
+    </button>
   );
 }

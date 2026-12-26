@@ -73,7 +73,9 @@ function PricePanel({ panel, tabular }: { panel: DemoMode; tabular: boolean }) {
         <thead>
           <tr>
             <th scope="col">品目</th>
-            <th scope="col">数量</th>
+            <th scope="col" style={{ textAlign: "right" }}>
+              数量
+            </th>
             <th scope="col" style={{ textAlign: "right" }}>
               価格（円）
             </th>

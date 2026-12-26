@@ -65,7 +65,13 @@ export default function DisabledActionDemo() {
         complete={inputState === "complete"}
         onNote={setNote}
       />
-      <p className="status" data-coupling="atom" data-inset="pair" data-salience="supporting">
+      <p
+        className="status"
+        data-coupling="atom"
+        data-inset="pair"
+        data-salience="supporting"
+        aria-live="polite"
+      >
         {note}
       </p>
     </div>

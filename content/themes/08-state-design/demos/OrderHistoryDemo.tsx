@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 type DemoMode = "before" | "after";
 type LoadState = "loading" | "empty" | "error" | "partial";
@@ -67,7 +67,13 @@ export default function OrderHistoryDemo() {
         ))}
       </div>
       <StatePanel panel={mode} state={state} onNote={setNote} />
-      <p className="status" data-coupling="atom" data-inset="pair" data-salience="supporting">
+      <p
+        className="status"
+        data-coupling="atom"
+        data-inset="pair"
+        data-salience="supporting"
+        aria-live="polite"
+      >
         {note}
       </p>
     </div>
@@ -108,6 +114,100 @@ function StatePanel({
   const after = panel === "after";
   const before = panel === "before";
 
+  const afterViews: Record<LoadState, ReactNode> = {
+    loading: (
+      <div aria-busy="true" data-coupling="pair">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="plan-row" data-coupling="atom" style={{ opacity: 0.55 }}>
+            <span data-salience="secondary" aria-hidden="true">
+              ████████
+            </span>
+          </div>
+        ))}
+        <p className="muted" data-salience="metadata">
+          注文履歴を読み込んでいます
+        </p>
+      </div>
+    ),
+    empty: (
+      <div data-coupling="pair">
+        <p data-salience="primary">まだ注文はありません</p>
+        <p data-salience="secondary">
+          近くのお店から最初の注文をしてみましょう。注文すると、ここに履歴と配達状況が表示されます。
+        </p>
+        <button
+          type="button"
+          className="cta-primary"
+          onClick={() => onNote("「お店を探す」を押しました。空の状態から次の行動へ進めます。")}
+        >
+          お店を探す
+        </button>
+      </div>
+    ),
+    error: (
+      <div data-coupling="pair">
+        <p data-salience="primary">注文履歴を読み込めませんでした</p>
+        <p data-salience="secondary">
+          通信が不安定なようです。接続を確認して、もう一度お試しください。
+        </p>
+        <div data-layout="row" data-coupling="pair">
+          <button
+            type="button"
+            className="cta-primary"
+            onClick={() => onNote("再読み込みを開始しました。ユーザーが自分で回復できます。")}
+          >
+            再読み込み
+          </button>
+          <button
+            type="button"
+            className="cta-secondary"
+            onClick={() =>
+              onNote("サポートへの導線を開きました。繰り返し失敗したときの逃げ道です。")
+            }
+          >
+            サポートに連絡
+          </button>
+        </div>
+      </div>
+    ),
+    partial: (
+      <div data-coupling="pair">
+        <p className="status" data-coupling="atom" data-inset="pair" data-salience="supporting">
+          配達状況を更新できませんでした。表示中の履歴は前回取得した内容です。{" "}
+          <button
+            type="button"
+            className="cta-secondary"
+            onClick={() =>
+              onNote("配達状況の再取得を開始しました。取得済みの履歴は表示したままです。")
+            }
+          >
+            更新
+          </button>
+        </p>
+        <OrderList />
+      </div>
+    ),
+  };
+
+  const beforeViews: Record<LoadState, ReactNode> = {
+    loading: (
+      <div
+        className="plan-row"
+        style={{ minHeight: 180, display: "grid", placeItems: "center" }}
+        aria-busy="true"
+      >
+        <span data-salience="metadata">読み込み中…</span>
+      </div>
+    ),
+    empty: <div className="plan-row" style={{ minHeight: 180 }} />,
+    error: (
+      <p data-salience="supporting" style={{ fontFamily: "var(--font-mono)" }}>
+        Error: URLError(-1009) notConnectedToInternet
+      </p>
+    ),
+    partial: <PartialBefore />,
+  };
+
   return (
     <div
       className="preview-card"
@@ -116,98 +216,10 @@ function StatePanel({
       data-crap-scope={before ? undefined : ""}
       data-coupling="group"
       data-inset="group"
+      aria-live="polite"
     >
       <p data-salience="primary">注文履歴</p>
-      {state === "loading" &&
-        (after ? (
-          <div aria-busy="true" data-coupling="pair">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="plan-row" data-coupling="atom" style={{ opacity: 0.55 }}>
-                <span data-salience="secondary">████████</span>
-              </div>
-            ))}
-            <p className="muted" data-salience="metadata">
-              注文履歴を読み込んでいます
-            </p>
-          </div>
-        ) : (
-          <div
-            className="plan-row"
-            style={{ minHeight: 180, display: "grid", placeItems: "center" }}
-            aria-busy="true"
-          >
-            <span data-salience="metadata">読み込み中…</span>
-          </div>
-        ))}
-      {state === "empty" &&
-        (after ? (
-          <div data-coupling="pair">
-            <p data-salience="primary">まだ注文はありません</p>
-            <p data-salience="secondary">
-              近くのお店から最初の注文をしてみましょう。注文すると、ここに履歴と配達状況が表示されます。
-            </p>
-            <button
-              type="button"
-              className="cta-primary"
-              onClick={() => onNote("「お店を探す」を押しました。空の状態から次の行動へ進めます。")}
-            >
-              お店を探す
-            </button>
-          </div>
-        ) : (
-          <div className="plan-row" style={{ minHeight: 180 }} />
-        ))}
-      {state === "error" &&
-        (after ? (
-          <div data-coupling="pair">
-            <p data-salience="primary">注文履歴を読み込めませんでした</p>
-            <p data-salience="secondary">
-              通信が不安定なようです。接続を確認して、もう一度お試しください。
-            </p>
-            <div data-layout="row" data-coupling="pair">
-              <button
-                type="button"
-                className="cta-primary"
-                onClick={() => onNote("再読み込みを開始しました。ユーザーが自分で回復できます。")}
-              >
-                再読み込み
-              </button>
-              <button
-                type="button"
-                className="cta-secondary"
-                onClick={() =>
-                  onNote("サポートへの導線を開きました。繰り返し失敗したときの逃げ道です。")
-                }
-              >
-                サポートに連絡
-              </button>
-            </div>
-          </div>
-        ) : (
-          <p data-salience="supporting" style={{ fontFamily: "var(--font-mono)" }}>
-            Error: URLError(-1009) notConnectedToInternet
-          </p>
-        ))}
-      {state === "partial" &&
-        (after ? (
-          <div data-coupling="pair">
-            <p className="status" data-coupling="atom" data-inset="pair" data-salience="supporting">
-              配達状況を更新できませんでした。表示中の履歴は前回取得した内容です。{" "}
-              <button
-                type="button"
-                className="cta-secondary"
-                onClick={() =>
-                  onNote("配達状況の再取得を開始しました。取得済みの履歴は表示したままです。")
-                }
-              >
-                更新
-              </button>
-            </p>
-            <OrderList />
-          </div>
-        ) : (
-          <PartialBefore />
-        ))}
+      {after ? afterViews[state] : beforeViews[state]}
     </div>
   );
 }

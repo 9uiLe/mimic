@@ -159,12 +159,12 @@ export const terms: GlossaryTerm[] = [
   },
   {
     id: "contrast-ratio",
-    ja: "カラーコントラスト比",
+    ja: "コントラスト比",
     en: "Contrast Ratio",
     definition:
-      "文字色と背景色の輝度比。WCAG AA では通常テキスト 4.5:1、大きな文字や UI 部品は 3:1。",
-    relatedIds: ["wcag-22"],
-    themeIds: ["17"],
+      "文字と背景の明るさの差（輝度比）。WCAG AA では通常テキスト 4.5:1、大きな文字や UI 部品は 3:1 が下限。",
+    relatedIds: ["wcag-22", "color-system"],
+    themeIds: ["05", "17"],
   },
   {
     id: "semantic-grouping",
@@ -518,14 +518,6 @@ export const terms: GlossaryTerm[] = [
     definition: "成功・警告・エラーなど意味で呼び出す色。装飾色と役割を分離する。",
     relatedIds: ["color-system", "use-of-color"],
     themeIds: ["05"],
-  },
-  {
-    id: "contrast-ratio",
-    ja: "コントラスト比",
-    en: "Contrast Ratio",
-    definition: "文字と背景の明るさの差。WCAGでは通常テキスト4.5:1以上が下限。",
-    relatedIds: ["color-system"],
-    themeIds: ["05", "17"],
   },
   {
     id: "use-of-color",

@@ -8,12 +8,6 @@ const RECIPES = [
   { title: "きのこと鮭のホイル焼き", meta: "25分 · オーブン", kcal: "280 kcal" },
 ];
 
-function scaleValues(scale: ScaleMode) {
-  if (scale === "scale8") return { pad: 16, gap: 8, inner: 8, outer: 24 };
-  if (scale === "scale4") return { pad: 12, gap: 4, inner: 4, outer: 20 };
-  return { pad: 13, gap: 7, inner: 5, outer: 11 };
-}
-
 export default function RecipeCardDemo() {
   const [mode, setMode] = useState<DemoMode>("after");
   const [scale, setScale] = useState<ScaleMode>("scale8");
@@ -98,7 +92,6 @@ export default function RecipeCardDemo() {
 
 function RecipeStack({ panel, scale, grid }: { panel: DemoMode; scale: ScaleMode; grid: boolean }) {
   const before = panel === "before";
-  const loose = !before && scale !== "scale8";
 
   const gridOverlay = grid ? (
     <div
@@ -115,8 +108,7 @@ function RecipeStack({ panel, scale, grid }: { panel: DemoMode; scale: ScaleMode
     />
   ) : null;
 
-  if (before || loose) {
-    const v = before ? { pad: 6, gap: 18, inner: 14, outer: 8 } : scaleValues(scale);
+  if (before) {
     return (
       <div
         className="preview-card"
@@ -129,20 +121,20 @@ function RecipeStack({ panel, scale, grid }: { panel: DemoMode; scale: ScaleMode
         <div
           data-demo-panel="before"
           data-spacing-exempt="before-demo"
-          style={{ position: "relative", display: "flex", flexDirection: "column", gap: v.outer }}
+          style={{ position: "relative", display: "flex", flexDirection: "column", gap: 8 }}
         >
           <p data-salience="primary">今日のおすすめ</p>
-          <div style={{ display: "flex", flexDirection: "column", gap: v.gap }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
             {RECIPES.map((recipe) => (
               <article
                 key={recipe.title}
                 style={{
-                  padding: v.pad,
+                  padding: 6,
                   border: "1px solid var(--color-line)",
                   borderRadius: "var(--radius-lg)",
                 }}
               >
-                <p data-salience="primary" style={{ marginBottom: v.inner }}>
+                <p data-salience="primary" style={{ marginBottom: 14 }}>
                   {recipe.title}
                 </p>
                 <div data-layout="row" data-coupling="pair">
@@ -157,6 +149,47 @@ function RecipeStack({ panel, scale, grid }: { panel: DemoMode; scale: ScaleMode
     );
   }
 
+  if (scale === "scale8") {
+    return (
+      <div
+        className="preview-card"
+        data-demo-panel={panel}
+        data-crap-scope=""
+        data-inset="group"
+        style={{ position: "relative", overflow: "hidden" }}
+      >
+        {gridOverlay}
+        <div data-coupling="cluster" data-inset="pair" style={{ position: "relative" }}>
+          <p data-salience="primary">今日のおすすめ</p>
+          <div data-coupling="pair">
+            {RECIPES.map((recipe) => (
+              <article
+                key={recipe.title}
+                data-coupling="atom"
+                data-inset="group"
+                style={{ border: "1px solid var(--color-line)", borderRadius: "var(--radius-lg)" }}
+              >
+                <p data-salience="primary">{recipe.title}</p>
+                <div data-layout="row">
+                  <span data-salience="secondary">{recipe.meta}</span>
+                  <span data-salience="metadata">{recipe.kcal}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="muted" data-salience="metadata">
+            カード内 16px ／ カード間 8px ／ タイトルと補足 4px ／ 見出しとリスト
+            24px（スケール段階）
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const outerCoupling = scale === "scale4" ? "group" : "cluster";
+  const cardInset = scale === "scale4" ? "pair" : "group";
+  const listCoupling = scale === "scale4" ? "atom" : "pair";
+
   return (
     <div
       className="preview-card"
@@ -166,14 +199,14 @@ function RecipeStack({ panel, scale, grid }: { panel: DemoMode; scale: ScaleMode
       style={{ position: "relative", overflow: "hidden" }}
     >
       {gridOverlay}
-      <div data-coupling="cluster" data-inset="pair" style={{ position: "relative" }}>
+      <div data-coupling={outerCoupling} data-inset="pair" style={{ position: "relative" }}>
         <p data-salience="primary">今日のおすすめ</p>
-        <div data-coupling="pair">
+        <div data-coupling={listCoupling}>
           {RECIPES.map((recipe) => (
             <article
               key={recipe.title}
               data-coupling="atom"
-              data-inset="group"
+              data-inset={cardInset}
               style={{ border: "1px solid var(--color-line)", borderRadius: "var(--radius-lg)" }}
             >
               <p data-salience="primary">{recipe.title}</p>
@@ -185,7 +218,9 @@ function RecipeStack({ panel, scale, grid }: { panel: DemoMode; scale: ScaleMode
           ))}
         </div>
         <p className="muted" data-salience="metadata">
-          カード内 16px ／ カード間 8px ／ タイトルと補足 4px ／ 見出しとリスト 24px（スケール段階）
+          {scale === "scale4"
+            ? "4pt 補助：カード内 8px ／ 見出しとリスト 16px（段階をまたぐ組み合わせ）"
+            : "段階の混在例：見出しとリスト 24px、カード間 8px、カード内 16px（内外の関係を崩しやすい）"}
         </p>
       </div>
     </div>

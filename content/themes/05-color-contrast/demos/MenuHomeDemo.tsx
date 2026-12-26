@@ -6,6 +6,10 @@ type Distribution = "heavy" | "none" | "balanced";
 export default function MenuHomeDemo() {
   const [mode, setMode] = useState<DemoMode>("after");
   const [dist, setDist] = useState<Distribution>("balanced");
+  const [note, setNote] = useState(
+    "チップと保存ボタンをタップして、色の役割の違いを確かめてください。",
+  );
+  const [chip, setChip] = useState(1);
 
   return (
     <div className="demo" data-demo-id="menu-home" data-demo-state={mode}>
@@ -20,7 +24,10 @@ export default function MenuHomeDemo() {
           type="button"
           role="tab"
           aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
+          onClick={() => {
+            setMode("before");
+            setNote("Before では画面全体がアクセント色で埋まり、主操作が埋もれます。");
+          }}
         >
           Before（アクセント過多）
         </button>
@@ -28,7 +35,10 @@ export default function MenuHomeDemo() {
           type="button"
           role="tab"
           aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
+          onClick={() => {
+            setMode("after");
+            setNote("チップと保存ボタンをタップして、色の役割の違いを確かめてください。");
+          }}
         >
           After（60-30-10）
         </button>
@@ -53,14 +63,32 @@ export default function MenuHomeDemo() {
               type="button"
               role="tab"
               aria-selected={dist === value}
-              onClick={() => setDist(value)}
+              onClick={() => {
+                setDist(value);
+                setNote(`配分を「${label}」に切り替えました。帯の面積比も確認してください。`);
+              }}
             >
               {label}
             </button>
           ))}
         </div>
       ) : null}
-      <MenuPanel panel={mode} dist={mode === "before" ? "heavy" : dist} />
+      <MenuPanel
+        panel={mode}
+        dist={mode === "before" ? "heavy" : dist}
+        chip={chip}
+        onChip={setChip}
+        onNote={setNote}
+      />
+      <p
+        className="status"
+        data-coupling="atom"
+        data-inset="pair"
+        data-salience="supporting"
+        aria-live="polite"
+      >
+        {note}
+      </p>
       <p className="demo-note" data-salience="supporting">
         60-30-10
         では背景が広く、カードが控えめに分かれ、保存ボタンと選択中チップだけがアクセントになります。過多では主操作が埋もれ、なしではどこを押すか色から読み取れません。
@@ -69,7 +97,47 @@ export default function MenuHomeDemo() {
   );
 }
 
-function MenuPanel({ panel, dist }: { panel: DemoMode; dist: Distribution }) {
+function ProportionBand({ heavy, none }: { heavy: boolean; none: boolean }) {
+  const base = heavy ? "var(--color-accent-soft)" : "var(--color-bg-subtle)";
+  const card = heavy
+    ? "var(--color-accent)"
+    : none
+      ? "var(--color-line)"
+      : "var(--color-bg-elevated)";
+  const accent = none ? "var(--color-line-strong)" : "var(--color-accent)";
+
+  return (
+    <div
+      data-layout="row"
+      data-coupling="atom"
+      aria-hidden="true"
+      style={{
+        height: "0.75rem",
+        borderRadius: "var(--radius-sm)",
+        overflow: "hidden",
+        border: "1px solid var(--color-line)",
+      }}
+    >
+      <span style={{ flex: "6 0 0", background: base }} />
+      <span style={{ flex: "3 0 0", background: card }} />
+      <span style={{ flex: "1 0 0", background: accent }} />
+    </div>
+  );
+}
+
+function MenuPanel({
+  panel,
+  dist,
+  chip,
+  onChip,
+  onNote,
+}: {
+  panel: DemoMode;
+  dist: Distribution;
+  chip: number;
+  onChip: (index: number) => void;
+  onNote: (text: string) => void;
+}) {
   const before = panel === "before";
   const heavy = before || dist === "heavy";
   const none = !before && dist === "none";
@@ -78,10 +146,10 @@ function MenuPanel({ panel, dist }: { panel: DemoMode; dist: Distribution }) {
   const cardBg = heavy
     ? "var(--color-accent)"
     : none
-      ? "var(--color-bg-elevated)"
+      ? "var(--color-bg-subtle)"
       : "var(--color-bg-elevated)";
   const cardInk = heavy ? "var(--color-on-accent)" : "var(--color-ink)";
-  const chipSelected = !none;
+  const chipAccent = !none;
 
   return (
     <div
@@ -94,14 +162,21 @@ function MenuPanel({ panel, dist }: { panel: DemoMode; dist: Distribution }) {
       data-inset="group"
       style={{ background: bg }}
     >
+      <ProportionBand heavy={heavy} none={none} />
       <p data-salience="primary">今週の献立</p>
       <div data-layout="row" data-coupling="pair">
         {["すべて", "和食", "時短"].map((label, idx) => (
           <button
             key={label}
             type="button"
-            className={chipSelected && idx === 1 ? "cta-primary" : "cta-secondary"}
+            className={chipAccent && chip === idx ? "cta-primary" : "cta-secondary"}
             style={{ flex: 1 }}
+            onClick={() => {
+              onChip(idx);
+              onNote(
+                `「${label}」チップを選択しました。${chipAccent ? "選択中だけアクセント色になります。" : "アクセントが無いので選択状態が色では伝わりません。"}`,
+              );
+            }}
           >
             {label}
           </button>
@@ -113,7 +188,7 @@ function MenuPanel({ panel, dist }: { panel: DemoMode; dist: Distribution }) {
         style={{
           background: cardBg,
           color: cardInk,
-          border: "1px solid var(--color-line)",
+          border: none ? "1px dashed var(--color-line)" : "1px solid var(--color-line)",
           borderRadius: "var(--radius-md)",
         }}
       >
@@ -121,11 +196,21 @@ function MenuPanel({ panel, dist }: { panel: DemoMode; dist: Distribution }) {
         <p data-salience="secondary">豚汁</p>
         <p data-salience="metadata">25分 · 2人分</p>
       </article>
-      <button type="button" className={none ? "cta-secondary" : "cta-primary"}>
+      <button
+        type="button"
+        className={none ? "cta-secondary" : "cta-primary"}
+        onClick={() =>
+          onNote(
+            none
+              ? "保存ボタンは副次スタイルのまま。アクセントが無いと主操作が見つけにくいです。"
+              : "「献立を保存する」をタップしました。これだけが強いアクセント色です。",
+          )
+        }
+      >
         献立を保存する
       </button>
       <p className="muted" data-salience="metadata">
-        帯は面積の目安。左から背景（ベース）、カード（サブ）、アクセントの順です。
+        帯は面積の目安。左から背景（約60%）、カード（約30%）、アクセント（約10%）です。
       </p>
     </div>
   );
