@@ -59,6 +59,25 @@ describe("spacing scanners", () => {
     expect(issues.map((issue) => issue.value)).toEqual(["12px", "20px"]);
   });
 
+  test("scanScript detects spacing after comments and in After branches", () => {
+    const issues = scanScript(
+      "fixture.tsx",
+      `
+        export function Demo() {
+          // gap note
+          return (
+            <div>
+              <div data-spacing-exempt="before-demo" style={{ padding: "12px" }} />
+              {false ? <span /> : <span style={{ marginTop: 20 }} />}
+            </div>
+          );
+        }
+      `,
+    );
+    expect(issues.map((issue) => issue.value)).toContain("20");
+    expect(issues.some((issue) => issue.value === "12px")).toBe(false);
+  });
+
   test("scanScript reads TSX style objects and logical properties", () => {
     const issues = scanScript(
       "fixture.tsx",

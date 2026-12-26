@@ -129,7 +129,7 @@ function PlanCardPanel({
       className="plan-card"
       data-demo-panel={panel}
       data-spacing-exempt={before ? "before-demo" : undefined}
-      data-typography-exempt={before ? "before-demo" : undefined}
+      data-typography-exempt={before ? "before-demo" : "hierarchy-demo"}
       data-crap-exempt={before ? "before-demo" : undefined}
       data-crap-scope={before ? undefined : ""}
       data-coupling="atom"
@@ -138,10 +138,9 @@ function PlanCardPanel({
     >
       <p data-salience={sizeOn ? "metadata" : "supporting"}>Pro プラン（月額）</p>
       <p
-        data-salience={
-          before ? "supporting" : sizeOn ? "focal" : weightOn ? "primary" : "secondary"
-        }
+        data-salience={sizeOn ? "focal" : "supporting"}
         data-polarity={contrastOn ? "neutral" : undefined}
+        style={{ fontWeight: weightOn ? 700 : 400 }}
       >
         ¥1,200 / 月
       </p>

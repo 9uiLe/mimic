@@ -5,34 +5,16 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Browser, chromium, expect, type Page } from "@playwright/test";
 import { assertCrapInvariants } from "../tests/e2e/crap";
 import { assertSpacingScale } from "../tests/e2e/spacing";
-import { assertTypographyRoles } from "../tests/e2e/typography";
+import { assertDemoTypographyBehavior, assertTypographyRoles } from "../tests/e2e/typography";
+import { auditedPages, auditedThemePages } from "./audited-pages";
 
 const BASE_URL = "http://127.0.0.1:4321/mimic/";
-const pages = [
-  "./",
-  "./themes/01-visual-hierarchy/",
-  "./themes/09-mobile-touch-thumb-zone/",
-  "./themes/17-accessibility/",
-  "./themes/18-multi-platform/",
-  "./themes/37-constraint-layout-responsive/",
-  "./platforms/web-desktop/",
-  "./platforms/web-mobile/",
-  "./platforms/ios/",
-  "./platforms/android/",
-  "./guardrails/",
-  "./glossary/",
-];
+const pages = await auditedPages();
 const viewports = [
   { name: "desktop", width: 1280, height: 800 },
   { name: "mobile", width: 390, height: 844 },
 ];
-const themePages = [
-  "./themes/01-visual-hierarchy/",
-  "./themes/09-mobile-touch-thumb-zone/",
-  "./themes/17-accessibility/",
-  "./themes/18-multi-platform/",
-  "./themes/37-constraint-layout-responsive/",
-];
+const themePages = await auditedThemePages();
 
 function resolveChromiumPath(): string | undefined {
   const fromEnv = process.env.CHROMIUM_PATH || process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
@@ -193,6 +175,7 @@ try {
   await expect(lanes).toHaveCount(4);
   await expect(page.locator("#lanes").getByText("対象外。").first()).toBeVisible();
   await expect(page.locator("#lanes").getByText("44×44 pt のヒット領域を守る。")).toBeVisible();
+  await assertDemoTypographyBehavior(page);
   await interaction.close();
 
   for (const path of ["/mimic/agent/rules.json", "/mimic/agent/llms.txt", "/mimic/agent/ios.md"]) {

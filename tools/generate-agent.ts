@@ -21,9 +21,25 @@ function sortValue(value: unknown): unknown {
   return value;
 }
 
+let cachedOutputs: Promise<Record<string, string>> | undefined;
+
+export async function getAgentOutputs(): Promise<Record<string, string>> {
+  cachedOutputs ??= buildAgentOutputs();
+  return cachedOutputs;
+}
+
 export async function generateAgentOutputs(
   outDir = join(DIST, "agent"),
 ): Promise<Record<string, string>> {
+  const files = await getAgentOutputs();
+  await mkdir(outDir, { recursive: true });
+  for (const [name, body] of Object.entries(files)) {
+    await writeFile(join(outDir, name), body);
+  }
+  return files;
+}
+
+async function buildAgentOutputs(): Promise<Record<string, string>> {
   const { curriculum, terms, rules, sources, platforms } = loadStaticContent();
   const themes = await loadCompleteThemes();
   const complete = curriculum.themes.filter((theme) => theme.status === "complete");
@@ -104,10 +120,6 @@ export async function generateAgentOutputs(
     );
   }
 
-  await mkdir(outDir, { recursive: true });
-  for (const [name, body] of Object.entries(files)) {
-    await writeFile(join(outDir, name), body);
-  }
   return files;
 }
 

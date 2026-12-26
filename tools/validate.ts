@@ -6,6 +6,7 @@ import { guardrailCatalogSchema } from "../schema/guardrail";
 import { PILOT_THEME_IDS, PLATFORM_IDS, THEME_COUNT } from "../schema/ids";
 import { sourceCatalogSchema } from "../schema/source";
 import { completeThemeSchema } from "../schema/theme";
+import { parseTokens } from "../schema/tokens";
 import { checkCrap } from "./crap-check";
 import { listThemeDirs, loadCompleteThemes, loadStaticContent } from "./load-content";
 import { CONTENT, ROOT } from "./paths";
@@ -207,9 +208,15 @@ export async function validateAll(): Promise<Issue[]> {
   }
 
   try {
-    await access(join(ROOT, "content/tokens/tokens.json"));
-  } catch {
-    issues.push({ code: "tokens.missing", message: "DTCG tokens.json is required" });
+    const raw = JSON.parse(
+      await readFile(join(ROOT, "content/tokens/tokens.json"), "utf8"),
+    ) as unknown;
+    parseTokens(raw);
+  } catch (error) {
+    issues.push({
+      code: "tokens.schema",
+      message: error instanceof Error ? error.message : "DTCG tokens.json is required",
+    });
   }
 
   for (const issue of await checkSpacing()) {

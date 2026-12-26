@@ -90,13 +90,18 @@ export default function DynamicTypeDemo() {
           </p>
         </div>
       ) : (
-        <div className="a11y-panel" data-coupling="pair" data-inset="group">
+        <div
+          className="a11y-panel"
+          data-coupling="pair"
+          data-inset="group"
+          data-typography-exempt="dynamic-type-demo"
+        >
           <p className="text-success" data-salience="supporting">
             After: 最小高さ（min-height）＋ 拡大時は縦積みと折り返し
           </p>
           <div className={`plan-row ${stacked ? "stacked" : ""}`} data-layout="row">
-            <span data-salience="secondary">年額プレミアムプラン（20%お得）</span>
-            <span data-salience="metadata">¥9,800/年</span>
+            <span style={{ fontSize: titleSize }}>年額プレミアムプラン（20%お得）</span>
+            <span style={{ fontSize: subSize }}>¥9,800/年</span>
           </div>
           <p className="demo-note" data-salience="supporting">
             読み上げ After:

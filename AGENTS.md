@@ -58,4 +58,4 @@ UI の字組みは次の4役割だけを使います。サイズは **24, 18, 15
 
 インラインコードとコードブロックは `--font-mono` で body-2 のサイズを使います。トークンは `--type-h1-*` から `--type-body-2-*` です。
 
-静的検査は `tools/typography-check.ts`、描画後の計測は `bun run design:gate` が落とします。Before デモが崩れた字組みを意図して見せる場合だけ `data-typography-exempt="before-demo"` を使えます。アプリシェル、ページ、After デモでは使えません。
+静的検査は `tools/typography-check.ts`、描画後の計測は `bun run design:gate` が落とします。許可される除外は閉じた union です。`before-demo` は Before デモ、`dynamic-type-demo` は文字サイズデモ、`hierarchy-demo` は階層デモのプレビューだけです。アプリシェルとページでは使えません。

@@ -1,23 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
+import { auditedPages, auditedThemePages } from "../../tools/audited-pages";
 import { assertCrapInvariants } from "./crap";
 import { expect, test } from "./fixtures";
 import { assertSpacingScale } from "./spacing";
-import { assertTypographyRoles } from "./typography";
+import { assertDemoTypographyBehavior, assertTypographyRoles } from "./typography";
 
-const pages = [
-  "./",
-  "./themes/01-visual-hierarchy/",
-  "./themes/09-mobile-touch-thumb-zone/",
-  "./themes/17-accessibility/",
-  "./themes/18-multi-platform/",
-  "./themes/37-constraint-layout-responsive/",
-  "./platforms/web-desktop/",
-  "./platforms/web-mobile/",
-  "./platforms/ios/",
-  "./platforms/android/",
-  "./guardrails/",
-  "./glossary/",
-];
+const pages = await auditedPages();
+const themePages = await auditedThemePages();
 
 for (const viewport of [
   { name: "desktop", width: 1280, height: 800 },
@@ -61,13 +50,7 @@ test("theme demos toggle before and after", async ({ page }) => {
   await assertTypographyRoles(page, "desktop");
 });
 
-for (const path of [
-  "./themes/01-visual-hierarchy/",
-  "./themes/09-mobile-touch-thumb-zone/",
-  "./themes/17-accessibility/",
-  "./themes/18-multi-platform/",
-  "./themes/37-constraint-layout-responsive/",
-]) {
+for (const path of themePages) {
   test(`theme ${path} keeps spacing on scale in before and after`, async ({ page }) => {
     await page.goto(path, { waitUntil: "domcontentloaded" });
     const demos = page.locator("[data-demo-id]");
@@ -98,6 +81,10 @@ test("platform lane matrix shows all four lanes", async ({ page }) => {
   await expect(lanes).toHaveCount(4);
   await expect(page.locator("#lanes").getByText("対象外。").first()).toBeVisible();
   await expect(page.locator("#lanes").getByText("44×44 pt のヒット領域を守る。")).toBeVisible();
+});
+
+test("educational demos keep independent type controls", async ({ page }) => {
+  await assertDemoTypographyBehavior(page);
 });
 
 test("agent outputs are served under /mimic/agent", async ({ request }) => {

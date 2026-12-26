@@ -15,6 +15,8 @@ h1,
 h2,
 h3,
 h4,
+h5,
+h6,
 p,
 ul,
 ol,
@@ -58,23 +60,39 @@ button {
 h1,
 h2,
 h3,
+h4,
+h5,
+h6,
 p,
 li,
 dt,
 dd,
 strong,
+small,
+sub,
+sup,
 span,
 a,
 button,
 label,
 legend,
 th,
-td {
+td,
+blockquote,
+figcaption,
+caption,
+summary {
   font-family: inherit;
   font-size: inherit;
   font-weight: inherit;
   line-height: inherit;
   letter-spacing: inherit;
+}
+
+main p,
+main li,
+main dd {
+  max-width: var(--measure-body);
 }
 
 code,

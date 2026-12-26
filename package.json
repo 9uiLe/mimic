@@ -12,13 +12,14 @@
     "crap:check": "bun tools/crap-check.ts",
     "generate:agent": "bun tools/generate-agent.ts",
     "dev": "bun run tokens && bunx astro dev --root site",
-    "build": "bun run tokens && bun run validate && bunx astro build --root site && bun run generate:agent",
+    "build:site": "bunx astro build --root site && bun run generate:agent",
+    "build": "bun run tokens && bun run build:site",
     "preview": "bunx astro preview --root site",
     "typecheck": "bunx tsc --noEmit",
-    "test": "bun test ./tests/validate.test.ts",
+    "test": "bun test ./tests --path-ignore-patterns 'tests/e2e/**'",
     "test:e2e": "bunx playwright test",
-    "quality:check": "bun run validate && bun run spacing:check && bun run typography:check && bun run crap:check && tsc --noEmit && biome check .",
-    "quality:test": "bun test ./tests/validate.test.ts ./tests/spacing.test.ts ./tests/typography.test.ts ./tests/crap.test.ts",
+    "quality:check": "bun run validate && tsc --noEmit && bunx astro check --root site && biome check .",
+    "quality:test": "bun test ./tests --path-ignore-patterns 'tests/e2e/**'",
     "design:gate": "bun tools/playwright-gate.ts",
     "design:compare": "bun tools/playwright-compare.ts",
     "format": "bunx biome check --write ."
@@ -31,6 +32,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.10",
     "@playwright/test": "1.66.1",
@@ -38,6 +40,6 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "playwright": "1.66.1",
-    "typescript": "7.1.2"
+    "typescript": "6.0.3"
   }
 }

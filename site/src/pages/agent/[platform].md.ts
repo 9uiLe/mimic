@@ -1,17 +1,13 @@
-import { mkdir } from "node:fs/promises";
-import { join } from "node:path";
 import type { APIRoute } from "astro";
 import { PLATFORM_IDS } from "../../../../schema/ids";
-import { generateAgentOutputs } from "../../../../tools/generate-agent";
-import { DIST } from "../../../../tools/paths";
+import { getAgentOutputs } from "../../../../tools/generate-agent";
 
 export function getStaticPaths() {
   return PLATFORM_IDS.map((platform) => ({ params: { platform } }));
 }
 
 export const GET: APIRoute = async ({ params }) => {
-  await mkdir(join(DIST, "agent"), { recursive: true });
-  const files = await generateAgentOutputs(join(DIST, "agent"));
+  const files = await getAgentOutputs();
   const key = `${params.platform}.md`;
   const body = files[key];
   if (!body) return new Response("Not found", { status: 404 });

@@ -3,7 +3,7 @@ import type { CrapAttrs } from "../lib/crap";
 import { crapAttrs } from "../lib/crap";
 
 interface Props extends CrapAttrs {
-  as?: string;
+  as?: keyof HTMLElementTagNameMap;
   id?: string;
   class?: string;
 }

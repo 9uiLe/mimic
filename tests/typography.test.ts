@@ -3,7 +3,7 @@ import { checkTypographyCssValue } from "../tools/typography";
 import { checkTypography, scanAstro, scanCss, scanScript } from "../tools/typography-check";
 
 describe("typography value rules", () => {
-  test("accepts type tokens and inherit", () => {
+  test("accepts matching type tokens and inherit", () => {
     expect(checkTypographyCssValue("font-size", "var(--type-h1-size)")).toBeNull();
     expect(checkTypographyCssValue("line-height", "var(--type-body-1-leading)")).toBeNull();
     expect(checkTypographyCssValue("font-weight", "var(--type-h2-weight)")).toBeNull();
@@ -12,7 +12,11 @@ describe("typography value rules", () => {
     expect(checkTypographyCssValue("font-weight", "inherit")).toBeNull();
   });
 
-  test("rejects raw sizes, leading, weights, and tracking", () => {
+  test("rejects cross-property tokens, font shorthand tokens, and raw values", () => {
+    expect(checkTypographyCssValue("font-size", "var(--type-h1-weight)")).toContain(
+      "raw typography",
+    );
+    expect(checkTypographyCssValue("font", "var(--type-h1-size)")).toContain("raw typography");
     expect(checkTypographyCssValue("font-size", "16px")).toContain("raw typography");
     expect(checkTypographyCssValue("font-size", "1rem")).toContain("raw typography");
     expect(checkTypographyCssValue("line-height", "1.7")).toContain("raw typography");
@@ -38,20 +42,38 @@ describe("typography scanners", () => {
     expect(issues.some((issue) => issue.value.includes("--type-body-1-size"))).toBe(false);
   });
 
-  test("scanAstro reads style blocks and inline attributes", () => {
+  test("scanAstro reads style blocks, objects, and template styles", () => {
     const issues = scanAstro(
       "fixture.astro",
-      `<style>.card { font-size: 16px; }</style><div style="line-height: 1.7"></div>`,
+      `---
+const title = "x";
+---
+<style>.card { font-size: 16px; }</style>
+<div style="line-height: 1.7"></div>
+<div style={{ fontSize: "20px" }}></div>
+<div style={\`font-size: 20px\`}></div>`,
     );
-    expect(issues.map((issue) => issue.value)).toEqual(["16px", "1.7"]);
+    const values = issues.map((issue) => issue.value);
+    expect(values).toContain("16px");
+    expect(values).toContain("1.7");
+    expect(values).toContain("20px");
   });
 
-  test("scanScript reads TSX style objects", () => {
+  test("scanScript reads TSX style objects, JSX attrs, comments, and After branches", () => {
     const issues = scanScript(
       "fixture.tsx",
       `
         export function Demo() {
-          return <div style={{ fontSize: "16px", fontWeight: 650, lineHeight: 1.7 }} />;
+          const before = true;
+          return (
+            <div>
+              <div data-typography-exempt="before-demo" style={{ fontSize: "16px" }} />
+              {/* keep */}
+              <div style={{ fontSize: "16px", fontWeight: 650, lineHeight: 1.7 }} />
+              <svg><text fontSize={16}>x</text></svg>
+              {before ? <p>Before</p> : <p style={{ fontSize: "22px" }}>After</p>}
+            </div>
+          );
         }
       `,
     );
@@ -59,6 +81,12 @@ describe("typography scanners", () => {
     expect(values).toContain("16px");
     expect(values).toContain("650");
     expect(values).toContain("1.7");
+    expect(values).toContain("16");
+    expect(values).toContain("22px");
+    const after = issues.find((issue) => issue.value === "22px");
+    expect(after?.line).toBeGreaterThan(1);
+    const commented = issues.find((issue) => issue.value === "650");
+    expect(commented?.line).toBe(8);
   });
 });
 

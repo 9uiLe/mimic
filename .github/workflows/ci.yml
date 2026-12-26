@@ -23,18 +23,17 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: "1.4.5"
-          no-cache: true
       - name: Verify
         run: |
           set -euo pipefail
           bun install --frozen-lockfile
           bun run tokens
-          google-chrome --headless=new --disable-gpu --no-sandbox --dump-dom about:blank >/dev/null 2>&1 &
+          google-chrome --headless=new --disable-gpu --no-sandbox --dump-dom about:blank >/dev/null
           bun run quality:check &
           quality_pid=$!
           bun run quality:test &
           test_pid=$!
-          bun run build &
+          bun run build:site &
           build_pid=$!
           wait "$quality_pid"
           wait "$test_pid"
