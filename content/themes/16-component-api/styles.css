@@ -1,0 +1,24 @@
+[data-theme="16-component-api"] button[data-size="sm"] {
+  min-height: 44px;
+  padding: var(--space-4) var(--space-8);
+  font-size: var(--type-body-2-size);
+}
+
+[data-theme="16-component-api"] button[data-size="md"] {
+  min-height: 44px;
+  padding: var(--space-8) var(--space-24);
+}
+
+[data-theme="16-component-api"]
+  .demo[data-demo-id="button-variant"]
+  button[data-before-large="false"] {
+  min-height: 32px;
+  padding: var(--space-4) var(--space-8);
+}
+
+[data-theme="16-component-api"]
+  .demo[data-demo-id="button-variant"]
+  button[data-before-large="true"] {
+  min-height: 44px;
+  padding: var(--space-8) var(--space-24);
+}

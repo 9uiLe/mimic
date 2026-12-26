@@ -1,0 +1,60 @@
+import type { GlossaryTerm } from "../../../schema/glossary";
+
+export const terms: GlossaryTerm[] = [
+  {
+    id: "progressive-disclosure",
+    ja: "段階的開示",
+    en: "Progressive Disclosure",
+    definition: "主要項目だけを初期表示し、低頻度の詳細は必要時に展開する設計パターン。",
+    relatedIds: ["cognitive-load", "smart-defaults"],
+    themeIds: ["14"],
+  },
+  {
+    id: "cognitive-load",
+    ja: "認知負荷",
+    en: "Cognitive Load",
+    definition: "画面理解と意思決定に消費するワーキングメモリの量。",
+    relatedIds: ["extraneous-cognitive-load", "chunking"],
+    themeIds: ["14"],
+  },
+  {
+    id: "extraneous-cognitive-load",
+    ja: "外在的認知負荷",
+    en: "Extraneous Cognitive Load",
+    definition: "タスク本来の難しさではなく、整理されていない UI が余計に生む負担。",
+    relatedIds: ["cognitive-load", "progressive-disclosure"],
+    themeIds: ["14"],
+  },
+  {
+    id: "smart-defaults",
+    ja: "スマートデフォルト",
+    en: "Smart Defaults",
+    definition: "大半のユーザーに最適な初期値を選び、変更したい人だけ詳細で上書きできる設計。",
+    relatedIds: ["progressive-disclosure", "paradox-of-choice"],
+    themeIds: ["14"],
+  },
+  {
+    id: "paradox-of-choice",
+    ja: "選択のパラドックス",
+    en: "Paradox of Choice",
+    definition: "選択肢が増えすぎると比較コストが上がり、決定遅延や放棄が起きる現象。",
+    relatedIds: ["cognitive-load", "chunking"],
+    themeIds: ["14"],
+  },
+  {
+    id: "chunking",
+    ja: "チャンキング",
+    en: "Chunking",
+    definition: "関連項目を意味のある小さな塊（3〜5個程度）に束ね、記憶とスキャンを助ける手法。",
+    relatedIds: ["working-memory-limit", "cognitive-load"],
+    themeIds: ["14"],
+  },
+  {
+    id: "working-memory-limit",
+    ja: "ワーキングメモリの限界",
+    en: "Working Memory Limit",
+    definition: "同時に意識できる情報塊はおおよそ4前後。1画面の判断項目数の上限の目安になる。",
+    relatedIds: ["chunking", "cognitive-load"],
+    themeIds: ["14"],
+  },
+];

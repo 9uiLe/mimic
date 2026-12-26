@@ -1,0 +1,1 @@
+Android では Material 3 の `OutlinedTextField` と `supportingText` でエラーをフィールド直下に表示します。`isError` は色とアイコンと文言をセットにし、TalkBack に意味が伝わるようラベルとエラーを分離します。IME の種類を用途に合わせ、ハイフンや全角数字など吸収可能なゆれは `onValueChange` で正規化します。確認ダイアログだけでバリデーション結果を伝えず、Compose UI Test で `isError` と supportingText の表示を検証します。
