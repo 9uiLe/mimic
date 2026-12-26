@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { type KeyboardEvent, useId, useRef, useState } from "react";
 
 export type LaneView = {
   id: string;
@@ -16,13 +16,8 @@ export type LaneView = {
 export default function LaneMatrix({ lanes }: { lanes: LaneView[] }) {
   const reactId = useId();
   const tablistId = `${reactId}-tablist`;
-  const [ready, setReady] = useState(false);
   const [activeId, setActiveId] = useState(lanes[0]?.id ?? "web-desktop");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-
-  useEffect(() => {
-    setReady(true);
-  }, []);
 
   const focusTab = (index: number) => {
     const next = lanes[index];
@@ -49,82 +44,80 @@ export default function LaneMatrix({ lanes }: { lanes: LaneView[] }) {
   };
 
   return (
-    <div
-      className="platform-tabs"
-      data-coupling="group"
-      data-platform-tabs={ready ? "ready" : "ssr"}
-    >
-      {ready ? (
-        <div
-          className="platform-tablist"
-          id={tablistId}
-          role="tablist"
-          aria-label="プラットフォーム"
-          data-layout="row"
-          data-coupling="pair"
-        >
-          {lanes.map((lane, index) => {
-            const selected = lane.id === activeId;
-            return (
-              <button
-                key={lane.id}
-                ref={(node) => {
-                  tabRefs.current[index] = node;
-                }}
-                type="button"
-                role="tab"
-                id={`${reactId}-tab-${lane.id}`}
-                aria-selected={selected}
-                aria-controls={`${reactId}-panel-${lane.id}`}
-                tabIndex={selected ? 0 : -1}
-                onClick={() => setActiveId(lane.id)}
-                onKeyDown={(event) => onTabKeyDown(event, index)}
-              >
-                {lane.label}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
+    <div className="platform-tabs" data-coupling="group" data-platform-tabs="ready">
+      <div
+        className="platform-tablist"
+        id={tablistId}
+        role="tablist"
+        aria-label="プラットフォーム"
+        data-layout="row"
+        data-coupling="pair"
+      >
+        {lanes.map((lane, index) => {
+          const selected = lane.id === activeId;
+          return (
+            <button
+              key={lane.id}
+              ref={(node) => {
+                tabRefs.current[index] = node;
+              }}
+              type="button"
+              role="tab"
+              id={`${reactId}-tab-${lane.id}`}
+              aria-selected={selected}
+              aria-controls={`${reactId}-panel-${lane.id}`}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => setActiveId(lane.id)}
+              onKeyDown={(event) => onTabKeyDown(event, index)}
+            >
+              {lane.label}
+            </button>
+          );
+        })}
+      </div>
       {lanes.map((lane) => {
         const selected = lane.id === activeId;
-        const hidden = ready && !selected;
         return (
-          <article
+          <div
             key={lane.id}
-            className="lane"
             id={`${reactId}-panel-${lane.id}`}
-            role={ready ? "tabpanel" : undefined}
-            aria-labelledby={ready ? `${reactId}-tab-${lane.id}` : undefined}
-            hidden={hidden}
-            data-archetype="PlatformLaneSpec"
-            data-coupling="pair"
-            data-inset="group"
-            data-polarity={lane.status === "not-applicable" ? "notApplicable" : "neutral"}
+            role="tabpanel"
+            aria-labelledby={`${reactId}-tab-${lane.id}`}
+            hidden={!selected}
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: WAI-ARIA APG tabs require a focusable tabpanel
+            tabIndex={0}
           >
-            <h3 data-slot="title" data-salience="primary">
-              {lane.label}
-            </h3>
-            <div data-slot="body" data-coupling="atom">
-              {lane.status === "not-applicable" ? (
-                <p data-salience="secondary">
-                  <strong>対象外。</strong>
-                  {lane.reason}
-                </p>
-              ) : (
-                <>
-                  <p data-salience="metadata">役割: {lane.role}</p>
-                  <p data-salience="secondary">{lane.principles?.join(" ")}</p>
-                  <p data-salience="secondary">{lane.constraints?.join(" ")}</p>
-                  <p data-salience="secondary">{lane.interactions?.join(" ")}</p>
-                  <p data-salience="metadata">{lane.detectionNotes}</p>
-                </>
-              )}
-              {lane.status === "not-applicable" ? null : (
-                <p data-salience="secondary">{lane.markdown}</p>
-              )}
-            </div>
-          </article>
+            <article
+              className="lane"
+              data-archetype="PlatformLaneSpec"
+              data-coupling="pair"
+              data-inset="group"
+              data-polarity={lane.status === "not-applicable" ? "notApplicable" : "neutral"}
+            >
+              <h3 data-slot="title" data-salience="primary">
+                {lane.label}
+              </h3>
+              <div data-slot="body" data-coupling="atom">
+                {lane.status === "not-applicable" ? (
+                  <p data-salience="secondary">
+                    <strong>対象外。</strong>
+                    {lane.reason}
+                  </p>
+                ) : (
+                  <>
+                    <p data-salience="metadata">役割: {lane.role}</p>
+                    <p data-salience="secondary">{lane.principles?.join(" ")}</p>
+                    <p data-salience="secondary">{lane.constraints?.join(" ")}</p>
+                    <p data-salience="secondary">{lane.interactions?.join(" ")}</p>
+                    <p data-salience="metadata">{lane.detectionNotes}</p>
+                  </>
+                )}
+                {lane.status === "not-applicable" ? null : (
+                  <p data-salience="secondary">{lane.markdown}</p>
+                )}
+              </div>
+            </article>
+          </div>
         );
       })}
     </div>

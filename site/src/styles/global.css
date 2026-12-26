@@ -202,7 +202,7 @@ dt[data-salience] a {
 }
 
 .metric strong {
-  font-weight: var(--type-h1-weight);
+  font-weight: var(--type-h2-weight);
   color: var(--color-accent);
 }
 
@@ -284,6 +284,16 @@ dl > div {
   background: var(--color-accent);
   color: var(--color-on-accent);
   border-color: var(--color-accent);
+}
+
+html:not(.js) .platform-tablist {
+  display: none;
+}
+
+html:not(.js) .platform-tabs [hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: no-JS must override the hidden tabpanel rule */
+  display: flex !important;
+  flex-direction: column;
 }
 
 .badge,

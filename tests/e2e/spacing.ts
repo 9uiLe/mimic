@@ -1,11 +1,13 @@
 import { expect, type Page } from "@playwright/test";
+import { INSET_PX } from "../../schema/crap";
 
 const ALLOWED = [0, 4, 8, 16, 24, 32, 48];
+const ALLOWED_INSET = [4, 8, 16, 24, 32];
 const TOLERANCE = 0.5;
 
 export async function assertSpacingScale(page: Page): Promise<void> {
   const issues = await page.evaluate(
-    ({ allowed, tolerance }) => {
+    ({ allowed, allowedInset, insetPx, tolerance }) => {
       const isAllowedPx = (value: number) => {
         if (!Number.isFinite(value)) return true;
         return allowed.some((step) => Math.abs(value - step) <= tolerance);
@@ -148,6 +150,53 @@ export async function assertSpacingScale(page: Page): Promise<void> {
 
       const found: string[] = [];
 
+      for (const el of Array.from(document.querySelectorAll("[data-inset]"))) {
+        const exempt = exemptRoot(el);
+        if (exempt && exemptionIsValid(exempt)) continue;
+        const level = el.getAttribute("data-inset") ?? "";
+        const expected = (insetPx as Record<string, number | undefined>)[level];
+        if (expected === undefined) {
+          found.push(`${describe(el)} has invalid data-inset=${level}`);
+          continue;
+        }
+        const style = computed(el);
+        const sides = [
+          style.paddingTop,
+          style.paddingRight,
+          style.paddingBottom,
+          style.paddingLeft,
+        ];
+        const inDemo = Boolean(el.closest("[data-demo-id]"));
+        for (const raw of sides) {
+          const px = parsePx(raw);
+          if (Math.abs(px - 48) <= tolerance) {
+            found.push(
+              `${describe(el)} data-inset=${level} padding=${raw} misuses the 48px section coupling step`,
+            );
+            continue;
+          }
+          if (px > 32 + tolerance) {
+            found.push(
+              `${describe(el)} data-inset=${level} padding=${raw} exceeds the 32px inset max`,
+            );
+            continue;
+          }
+          const onInsetScale =
+            px === 0 || allowedInset.some((step) => Math.abs(px - step) <= tolerance);
+          if (!onInsetScale) {
+            found.push(
+              `${describe(el)} data-inset=${level} padding=${raw} is outside inset scale {4,8,16,24,32}px`,
+            );
+            continue;
+          }
+          if (!inDemo && Math.abs(px - expected) > tolerance) {
+            found.push(
+              `${describe(el)} data-inset=${level} padding=${raw} does not match ${expected}px`,
+            );
+          }
+        }
+      }
+
       for (const node of Array.from(document.querySelectorAll("[data-spacing-exempt]"))) {
         const value = node.getAttribute("data-spacing-exempt");
         if (value !== "before-demo" || !exemptionIsValid(node)) {
@@ -240,7 +289,7 @@ export async function assertSpacingScale(page: Page): Promise<void> {
 
       return found;
     },
-    { allowed: ALLOWED, tolerance: TOLERANCE },
+    { allowed: ALLOWED, allowedInset: ALLOWED_INSET, insetPx: INSET_PX, tolerance: TOLERANCE },
   );
 
   expect(issues, issues.join("\n")).toEqual([]);

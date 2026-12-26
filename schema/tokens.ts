@@ -13,6 +13,19 @@ export const TYPE_ROLE_SPECS = {
   "body-2": { sizePx: 12, leading: 1.5, weight: 400, tracking: "0.01em" },
 } as const;
 
+/** Semibold emphasis derived from the compact roles. Size, leading, and tracking still match a role. */
+export const TYPE_EMPHASIS_WEIGHT = 600;
+export const TYPE_EMPHASIS_SELECTORS = [
+  "strong",
+  "b",
+  "h3",
+  "dt",
+  "dt a",
+  ".toc li",
+  ".toc a",
+] as const;
+export const TYPE_EMPHASIS_SELECTOR = TYPE_EMPHASIS_SELECTORS.join(", ");
+
 export const MEASURE_BODY_EM = 40;
 export const MEASURE_BODY_MAX_EM = 42;
 export const MEASURE_BODY_PX = 600;

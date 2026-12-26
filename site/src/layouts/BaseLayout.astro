@@ -149,6 +149,12 @@ const wrapClass = width === "hub" ? "wrap" : "wrap wrap-reading";
         toggle.addEventListener("click", function () {
           setOpen(toggle.getAttribute("aria-expanded") !== "true");
         });
+        document.addEventListener("keydown", function (event) {
+          if (event.key !== "Escape") return;
+          if (toggle.getAttribute("aria-expanded") !== "true") return;
+          setOpen(false);
+          toggle.focus();
+        });
         mobile.addEventListener("change", syncForViewport);
         syncForViewport();
       })();

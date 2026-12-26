@@ -5,6 +5,9 @@ import {
   MEASURE_BODY_MAX_EM,
   MEASURE_BODY_PX,
   MIN_TYPE_SIZE_PX,
+  TYPE_EMPHASIS_SELECTOR,
+  TYPE_EMPHASIS_SELECTORS,
+  TYPE_EMPHASIS_WEIGHT,
   TYPE_PARTS,
   TYPE_ROLE_SPECS,
   TYPE_ROLES,
@@ -20,6 +23,9 @@ export {
   MEASURE_BODY_MAX_EM,
   MEASURE_BODY_PX,
   MIN_TYPE_SIZE_PX,
+  TYPE_EMPHASIS_SELECTOR,
+  TYPE_EMPHASIS_SELECTORS,
+  TYPE_EMPHASIS_WEIGHT,
   TYPE_PARTS,
   TYPE_ROLE_SPECS,
   TYPE_ROLES,
@@ -110,6 +116,19 @@ function propertySuffix(property: string): string {
   return "inherit";
 }
 
+export type RenderedTypeTuple = {
+  fontSize: number;
+  lineHeight: number;
+  fontWeight: number;
+  letterSpacingPx: number;
+};
+
+export type TypeTupleTolerance = {
+  size: number;
+  lineHeight: number;
+  tracking: number;
+};
+
 export function roleTuple(role: TypeRole): {
   fontSize: number;
   lineHeight: number;
@@ -123,4 +142,62 @@ export function roleTuple(role: TypeRole): {
     fontWeight: spec.weight,
     letterSpacingEm: Number.parseFloat(spec.tracking),
   };
+}
+
+export function renderedRoleTuples(): RenderedTypeTuple[] {
+  return TYPE_ROLES.map((role) => {
+    const spec = TYPE_ROLE_SPECS[role];
+    return {
+      fontSize: spec.sizePx,
+      lineHeight: spec.sizePx * spec.leading,
+      fontWeight: spec.weight,
+      letterSpacingPx: spec.sizePx * Number.parseFloat(spec.tracking),
+    };
+  });
+}
+
+function nearlyEqual(actual: number, expected: number, tolerance: number): boolean {
+  return Math.abs(actual - expected) <= tolerance;
+}
+
+export function matchesRoleTuple(
+  candidate: RenderedTypeTuple,
+  allowed: readonly RenderedTypeTuple[],
+  tolerance: TypeTupleTolerance,
+): boolean {
+  return allowed.some(
+    (tuple) =>
+      nearlyEqual(candidate.fontSize, tuple.fontSize, tolerance.size) &&
+      nearlyEqual(candidate.lineHeight, tuple.lineHeight, tolerance.lineHeight) &&
+      candidate.fontWeight === tuple.fontWeight &&
+      nearlyEqual(candidate.letterSpacingPx, tuple.letterSpacingPx, tolerance.tracking),
+  );
+}
+
+export function matchesEmphasisTuple(
+  candidate: RenderedTypeTuple,
+  allowed: readonly RenderedTypeTuple[],
+  tolerance: TypeTupleTolerance,
+): boolean {
+  if (candidate.fontWeight !== TYPE_EMPHASIS_WEIGHT) return false;
+  return allowed.some(
+    (tuple) =>
+      nearlyEqual(candidate.fontSize, tuple.fontSize, tolerance.size) &&
+      nearlyEqual(candidate.lineHeight, tuple.lineHeight, tolerance.lineHeight) &&
+      nearlyEqual(candidate.letterSpacingPx, tuple.letterSpacingPx, tolerance.tracking),
+  );
+}
+
+export function typographyTupleAllowed(
+  candidate: RenderedTypeTuple,
+  options: {
+    emphasis: boolean;
+    allowed?: readonly RenderedTypeTuple[];
+    tolerance?: TypeTupleTolerance;
+  },
+): boolean {
+  const allowed = options.allowed ?? renderedRoleTuples();
+  const tolerance = options.tolerance ?? { size: 0.6, lineHeight: 0.8, tracking: 0.4 };
+  if (matchesRoleTuple(candidate, allowed, tolerance)) return true;
+  return options.emphasis && matchesEmphasisTuple(candidate, allowed, tolerance);
 }

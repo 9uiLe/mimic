@@ -5,7 +5,11 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Browser, chromium, expect, type Page } from "@playwright/test";
 import { assertCrapContrast, assertCrapInvariants } from "../tests/e2e/crap";
 import { assertSpacingScale } from "../tests/e2e/spacing";
-import { assertDemoTypographyBehavior, assertTypographyRoles } from "../tests/e2e/typography";
+import {
+  assertDemoTypographyBehavior,
+  assertTypographyRoles,
+  collectTypographyIssues,
+} from "../tests/e2e/typography";
 import { auditedPages, auditedThemePages } from "./audited-pages";
 
 const BASE_URL = "http://127.0.0.1:4321/mimic/";
@@ -119,6 +123,22 @@ async function checkThemeDesktopExtras(page: Page, path: string): Promise<void> 
     await expect(demo).toHaveAttribute("data-demo-state", "before");
     await assertSpacingScale(page);
     await assertTypographyRoles(page, "desktop");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await applyColorMode(page, "light");
+    await assertTypographyRoles(page, "desktop");
+    for (const css of [
+      "h1, h1[data-salience] { font-weight: 400 !important; }",
+      "h2, h2[data-salience] { font-weight: 400 !important; }",
+      "p, p[data-salience] { font-weight: 700 !important; }",
+    ]) {
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await applyColorMode(page, "light");
+      await page.addStyleTag({ content: css });
+      const issues = await collectTypographyIssues(page, "desktop");
+      expect(issues.length).toBeGreaterThan(0);
+    }
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await applyColorMode(page, "light");
   }
   if (path.includes("09-mobile-touch-thumb-zone")) {
     const lanes = page.locator("#lanes [data-archetype='PlatformLaneSpec']");
@@ -244,6 +264,40 @@ try {
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", "light");
   await expect(page.locator("[data-theme-toggle]")).toHaveAttribute("aria-pressed", "false");
   await interaction.close();
+
+  const clsContext = await launched.newContext({
+    viewport: { width: 1280, height: 800 },
+    baseURL: BASE_URL,
+  });
+  const clsPage = await clsContext.newPage();
+  await clsPage.addInitScript(() => {
+    const state = window as Window & { __cls?: number };
+    state.__cls = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const shift = entry as PerformanceEntry & { hadRecentInput?: boolean; value?: number };
+        if (!shift.hadRecentInput) state.__cls = (state.__cls ?? 0) + (shift.value ?? 0);
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await clsPage.route("**/*", async (route) => {
+    if (route.request().resourceType() === "script") {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+    }
+    await route.continue();
+  });
+  await clsPage.goto(new URL("./themes/01-visual-hierarchy/", BASE_URL).href, {
+    waitUntil: "domcontentloaded",
+  });
+  await expect(clsPage.locator("#lanes [role='tablist']")).toBeVisible();
+  await expect(clsPage.locator("#lanes").getByRole("tabpanel")).toHaveCount(1);
+  const lanesBefore = await clsPage.locator("#lanes").boundingBox();
+  await clsPage.waitForLoadState("networkidle");
+  const lanesAfter = await clsPage.locator("#lanes").boundingBox();
+  const cls = await clsPage.evaluate(() => (window as Window & { __cls?: number }).__cls ?? 0);
+  expect(cls).toBeLessThanOrEqual(0.1);
+  expect(Math.abs((lanesAfter?.height ?? 0) - (lanesBefore?.height ?? 0))).toBeLessThanOrEqual(1);
+  await clsContext.close();
 
   for (const path of ["/mimic/agent/rules.json", "/mimic/agent/llms.txt", "/mimic/agent/ios.md"]) {
     const response = await fetch(`http://127.0.0.1:4321${path}`);

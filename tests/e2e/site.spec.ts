@@ -3,7 +3,11 @@ import { auditedPages, auditedThemePages } from "../../tools/audited-pages";
 import { assertCrapInvariants } from "./crap";
 import { expect, test } from "./fixtures";
 import { assertSpacingScale } from "./spacing";
-import { assertDemoTypographyBehavior, assertTypographyRoles } from "./typography";
+import {
+  assertDemoTypographyBehavior,
+  assertTypographyRoles,
+  collectTypographyIssues,
+} from "./typography";
 
 const pages = await auditedPages();
 const themePages = await auditedThemePages();
@@ -130,6 +134,76 @@ test("inline strong uses weight 600", async ({ page }) => {
   expect(weight).toBe(600);
 });
 
+test("typography gate keeps strict role tuples and scoped emphasis", async ({ page }) => {
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  await assertTypographyRoles(page, "desktop");
+
+  const emphasis = await page.evaluate(() => {
+    const weightOf = (selector: string) => {
+      const el = document.querySelector(selector);
+      return el ? Number.parseInt(getComputedStyle(el).fontWeight, 10) : Number.NaN;
+    };
+    return {
+      strong: weightOf("main strong"),
+      h3: weightOf("main h3"),
+      dt: weightOf("dt"),
+      toc: weightOf(".toc a"),
+    };
+  });
+  expect(emphasis).toEqual({ strong: 600, h3: 600, dt: 600, toc: 600 });
+
+  const broken = [
+    "h1, h1[data-salience] { font-weight: 400 !important; }",
+    "h2, h2[data-salience] { font-weight: 400 !important; }",
+    "p, p[data-salience] { font-weight: 700 !important; }",
+  ];
+  for (const css of broken) {
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.addStyleTag({ content: css });
+    const issues = await collectTypographyIssues(page, "desktop");
+    expect(issues.length).toBeGreaterThan(0);
+  }
+});
+
+test("platform tabs keep CLS low when hydration scripts are delayed", async ({ page }) => {
+  await page.addInitScript(() => {
+    const state = window as Window & { __cls?: number };
+    state.__cls = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const shift = entry as PerformanceEntry & { hadRecentInput?: boolean; value?: number };
+        if (!shift.hadRecentInput) state.__cls = (state.__cls ?? 0) + (shift.value ?? 0);
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() === "script") {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+    }
+    await route.continue();
+  });
+
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#lanes [role='tablist']")).toBeVisible();
+  await expect(page.locator("#lanes").getByRole("tabpanel")).toHaveCount(1);
+  const before = await page.locator("#lanes").boundingBox();
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("#lanes [data-platform-tabs='ready']")).toBeVisible();
+  const after = await page.locator("#lanes").boundingBox();
+  const cls = await page.evaluate(() => (window as Window & { __cls?: number }).__cls ?? 0);
+  expect(cls).toBeLessThanOrEqual(0.1);
+  expect(Math.abs((after?.height ?? 0) - (before?.height ?? 0))).toBeLessThanOrEqual(1);
+});
+
+test("platform tab SSR markup includes the tablist and hides later panels", async ({ request }) => {
+  const response = await request.get("./themes/01-visual-hierarchy/");
+  expect(response.ok()).toBeTruthy();
+  const html = await response.text();
+  expect(html).toContain('role="tablist"');
+  expect(html).toContain('role="tabpanel"');
+  expect(html).toContain("hidden");
+});
+
 test("theme pages use 48px section spacing and a centered reading measure", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
@@ -164,6 +238,10 @@ test("mobile header collapses nav and keeps the dark-mode toggle visible", async
   await menu.click();
   await expect(menu).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator(".nav a").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(".nav a").first()).toBeHidden();
+  await expect(menu).toBeFocused();
 });
 
 test("educational demos keep independent type controls", async ({ page }) => {
