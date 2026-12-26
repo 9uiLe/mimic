@@ -29,6 +29,13 @@ describe("quiet surfaces and proximity grouping", () => {
     expect(css).not.toMatch(/\.card \{[^}]*border-bottom:/s);
     expect(css).not.toMatch(/dl > div \{[^}]*border-bottom:/s);
     expect(css).toMatch(/\.demo,\s*\.lane \{[^}]*border: 1px solid var\(--color-line\);/s);
+    expect(css).toMatch(/\[data-demo-id\] \{[^}]*border: 0;[^}]*border-radius: 0;/s);
+    expect(css).toMatch(
+      /\[data-demo-id\]:not\(\[data-inset\]\) \{[^}]*padding: var\(--space-16\);/s,
+    );
+    expect(css).toMatch(
+      /\[data-demo-id\]:not\(\[data-coupling\]\) \{[^}]*gap: var\(--space-16\);/s,
+    );
     expect(css).toMatch(/\.theme-card \{[^}]*border: 1px solid var\(--color-line\);/s);
     expect(css).toMatch(/th,\s*td \{[^}]*border-bottom: 1px solid var\(--color-line\);/s);
     expect(css).toMatch(

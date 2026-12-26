@@ -287,6 +287,91 @@ export async function assertSpacingScale(page: Page): Promise<void> {
         }
       }
 
+      const hasVisibleBorder = (el: Element) => {
+        const style = computed(el);
+        const sides: Array<[string, string]> = [
+          [style.borderTopWidth, style.borderTopStyle],
+          [style.borderRightWidth, style.borderRightStyle],
+          [style.borderBottomWidth, style.borderBottomStyle],
+          [style.borderLeftWidth, style.borderLeftStyle],
+        ];
+        return sides.some(([width, borderStyle]) => {
+          if (borderStyle === "none" || borderStyle === "hidden") return false;
+          return parsePx(width) > tolerance;
+        });
+      };
+
+      for (const demo of Array.from(document.querySelectorAll("[data-demo-id]"))) {
+        if (!isVisible(demo)) continue;
+        const outer = demo.closest("article.demo");
+        const frame = outer ?? demo;
+        const demoStyle = computed(demo);
+        const frameStyle = computed(frame);
+        const frameRect = rectOf(frame);
+        const innerBox = {
+          left: frameRect.left + parsePx(frameStyle.borderLeftWidth),
+          right: frameRect.right - parsePx(frameStyle.borderRightWidth),
+          top: frameRect.top + parsePx(frameStyle.borderTopWidth),
+          bottom: frameRect.bottom - parsePx(frameStyle.borderBottomWidth),
+        };
+
+        if (outer && hasVisibleBorder(outer) && hasVisibleBorder(demo)) {
+          found.push(`${describe(demo)} has a double border with outer article.demo`);
+        }
+
+        const totalInset = Math.min(
+          parsePx(frameStyle.paddingTop) + (frame === demo ? 0 : parsePx(demoStyle.paddingTop)),
+          parsePx(frameStyle.paddingRight) + (frame === demo ? 0 : parsePx(demoStyle.paddingRight)),
+          parsePx(frameStyle.paddingBottom) +
+            (frame === demo ? 0 : parsePx(demoStyle.paddingBottom)),
+          parsePx(frameStyle.paddingLeft) + (frame === demo ? 0 : parsePx(demoStyle.paddingLeft)),
+        );
+
+        const children = inFlowChildren(demo);
+        for (const child of children) {
+          const rect = rectOf(child);
+          const distance = Math.min(
+            rect.left - innerBox.left,
+            innerBox.right - rect.right,
+            rect.top - innerBox.top,
+            innerBox.bottom - rect.bottom,
+          );
+          if (distance + tolerance < 8 && totalInset + tolerance < 16) {
+            found.push(
+              `${describe(demo)} child ${describe(child)} is ${distance.toFixed(2)}px from the outer demo border`,
+            );
+          }
+        }
+
+        for (let index = 0; index < children.length - 1; index += 1) {
+          const current = children[index];
+          const next = children[index + 1];
+          if (!current || !next) continue;
+          const a = rectOf(current);
+          const b = rectOf(next);
+          const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (overlapX > 1 && overlapY > 1) {
+            found.push(
+              `${describe(demo)} children ${describe(current)} and ${describe(next)} overlap`,
+            );
+            continue;
+          }
+          let gap: number | null = null;
+          if (overlapY > 1 && b.left >= a.right - tolerance) {
+            gap = b.left - a.right;
+          } else if (overlapX > 1 && b.top >= a.bottom - tolerance) {
+            gap = b.top - a.bottom;
+          }
+          if (gap === null) continue;
+          if (gap + tolerance < 8) {
+            found.push(
+              `${describe(demo)} sibling gap ${gap.toFixed(2)}px between ${describe(current)} and ${describe(next)} is < 8px`,
+            );
+          }
+        }
+      }
+
       return found;
     },
     { allowed: ALLOWED, allowedInset: ALLOWED_INSET, insetPx: INSET_PX, tolerance: TOLERANCE },
