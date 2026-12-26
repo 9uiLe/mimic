@@ -94,7 +94,7 @@ export default function ControlSelectionDemo() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  const resetScenarioState = () => {
     setApplied(true);
     setDraft(true);
     setSort(SORTS[0]);
@@ -102,7 +102,7 @@ export default function ControlSelectionDemo() {
     setPref(null);
     setSheetOpen(false);
     setQuery("");
-  }, [scenario, version]);
+  };
 
   useEffect(() => {
     if (!sheetOpen) return;
@@ -162,7 +162,10 @@ export default function ControlSelectionDemo() {
             type="button"
             role="tab"
             aria-selected={scenario === value}
-            onClick={() => setScenario(value)}
+            onClick={() => {
+              setScenario(value);
+              resetScenarioState();
+            }}
           >
             {label}
           </button>
@@ -179,7 +182,10 @@ export default function ControlSelectionDemo() {
           type="button"
           role="tab"
           aria-selected={before}
-          onClick={() => setVersion("before")}
+          onClick={() => {
+            setVersion("before");
+            resetScenarioState();
+          }}
         >
           Before（合わないコントロール）
         </button>
@@ -187,7 +193,10 @@ export default function ControlSelectionDemo() {
           type="button"
           role="tab"
           aria-selected={!before}
-          onClick={() => setVersion("after")}
+          onClick={() => {
+            setVersion("after");
+            resetScenarioState();
+          }}
         >
           After（合うコントロール）
         </button>
@@ -282,12 +291,12 @@ export default function ControlSelectionDemo() {
                     aria-label="並び順"
                   >
                     {SORTS.map((s) => (
+                      // biome-ignore lint/a11y/useSemanticElements: segmented demo uses styled buttons
                       <button
                         key={s}
                         type="button"
                         role="radio"
                         aria-checked={s === sort}
-                        aria-selected={s === sort}
                         onClick={() => setSort(s)}
                       >
                         {s}
@@ -303,123 +312,129 @@ export default function ControlSelectionDemo() {
           ) : null}
 
           {scenario === "pref" && before ? (
-                <>
-                  <p className="muted" data-salience="metadata">
-                    お住まいの都道府県（47個のラジオボタン）
-                  </p>
-                  <div
-                    className="pref-radio-scroll"
-                    role="radiogroup"
-                    aria-label="都道府県"
-                    data-spacing-exempt="before-demo"
+            <>
+              <p className="muted" data-salience="metadata">
+                お住まいの都道府県（47個のラジオボタン）
+              </p>
+              <div
+                className="pref-radio-scroll"
+                role="radiogroup"
+                aria-label="都道府県"
+                data-spacing-exempt="before-demo"
+              >
+                {PREFS.map((p) => (
+                  // biome-ignore lint/a11y/useSemanticElements: long list demo uses row buttons
+                  <button
+                    key={p}
+                    type="button"
+                    className="pref-radio-row"
+                    role="radio"
+                    aria-checked={p === pref}
+                    onClick={() => setPref(p)}
                   >
-                    {PREFS.map((p) => (
-                      <button
-                        key={p}
-                        type="button"
-                        className="pref-radio-row"
-                        role="radio"
-                        aria-checked={p === pref}
-                        onClick={() => setPref(p)}
-                      >
-                        <span className="pref-radio-dot" data-selected={p === pref ? "true" : undefined} />
-                        {p}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="muted" data-salience="supporting" role="status">
-                    {pref ? `選択中：${pref}。` : "未選択。"}
-                    47行がフォームの大半を占め、下の住所欄が画面の外へ押し出されます。
-                  </p>
-                  <p className="muted pref-ghost-field" data-salience="metadata">
-                    市区町村・番地（この下に続くはずの入力欄）
-                  </p>
-                </>
+                    <span
+                      className="pref-radio-dot"
+                      data-selected={p === pref ? "true" : undefined}
+                    />
+                    {p}
+                  </button>
+                ))}
+              </div>
+              <p className="muted" data-salience="supporting" role="status">
+                {pref ? `選択中：${pref}。` : "未選択。"}
+                47行がフォームの大半を占め、下の住所欄が画面の外へ押し出されます。
+              </p>
+              <p className="muted pref-ghost-field" data-salience="metadata">
+                市区町村・番地（この下に続くはずの入力欄）
+              </p>
+            </>
           ) : null}
 
           {scenario === "pref" && !before ? (
-                <>
-                  <button
-                    ref={openPrefRef}
-                    type="button"
-                    className="plan-row pref-picker-row"
-                    onClick={() => setSheetOpen(true)}
-                  >
-                    <span data-salience="secondary">お住まいの都道府県</span>
-                    <span className="muted">{pref ?? "選択してください"} ›</span>
-                  </button>
-                  {sheetOpen ? (
-                    <div
-                      ref={dialogRef}
-                      className="sheet pref-sheet"
-                      data-coupling="pair"
-                      data-inset="group"
-                      role="dialog"
-                      aria-modal="true"
-                      aria-label="都道府県を選択"
+            <>
+              <button
+                ref={openPrefRef}
+                type="button"
+                className="plan-row pref-picker-row"
+                onClick={() => setSheetOpen(true)}
+              >
+                <span data-salience="secondary">お住まいの都道府県</span>
+                <span className="muted">{pref ?? "選択してください"} ›</span>
+              </button>
+              {sheetOpen ? (
+                <div
+                  ref={dialogRef}
+                  className="sheet pref-sheet"
+                  data-coupling="pair"
+                  data-inset="group"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="都道府県を選択"
+                >
+                  <div data-layout="row" data-coupling="pair">
+                    <strong data-salience="primary">都道府県を選択</strong>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSheetOpen(false);
+                        openPrefRef.current?.focus();
+                      }}
                     >
-                      <div data-layout="row" data-coupling="pair">
-                        <strong data-salience="primary">都道府県を選択</strong>
+                      閉じる
+                    </button>
+                  </div>
+                  <label className="toggle" data-salience="secondary">
+                    <span>検索</span>
+                    <input
+                      ref={searchRef}
+                      type="search"
+                      value={query}
+                      onChange={(event) => setQuery(event.target.value)}
+                      placeholder="例：東京"
+                    />
+                  </label>
+                  <div className="pref-sheet-list">
+                    {filtered.length === 0 ? (
+                      <p className="muted" data-salience="supporting">
+                        一致する都道府県がありません。
+                      </p>
+                    ) : (
+                      filtered.map((p) => (
                         <button
+                          key={p}
                           type="button"
                           onClick={() => {
+                            setPref(p);
                             setSheetOpen(false);
+                            setQuery("");
                             openPrefRef.current?.focus();
                           }}
                         >
-                          閉じる
+                          <span>{p}</span>
+                          {p === pref ? <span className="text-accent">✓</span> : null}
                         </button>
-                      </div>
-                      <label className="toggle" data-salience="secondary">
-                        <span>検索</span>
-                        <input
-                          ref={searchRef}
-                          type="search"
-                          value={query}
-                          onChange={(event) => setQuery(event.target.value)}
-                          placeholder="例：東京"
-                        />
-                      </label>
-                      <div className="pref-sheet-list">
-                        {filtered.length === 0 ? (
-                          <p className="muted" data-salience="supporting">
-                            一致する都道府県がありません。
-                          </p>
-                        ) : (
-                          filtered.map((p) => (
-                            <button
-                              key={p}
-                              type="button"
-                              onClick={() => {
-                                setPref(p);
-                                setSheetOpen(false);
-                                setQuery("");
-                                openPrefRef.current?.focus();
-                              }}
-                            >
-                              <span>{p}</span>
-                              {p === pref ? <span className="text-accent">✓</span> : null}
-                            </button>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                  ) : null}
-                  <p className="status" data-inset="group" data-salience="supporting" role="status">
-                    {pref ? `選択中：${pref}。` : "未選択。行をタップしてシートを開いてください。"}
-                    フォーム上は1行に収まり、シート内の検索で目的の県まで絞り込めます。
-                  </p>
-                  <p className="muted pref-ghost-field" data-salience="metadata">
-                    市区町村・番地（すぐ下に続けて入力できます）
-                  </p>
-                </>
+                      ))
+                    )}
+                  </div>
+                </div>
+              ) : null}
+              <p className="status" data-inset="group" data-salience="supporting" role="status">
+                {pref ? `選択中：${pref}。` : "未選択。行をタップしてシートを開いてください。"}
+                フォーム上は1行に収まり、シート内の検索で目的の県まで絞り込めます。
+              </p>
+              <p className="muted pref-ghost-field" data-salience="metadata">
+                市区町村・番地（すぐ下に続けて入力できます）
+              </p>
+            </>
           ) : null}
         </div>
       </div>
 
       <p className="demo-note" data-salience="supporting">
         <strong>
-          {before ? "Before：選択の性質に合わないコントロール" : "After：選択の性質に合うコントロール"}
+          {before
+            ? "Before：選択の性質に合わないコントロール"
+            : "After：選択の性質に合うコントロール"}
         </strong>{" "}
         {note}
       </p>

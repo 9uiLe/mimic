@@ -5,7 +5,8 @@ export const terms: GlossaryTerm[] = [
     id: "diverge-converge",
     ja: "発散と収束",
     en: "Diverge & Converge",
-    definition: "選択肢を増やす思考と減らす思考を意識的に分け、それぞれの段階でやることを限定する進め方。",
+    definition:
+      "選択肢を増やす思考と減らす思考を意識的に分け、それぞれの段階でやることを限定する進め方。",
     relatedIds: ["double-diamond", "premature-convergence"],
     themeIds: ["40"],
   },
@@ -13,8 +14,7 @@ export const terms: GlossaryTerm[] = [
     id: "double-diamond",
     ja: "ダブルダイヤモンド",
     en: "Double Diamond",
-    definition:
-      "課題の発散・定義と、解決案の発散・届け方の収束を2回繰り返すプロセスモデル。",
+    definition: "課題の発散・定義と、解決案の発散・届け方の収束を2回繰り返すプロセスモデル。",
     relatedIds: ["diverge-converge"],
     themeIds: ["40"],
   },

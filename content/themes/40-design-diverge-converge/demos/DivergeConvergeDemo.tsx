@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 type Version = "before" | "after";
 type Direction = "a" | "b" | "c";
@@ -48,7 +48,11 @@ function MiniPreview({ direction, accent }: { direction: Direction | "single"; a
 
   if (direction === "single") {
     return (
-      <div className={`preview-card diverge-single ${accentClass}`} data-coupling="pair" data-inset="group">
+      <div
+        className={`preview-card diverge-single ${accentClass}`}
+        data-coupling="pair"
+        data-inset="group"
+      >
         <p className="muted" data-salience="metadata">
           レシピ詳細
         </p>
@@ -135,11 +139,6 @@ export default function DivergeConvergeDemo() {
   const [focus, setFocus] = useState<Direction>("b");
   const before = version === "before";
 
-  useEffect(() => {
-    setAccent("blue");
-    setFocus("b");
-  }, [version]);
-
   const ranked = (["a", "b", "c"] as Direction[])
     .slice()
     .sort((left, right) => total(right) - total(left));
@@ -158,7 +157,11 @@ export default function DivergeConvergeDemo() {
           type="button"
           role="tab"
           aria-selected={before}
-          onClick={() => setVersion("before")}
+          onClick={() => {
+            setVersion("before");
+            setAccent("blue");
+            setFocus("b");
+          }}
         >
           Before（早期収束）
         </button>
@@ -166,7 +169,11 @@ export default function DivergeConvergeDemo() {
           type="button"
           role="tab"
           aria-selected={!before}
-          onClick={() => setVersion("after")}
+          onClick={() => {
+            setVersion("after");
+            setAccent("blue");
+            setFocus("b");
+          }}
         >
           After（3方向の発散と評価）
         </button>
@@ -260,7 +267,8 @@ export default function DivergeConvergeDemo() {
                   <p className="muted" data-salience="supporting">
                     {CRITERIA.map((criterion, index) => (
                       <span key={criterion.key}>
-                        {criterion.label}（×{criterion.weight}）：{DIRECTIONS[direction].scores[index]}
+                        {criterion.label}（×{criterion.weight}）：
+                        {DIRECTIONS[direction].scores[index]}
                         {" · "}
                       </span>
                     ))}
