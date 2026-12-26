@@ -31,7 +31,8 @@ export const theme = {
     {
       id: "menu-home",
       title: "具体例① 献立ホーム（60-30-10の配分）",
-      caption: "3つの配分を切り替え、アクセント面積が印象と操作の見つけやすさをどう変えるか比べられます。",
+      caption:
+        "3つの配分を切り替え、アクセント面積が印象と操作の見つけやすさをどう変えるか比べられます。",
       file: "demos/MenuHomeDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -54,12 +55,10 @@ export const theme = {
       "広い面積の色は背景として扱われ、狭い強い色が目立ちます。赤は危険、緑は完了といった結びつきは慣習的ですが、色を見分けられない場合は手がかりになりません。",
     whyItSolves:
       "面積配分・意味・冗長な手がかりを分けて設計すると、アクセントが本当に目立たせたい場所に残り、意味が画面をまたいで揃います。",
-    practicalPrinciples:
-      "ライトとダークの両方で同じ確認を行い、色を役割名で呼び出します。",
+    practicalPrinciples: "ライトとダークの両方で同じ確認を行い、色を役割名で呼び出します。",
   },
   engineering: {
-    conclusion:
-      "コントラスト比は機械的に測れるが、色の意味や配分の妥当性は自動化できない。",
+    conclusion: "コントラスト比は機械的に測れるが、色の意味や配分の妥当性は自動化できない。",
     detectability: "partial",
     autofix: "partial",
     checks: [
@@ -188,12 +187,8 @@ Icon(Icons.Default.Error, contentDescription = null, tint = MaterialTheme.colorS
         "ベース60%はページ背景、サブ30%はカード面、アクセント10%は主 CTA に配分する。",
         "リンク色とエラー色を混同しない。",
       ],
-      constraints: [
-        "グラデーション.hero 上の文字は専用 on-image トークンを使う。",
-      ],
-      interactions: [
-        "hover で色だけ変えるリンクは focus とセットで確認する。",
-      ],
+      constraints: ["グラデーション.hero 上の文字は専用 on-image トークンを使う。"],
+      interactions: ["hover で色だけ変えるリンクは focus とセットで確認する。"],
       detectionNotes: "axe-core contrast と prefers-color-scheme 別スナップショット。",
       sourceIds: ["wcag-contrast-minimum", "wcag-use-of-color", "material-3"],
     },
@@ -204,12 +199,8 @@ Icon(Icons.Default.Error, contentDescription = null, tint = MaterialTheme.colorS
         "チップと主ボタン以外にブランド強色を広げない。",
         "屋外でも読めるコントラストを本文に優先する。",
       ],
-      constraints: [
-        "OLED 黒背景では薄いグレーでもコントラスト不足になりやすい。",
-      ],
-      interactions: [
-        "選択中チップは色＋ラベルで状態を示す。",
-      ],
+      constraints: ["OLED 黒背景では薄いグレーでもコントラスト不足になりやすい。"],
+      interactions: ["選択中チップは色＋ラベルで状態を示す。"],
       detectionNotes: "390px と dark mode の axe 走査。",
       sourceIds: ["wcag-contrast-minimum", "wcag-use-of-color", "nng-visual-hierarchy"],
     },
@@ -220,12 +211,8 @@ Icon(Icons.Default.Error, contentDescription = null, tint = MaterialTheme.colorS
         "system fill / semantic 色を使い、カスタム RGB を散らさない。",
         "ダークモードは Increase Contrast 設定も確認する。",
       ],
-      constraints: [
-        "鮮やかなアクセントは白文字とのペアで検証する。",
-      ],
-      interactions: [
-        "UIKit / SwiftUI どちらも Label + symbolImage を状態に使う。",
-      ],
+      constraints: ["鮮やかなアクセントは白文字とのペアで検証する。"],
+      interactions: ["UIKit / SwiftUI どちらも Label + symbolImage を状態に使う。"],
       detectionNotes: "Accessibility Inspector のコントラスト計測。",
       sourceIds: ["apple-hig-accessibility", "wcag-contrast-minimum"],
     },
@@ -236,12 +223,8 @@ Icon(Icons.Default.Error, contentDescription = null, tint = MaterialTheme.colorS
         "colorScheme の surface / onSurface / error を役割固定で使う。",
         "カラーベン図で緑赤だけの区別をしない。",
       ],
-      constraints: [
-        "Dynamic Color オン時も error container のコントラストを確認する。",
-      ],
-      interactions: [
-        "Snackbar に action とアイコンを併載する。",
-      ],
+      constraints: ["Dynamic Color オン時も error container のコントラストを確認する。"],
+      interactions: ["Snackbar に action とアイコンを併載する。"],
       detectionNotes: "Accessibility Scanner と Compose semantics。",
       sourceIds: ["material-3-accessibility", "android-a11y-apps", "wcag-use-of-color"],
     },
@@ -252,5 +235,10 @@ Icon(Icons.Default.Error, contentDescription = null, tint = MaterialTheme.colorS
     "状態を色だけで伝えていないか。ライトとダークの両方で、文字のコントラストは足りているか。",
   ],
   relatedThemeIds: ["01", "04", "17", "06"],
-  sourceIds: ["wcag-contrast-minimum", "wcag-use-of-color", "material-3", "apple-hig-accessibility"],
+  sourceIds: [
+    "wcag-contrast-minimum",
+    "wcag-use-of-color",
+    "material-3",
+    "apple-hig-accessibility",
+  ],
 } satisfies CompleteTheme;

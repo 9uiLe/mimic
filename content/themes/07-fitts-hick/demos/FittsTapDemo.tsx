@@ -7,7 +7,9 @@ export default function FittsTapDemo() {
   const [showArea, setShowArea] = useState(false);
   const [hits, setHits] = useState(0);
   const [misses, setMisses] = useState(0);
-  const [note, setNote] = useState("カードの中をタップしてみてください。ボタン以外をタップするとミスとして数えます。");
+  const [note, setNote] = useState(
+    "カードの中をタップしてみてください。ボタン以外をタップするとミスとして数えます。",
+  );
 
   const reset = () => {
     setHits(0);
@@ -24,46 +26,46 @@ export default function FittsTapDemo() {
         role="tablist"
         aria-label="フィッツデモの表示切替"
       >
-        <button type="button" role="tab" aria-selected={mode === "before"} onClick={() => setMode("before")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "before"}
+          onClick={() => setMode("before")}
+        >
           Before（小さく密集）
         </button>
-        <button type="button" role="tab" aria-selected={mode === "after"} onClick={() => setMode("after")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "after"}
+          onClick={() => setMode("after")}
+        >
           After（44pt以上・下部）
         </button>
       </div>
       <label className="toggle">
-        <input type="checkbox" checked={showArea} onChange={(event) => setShowArea(event.target.checked)} />
+        <input
+          type="checkbox"
+          checked={showArea}
+          onChange={(event) => setShowArea(event.target.checked)}
+        />
         タップ領域の輪郭を表示する
       </label>
       <p className="muted" data-salience="metadata">
         当たり {hits} ／ ミス {misses}
       </p>
-      <div data-axis="twin-comparison" data-coupling="pair">
-        <FittsPanel
-          panel="before"
-          showArea={showArea}
-          onHit={() => {
-            setHits((h) => h + 1);
-          }}
-          onMiss={() => {
-            setMisses((m) => m + 1);
-            setNote("ボタンの外をタップしました。ミスとして数えています。");
-          }}
-          onNote={setNote}
-        />
-        <FittsPanel
-          panel="after"
-          showArea={showArea}
-          onHit={() => {
-            setHits((h) => h + 1);
-          }}
-          onMiss={() => {
-            setMisses((m) => m + 1);
-            setNote("ボタンの外をタップしました。ミスとして数えています。");
-          }}
-          onNote={setNote}
-        />
-      </div>
+      <FittsPanel
+        panel={mode}
+        showArea={showArea}
+        onHit={() => {
+          setHits((h) => h + 1);
+        }}
+        onMiss={() => {
+          setMisses((m) => m + 1);
+          setNote("ボタンの外をタップしました。ミスとして数えています。");
+        }}
+        onNote={setNote}
+      />
       <button type="button" className="cta-secondary" onClick={reset}>
         リセット
       </button>
@@ -96,8 +98,6 @@ function FittsPanel({
       data-demo-panel={panel}
       data-spacing-exempt={!after ? "before-demo" : undefined}
       data-typography-exempt={!after ? "before-demo" : undefined}
-      onClick={() => onMiss()}
-      role="presentation"
     >
       <div className="phone-nav" data-layout="row" data-coupling="pair" data-inset="group">
         <span data-salience="primary">注文内容の確認</span>
@@ -116,13 +116,13 @@ function FittsPanel({
           </button>
         ) : null}
       </div>
-      <div className="phone-body" data-coupling="atom" data-inset="group">
+      <div className="phone-body" data-coupling="group" data-inset="group">
         {[
           ["トマトパスタ", "¥1,200"],
           ["サラダ", "¥480"],
           ["配達手数料", "¥300"],
         ].map(([name, price]) => (
-          <div key={name} data-layout="row" data-coupling="pair">
+          <div key={name} data-layout="row" data-coupling="atom">
             <span data-salience="secondary">{name}</span>
             <span data-salience="metadata">{price}</span>
           </div>
@@ -188,6 +188,9 @@ function FittsPanel({
           </button>
         </div>
       )}
+      <button type="button" className="cta-secondary" onClick={onMiss} data-coupling="pair">
+        ボタン以外をタップした扱い（ミス）
+      </button>
     </div>
   );
 }

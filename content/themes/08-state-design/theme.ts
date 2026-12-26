@@ -31,7 +31,8 @@ export const theme = {
     {
       id: "order-history",
       title: "具体例 4つの状態を切り替えて比較",
-      caption: "Loading / Empty / Error / Partial を選び、Before と After の反応の差を確かめられます。",
+      caption:
+        "Loading / Empty / Error / Partial を選び、Before と After の反応の差を確かめられます。",
       file: "demos/OrderHistoryDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -49,8 +50,7 @@ export const theme = {
       "LoadableState のような enum で Partial を独立ケースにし、表示の作り忘れをコンパイルで防ぐ。",
   },
   engineering: {
-    conclusion:
-      "状態の抜けは型とテストでかなり防げるが、文言と回復手段の良し悪しは人が判断する。",
+    conclusion: "状態の抜けは型とテストでかなり防げるが、文言と回復手段の良し悪しは人が判断する。",
     detectability: "partial",
     autofix: "partial",
     checks: [
@@ -183,12 +183,8 @@ case .loaded(let orders): OrderList(orders: orders)
         "一覧・詳細それぞれに skeleton と empty を用意する。",
         "エラーは toast だけでなくインライン回復手段を付ける。",
       ],
-      constraints: [
-        "広い表で partial は列単位の失敗表示を検討する。",
-      ],
-      interactions: [
-        "再読み込み中もボタンを busy 状態にする。",
-      ],
+      constraints: ["広い表で partial は列単位の失敗表示を検討する。"],
+      interactions: ["再読み込み中もボタンを busy 状態にする。"],
       detectionNotes: "MSW で error / empty フィクスチャの E2E。",
       sourceIds: ["nng-heuristics", "apple-hig-alerts", "material-3-dialogs"],
     },
@@ -199,12 +195,8 @@ case .loaded(let orders): OrderList(orders: orders)
         "初回 empty に大きな CTA を置く。",
         "オフライン error はキャッシュ partial と組み合わせる。",
       ],
-      constraints: [
-        "スピナーだけの loading は避け skeleton を優先。",
-      ],
-      interactions: [
-        "タップ可能な再試行は44px以上。",
-      ],
+      constraints: ["スピナーだけの loading は避け skeleton を優先。"],
+      interactions: ["タップ可能な再試行は44px以上。"],
       detectionNotes: "オフライン emulation の Playwright シナリオ。",
       sourceIds: ["nng-heuristics", "material-3-dialogs", "wcag-name-role-value"],
     },
@@ -215,12 +207,8 @@ case .loaded(let orders): OrderList(orders: orders)
         "ContentUnavailableView と redacted skeleton を使う。",
         "partial は toolbar 下バナー + リスト継続表示。",
       ],
-      constraints: [
-        "Pull to refresh 失敗時にリストを消さない。",
-      ],
-      interactions: [
-        "VoiceOver で empty の actions を読めること。",
-      ],
+      constraints: ["Pull to refresh 失敗時にリストを消さない。"],
+      interactions: ["VoiceOver で empty の actions を読めること。"],
       detectionNotes: "Preview で全 enum ケースを並べる。",
       sourceIds: ["apple-hig-alerts", "nng-heuristics", "apple-hig-layout"],
     },
@@ -231,12 +219,8 @@ case .loaded(let orders): OrderList(orders: orders)
         "SwipeRefresh と UiState を組み合わせる。",
         "Empty は illustration + CTA を検討。",
       ],
-      constraints: [
-        "エラー Snackbar だけで partial を誤解させない。",
-      ],
-      interactions: [
-        "再試行の TalkBack ラベルが明確であること。",
-      ],
+      constraints: ["エラー Snackbar だけで partial を誤解させない。"],
+      interactions: ["再試行の TalkBack ラベルが明確であること。"],
       detectionNotes: "Compose の sealed class 網羅テスト。",
       sourceIds: ["material-3-dialogs", "android-a11y-apps", "nng-heuristics"],
     },

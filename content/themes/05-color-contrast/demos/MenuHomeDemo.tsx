@@ -16,10 +16,20 @@ export default function MenuHomeDemo() {
         role="tablist"
         aria-label="献立ホームの表示切替"
       >
-        <button type="button" role="tab" aria-selected={mode === "before"} onClick={() => setMode("before")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "before"}
+          onClick={() => setMode("before")}
+        >
           Before（アクセント過多）
         </button>
-        <button type="button" role="tab" aria-selected={mode === "after"} onClick={() => setMode("after")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "after"}
+          onClick={() => setMode("after")}
+        >
           After（60-30-10）
         </button>
       </div>
@@ -50,12 +60,10 @@ export default function MenuHomeDemo() {
           ))}
         </div>
       ) : null}
-      <div data-axis="twin-comparison" data-coupling="pair">
-        <MenuPanel panel="before" dist="heavy" />
-        <MenuPanel panel="after" dist={mode === "after" ? dist : "balanced"} />
-      </div>
+      <MenuPanel panel={mode} dist={mode === "before" ? "heavy" : dist} />
       <p className="demo-note" data-salience="supporting">
-        60-30-10 では背景が広く、カードが控えめに分かれ、保存ボタンと選択中チップだけがアクセントになります。過多では主操作が埋もれ、なしではどこを押すか色から読み取れません。
+        60-30-10
+        では背景が広く、カードが控えめに分かれ、保存ボタンと選択中チップだけがアクセントになります。過多では主操作が埋もれ、なしではどこを押すか色から読み取れません。
       </p>
     </div>
   );
@@ -67,7 +75,11 @@ function MenuPanel({ panel, dist }: { panel: DemoMode; dist: Distribution }) {
   const none = !before && dist === "none";
 
   const bg = heavy ? "var(--color-accent-soft)" : "var(--color-bg-subtle)";
-  const cardBg = heavy ? "var(--color-accent)" : none ? "var(--color-bg-elevated)" : "var(--color-bg-elevated)";
+  const cardBg = heavy
+    ? "var(--color-accent)"
+    : none
+      ? "var(--color-bg-elevated)"
+      : "var(--color-bg-elevated)";
   const cardInk = heavy ? "var(--color-on-accent)" : "var(--color-ink)";
   const chipSelected = !none;
 

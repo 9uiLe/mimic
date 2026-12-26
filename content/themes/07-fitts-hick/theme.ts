@@ -58,8 +58,7 @@ export const theme = {
       "共通モディファイアで最低44ptを保証し、グループ化で一度に比較する数を減らします。",
   },
   engineering: {
-    conclusion:
-      "大きさの下限は機械的に守れるが、配置と選択肢の分け方は判断が残る。",
+    conclusion: "大きさの下限は機械的に守れるが、配置と選択肢の分け方は判断が残る。",
     detectability: "partial",
     autofix: "partial",
     checks: [
@@ -176,12 +175,8 @@ export const theme = {
         "マウスでは隅と端が届きやすい。頻繁操作は F-pattern に沿って近くに置く。",
         "小さなアイコンは padding で拡張する。",
       ],
-      constraints: [
-        "密集したツールバーは誤クリックを招く。",
-      ],
-      interactions: [
-        "キーボードショートカットはヒックの負荷を下げるが、発見可能性も設計する。",
-      ],
+      constraints: ["密集したツールバーは誤クリックを招く。"],
+      interactions: ["キーボードショートカットはヒックの負荷を下げるが、発見可能性も設計する。"],
       detectionNotes: "bounding box と target-size ルール。",
       sourceIds: ["wcag-target-size-minimum", "nng-heuristics", "material-3-layout"],
     },
@@ -192,12 +187,8 @@ export const theme = {
         "主操作は下部・横幅いっぱいで edge target に近づける。",
         "カテゴリは3〜5のグループに chunk する。",
       ],
-      constraints: [
-        "キーボード表示時に下部 CTA が隠れないこと。",
-      ],
-      interactions: [
-        "長い chip 群は progressive disclosure へ。",
-      ],
+      constraints: ["キーボード表示時に下部 CTA が隠れないこと。"],
+      interactions: ["長い chip 群は progressive disclosure へ。"],
       detectionNotes: "390px でボタン高さ・座標を継続計測。",
       sourceIds: ["hoober-hold-mobile", "wcag-target-size-minimum", "nng-heuristics"],
     },
@@ -208,12 +199,8 @@ export const theme = {
         "44pt ヒット領域と下部 primary バー。",
         "List の選択肢が多いときは Section で chunk。",
       ],
-      constraints: [
-        "上部戻るは慣習上 OK だが、主確定は下部へ。",
-      ],
-      interactions: [
-        "確認ダイアログで破壊的操作をヒック負荷の高い選択から分離。",
-      ],
+      constraints: ["上部戻るは慣習上 OK だが、主確定は下部へ。"],
+      interactions: ["確認ダイアログで破壊的操作をヒック負荷の高い選択から分離。"],
       detectionNotes: "hitRegion とフレームテスト。",
       sourceIds: ["apple-hig-buttons", "apple-hig-layout", "hoober-hold-mobile"],
     },
@@ -224,12 +211,8 @@ export const theme = {
         "48dp ターゲットと BottomAppBar / FAB の役割分担。",
         "フィルタチップは横スクロールより段階開示を検討。",
       ],
-      constraints: [
-        "ナビゲーションバーと FAB が競合しない配置。",
-      ],
-      interactions: [
-        "RadioGroup で選択肢を5±2に抑える設計を検討。",
-      ],
+      constraints: ["ナビゲーションバーと FAB が競合しない配置。"],
+      interactions: ["RadioGroup で選択肢を5±2に抑える設計を検討。"],
       detectionNotes: "Compose bounds と spacedBy 8dp ルール。",
       sourceIds: ["android-a11y-apps", "material-3-fab", "wcag-target-size-minimum"],
     },

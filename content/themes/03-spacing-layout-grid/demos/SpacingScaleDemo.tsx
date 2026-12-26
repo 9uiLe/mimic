@@ -22,17 +22,24 @@ export default function SpacingScaleDemo() {
         role="tablist"
         aria-label="スペーシングスケールの表示切替"
       >
-        <button type="button" role="tab" aria-selected={mode === "before"} onClick={() => setMode("before")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "before"}
+          onClick={() => setMode("before")}
+        >
           Before（値が乱立）
         </button>
-        <button type="button" role="tab" aria-selected={mode === "after"} onClick={() => setMode("after")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "after"}
+          onClick={() => setMode("after")}
+        >
           After（5段階に整理）
         </button>
       </div>
-      <div data-axis="twin-comparison" data-coupling="pair">
-        <ScalePanel panel="before" />
-        <ScalePanel panel="after" />
-      </div>
+      <ScalePanel panel={mode} />
       <p className="demo-note" data-salience="supporting">
         段階を5つ前後に絞ると、余白を選ぶ判断が「どの関係か」だけになります。隣り合う値の差が見分けられないと、スケールを作った意味が薄れます。
       </p>

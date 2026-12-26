@@ -41,10 +41,7 @@ export default function SignupFormDemo() {
           After（4原則あり）
         </button>
       </div>
-      <div data-axis="twin-comparison" data-coupling="pair">
-        <SignupPanel panel="before" flags={ALL_ON} broken />
-        <SignupPanel panel="after" flags={flags} broken={false} />
-      </div>
+      <SignupPanel panel={mode} flags={mode === "after" ? flags : ALL_ON} />
       {mode === "after" ? (
         <fieldset className="demo-vars" data-coupling="pair" data-inset="group">
           <legend>4つの原則を個別にオン・オフして試す</legend>
@@ -83,47 +80,33 @@ export default function SignupFormDemo() {
         </fieldset>
       ) : null}
       <p className="demo-note" data-salience="supporting">
-        Before ではラベルと入力欄の間隔が均一で「パスワード」のラベルが上の欄のものにも見えます。After
+        Before
+        ではラベルと入力欄の間隔が均一で「パスワード」のラベルが上の欄のものにも見えます。After
         では4原則を1つずつ外すと、どの崩れを防いでいるかがはっきりします。
       </p>
     </div>
   );
 }
 
-function SignupPanel({
-  panel,
-  flags,
-  broken,
-}: {
-  panel: DemoMode;
-  flags: Flags;
-  broken: boolean;
-}) {
+function SignupPanel({ panel, flags }: { panel: DemoMode; flags: Flags }) {
   const before = panel === "before";
-  const exempt = before || broken;
   const f = before ? ALL_ON : flags;
-  const labelGap = f.proximity ? 4 : 12;
-  const fieldGap = f.proximity ? 16 : 12;
-  const offset = f.alignment ? 0 : 14;
+  const allOn = f.proximity && f.alignment && f.repetition && f.contrast;
 
-  return (
-    <article
-      className="plan-card"
-      data-demo-panel={panel}
-      data-spacing-exempt={exempt ? "before-demo" : undefined}
-      data-typography-exempt={exempt ? "before-demo" : "crap-demo"}
-      data-crap-exempt={before ? "before-demo" : undefined}
-      data-crap-scope={before ? undefined : ""}
-      data-coupling="group"
-      data-inset="group"
+  const brokenForm = (
+    <div
+      data-demo-panel="before"
+      data-spacing-exempt="before-demo"
+      data-typography-exempt="before-demo"
     >
       <p
-        data-salience={broken || !f.contrast ? "supporting" : "primary"}
-        style={
-          broken || !f.contrast
-            ? { fontSize: 14, fontWeight: 400, marginBottom: f.proximity ? 4 : 12, paddingLeft: offset }
-            : undefined
-        }
+        data-salience="supporting"
+        style={{
+          fontSize: 14,
+          fontWeight: 400,
+          marginBottom: f.proximity ? 4 : 12,
+          paddingLeft: f.alignment ? 0 : 14,
+        }}
       >
         アカウントを作成
       </p>
@@ -137,34 +120,34 @@ function SignupPanel({
       >
         レシピの保存と買い物リストの同期が使えます。
       </p>
-      <FormField
+      <FormFieldBroken
         label="メールアドレス"
         value="you@example.com"
-        labelGap={labelGap}
-        offset={f.alignment ? 14 : offset}
+        labelGap={f.proximity ? 4 : 12}
+        offset={14}
         radius={f.repetition ? 8 : 2}
         dashed={false}
-        fieldGap={fieldGap}
+        fieldGap={f.proximity ? 16 : 12}
         contrast={f.contrast}
       />
-      <FormField
+      <FormFieldBroken
         label="パスワード"
         value="8文字以上"
-        labelGap={labelGap}
-        offset={f.alignment ? 0 : 0}
+        labelGap={f.proximity ? 4 : 12}
+        offset={0}
         radius={f.repetition ? 8 : 16}
         dashed={!f.repetition}
-        fieldGap={fieldGap}
+        fieldGap={f.proximity ? 16 : 12}
         contrast={f.contrast}
       />
-      <FormField
+      <FormFieldBroken
         label="表示名"
         value="ニックネーム"
-        labelGap={labelGap}
+        labelGap={f.proximity ? 4 : 12}
         offset={f.alignment ? 0 : 22}
         radius={f.repetition ? 8 : 0}
         dashed={false}
-        fieldGap={fieldGap}
+        fieldGap={f.proximity ? 16 : 12}
         contrast={f.contrast}
       />
       <div
@@ -193,17 +176,73 @@ function SignupPanel({
           style={{
             width: f.alignment ? "100%" : "auto",
             borderRadius: f.repetition ? 8 : 2,
-            marginLeft: f.alignment ? 0 : 18,
+            marginLeft: f.alignment ? 0 : 16,
           }}
         >
           あとで登録する
         </button>
       </div>
+    </div>
+  );
+
+  return (
+    <article
+      className="plan-card"
+      data-demo-panel={panel}
+      data-spacing-exempt={before ? "before-demo" : undefined}
+      data-typography-exempt={before ? "before-demo" : undefined}
+      data-crap-exempt={before ? "before-demo" : undefined}
+      data-crap-scope={before ? undefined : allOn ? "" : undefined}
+      data-coupling="group"
+      data-inset="group"
+    >
+      {before ? (
+        brokenForm
+      ) : allOn ? (
+        <>
+          <div data-coupling="atom" data-inset="pair">
+            <p data-salience="primary">アカウントを作成</p>
+            <p data-salience="secondary">レシピの保存と買い物リストの同期が使えます。</p>
+          </div>
+          <FormFieldClean label="メールアドレス" value="you@example.com" />
+          <FormFieldClean label="パスワード" value="8文字以上" />
+          <FormFieldClean label="表示名" value="ニックネーム" />
+          <div data-coupling="pair" data-layout="column">
+            <button type="button" className="cta-primary">
+              登録する
+            </button>
+            <button type="button" className="cta-secondary">
+              あとで登録する
+            </button>
+          </div>
+        </>
+      ) : (
+        brokenForm
+      )}
     </article>
   );
 }
 
-function FormField({
+function FormFieldClean({ label, value }: { label: string; value: string }) {
+  return (
+    <div data-coupling="atom" data-inset="pair">
+      <p data-salience="metadata">{label}</p>
+      <input
+        readOnly
+        value={value}
+        aria-label={label}
+        className="plan-row"
+        style={{
+          width: "100%",
+          boxSizing: "border-box",
+          padding: "var(--space-8) var(--space-16)",
+        }}
+      />
+    </div>
+  );
+}
+
+function FormFieldBroken({
   label,
   value,
   labelGap,
@@ -223,8 +262,13 @@ function FormField({
   contrast: boolean;
 }) {
   return (
-    <div style={{ marginBottom: fieldGap, paddingLeft: offset }}>
-      <label
+    <div
+      data-demo-panel="before"
+      data-spacing-exempt="before-demo"
+      data-typography-exempt="before-demo"
+      style={{ marginBottom: fieldGap, paddingLeft: offset }}
+    >
+      <p
         data-salience={contrast ? "metadata" : "supporting"}
         style={{
           display: "block",
@@ -233,7 +277,7 @@ function FormField({
         }}
       >
         {label}
-      </label>
+      </p>
       <input
         readOnly
         value={value}

@@ -18,10 +18,20 @@ export default function DisabledActionDemo() {
         role="tablist"
         aria-label="無効ボタンの表示切替"
       >
-        <button type="button" role="tab" aria-selected={mode === "before"} onClick={() => setMode("before")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "before"}
+          onClick={() => setMode("before")}
+        >
           Before（文字リンク風）
         </button>
-        <button type="button" role="tab" aria-selected={mode === "after"} onClick={() => setMode("after")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "after"}
+          onClick={() => setMode("after")}
+        >
           After（ボタン＋理由）
         </button>
       </div>
@@ -49,10 +59,12 @@ export default function DisabledActionDemo() {
           入力が完了
         </button>
       </div>
-      <div data-axis="twin-comparison" data-coupling="pair">
-        <SavePanel panel="before" nickname={nickname} complete={inputState === "complete"} onNote={setNote} />
-        <SavePanel panel="after" nickname={nickname} complete={inputState === "complete"} onNote={setNote} />
-      </div>
+      <SavePanel
+        panel={mode}
+        nickname={nickname}
+        complete={inputState === "complete"}
+        onNote={setNote}
+      />
       <p className="status" data-coupling="atom" data-inset="pair" data-salience="supporting">
         {note}
       </p>
@@ -92,7 +104,7 @@ function SavePanel({
         style={{
           width: "100%",
           boxSizing: "border-box",
-          padding: "10px 12px",
+          padding: "var(--space-8) var(--space-16)",
           borderRadius: "var(--radius-md)",
           border: "1px solid var(--color-line)",
         }}
@@ -119,7 +131,11 @@ function SavePanel({
             className="cta-primary"
             disabled={disabled}
             style={{ opacity: disabled ? 0.45 : 1 }}
-            onClick={() => onNote(complete ? "保存しました。" : "ボタンは無効です。理由は下の説明文を見てください。")}
+            onClick={() =>
+              onNote(
+                complete ? "保存しました。" : "ボタンは無効です。理由は下の説明文を見てください。",
+              )
+            }
           >
             保存
           </button>

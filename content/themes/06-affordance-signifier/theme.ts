@@ -57,8 +57,7 @@ export const theme = {
       "行の役割を enum で表し、シェブロンやスイッチをコンポーネント側で必ず付ける。",
   },
   engineering: {
-    conclusion:
-      "構造上の矛盾は検知できるが、「そう見えるか」は機械には判定しきれない。",
+    conclusion: "構造上の矛盾は検知できるが、「そう見えるか」は機械には判定しきれない。",
     detectability: "partial",
     autofix: "partial",
     checks: [
@@ -179,12 +178,8 @@ export const theme = {
         "hover と focus-visible で押せる要素を補強するが、初期表示だけで判別できること。",
         "テーブル行のクリックはカーソルとキーボード focus で示す。",
       ],
-      constraints: [
-        "div onClick だけの行は keyboard 操作を失う。",
-      ],
-      interactions: [
-        "disabled でもフォーカスさせるかどうかを設計し、理由を読み上げる。",
-      ],
+      constraints: ["div onClick だけの行は keyboard 操作を失う。"],
+      interactions: ["disabled でもフォーカスさせるかどうかを設計し、理由を読み上げる。"],
       detectionNotes: "axe name-role-value と tab 順の手動確認。",
       sourceIds: ["wcag-name-role-value", "wcag-focus-visible", "nng-heuristics"],
     },
@@ -195,12 +190,8 @@ export const theme = {
         "タップ領域 44px と、行末シェブロンで navigation を示す。",
         "スイッチはネイティブ input か明確なトグル UI を使う。",
       ],
-      constraints: [
-        "hover が無いので色だけのリンク風テキストは禁止。",
-      ],
-      interactions: [
-        "active 状態で pressed フィードバックを返す。",
-      ],
+      constraints: ["hover が無いので色だけのリンク風テキストは禁止。"],
+      interactions: ["active 状態で pressed フィードバックを返す。"],
       detectionNotes: "Playwright の pointer ターゲットサイズ計測。",
       sourceIds: ["wcag-target-size-minimum", "apple-hig-buttons", "material-3"],
     },
@@ -211,9 +202,7 @@ export const theme = {
         "HIG のリスト行パターン（disclosure・Toggle・value）を守る。",
         "borderedProminent は主操作だけに使う。",
       ],
-      constraints: [
-        "onTapGesture だけの Text は hidden affordance になりやすい。",
-      ],
+      constraints: ["onTapGesture だけの Text は hidden affordance になりやすい。"],
       interactions: [
         "UIKit の UITableViewCell.accessoryType と SwiftUI の disclosure を統一する。",
       ],
@@ -227,12 +216,8 @@ export const theme = {
         "Material の ListItem と Switch を設定行の標準にする。",
         "Text だけの clickable は避け、Modifier.clickable は意味のある矩形に。",
       ],
-      constraints: [
-        "ripple 無しの clickable Text は false affordance の温床。",
-      ],
-      interactions: [
-        "TalkBack で「ボタン」「切り替え」と読まれること。",
-      ],
+      constraints: ["ripple 無しの clickable Text は false affordance の温床。"],
+      interactions: ["TalkBack で「ボタン」「切り替え」と読まれること。"],
       detectionNotes: "Accessibility Scanner の clickable span 検出。",
       sourceIds: ["android-a11y-apps", "material-3", "wcag-name-role-value"],
     },

@@ -17,10 +17,20 @@ export default function SettingsRowDemo() {
         role="tablist"
         aria-label="設定行の表示切替"
       >
-        <button type="button" role="tab" aria-selected={mode === "before"} onClick={() => setMode("before")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "before"}
+          onClick={() => setMode("before")}
+        >
           Before（手がかりなし）
         </button>
-        <button type="button" role="tab" aria-selected={mode === "after"} onClick={() => setMode("after")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "after"}
+          onClick={() => setMode("after")}
+        >
           After（役割ごとに手がかり）
         </button>
       </div>
@@ -34,22 +44,13 @@ export default function SettingsRowDemo() {
           各行が本当に押せるかを表示する
         </label>
       ) : null}
-      <div data-axis="twin-comparison" data-coupling="pair">
-        <SettingsTable
-          panel="before"
-          showHints={false}
-          pushOn={pushOn}
-          onNote={setNote}
-          onToggle={setPushOn}
-        />
-        <SettingsTable
-          panel="after"
-          showHints={showHints}
-          pushOn={pushOn}
-          onNote={setNote}
-          onToggle={setPushOn}
-        />
-      </div>
+      <SettingsTable
+        panel={mode}
+        showHints={mode === "after" && showHints}
+        pushOn={pushOn}
+        onNote={setNote}
+        onToggle={setPushOn}
+      />
       <p className="status" data-coupling="atom" data-inset="pair" data-salience="supporting">
         {note}
       </p>
@@ -73,11 +74,7 @@ function SettingsTable({
   const before = panel === "before";
   const after = !before;
 
-  const row = (
-    label: string,
-    meta: string,
-    role: "nav" | "read" | "toggle" | "destructive",
-  ) => {
+  const row = (label: string, meta: string, role: "nav" | "read" | "toggle" | "destructive") => {
     const hint =
       role === "nav"
         ? "押せる・遷移"
@@ -113,12 +110,14 @@ function SettingsTable({
             );
             return;
           }
-          if (role === "nav") onNote(`「${label}」の詳細画面へ移動します。右端のシェブロンが手がかりでした。`);
+          if (role === "nav")
+            onNote(`「${label}」の詳細画面へ移動します。右端のシェブロンが手がかりでした。`);
           if (role === "toggle") {
             onToggle(!pushOn);
             onNote(`プッシュ通知を ${pushOn ? "オフ" : "オン"} に切り替えました。`);
           }
-          if (role === "destructive") onNote("アカウント削除の確認画面へ進みます。危険色と離れた配置が手がかりです。");
+          if (role === "destructive")
+            onNote("アカウント削除の確認画面へ進みます。危険色と離れた配置が手がかりです。");
         }}
       >
         <div data-layout="row" data-coupling="pair">

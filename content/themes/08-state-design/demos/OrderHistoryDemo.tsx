@@ -23,10 +23,20 @@ export default function OrderHistoryDemo() {
         role="tablist"
         aria-label="注文履歴の表示切替"
       >
-        <button type="button" role="tab" aria-selected={mode === "before"} onClick={() => setMode("before")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "before"}
+          onClick={() => setMode("before")}
+        >
           Before（素朴な実装）
         </button>
-        <button type="button" role="tab" aria-selected={mode === "after"} onClick={() => setMode("after")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "after"}
+          onClick={() => setMode("after")}
+        >
           After（状態を設計）
         </button>
       </div>
@@ -56,10 +66,7 @@ export default function OrderHistoryDemo() {
           </button>
         ))}
       </div>
-      <div data-axis="twin-comparison" data-coupling="pair">
-        <StatePanel panel="before" state={state} onNote={setNote} />
-        <StatePanel panel="after" state={state} onNote={setNote} />
-      </div>
+      <StatePanel panel={mode} state={state} onNote={setNote} />
       <p className="status" data-coupling="atom" data-inset="pair" data-salience="supporting">
         {note}
       </p>
@@ -74,7 +81,10 @@ function OrderList({ degraded }: { degraded?: boolean }) {
         <article key={order.shop} className="plan-row" data-coupling="atom">
           <div data-layout="row" data-coupling="pair">
             <strong data-salience="primary">{order.shop}</strong>
-            <span className={degraded && order.status === "配達中" ? undefined : "text-accent"} data-salience="metadata">
+            <span
+              className={degraded && order.status === "配達中" ? undefined : "text-accent"}
+              data-salience="metadata"
+            >
               {degraded && order.status === "配達中" ? "—" : order.status}
             </span>
           </div>
@@ -165,7 +175,9 @@ function StatePanel({
               <button
                 type="button"
                 className="cta-secondary"
-                onClick={() => onNote("サポートへの導線を開きました。繰り返し失敗したときの逃げ道です。")}
+                onClick={() =>
+                  onNote("サポートへの導線を開きました。繰り返し失敗したときの逃げ道です。")
+                }
               >
                 サポートに連絡
               </button>

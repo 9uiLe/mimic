@@ -21,10 +21,20 @@ export default function StatusColorDemo() {
         role="tablist"
         aria-label="ステータス表示の切替"
       >
-        <button type="button" role="tab" aria-selected={mode === "before"} onClick={() => setMode("before")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "before"}
+          onClick={() => setMode("before")}
+        >
           Before（飾りの色）
         </button>
-        <button type="button" role="tab" aria-selected={mode === "after"} onClick={() => setMode("after")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "after"}
+          onClick={() => setMode("after")}
+        >
           After（意味を持つ色）
         </button>
       </div>
@@ -38,10 +48,7 @@ export default function StatusColorDemo() {
           意味を持つ色（成功・警告・失敗）を使う
         </label>
       ) : null}
-      <div data-axis="twin-comparison" data-coupling="pair">
-        <StatusPanel panel="before" semantic={false} />
-        <StatusPanel panel="after" semantic={semantic} />
-      </div>
+      <StatusPanel panel={mode} semantic={mode === "after" && semantic} />
       <p className="demo-note" data-salience="supporting">
         意味を持つ色では完了・注意・失敗が慣習的な色とアイコンで区別されます。飾りの色では失敗が青系、完了が黄色系のように、意味と色が結びつきません。
       </p>

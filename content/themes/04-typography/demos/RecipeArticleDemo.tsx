@@ -23,17 +23,33 @@ export default function RecipeArticleDemo() {
         role="tablist"
         aria-label="レシピ記事の表示切替"
       >
-        <button type="button" role="tab" aria-selected={mode === "before"} onClick={() => setMode("before")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "before"}
+          onClick={() => setMode("before")}
+        >
           Before（窮屈な欧文寄り）
         </button>
-        <button type="button" role="tab" aria-selected={mode === "after"} onClick={() => setMode("after")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "after"}
+          onClick={() => setMode("after")}
+        >
           After（日本語向け）
         </button>
       </div>
       {mode === "after" ? (
-        <fieldset className="demo-vars" data-coupling="pair" data-inset="group">
+        <fieldset className="demo-vars" data-coupling="group" data-inset="group">
           <legend>行間・サイズ・字間を切り替える</legend>
-          <div className="segmented" data-layout="row" data-coupling="pair" role="tablist" aria-label="行間">
+          <div
+            className="segmented"
+            data-layout="row"
+            data-coupling="pair"
+            role="tablist"
+            aria-label="行間"
+          >
             <button
               type="button"
               role="tab"
@@ -51,7 +67,13 @@ export default function RecipeArticleDemo() {
               行間 1.75
             </button>
           </div>
-          <div className="segmented" data-layout="row" data-coupling="pair" role="tablist" aria-label="本文サイズ">
+          <div
+            className="segmented"
+            data-layout="row"
+            data-coupling="pair"
+            role="tablist"
+            aria-label="本文サイズ"
+          >
             {(
               [
                 ["sm", "本文 13px"],
@@ -70,7 +92,13 @@ export default function RecipeArticleDemo() {
               </button>
             ))}
           </div>
-          <div className="segmented" data-layout="row" data-coupling="pair" role="tablist" aria-label="字間">
+          <div
+            className="segmented"
+            data-layout="row"
+            data-coupling="pair"
+            role="tablist"
+            aria-label="字間"
+          >
             {(
               [
                 ["tight", "字間 詰め"],
@@ -91,18 +119,16 @@ export default function RecipeArticleDemo() {
           </div>
         </fieldset>
       ) : null}
-      <div data-axis="twin-comparison" data-coupling="pair">
-        <ArticlePanel panel="before" body={body} leading="tight" bodySize="sm" tracking="tight" />
-        <ArticlePanel
-          panel="after"
-          body={body}
-          leading={leading}
-          bodySize={bodySize}
-          tracking={tracking}
-        />
-      </div>
+      <ArticlePanel
+        panel={mode}
+        body={body}
+        leading={mode === "before" ? "tight" : leading}
+        bodySize={mode === "before" ? "sm" : bodySize}
+        tracking={mode === "before" ? "tight" : tracking}
+      />
       <p className="demo-note" data-salience="supporting">
-        行間 1.2 では漢字の塊が上下にくっつき、視線が同じ行に戻りやすくなります。1.75 では行の通り道ができ、日本語の手順文が読み進めやすくなります。
+        行間 1.2 では漢字の塊が上下にくっつき、視線が同じ行に戻りやすくなります。1.75
+        では行の通り道ができ、日本語の手順文が読み進めやすくなります。
       </p>
     </div>
   );
@@ -122,28 +148,46 @@ function ArticlePanel({
   tracking: Tracking;
 }) {
   const before = panel === "before";
-  const lineHeight = before ? 1.2 : leading === "tight" ? 1.2 : 1.75;
-  const size = before ? 13 : bodySize === "sm" ? 13 : bodySize === "md" ? 16 : 19;
-  const letterSpacing = before ? "-0.02em" : tracking === "tight" ? "-0.04em" : tracking === "wide" ? "0.08em" : "0";
+  const customType =
+    before || leading !== "comfortable" || bodySize !== "md" || tracking !== "normal";
+  const lineHeight = leading === "tight" ? 1.2 : 1.75;
+  const size = bodySize === "sm" ? 13 : bodySize === "md" ? 16 : 19;
+  const letterSpacing = tracking === "tight" ? "-0.04em" : tracking === "wide" ? "0.08em" : "0";
+
+  const bodyCopy = customType ? (
+    <div
+      data-demo-panel="before"
+      data-typography-exempt="before-demo"
+      data-spacing-exempt="before-demo"
+    >
+      <p
+        data-salience="secondary"
+        style={{
+          fontSize: before ? 13 : size,
+          lineHeight: before ? 1.2 : lineHeight,
+          letterSpacing: before ? "-0.02em" : letterSpacing,
+        }}
+      >
+        {body}
+      </p>
+    </div>
+  ) : (
+    <p data-salience="secondary">{body}</p>
+  );
 
   return (
     <article
       className="preview-card"
       data-demo-panel={panel}
       data-spacing-exempt={before ? "before-demo" : undefined}
-      data-typography-exempt={before ? "before-demo" : "typography-demo"}
+      data-typography-exempt={before ? "before-demo" : undefined}
       data-crap-scope={before ? undefined : ""}
       data-coupling="group"
       data-inset="group"
     >
       <p data-salience="metadata">基本のレシピ · 15分</p>
-      <h3 data-salience="primary">にんにくとオリーブオイルのパスタ</h3>
-      <p
-        data-salience="secondary"
-        style={{ fontSize: size, lineHeight, letterSpacing }}
-      >
-        {body}
-      </p>
+      <p data-salience="primary">にんにくとオリーブオイルのパスタ</p>
+      {bodyCopy}
     </article>
   );
 }

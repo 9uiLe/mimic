@@ -21,10 +21,20 @@ export default function PriceListDemo() {
         role="tablist"
         aria-label="価格リストの表示切替"
       >
-        <button type="button" role="tab" aria-selected={mode === "before"} onClick={() => setMode("before")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "before"}
+          onClick={() => setMode("before")}
+        >
           Before（比例数字）
         </button>
-        <button type="button" role="tab" aria-selected={mode === "after"} onClick={() => setMode("after")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "after"}
+          onClick={() => setMode("after")}
+        >
           After（等幅数字）
         </button>
       </div>
@@ -38,10 +48,7 @@ export default function PriceListDemo() {
           等幅数字（tabular-nums）を使う
         </label>
       ) : null}
-      <div data-axis="twin-comparison" data-coupling="pair">
-        <PricePanel panel="before" tabular={false} />
-        <PricePanel panel="after" tabular={tabular} />
-      </div>
+      <PricePanel panel={mode} tabular={mode === "after" && tabular} />
       <p className="demo-note" data-salience="supporting">
         等幅数字をオフにすると右揃えでも桁が微妙にずれ、金額の大小をひと目で比べにくくなります。オンにすると一の位・十の位が縦に揃います。
       </p>
@@ -57,7 +64,7 @@ function PricePanel({ panel, tabular }: { panel: DemoMode; tabular: boolean }) {
     <div
       className="preview-card"
       data-demo-panel={panel}
-      data-typography-exempt={before ? "before-demo" : "tabular-demo"}
+      data-typography-exempt={before ? "before-demo" : undefined}
       data-crap-scope={before ? undefined : ""}
       data-coupling="group"
       data-inset="group"

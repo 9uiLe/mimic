@@ -254,9 +254,7 @@ export const theme = {
         "ジェスチャーナビと下部バーに近接グループを押し込まない。",
         "Ripple のある行とない行で反復を壊さない。",
       ],
-      interactions: [
-        "Switch 行と navigation 行で同じ行高さと整列を反復する。",
-      ],
+      interactions: ["Switch 行と navigation 行で同じ行高さと整列を反復する。"],
       detectionNotes: "Compose の Modifier.padding がトークン経由か Android Lint で確認する。",
       sourceIds: ["material-3", "material-3-layout", "android-compose-a11y"],
     },
@@ -267,5 +265,10 @@ export const theme = {
     "同じ役割の入力欄・ボタン・カードが、角丸・枠線・余白まで同じ見た目になっているか。",
   ],
   relatedThemeIds: ["01", "03", "04", "05"],
-  sourceIds: ["nng-visual-hierarchy", "material-3-layout", "apple-hig-layout", "wcag-name-role-value"],
+  sourceIds: [
+    "nng-visual-hierarchy",
+    "material-3-layout",
+    "apple-hig-layout",
+    "wcag-name-role-value",
+  ],
 } satisfies CompleteTheme;
