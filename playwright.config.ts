@@ -42,7 +42,7 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: "bunx astro preview --root site --host 127.0.0.1 --port 4321",
+    command: "bun tools/preview-static.ts",
     url: "http://127.0.0.1:4321/mimic/",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

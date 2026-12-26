@@ -15,7 +15,7 @@
     "typecheck": "bunx tsc --noEmit",
     "test": "bun test ./tests/validate.test.ts",
     "test:e2e": "bunx playwright test",
-    "quality:check": "bun run validate && bun run spacing:check && bun run typecheck && bunx biome check .",
+    "quality:check": "bun run validate && bun run spacing:check && tsc --noEmit && biome check .",
     "quality:test": "bun test ./tests/validate.test.ts ./tests/spacing.test.ts",
     "design:gate": "bun tools/playwright-gate.ts",
     "design:compare": "bun tools/playwright-compare.ts",
