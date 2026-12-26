@@ -4,6 +4,8 @@ export type PersonalityVisual = Personality | "average";
 
 export type AxisValue = -2 | -1 | 0 | 1 | 2;
 
+export type ProfileRadius = 2 | 6 | 8 | 16;
+
 export type Axis = {
   left: string;
   right: string;
@@ -16,7 +18,7 @@ export type Profile = {
   emotion: string;
   axes: Axis[];
   pairs: { is: string; not: string }[];
-  radius: number;
+  radius: ProfileRadius;
   chroma: string;
   motion: string;
   copyTone: string;
