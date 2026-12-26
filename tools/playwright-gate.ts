@@ -13,7 +13,7 @@ const pages = await auditedPages();
 const viewports = [
   { name: "desktop", width: 1280, height: 800 },
   { name: "mobile", width: 390, height: 844 },
-];
+] as const;
 const themePages = new Set(await auditedThemePages());
 
 function resolveChromiumPath(): string | undefined {
@@ -131,13 +131,23 @@ async function checkThemeDesktopExtras(page: Page, path: string): Promise<void> 
   }
 }
 
+function designGateWorkerCount(): number {
+  const fromEnv = Number(process.env.DESIGN_GATE_WORKERS);
+  if (Number.isInteger(fromEnv) && fromEnv > 0) return Math.min(6, Math.max(1, fromEnv));
+  return Math.min(6, Math.max(4, cpus().length || 1));
+}
+
+function formatGateError(error: unknown): string {
+  if (error instanceof Error) return error.stack ?? error.message;
+  return String(error);
+}
+
 const preview = spawn("bun", ["tools/preview-static.ts"], { stdio: "inherit" });
 let browser: Browser | undefined;
 
 try {
-  await waitForServer();
   const chromiumPath = resolveChromiumPath();
-  browser = await chromium.launch({
+  const launchBrowser = chromium.launch({
     ...(chromiumPath ? { executablePath: chromiumPath } : {}),
     args: [
       "--disable-dev-shm-usage",
@@ -149,8 +159,15 @@ try {
       "--no-sandbox",
     ],
   });
+  try {
+    const [, launched] = await Promise.all([waitForServer(), launchBrowser]);
+    browser = launched;
+  } catch (error) {
+    browser = await launchBrowser.catch(() => undefined);
+    throw error;
+  }
 
-  const workerCount = Math.max(1, cpus().length);
+  const workerCount = designGateWorkerCount();
   const jobs = viewports.flatMap((viewport) =>
     pages.map((path) => ({
       viewport,
@@ -158,6 +175,8 @@ try {
       desktopTheme: viewport.name === "desktop" && themePages.has(path),
     })),
   );
+  const failures: Array<{ key: string; message: string }> = [];
+  let nextJob = 0;
 
   if (!browser) throw new Error("Chromium failed to launch");
   const launched = browser;
@@ -170,20 +189,27 @@ try {
       const page = await context.newPage();
       try {
         while (true) {
-          const job = jobs.shift();
+          const jobIndex = nextJob;
+          nextJob += 1;
+          const job = jobs[jobIndex];
           if (!job) break;
-          await page.setViewportSize({
-            width: job.viewport.width,
-            height: job.viewport.height,
-          });
-          await checkRenderedPage(page, job.path, job.viewport.name as "desktop" | "mobile");
-          if (job.desktopTheme) {
-            await applyColorMode(page, "light");
-            await checkDemoSpacing(page);
-            await checkThemeDesktopExtras(page, job.path);
-            console.log(`ok light+dark desktop theme ${job.path}`);
-          } else {
-            console.log(`ok light+dark ${job.viewport.name} ${job.path}`);
+          const key = `${job.viewport.name} ${job.path}`;
+          try {
+            await page.setViewportSize({
+              width: job.viewport.width,
+              height: job.viewport.height,
+            });
+            await checkRenderedPage(page, job.path, job.viewport.name);
+            if (job.desktopTheme) {
+              await applyColorMode(page, "light");
+              await checkDemoSpacing(page);
+              await checkThemeDesktopExtras(page, job.path);
+              console.log(`ok light+dark desktop theme ${job.path}`);
+            } else {
+              console.log(`ok light+dark ${job.viewport.name} ${job.path}`);
+            }
+          } catch (error) {
+            failures.push({ key, message: formatGateError(error) });
           }
         }
       } finally {
@@ -191,6 +217,11 @@ try {
       }
     }),
   );
+
+  if (failures.length) {
+    failures.sort((left, right) => left.key.localeCompare(right.key));
+    throw new Error(failures.map((failure) => `${failure.key}\n${failure.message}`).join("\n\n"));
+  }
 
   const interaction = await launched.newContext({
     viewport: { width: 1280, height: 720 },

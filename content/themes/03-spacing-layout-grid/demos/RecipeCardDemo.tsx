@@ -151,7 +151,6 @@ function RecipeStack({ panel, scale, grid }: { panel: DemoMode; scale: ScaleMode
       >
         {gridOverlay}
         <div
-          data-demo-panel="before"
           data-spacing-exempt="before-demo"
           style={{ position: "relative", display: "flex", flexDirection: "column", gap: 8 }}
         >

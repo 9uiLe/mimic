@@ -1,0 +1,1 @@
+iOS では `LabeledField` のように `VStack(alignment: .leading)` でラベル・枠・補助をまとめ、`@FocusState` で Focus を制御します。検証はフォーカスが外れた `onChange(of: isFocused)` で行い、一度 invalid 後は `onChange(of: text)` で再検証します。クリアは `xmark.circle` を `frame(minWidth: 44, minHeight: 44)` で押しやすくし、`keyboardType` と `textContentType` をメール欄に合わせます。

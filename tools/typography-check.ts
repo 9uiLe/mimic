@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 import { parseTokens } from "../schema/tokens";
 import {
   lineAt,
-  listScanFiles,
+  loadScanCorpus,
   scanAstroStyles,
   scanScriptStyles,
   stripCssCommentsPreservingLines,
@@ -29,10 +29,8 @@ const SKIP_FILES = new Set([
 export async function checkTypography(root = ROOT): Promise<TypographyIssue[]> {
   const issues: TypographyIssue[] = [];
   issues.push(...(await checkTypographyTokens(root)));
-  const files = await listScanFiles(root);
-  for (const file of files) {
-    const source = await readFile(file, "utf8");
-    const rel = relative(root, file);
+  const files = await loadScanCorpus(root);
+  for (const { file, rel, source } of files) {
     if (SKIP_FILES.has(rel)) continue;
     if (file.endsWith(".css")) {
       issues.push(...scanCss(rel, source));
