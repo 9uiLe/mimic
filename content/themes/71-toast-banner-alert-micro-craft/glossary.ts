@@ -1,0 +1,68 @@
+import type { GlossaryTerm } from "../../../schema/glossary";
+
+export const terms: GlossaryTerm[] = [
+  {
+    id: "toast-pausable-timer",
+    ja: "一時停止タイマー",
+    en: "Pausable timer",
+    definition: "ホバー・フォーカス・押下・非アクティブ中は remainingMs を減らさない。",
+    relatedIds: ["toast-snackbar"],
+    themeIds: ["71", "48"],
+  },
+  {
+    id: "toast-stack-collapse",
+    ja: "スタック圧縮",
+    en: "Collapsed toast stack",
+    definition: "最大3枚を scale と translate で重ね、展開で全文を見せる。",
+    relatedIds: ["toast-queue"],
+    themeIds: ["71"],
+  },
+  {
+    id: "toast-dedupe-id",
+    ja: "同一ID集約",
+    en: "Toast deduplication",
+    definition: "同じ id の通知は置き換え、タイマーを張り直す。",
+    relatedIds: ["toast-queue"],
+    themeIds: ["71", "48"],
+  },
+  {
+    id: "toast-swipe-dismiss",
+    ja: "スワイプで閉じる",
+    en: "Swipe to dismiss",
+    definition: "距離40%または速度500px/s超で閉じ、drag で opacity を下げる。",
+    relatedIds: ["toast-snackbar"],
+    themeIds: ["71"],
+  },
+  {
+    id: "toast-undo-lifespan",
+    ja: "Undo付き寿命",
+    en: "Undo toast lifespan",
+    definition: "アクション付きは8秒以上または明示的閉じまで残す。",
+    relatedIds: ["toast-snackbar"],
+    themeIds: ["71"],
+  },
+  {
+    id: "toast-safe-area-offset",
+    ja: "下端オフセット",
+    en: "Safe area bottom offset",
+    definition: "tabBar + safeArea + gap で FAB とタブを避ける。",
+    relatedIds: ["toast-snackbar"],
+    themeIds: ["71"],
+  },
+  {
+    id: "toast-aria-live",
+    ja: "aria-live の強度",
+    en: "polite / assertive",
+    definition: "案内は polite、即時失敗のみ assertive。読み上げ中は視覚タイマーだけに頼らない。",
+    relatedIds: ["aria-live-region"],
+    themeIds: ["71", "48", "17"],
+  },
+  {
+    id: "banner-dismiss-persistence",
+    ja: "バナー閉じた記憶",
+    en: "Dismiss persistence",
+    definition: "閉じた id と版を記憶し、意味ある変化があるまで再表示しない。",
+    relatedIds: ["persistent-banner"],
+    themeIds: ["71", "48"],
+  },
+];

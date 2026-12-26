@@ -1,0 +1,1 @@
+Web PC ではタブにゴースト太字を置き、下線は1要素で `transform` のみ動かします。アコーディオンは `button` + `aria-expanded` と `grid-template-rows: 0fr / 1fr`、閉じたパネルは `inert` や `aria-hidden` で支援技術から外します。キーボードは roving tabindex と自動/手動アクティベーションを切り替え、`prefers-reduced-motion` で transition を止めます。ステッパーは `lineTop = circleDiameter/2 − lineThickness/2` で線を丸の中心に揃えます。

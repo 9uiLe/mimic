@@ -1,0 +1,1 @@
+iOS では `Menu` と `Button(role: .destructive)`、区切りの `Divider()` で危険操作を分離します。`.popover` は `presentationCompactAdaptation(.sheet)` で狭い画面をシート化します。画面端の収め方と出現アニメはシステムに任せ、独自の遅い scale で標準の起点を上書きしません。VoiceOver 利用時は外側タップと項目の読み上げ順を確認し、閉じたあとトリガーへフォーカスを戻します。

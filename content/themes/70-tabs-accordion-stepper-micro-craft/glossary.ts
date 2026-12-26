@@ -1,0 +1,68 @@
+import type { GlossaryTerm } from "../../../schema/glossary";
+
+export const terms: GlossaryTerm[] = [
+  {
+    id: "tab-weight-shift-ghost",
+    ja: "太字幅予約",
+    en: "Ghost sizing",
+    definition: "太字ラベルを見えない複製で幅を確保し Weight Shift を防ぐ。",
+    relatedIds: ["parallel-view-tabs", "accordion-disclosure"],
+    themeIds: ["70", "59"],
+  },
+  {
+    id: "sliding-tab-indicator",
+    ja: "スライディング下線",
+    en: "Sliding indicator",
+    definition: "下線を1本にし translateX/scaleX で選択移動を見せる。",
+    relatedIds: ["parallel-view-tabs", "accordion-disclosure"],
+    themeIds: ["70"],
+  },
+  {
+    id: "scroll-tab-edge-fade",
+    ja: "横スクロール端フェード",
+    en: "Edge fade mask",
+    definition: "続きがある側だけ mask で薄くし Scroll Affordance を出す。",
+    relatedIds: ["parallel-view-tabs", "accordion-disclosure"],
+    themeIds: ["70", "59"],
+  },
+  {
+    id: "accordion-grid-rows",
+    ja: "0fr → 1fr 開閉",
+    en: "Grid rows height animation",
+    definition: "grid-template-rows で内包高さに沿った開閉を行う。",
+    relatedIds: ["parallel-view-tabs", "accordion-disclosure"],
+    themeIds: ["70"],
+  },
+  {
+    id: "chevron-optical-rotation",
+    ja: "シェブロン光学回転",
+    en: "Chevron optical rotation",
+    definition: "行全体をボタンにし中心で 180° 回す。",
+    relatedIds: ["parallel-view-tabs", "accordion-disclosure"],
+    themeIds: ["70"],
+  },
+  {
+    id: "stepper-connector-align",
+    ja: "ステッパー線の光学揃え",
+    en: "Stepper connector alignment",
+    definition: "線を丸の中心の高さに置き丸の手前で止める。",
+    relatedIds: ["parallel-view-tabs", "accordion-disclosure"],
+    themeIds: ["70", "59"],
+  },
+  {
+    id: "tab-keyboard-activation",
+    ja: "タブのキーボードアクティベーション",
+    en: "Automatic / manual activation",
+    definition: "矢印で選択するかフォーカスのみ動かすかを切り替える。",
+    relatedIds: ["roving-tabindex", "focus-visible-ring"],
+    themeIds: ["70", "57"],
+  },
+  {
+    id: "accordion-scroll-anchor",
+    ja: "アコーディオンのスクロール保持",
+    en: "Scroll position preservation",
+    definition: "開閉前後の見出し位置差分を scrollTop に足す。",
+    relatedIds: ["parallel-view-tabs", "accordion-disclosure"],
+    themeIds: ["70"],
+  },
+];

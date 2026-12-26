@@ -1,0 +1,1 @@
+Web モバイルでは `bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + 12px)` を基準にし、キーボード表示時は Visual Viewport または固定キーボード高さの上へ移します。ホバーが無いので指での `pointerdown` 中はタイマーを止めます。Snackbar 相当の1件表示も選択肢ですが、連続成功は id 集約で1枚に保ちます。44px の閉じる・Undo ボタンを確保します。

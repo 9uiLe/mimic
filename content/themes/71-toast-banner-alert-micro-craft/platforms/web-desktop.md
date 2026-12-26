@@ -1,0 +1,1 @@
+Web PC ではトースト領域を固定配置し、`role="status"` と `aria-live="polite"` を成功案内に付けます。タイマーは経過ではなく残り時間を持ち、`:hover` と `:focus-within` で `animation-play-state: paused` にします。スタックは最大3枚を scale で圧縮し、同一 `id` は配列に追加せず更新します。Undo 付きは最低8秒または閉じるまで残し、スワイプ閉じは距離と速度の OR 判定にします。

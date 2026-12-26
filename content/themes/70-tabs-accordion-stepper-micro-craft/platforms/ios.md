@@ -1,0 +1,1 @@
+iOS では `matchedGeometryEffect` で下線や背景ピルを選択タブへ移動させ、ZStack で太字の hidden ラベルから幅を確保します。`DisclosureGroup` は標準シェブロンと `withAnimation` 付き開閉を利用し、`accessibilityReduceMotion` でアニメを止めます。横タブは `ScrollView(.horizontal)` と `ScrollViewReader` の `scrollTo(_:anchor: .center)` で中央寄せします。
