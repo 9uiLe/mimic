@@ -1,0 +1,1 @@
+Web PC では `@media (prefers-reduced-motion: reduce)` で transform 遷移を短い opacity に縮退し、モーダルは 200〜250ms の ease-out を上限にする。シートを `translateY` だけで隠す場合は閉じたら `inert` と `aria-hidden` を付け、Tab が背面へ抜けないようにする。ホバー専用の連続アニメは避ける。
