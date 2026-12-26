@@ -1,0 +1,1 @@
+iOS では `DatePicker` を `.wheel`（遠い既知）と `.graphical`（近い相対）で切り替え、`Slider` には `step` と `.monospacedDigit()` を付ける。`UIImpactFeedbackGenerator` や `.sensoryFeedback(.selection)` で刻み吸着を触覚でも伝え、−/＋ボタンは 44×44pt の `accessibilityLabel` 付きで置く。
