@@ -1,0 +1,1 @@
+Web PC では `fieldset` と `legend` でラジオグループの境界を示し、チェックボックスは `label` が行全体を包むか `htmlFor` で結びます。`role="switch"` には `aria-checked` を付け、Space/Enter でトグルします。親の「すべて」は `aria-checked="mixed"` で indeterminate を表現し、フォーカスは `:focus-visible` のみリングを出します。キーボードでタブ順が視覚順と一致するか Playwright で確認します。

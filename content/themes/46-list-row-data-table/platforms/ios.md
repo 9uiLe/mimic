@@ -1,0 +1,1 @@
+iOS では `List` / `UITableView` で行セパレータの `leading` を `alignmentGuide(.listRowSeparatorLeading)` でテキスト起点に揃える。金額は `.monospacedDigit()` と trailing 配置。最小行高は HIG の 44pt（副題ありなら 56pt）。SwiftUI の `DSListRow` で icon 幅と dividerInset を型で固定し、横に列比較が不要なら iPhone 幅では表ではなくリストカードへ。Accessibility Inspector で frame と VoiceOver の読み順を確認する。

@@ -1,0 +1,1 @@
+Android Compose では `OutlinedTextField` の `label` スロットに常時ラベルを置き、`supportingText` に helper と error を共用します。`isError` と `leadingIcon` / `trailingIcon` で色以外にも状態を伝え、高さは `heightIn(min = 48.dp)` です。TextArea は `minLines` / `maxLines` で clamp し、IME の完了アクションで次欄へフォーカスを渡します。

@@ -1,0 +1,1 @@
+Android では `ModalBottomSheet` に `SheetState` と `skipPartiallyExpanded` を組み合わせ、drag handle を表示する。`AlertDialog` は不可逆操作向け。Navigation compose ではダイアログルートを1階層に保ち、ダイアログ上にダイアログを積まない。TalkBack では `dialog` ロールと戻るボタンのフォーカス復帰を確認する。
