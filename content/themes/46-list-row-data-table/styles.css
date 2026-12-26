@@ -90,7 +90,6 @@
 [data-theme="46-list-row-data-table"] .lr-amount-after {
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
-  font-weight: var(--type-h2-weight);
 }
 
 [data-theme="46-list-row-data-table"] .lr-chevron {

@@ -29,6 +29,11 @@
 [data-theme="47-modal-dialog-sheet"] .md-scrim {
   position: absolute;
   inset: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
   background: color-mix(in oklch, var(--color-text) 38%, transparent);
 }
 

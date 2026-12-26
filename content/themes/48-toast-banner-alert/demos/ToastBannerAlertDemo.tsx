@@ -111,7 +111,7 @@ export default function ToastBannerAlertDemo() {
         <article data-layout="stack" data-coupling="group" data-inset="group">
           <p data-salience="primary">お支払い確認</p>
           <p data-salience="supporting">カード番号: •••• 4242</p>
-          {inlineError && (!before && surface === "inline") ? (
+          {inlineError && !before && surface === "inline" ? (
             <div className="fb-inline-alert" role="alert">
               <p data-salience="primary">カードの有効期限が切れています</p>
               <p data-salience="supporting">
@@ -132,7 +132,8 @@ export default function ToastBannerAlertDemo() {
         </article>
         {before && toastVisible ? (
           <div className="fb-toast-bad" role="status" aria-live="assertive">
-            エラーコード E-4021: 決済に失敗しました。カードの有効期限またはセキュリティコードを確認してください。
+            エラーコード E-4021:
+            決済に失敗しました。カードの有効期限またはセキュリティコードを確認してください。
           </div>
         ) : null}
         {!before && undoToast && surface === "toast" ? (

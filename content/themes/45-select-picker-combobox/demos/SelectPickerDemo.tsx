@@ -154,13 +154,19 @@ function PickerPanel({ version }: { version: Version }) {
           ) : (
             <>
               <p data-salience="primary">献立を考えるタイミング（3択）</p>
-              <div className="picker-segmented" role="radiogroup" aria-label="献立を考えるタイミング">
+              <div
+                className="picker-segmented segmented"
+                role="tablist"
+                aria-label="献立を考えるタイミング"
+                data-layout="row"
+                data-coupling="atom"
+              >
                 {["平日の夜", "週末", "いつでも"].map((n) => (
                   <button
                     key={n}
                     type="button"
-                    role="radio"
-                    aria-checked={timing === n}
+                    role="tab"
+                    aria-selected={timing === n}
                     onClick={() => {
                       setTiming(n);
                       setLog(`タイミングを「${n}」にしました。一覧を開かず比較できます。`);
@@ -175,7 +181,7 @@ function PickerPanel({ version }: { version: Version }) {
               {selected.length > 0 ? (
                 <div className="picker-chips" data-layout="row" data-coupling="atom">
                   {selected.map((s) => (
-                    <span key={s} className="picker-chip">
+                    <span key={s} className="picker-chip" data-salience="metadata">
                       {s}
                       <button
                         type="button"
@@ -195,7 +201,12 @@ function PickerPanel({ version }: { version: Version }) {
                 type="button"
                 className="picker-trigger"
                 aria-expanded={sheetOpen}
-                onClick={() => setSheetOpen(true)}
+                onClick={() => {
+                  setSheetOpen((open) => {
+                    setLog(open ? "選択シートを閉じました。" : "食材選択シートを開きました。");
+                    return !open;
+                  });
+                }}
               >
                 <span>{selected.length === 0 ? "食材を選ぶ" : `${selected.length}件選択中`}</span>
                 <span aria-hidden="true">選ぶ ›</span>
@@ -234,22 +245,20 @@ function PickerPanel({ version }: { version: Version }) {
                 {filtered.map((it) => {
                   const on = selected.includes(it);
                   return (
-                    <button
-                      key={it}
-                      type="button"
-                      role="checkbox"
-                      aria-checked={on}
-                      className="picker-sheet-row"
-                      onClick={() => {
-                        setSelected((prev) =>
-                          on ? prev.filter((x) => x !== it) : [...prev, it],
-                        );
-                        setLog(`「${it}」を${on ? "外しました" : "追加しました"}。`);
-                      }}
-                    >
+                    <label key={it} className="picker-sheet-row">
+                      <input
+                        type="checkbox"
+                        checked={on}
+                        onChange={() => {
+                          setSelected((prev) =>
+                            on ? prev.filter((x) => x !== it) : [...prev, it],
+                          );
+                          setLog(`「${it}」を${on ? "外しました" : "追加しました"}。`);
+                        }}
+                      />
                       <span>{it}</span>
                       <span aria-hidden="true">{on ? "✓" : ""}</span>
-                    </button>
+                    </label>
                   );
                 })}
                 {filtered.length === 0 ? (

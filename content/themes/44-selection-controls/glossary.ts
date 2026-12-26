@@ -22,7 +22,8 @@ export const terms: GlossaryTerm[] = [
     id: "immediate-vs-deferred-commit",
     ja: "即時反映と遅延反映",
     en: "Immediate vs deferred commit",
-    definition: "操作時点で反映されるか、送信・保存まで保留されるか。スイッチは即時、チェックボックスは遅延が基本。",
+    definition:
+      "操作時点で反映されるか、送信・保存まで保留されるか。スイッチは即時、チェックボックスは遅延が基本。",
     relatedIds: ["selection-controls"],
     themeIds: ["44"],
   },

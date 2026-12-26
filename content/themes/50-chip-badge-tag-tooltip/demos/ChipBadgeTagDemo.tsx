@@ -68,6 +68,7 @@ export default function ChipBadgeTagDemo() {
                   key={label}
                   type="button"
                   className={selected.includes(label) ? "mc-chip mc-chip-on" : "mc-chip"}
+                  data-salience={selected.includes(label) ? "primary" : "secondary"}
                   aria-pressed={selected.includes(label)}
                   onClick={() => toggleFilter(label)}
                 >
@@ -83,8 +84,12 @@ export default function ChipBadgeTagDemo() {
               </>
             ) : (
               <>
-                <span className="mc-tag">承認済み</span>
-                <span className="mc-tag">請求済</span>
+                <span className="mc-tag" data-salience="metadata">
+                  承認済み
+                </span>
+                <span className="mc-tag" data-salience="metadata">
+                  請求済
+                </span>
               </>
             )}
           </div>
@@ -107,12 +112,20 @@ export default function ChipBadgeTagDemo() {
           <div className="mc-fee-row" data-layout="stack" data-coupling="atom">
             <p data-salience="secondary">振込手数料: {before ? "無料" : "月3回まで無料"}</p>
             {before ? (
-              <p className="mc-hover-only" data-salience="metadata" title="月3回まで。4回目以降は220円">
+              <p
+                className="mc-hover-only"
+                data-salience="metadata"
+                title="月3回まで。4回目以降は220円"
+              >
                 ※ ホバーでしか読めない条件（タッチ非対応）
               </p>
             ) : (
               <>
-                <button type="button" className="mc-help-trigger" onClick={() => setHelpOpen((o) => !o)}>
+                <button
+                  type="button"
+                  className="mc-help-trigger"
+                  onClick={() => setHelpOpen((o) => !o)}
+                >
                   {helpOpen ? "詳細を閉じる" : "条件を見る"}
                 </button>
                 {helpOpen ? (
@@ -161,8 +174,16 @@ function TabBadge({
       aria-label={display ? `${label} ${display}件` : label}
     >
       {label}
-      {before && display ? <span className="mc-badge-bad">{display}</span> : null}
-      {!before && display ? <span className="mc-badge-num">{display}</span> : null}
+      {before && display ? (
+        <span className="mc-badge-bad" data-salience="metadata">
+          {display}
+        </span>
+      ) : null}
+      {!before && display ? (
+        <span className="mc-badge-num" data-salience="metadata">
+          {display}
+        </span>
+      ) : null}
       {!before && dot && !display ? <span className="mc-badge-dot" aria-hidden="true" /> : null}
     </button>
   );

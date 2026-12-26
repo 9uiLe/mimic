@@ -29,7 +29,8 @@ export const terms: GlossaryTerm[] = [
     id: "aria-live-region",
     ja: "ライブリージョン",
     en: "ARIA live region",
-    definition: "フォーカスを奪わずスクリーンリーダーへ動的文言を読み上げる仕組み。polite / assertive を使い分ける。",
+    definition:
+      "フォーカスを奪わずスクリーンリーダーへ動的文言を読み上げる仕組み。polite / assertive を使い分ける。",
     relatedIds: ["toast-snackbar", "inline-alert"],
     themeIds: ["48"],
   },

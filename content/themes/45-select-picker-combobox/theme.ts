@@ -171,10 +171,7 @@ export const theme = {
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "phone-frame 内シートで検索と複数選択。",
-        "背面 inert で誤タップを防ぐ。",
-      ],
+      principles: ["phone-frame 内シートで検索と複数選択。", "背面 inert で誤タップを防ぐ。"],
       constraints: ["ソフトキーボードでシートが隠れる。", "チップ削除は 44px 目標。"],
       interactions: ["完了でシートを閉じ件数をトリガーに反映。"],
       detectionNotes: "390px で inert と検索欄の有無を確認。",
@@ -183,7 +180,10 @@ export const theme = {
     ios: {
       status: "applies",
       role: "core",
-      principles: ["presentation(n) で Segmented / Menu / Sheet を切替。", "filter で localizedStandardContains。"],
+      principles: [
+        "presentation(n) で Segmented / Menu / Sheet を切替。",
+        "filter で localizedStandardContains。",
+      ],
       constraints: ["Detent で高さ上限。", "Dynamic Type でトリガー折り返し。"],
       interactions: ["完了 toolbar で dismiss。"],
       detectionNotes: "VoiceOver でトリガーと選択数を確認。",
@@ -205,7 +205,12 @@ export const theme = {
     "検索が読み・別名にも一致し、空結果が伝わるか。各行 44pt 以上か。",
   ],
   relatedThemeIds: ["01", "17", "39", "44"],
-  sourceIds: ["w3c-aria-combobox", "mdn-select-element", "wcag-name-role-value", "wcag-target-size-minimum"],
+  sourceIds: [
+    "w3c-aria-combobox",
+    "mdn-select-element",
+    "wcag-name-role-value",
+    "wcag-target-size-minimum",
+  ],
   designEngineering: {
     verdict: "しきい値・一覧高さ・絞り込み・件数表示は定義できる。並びと例外は人が判断する。",
     summary:

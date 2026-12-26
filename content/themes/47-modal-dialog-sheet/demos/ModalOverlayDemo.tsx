@@ -14,7 +14,10 @@ export default function ModalOverlayDemo() {
   const before = version === "before";
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      triggerRef.current?.focus();
+      return;
+    }
     const panel = dialogRef.current;
     const focusable = panel?.querySelector<HTMLElement>(
       'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
@@ -24,7 +27,6 @@ export default function ModalOverlayDemo() {
       if (event.key !== "Escape") return;
       setOpen(false);
       setLog("Escape でオーバーレイを閉じました。");
-      triggerRef.current?.focus();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -38,7 +40,6 @@ export default function ModalOverlayDemo() {
   const closeOverlay = (message: string) => {
     setOpen(false);
     setLog(message);
-    triggerRef.current?.focus();
   };
 
   return (
@@ -125,8 +126,10 @@ export default function ModalOverlayDemo() {
           </button>
         </div>
         {open ? (
-          <div
+          <button
+            type="button"
             className="md-scrim"
+            aria-label="オーバーレイの背面をタップして閉じる"
             onClick={() =>
               before && kind === "sheet"
                 ? closeOverlay("Before：スクリムタップで閉じましたが、閉じる手段が不明瞭でした。")
@@ -134,7 +137,6 @@ export default function ModalOverlayDemo() {
                   ? closeOverlay("スクリムをタップしてシートを閉じました。")
                   : undefined
             }
-            role="presentation"
           />
         ) : null}
         {open ? (
@@ -194,7 +196,10 @@ const OverlayPanel = forwardRef<
               <button type="button" onClick={() => onClose("OK を押しました。")}>
                 OK
               </button>
-              <button type="button" onClick={() => onClose("別モーダルを開くを押しました（重ね表示の悪例）。")}>
+              <button
+                type="button"
+                onClick={() => onClose("別モーダルを開くを押しました（重ね表示の悪例）。")}
+              >
                 別モーダルを開く
               </button>
             </div>
@@ -211,7 +216,11 @@ const OverlayPanel = forwardRef<
               <button type="button" onClick={() => onClose("キャンセルしました。")}>
                 キャンセル
               </button>
-              <button type="button" className="md-destructive" onClick={() => onClose("削除するを実行しました。")}>
+              <button
+                type="button"
+                className="md-destructive"
+                onClick={() => onClose("削除するを実行しました。")}
+              >
                 削除する
               </button>
             </div>
@@ -229,15 +238,7 @@ const OverlayPanel = forwardRef<
         aria-modal="true"
         aria-labelledby="md-sheet-title"
       >
-        {!before ? (
-          <a
-            href="#sheet-grabber"
-            className="md-grabber"
-            aria-hidden="true"
-            tabIndex={-1}
-            id="sheet-grabber"
-          />
-        ) : null}
+        {!before ? <span className="md-grabber" aria-hidden="true" id="sheet-grabber" /> : null}
         <div className="md-sheet-head" data-layout="row" data-coupling="pair">
           <p id="md-sheet-title" data-salience="primary">
             {before ? "並び替え（閉じるUIなし）" : "並び替え"}
@@ -249,7 +250,9 @@ const OverlayPanel = forwardRef<
           ) : null}
         </div>
         {before ? (
-          <p data-salience="supporting">グラバーも閉じるボタンもなく、下スワイプできることも分かりません。</p>
+          <p data-salience="supporting">
+            グラバーも閉じるボタンもなく、下スワイプできることも分かりません。
+          </p>
         ) : (
           <>
             <button type="button" onClick={onToggleDetent}>
@@ -280,15 +283,15 @@ const OverlayPanel = forwardRef<
             </button>
             <span data-salience="metadata">新規作成</span>
           </div>
-          <p data-salience="supporting">入力破棄の確認なしで別シートを重ねる悪例を想定しています。</p>
+          <p data-salience="supporting">
+            入力破棄の確認なしで別シートを重ねる悪例を想定しています。
+          </p>
           <button type="button" onClick={() => onClose("次へを押しました。")}>
             次へ
           </button>
         </>
       ) : (
-        <>
-          <FullscreenForm onClose={onClose} />
-        </>
+        <FullscreenForm onClose={onClose} />
       )}
     </div>
   );

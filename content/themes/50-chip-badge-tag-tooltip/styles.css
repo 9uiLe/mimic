@@ -21,7 +21,6 @@
 [data-theme="50-chip-badge-tag-tooltip"] .mc-chip-on {
   border-color: var(--color-accent);
   background: var(--color-accent-soft);
-  font-weight: var(--type-h2-weight);
 }
 
 [data-theme="50-chip-badge-tag-tooltip"] .mc-tag {
@@ -30,7 +29,6 @@
   padding: var(--space-4) var(--space-8);
   border-radius: var(--space-4);
   background: var(--color-bg-subtle);
-  font-size: var(--type-body-2-size);
   pointer-events: none;
 }
 
@@ -53,7 +51,6 @@
   border-radius: 9999px;
   background: var(--color-danger);
   color: var(--color-on-accent);
-  font-size: var(--type-body-2-size);
 }
 
 [data-theme="50-chip-badge-tag-tooltip"] .mc-badge-num {
@@ -66,7 +63,6 @@
   border-radius: 9999px;
   background: var(--color-danger);
   color: var(--color-on-accent);
-  font-size: var(--type-body-2-size);
 }
 
 [data-theme="50-chip-badge-tag-tooltip"] .mc-badge-dot {

@@ -88,23 +88,26 @@ function SettingsPanel({ version }: { version: Version }) {
         {before ? (
           <>
             <p data-salience="primary">通知設定</p>
-            <label className="sel-before-row">
+            <label className="sel-before-row" data-salience="secondary">
               <input
                 type="checkbox"
                 className="sel-before-box"
                 checked={notifyCheck}
                 onChange={(e) => {
                   setNotifyCheck(e.target.checked);
-                  setLog("16px のチェックボックスを押しました。即時反映の設定にチェックボックスが使われています。");
+                  setLog(
+                    "16px のチェックボックスを押しました。即時反映の設定にチェックボックスが使われています。",
+                  );
                 }}
               />
               通知を受け取る
             </label>
             <div className="sel-before-row">
-              <span>ダークモード</span>
+              <span data-salience="secondary">ダークモード</span>
               <button
                 type="button"
                 className="sel-before-switch"
+                data-salience="metadata"
                 aria-pressed={darkSwitch}
                 onClick={() => {
                   setDarkSwitch((v) => !v);
@@ -117,7 +120,9 @@ function SettingsPanel({ version }: { version: Version }) {
             <button
               type="button"
               className="cta-primary sel-before-save"
-              onClick={() => setLog("「保存」を押しました。スイッチは切り替えた時点で反映されるべきです。")}
+              onClick={() =>
+                setLog("「保存」を押しました。スイッチは切り替えた時点で反映されるべきです。")
+              }
             >
               保存
             </button>
@@ -131,6 +136,7 @@ function SettingsPanel({ version }: { version: Version }) {
                 <input
                   type="checkbox"
                   role="switch"
+                  aria-checked={notifyCheck}
                   className="sel-switch-input"
                   checked={notifyCheck}
                   onChange={(e) => {
@@ -159,13 +165,21 @@ function SettingsPanel({ version }: { version: Version }) {
                   setLog(`「${MEAL_LABEL[key]}」を切り替えました。`);
                 }}
               >
-                <span className={`sel-box ${meals[key] ? "checked" : "unchecked"}`} aria-hidden="true" />
+                <span
+                  className={`sel-box ${meals[key] ? "checked" : "unchecked"}`}
+                  aria-hidden="true"
+                />
                 <span>{MEAL_LABEL[key]}</span>
               </button>
             ))}
 
             <p data-salience="primary">受け取り方法（排他的な1つ）</p>
-            <div role="radiogroup" aria-label="受け取り方法" data-layout="stack" data-coupling="atom">
+            <div
+              role="radiogroup"
+              aria-label="受け取り方法"
+              data-layout="stack"
+              data-coupling="atom"
+            >
               {(
                 [
                   ["push", "プッシュ通知"],
@@ -188,7 +202,13 @@ function SettingsPanel({ version }: { version: Version }) {
             </div>
 
             <p data-salience="primary">表示期間（セグメンテッド）</p>
-            <div className="sel-segmented" role="radiogroup" aria-label="表示期間">
+            <div
+              className="sel-segmented segmented"
+              role="tablist"
+              aria-label="表示期間"
+              data-layout="row"
+              data-coupling="atom"
+            >
               {(
                 [
                   ["day", "日"],
@@ -199,8 +219,8 @@ function SettingsPanel({ version }: { version: Version }) {
                 <button
                   key={id}
                   type="button"
-                  role="radio"
-                  aria-checked={period === id}
+                  role="tab"
+                  aria-selected={period === id}
                   onClick={() => {
                     setPeriod(id);
                     setLog(`表示期間を「${label}」に切り替えました。`);

@@ -17,12 +17,6 @@
   border-color: var(--color-danger);
 }
 
-[data-theme="43-text-field"] .field-after label {
-  font-size: var(--type-body-1-size);
-  font-weight: var(--type-h2-weight);
-  line-height: var(--type-body-1-leading);
-}
-
 [data-theme="43-text-field"] .field-after-row {
   display: flex;
   align-items: center;
@@ -55,8 +49,7 @@
   border: none;
   background: transparent;
   min-height: 44px;
-  font-size: var(--type-body-1-size);
-  line-height: var(--type-body-1-leading);
+  padding: 0;
 }
 
 [data-theme="43-text-field"] .field-after-input:focus {
@@ -64,7 +57,6 @@
 }
 
 [data-theme="43-text-field"] .field-affix {
-  font-size: var(--type-body-1-size);
   color: var(--color-text-muted);
 }
 
@@ -73,6 +65,5 @@
   min-height: 44px;
   border: none;
   background: transparent;
-  font-size: var(--type-body-1-size);
   cursor: pointer;
 }

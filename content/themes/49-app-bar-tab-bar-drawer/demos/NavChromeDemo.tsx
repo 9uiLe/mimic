@@ -89,25 +89,41 @@ export default function NavChromeDemo() {
               </button>
               <span data-salience="primary">ホーム</span>
               <div className="nav-actions-crowded" data-layout="row" data-coupling="atom">
-                <button type="button" onClick={() => setLog("検索アイコンを押しました。")}>⌕</button>
-                <button type="button" onClick={() => setLog("保存アイコンを押しました。")}>⬇</button>
-                <button type="button" onClick={() => setLog("共有アイコンを押しました。")}>↗</button>
-                <button type="button" onClick={() => setLog("設定アイコンを押しました。")}>⚙</button>
+                <button type="button" onClick={() => setLog("検索アイコンを押しました。")}>
+                  ⌕
+                </button>
+                <button type="button" onClick={() => setLog("保存アイコンを押しました。")}>
+                  ⬇
+                </button>
+                <button type="button" onClick={() => setLog("共有アイコンを押しました。")}>
+                  ↗
+                </button>
+                <button type="button" onClick={() => setLog("設定アイコンを押しました。")}>
+                  ⚙
+                </button>
               </div>
             </>
           ) : (
             <>
               <p
                 className={scroll === "top" ? "nav-large-title" : "nav-inline-title"}
-                data-salience="primary"
+                data-salience={scroll === "top" ? "focal" : "primary"}
               >
                 ホーム
               </p>
-              <div data-layout="row" data-coupling="pair">
-                <button type="button" onClick={() => setLog("主要アクション「＋」。")} aria-label="作成">
+              <div data-layout="row" data-coupling="atom">
+                <button
+                  type="button"
+                  onClick={() => setLog("主要アクション「＋」。")}
+                  aria-label="作成"
+                >
                   ＋
                 </button>
-                <button type="button" onClick={() => setLog("その他メニューへ。")} aria-label="その他">
+                <button
+                  type="button"
+                  onClick={() => setLog("その他メニューへ。")}
+                  aria-label="その他"
+                >
                   ⋯
                 </button>
               </div>
@@ -117,7 +133,10 @@ export default function NavChromeDemo() {
         {before && drawerOpen ? (
           <aside className="nav-drawer">
             <p data-salience="metadata">隠れたドロワー</p>
-            <button type="button" onClick={() => setLog("注文履歴（本来は主要機能）を開きました。")}>
+            <button
+              type="button"
+              onClick={() => setLog("注文履歴（本来は主要機能）を開きました。")}
+            >
               注文履歴
             </button>
             <button type="button" onClick={() => setLog("クーポンを開きました。")}>
@@ -160,8 +179,12 @@ export default function NavChromeDemo() {
                     setLog(`「${tab.label}」タブへ移動。`);
                   }}
                 >
-                  <span aria-hidden="true">{tab.icon}</span>
-                  <span>{tab.label}</span>
+                  <span aria-hidden="true" data-salience="metadata">
+                    {tab.icon}
+                  </span>
+                  <span data-salience={activeTab === tab.id ? "primary" : "metadata"}>
+                    {tab.label}
+                  </span>
                 </button>
               ))}
             </div>

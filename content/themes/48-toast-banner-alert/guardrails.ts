@@ -14,7 +14,8 @@ export const rules: GuardrailRule[] = [
       ios: ["ToastTone に error なし"],
       android: ["Snackbar 用途 lint"],
     },
-    rationale: "actionable-error は InlineAlert または Banner へ。2秒トーストは読み切れず対処不能になる。",
+    rationale:
+      "actionable-error は InlineAlert または Banner へ。2秒トーストは読み切れず対処不能になる。",
     sourceIds: ["material-3-snackbar", "wcag-name-role-value"],
   },
   {
