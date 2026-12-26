@@ -950,6 +950,84 @@ export function ConstStatePressedOtherModeDeadDemo() {
   );
 }
 
+export function SamePanelOtherModeDeadDemo() {
+  const [mode, setMode] = useState<"a" | "b">("a");
+  const [saved, setSaved] = useState(false);
+  return (
+    <div data-demo-id="same-panel-other-mode-dead" data-demo-state="idle">
+      <div role="tablist" aria-label="modes">
+        <button type="button" role="tab" aria-selected={mode === "a"} onClick={() => setMode("a")}>
+          Tab A
+        </button>
+        <button type="button" role="tab" aria-selected={mode === "b"} onClick={() => setMode("b")}>
+          Tab B
+        </button>
+      </div>
+      <div data-demo-panel="content">
+        {mode === "a" ? (
+          <button type="button" onClick={() => setSaved(true)}>
+            保存
+          </button>
+        ) : (
+          <button type="button">保存</button>
+        )}
+        <p>{saved ? "saved" : "idle"}</p>
+      </div>
+    </div>
+  );
+}
+
+export function SamePanelPressedOtherModeDeadDemo() {
+  const [after, setAfter] = useState(false);
+  const [saved, setSaved] = useState(false);
+  return (
+    <div data-demo-id="same-panel-pressed-other-mode-dead" data-demo-state="idle">
+      <button type="button" aria-pressed={!after} onClick={() => setAfter(false)}>
+        改善前
+      </button>
+      <button type="button" aria-pressed={after} onClick={() => setAfter(true)}>
+        改善後
+      </button>
+      <div data-demo-panel="content">
+        {after ? (
+          <button type="button">保存</button>
+        ) : (
+          <button type="button" onClick={() => setSaved(true)}>
+            保存
+          </button>
+        )}
+        <p>{saved ? "saved" : "idle"}</p>
+      </div>
+    </div>
+  );
+}
+
+export function ReplaceSamePathDeadConstantStateDemo() {
+  const [done, setDone] = useState(false);
+  return (
+    <div data-demo-id="replace-same-path-dead-constant" data-demo-state="idle">
+      <button type="button" onClick={done ? undefined : () => setDone(true)}>
+        {done ? "完了" : "次へ"}
+      </button>
+    </div>
+  );
+}
+
+export function ReplaceSamePathDeadWithSiblingConstantStateDemo() {
+  const [done, setDone] = useState(false);
+  const [count, setCount] = useState(0);
+  return (
+    <div data-demo-id="replace-same-path-dead-sibling-constant" data-demo-state="idle">
+      <button type="button" onClick={done ? undefined : () => setDone(true)}>
+        {done ? "完了" : "次へ"}
+      </button>
+      <button type="button" onClick={() => setCount((value) => value + 1)}>
+        増やす {count}
+      </button>
+    </div>
+  );
+}
+
 export function ReplaceSamePathDeadDemo() {
   const [done, setDone] = useState(false);
   return (

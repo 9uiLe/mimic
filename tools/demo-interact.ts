@@ -288,7 +288,8 @@ type HistoryClick = {
 };
 
 type ModeClicks = {
-  elements: WeakSet<Element>;
+  elements: WeakMap<Element, Set<string>>;
+  revalidated: WeakSet<Element>;
   keys: Set<string>;
   labels: Set<string>;
   sawRemoval: boolean;
@@ -338,7 +339,8 @@ function modeClicks(store: Map<string, ModeClicks>, mode: string): ModeClicks {
   const existing = store.get(mode);
   if (existing) return existing;
   const created: ModeClicks = {
-    elements: new WeakSet<Element>(),
+    elements: new WeakMap<Element, Set<string>>(),
+    revalidated: new WeakSet<Element>(),
     keys: new Set(),
     labels: new Set(),
     sawRemoval: false,
@@ -362,8 +364,16 @@ function scanModeKey(node: HTMLElement, state: LiveScanState): string {
   return full;
 }
 
-function clickKey(node: HTMLElement, control: HTMLElement): string {
-  return `${structuralPath(node, control)}::${controlLabel(control)}`;
+function clickedIdentity(control: HTMLElement): string {
+  return `${control.getAttribute("role") ?? ""}\0${controlLabel(control)}`;
+}
+
+function clickKey(
+  node: HTMLElement,
+  control: HTMLElement,
+  identity = clickedIdentity(control),
+): string {
+  return `${structuralPath(node, control)}::${identity}`;
 }
 
 function labelOccurrenceKey(node: HTMLElement, control: HTMLElement): string {
@@ -374,10 +384,18 @@ function labelOccurrenceKey(node: HTMLElement, control: HTMLElement): string {
   return `${label}::${occurrence}`;
 }
 
-function rememberClick(modeState: ModeClicks, node: HTMLElement, control: HTMLElement): void {
-  modeState.elements.add(control);
-  modeState.keys.add(clickKey(node, control));
-  modeState.labels.add(labelOccurrenceKey(node, control));
+function rememberClick(
+  modeState: ModeClicks,
+  node: HTMLElement,
+  control: HTMLElement,
+  identity = clickedIdentity(control),
+  labelKey = labelOccurrenceKey(node, control),
+): void {
+  const seen = modeState.elements.get(control) ?? new Set<string>();
+  seen.add(identity);
+  modeState.elements.set(control, seen);
+  modeState.keys.add(clickKey(node, control, identity));
+  modeState.labels.add(labelKey);
 }
 
 function controlWasClicked(
@@ -385,9 +403,11 @@ function controlWasClicked(
   node: HTMLElement,
   control: HTMLElement,
 ): boolean {
+  const identity = clickedIdentity(control);
+  if (modeState.revalidated.has(control)) return true;
   return (
-    modeState.elements.has(control) ||
-    modeState.keys.has(clickKey(node, control)) ||
+    modeState.elements.get(control)?.has(identity) === true ||
+    modeState.keys.has(clickKey(node, control, identity)) ||
     modeState.labels.has(labelOccurrenceKey(node, control))
   );
 }
@@ -554,8 +574,12 @@ export async function assertPanelActionButtons(
     const next = pendingActions(node, modeState, state)[0];
     if (!next) return;
     const countBefore = currentControls(node).length;
-    rememberClick(modeState, node, next);
+    const identity = clickedIdentity(next);
+    const labelKey = labelOccurrenceKey(node, next);
+    const relabelled = modeState.elements.has(next) && !modeState.elements.get(next)?.has(identity);
+    rememberClick(modeState, node, next, identity, labelKey);
     let changed = await recordClick(demoId, node, state, next, clickMode, false);
+    if (relabelled) modeState.revalidated.add(next);
     const recorded = state.records[state.records.length - 1];
     if (!changed && recorded) {
       await retryUnchangedAction(demoId, state, recorded);
@@ -565,7 +589,7 @@ export async function assertPanelActionButtons(
     const clicks = modeClicks(state.actionClicks, clickMode);
     if (currentControls(node).length < countBefore) clicks.sawRemoval = true;
     if (node.contains(next)) {
-      rememberClick(clicks, node, next);
+      rememberClick(clicks, node, next, identity, labelKey);
     }
     if (changed) requeueUnchangedActions(node, state, clickMode);
   }
@@ -616,8 +640,10 @@ function requeueUnchangedActions(node: HTMLElement, state: LiveScanState, mode: 
             (record.label === label || record.element === control || !modeState.sawRemoval))),
     );
     if (live) continue;
-    modeState.elements.delete(control);
-    modeState.keys.delete(clickKey(node, control));
+    const identity = clickedIdentity(control);
+    modeState.elements.get(control)?.delete(identity);
+    modeState.revalidated.delete(control);
+    modeState.keys.delete(clickKey(node, control, identity));
     modeState.labels.delete(labelOccurrenceKey(node, control));
   }
 }
@@ -701,7 +727,7 @@ export async function assertLiveControls(
       pending[0];
     if (!next) break;
     const labelsBefore = switcherLabels(node, state);
-    rememberClick(modeState, node, next);
+    rememberClick(modeState, node, next, clickedIdentity(next), labelOccurrenceKey(node, next));
     const path = structuralPath(node, next);
     const changed = await recordClick(demoId, node, state, next, mode, true);
     if (changed) state.previousSwitcherLabels = labelsBefore;

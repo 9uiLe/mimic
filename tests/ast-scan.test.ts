@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { getSharedAnalyzer } from "../tools/ast-program";
 import { loadScanCorpus, resetScanCorpusCache } from "../tools/ast-scan";
 import { checkThemeDemoFocusPreventScroll, scanFocusPreventScroll } from "../tools/focus-scan";
 import { ROOT } from "../tools/paths";
@@ -181,9 +182,10 @@ describe("GR-008 focus preventScroll AST", () => {
   });
 
   test("theme demo focus scan stays under 50ms and reports remaining B1 hits", async () => {
-    await checkThemeDemoFocusPreventScroll(ROOT);
+    const analyzer = await getSharedAnalyzer(ROOT);
+    await checkThemeDemoFocusPreventScroll(ROOT, analyzer);
     const started = performance.now();
-    const hits = await checkThemeDemoFocusPreventScroll(ROOT);
+    const hits = await checkThemeDemoFocusPreventScroll(ROOT, analyzer);
     const elapsed = performance.now() - started;
     expect(elapsed).toBeLessThan(50);
     for (const hit of hits) {

@@ -59,13 +59,17 @@ import {
   NonTabModeDeadButtonDemo,
   PressedSwitcherDeadAfterDemo,
   RafFocusDemo,
+  ReplaceSamePathDeadConstantStateDemo,
   ReplaceSamePathDeadDemo,
+  ReplaceSamePathDeadWithSiblingConstantStateDemo,
   ReplaceSamePathDeadWithSiblingDemo,
   SameAriaLabelDemo,
   SameDataChipDeadSiblingDemo,
   SameLabelChipsDemo,
   SameLabelNoDataDemo,
   SameLabelOtherModeDeadDemo,
+  SamePanelOtherModeDeadDemo,
+  SamePanelPressedOtherModeDeadDemo,
   SelectedRadioDemo,
   SelfRemovingThenDeadButtonDemo,
   SelfRemovingThenDeadButtonWithDataDemo,
@@ -295,7 +299,7 @@ describe("guardrail review fixes", () => {
     const { host, root, demo } = await renderDemo(LabelChangingButtonDemo);
     try {
       await assertLiveControls("label-changing", demo);
-      expect(demo.textContent).toContain("Clicked 1");
+      expect(demo.textContent).toContain("Clicked 2");
     } finally {
       await unmount(root, host);
     }
@@ -491,6 +495,35 @@ describe("guardrail review fixes", () => {
         await expect(
           assertLiveControls(demo.dataset.demoId ?? "replace-same-path", demo),
         ).rejects.toThrow(/dead control|was not clicked/);
+      } finally {
+        await unmount(root, host);
+      }
+    }
+  });
+
+  test("GR-009 fail-closes a reused button whose label changes while data-demo-state stays constant", async () => {
+    for (const Demo of [
+      ReplaceSamePathDeadConstantStateDemo,
+      ReplaceSamePathDeadWithSiblingConstantStateDemo,
+    ]) {
+      const { host, root, demo } = await renderDemo(Demo);
+      try {
+        await expect(
+          assertLiveControls(demo.dataset.demoId ?? "replace-same-path-constant", demo),
+        ).rejects.toThrow(/dead control|was not clicked/);
+      } finally {
+        await unmount(root, host);
+      }
+    }
+  });
+
+  test("GR-009 fail-closes a dead same-label control inside one reused panel", async () => {
+    for (const Demo of [SamePanelOtherModeDeadDemo, SamePanelPressedOtherModeDeadDemo]) {
+      const { host, root, demo } = await renderDemo(Demo);
+      try {
+        await expect(assertLiveControls(demo.dataset.demoId ?? "same-panel", demo)).rejects.toThrow(
+          /dead control/,
+        );
       } finally {
         await unmount(root, host);
       }
