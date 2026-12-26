@@ -99,7 +99,11 @@ export default function DiscoveryJtbdDemo() {
               data-spacing-exempt="before-demo"
               data-typography-exempt="before-demo"
             >
-              <div data-layout="row" data-coupling="pair" style={{ justifyContent: "space-between" }}>
+              <div
+                data-layout="row"
+                data-coupling="pair"
+                style={{ justifyContent: "space-between" }}
+              >
                 <span className="muted" data-salience="metadata">
                   レシピ一覧
                 </span>
@@ -107,14 +111,16 @@ export default function DiscoveryJtbdDemo() {
               </div>
               <div className="metric" style={{ height: "var(--space-8)" }} aria-hidden="true" />
               <div className="metric" style={{ height: "var(--space-8)" }} aria-hidden="true" />
-              <div className="metric" style={{ width: "80%", height: "var(--space-8)" }} aria-hidden="true" />
+              <div
+                className="metric"
+                style={{ width: "80%", height: "var(--space-8)" }}
+                aria-hidden="true"
+              />
             </div>
           </>
         ) : (
           <>
-            <h3 data-salience="focal">
-              忙しい平日の夜に、15分で作れる献立を迷わず決めたい
-            </h3>
+            <h3 data-salience="focal">忙しい平日の夜に、15分で作れる献立を迷わず決めたい</h3>
             <ul className="activity-list" data-inset="group">
               <li data-inset="pair">
                 <strong data-salience="primary">状況：</strong>
@@ -139,7 +145,12 @@ export default function DiscoveryJtbdDemo() {
             </ul>
 
             {fidelity === "lofi" ? (
-              <div className="preview-card" data-inset="group" data-layout="stack" data-coupling="pair">
+              <div
+                className="preview-card"
+                data-inset="group"
+                data-layout="stack"
+                data-coupling="pair"
+              >
                 <p className="muted" data-salience="metadata">
                   紙のスケッチ（Lo-fi）：今夜の候補
                 </p>
@@ -155,11 +166,24 @@ export default function DiscoveryJtbdDemo() {
                     </button>
                   ))}
                 </div>
-                <div className="metric" style={{ width: "70%", height: "var(--space-8)" }} aria-hidden="true" />
-                <div className="metric" style={{ width: "50%", height: "var(--space-8)" }} aria-hidden="true" />
+                <div
+                  className="metric"
+                  style={{ width: "70%", height: "var(--space-8)" }}
+                  aria-hidden="true"
+                />
+                <div
+                  className="metric"
+                  style={{ width: "50%", height: "var(--space-8)" }}
+                  aria-hidden="true"
+                />
               </div>
             ) : (
-              <div className="preview-card" data-inset="group" data-layout="stack" data-coupling="pair">
+              <div
+                className="preview-card"
+                data-inset="group"
+                data-layout="stack"
+                data-coupling="pair"
+              >
                 <h4 data-salience="primary">今夜の候補（15分以内）</h4>
                 {CANDIDATES.map((item) => (
                   <button
@@ -182,7 +206,8 @@ export default function DiscoveryJtbdDemo() {
 
             {picked !== "" ? (
               <p className="muted" data-salience="supporting">
-                「{picked}」が選ばれました。観察するのは見た目の好みより、迷わず決められたかどうかです。
+                「{picked}
+                」が選ばれました。観察するのは見た目の好みより、迷わず決められたかどうかです。
               </p>
             ) : null}
           </>
@@ -190,9 +215,7 @@ export default function DiscoveryJtbdDemo() {
       </article>
 
       <p className="demo-note" data-salience="supporting">
-        <strong>
-          {before ? "Before：機能から始まる仕様" : "After：JTBD による課題の定義"}
-        </strong>
+        <strong>{before ? "Before：機能から始まる仕様" : "After：JTBD による課題の定義"}</strong>
         <br />
         {before
           ? "誰が・どんな状況で困っているかが書かれておらず、成功の基準もないため、作ったあとで良し悪しを判断できません。"

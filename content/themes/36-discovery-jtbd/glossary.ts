@@ -32,8 +32,7 @@ export const terms: GlossaryTerm[] = [
     id: "prototype-fidelity",
     ja: "プロトタイプの忠実度",
     en: "Prototype Fidelity",
-    definition:
-      "試作が本番にどれだけ近いか。Lo-fi は考え方の共有、Hi-fi は操作の細部の検証向き。",
+    definition: "試作が本番にどれだけ近いか。Lo-fi は考え方の共有、Hi-fi は操作の細部の検証向き。",
     relatedIds: ["hypothesis-riskiest-assumption", "fake-door"],
     themeIds: ["36"],
   },
@@ -49,8 +48,7 @@ export const terms: GlossaryTerm[] = [
     id: "fake-door",
     ja: "フェイクドア",
     en: "Fake Door",
-    definition:
-      "未実装機能の入口だけを置き需要を確かめる方法。期待を裏切らない説明が必要。",
+    definition: "未実装機能の入口だけを置き需要を確かめる方法。期待を裏切らない説明が必要。",
     relatedIds: ["prototype-fidelity", "validated-learning"],
     themeIds: ["36"],
   },
@@ -58,8 +56,7 @@ export const terms: GlossaryTerm[] = [
     id: "outcome-output",
     ja: "アウトカムとアウトプット",
     en: "Outcome / Output",
-    definition:
-      "アウトカムは利用者や事業の状態の変化、アウトプットは作った機能や画面。",
+    definition: "アウトカムは利用者や事業の状態の変化、アウトプットは作った機能や画面。",
     relatedIds: ["product-discovery", "validated-learning"],
     themeIds: ["36"],
   },

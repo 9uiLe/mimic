@@ -31,8 +31,7 @@ export const terms: GlossaryTerm[] = [
     id: "trust-calibration",
     ja: "信頼のキャリブレーション",
     en: "Trust Calibration",
-    definition:
-      "利用者の信頼をAIの実際の精度に合わせること。過信と不信の両方を避ける。",
+    definition: "利用者の信頼をAIの実際の精度に合わせること。過信と不信の両方を避ける。",
     relatedIds: ["probabilistic-interface", "hallucination"],
     themeIds: ["35"],
   },
@@ -40,8 +39,7 @@ export const terms: GlossaryTerm[] = [
     id: "human-in-the-loop",
     ja: "ヒューマン・イン・ザ・ループ",
     en: "Human-in-the-loop",
-    definition:
-      "AIが提案し、人が確認・修正・承認する流れ。影響の大きい操作ほど人の承認を挟む。",
+    definition: "AIが提案し、人が確認・修正・承認する流れ。影響の大きい操作ほど人の承認を挟む。",
     relatedIds: ["correctability", "probabilistic-interface"],
     themeIds: ["35"],
   },
@@ -58,8 +56,7 @@ export const terms: GlossaryTerm[] = [
     id: "correctability",
     ja: "修正可能性",
     en: "Correctability",
-    definition:
-      "AIの出力を、編集・部分的なやり直し・取り消しによって直せる性質。",
+    definition: "AIの出力を、編集・部分的なやり直し・取り消しによって直せる性質。",
     relatedIds: ["human-in-the-loop", "ai-streaming-state"],
     themeIds: ["35"],
   },

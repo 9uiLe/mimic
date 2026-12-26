@@ -193,10 +193,7 @@ async function onSave(phase: Phase, text: string) {
         "提案ラベル、信頼の注記、参照リンクを同じカード内にまとめる。",
         "キーボードだけで生成から承認まで完結させる。",
       ],
-      constraints: [
-        "長い生成文は読み物幅で折り返す。",
-        "承認前のショートカット保存を置かない。",
-      ],
+      constraints: ["長い生成文は読み物幅で折り返す。", "承認前のショートカット保存を置かない。"],
       interactions: [
         "Tab で Before / After と操作ボタンを移動できる。",
         "編集後も承認なしでは保存されない。",
@@ -224,7 +221,10 @@ async function onSave(phase: Phase, text: string) {
         "生成中もキャンセルを常に表示する。",
       ],
       constraints: ["Dynamic Type で注記とボタンが欠けない。", "リンクは標準の Link で開く。"],
-      interactions: ["VoiceOver で「提案」「推測を含む」と聞き分けられる。", "失敗後に再試行できる。"],
+      interactions: [
+        "VoiceOver で「提案」「推測を含む」と聞き分けられる。",
+        "失敗後に再試行できる。",
+      ],
       detectionNotes: "複数状態の Preview とスナップショットテストを使う。",
       sourceIds: ["apple-hig-alerts", "apple-hig-buttons", "microsoft-hax-ai"],
     },
@@ -235,7 +235,10 @@ async function onSave(phase: Phase, text: string) {
         "Material のプログレスとスナックバーで生成と結果を伝える。",
         "保存は確認付きの主ボタンに限定する。",
       ],
-      constraints: ["フォントスケール拡大時も操作列が重ならない。", "外部リンクはカスタムタブで開く。"],
+      constraints: [
+        "フォントスケール拡大時も操作列が重ならない。",
+        "外部リンクはカスタムタブで開く。",
+      ],
       interactions: ["TalkBack で状態変化が通知される。", "編集フィールドにフォーカスが移る。"],
       detectionNotes: "Compose UI Test で canPersist が false のとき副作用がないことを確認する。",
       sourceIds: ["material-3-dialogs", "android-compose-a11y", "microsoft-hax-ai"],

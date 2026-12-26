@@ -223,7 +223,10 @@ function validateDiscovery(meta: Record<string, string>) {
         "Keynote や紙から SwiftUI 試作へ段階的に忠実度を上げる。",
         "危うい仮定を観察シートの先頭に置く。",
       ],
-      constraints: ["TestFlight 前に Lo-fi 観察を完了する。", "FaceTime 観察では操作より発話を優先する。"],
+      constraints: [
+        "TestFlight 前に Lo-fi 観察を完了する。",
+        "FaceTime 観察では操作より発話を優先する。",
+      ],
       interactions: ["Preview 共有でチームが同じ仮説を見る。", "決定までの時間を手動計測する。"],
       detectionNotes: "チケットに Hypothesis フィールドと試作リンクがあるか確認する。",
       sourceIds: ["apple-hig", "intercom-jtbd", "nng-discovery-deliver"],
@@ -235,8 +238,14 @@ function validateDiscovery(meta: Record<string, string>) {
         "Compose Preview と手書きスケッチを併記する。",
         "フェイクドアは期待を裏切らない説明を必須にする。",
       ],
-      constraints: ["大規模 UI 実装前に紙プロトタイプを必須にする。", "成功指標は数値と観察方法をセットで書く。"],
-      interactions: ["候補カードのタップ領域を観察する。", "Play Console 事前登録は説明付きで行う。"],
+      constraints: [
+        "大規模 UI 実装前に紙プロトタイプを必須にする。",
+        "成功指標は数値と観察方法をセットで書く。",
+      ],
+      interactions: [
+        "候補カードのタップ領域を観察する。",
+        "Play Console 事前登録は説明付きで行う。",
+      ],
       detectionNotes: "Issue メタデータに validationMethod があるか検査する。",
       sourceIds: ["material-3", "nng-discovery-deliver", "intercom-jtbd"],
     },

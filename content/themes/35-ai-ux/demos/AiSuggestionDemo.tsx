@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 
 type Mode = "before" | "after";
 type AfterPhase = "idle" | "generating" | "proposed" | "editing" | "approved" | "failed";
@@ -21,7 +21,7 @@ export default function AiSuggestionDemo() {
     setDraft("");
   };
 
-  const answerText = draft !== "" ? draft : ANSWERS[variant];
+  const answerText = draft !== "" ? draft : (ANSWERS[variant] ?? "");
   const before = mode === "before";
 
   return (
@@ -69,11 +69,11 @@ export default function AiSuggestionDemo() {
             <p data-salience="secondary">
               これが最適です。鶏むね肉の香味だれを作ってください。調理時間は必ず12分で、失敗することはありません。塩分は1.2gです。
             </p>
-            <motionlessRow>
+            <div data-layout="row" data-coupling="pair">
               <button type="button" className="cta-primary" onClick={() => setSaved(true)}>
                 献立に保存
               </button>
-            </motionlessRow>
+            </div>
             {saved ? (
               <p className="muted" data-salience="supporting">
                 保存しました。内容を確かめる手段も、あとで直す手段もありません。
@@ -84,7 +84,11 @@ export default function AiSuggestionDemo() {
           <>
             {phase === "idle" ? (
               <div data-layout="row" data-coupling="pair">
-                <button type="button" className="cta-primary" onClick={() => setPhase("generating")}>
+                <button
+                  type="button"
+                  className="cta-primary"
+                  onClick={() => setPhase("generating")}
+                >
                   提案を作る
                 </button>
                 <button type="button" className="cta-secondary" onClick={() => setPhase("failed")}>
@@ -115,7 +119,11 @@ export default function AiSuggestionDemo() {
                   </div>
                 </div>
                 <div data-layout="row" data-coupling="pair">
-                  <button type="button" className="cta-secondary" onClick={() => setPhase("proposed")}>
+                  <button
+                    type="button"
+                    className="cta-secondary"
+                    onClick={() => setPhase("proposed")}
+                  >
                     生成を進める
                   </button>
                   <button type="button" className="cta-secondary" onClick={() => setPhase("idle")}>
@@ -130,7 +138,11 @@ export default function AiSuggestionDemo() {
                 <p data-salience="secondary">
                   提案を取得できませんでした。ネットワークが不安定な可能性があります。
                 </p>
-                <button type="button" className="cta-primary" onClick={() => setPhase("generating")}>
+                <button
+                  type="button"
+                  className="cta-primary"
+                  onClick={() => setPhase("generating")}
+                >
                   もう一度試す
                 </button>
               </>
@@ -163,7 +175,7 @@ export default function AiSuggestionDemo() {
                     </p>
                   </div>
                 ) : null}
-                <motionlessStack>
+                <div data-layout="stack" data-coupling="pair">
                   <span className="muted" data-salience="metadata">
                     参照した情報
                   </span>
@@ -173,7 +185,7 @@ export default function AiSuggestionDemo() {
                   <a href="https://example.com/pantry" data-salience="supporting">
                     登録した冷蔵庫の材料リスト
                   </a>
-                </motionlessStack>
+                </div>
                 {phase === "approved" ? (
                   <p className="muted" data-salience="supporting">
                     {draft !== ""
@@ -231,22 +243,6 @@ export default function AiSuggestionDemo() {
           ? "「最適」「必ず」と断定しているのに根拠は示されず、生成中かどうかも分かりません。誤りがあってもそのまま保存されます。"
           : "生成中の状態と中止、提案であることの明示、参照元、編集・作り直し・承認で、人が最後に決められます。失敗時はやり直しを試してください。"}
       </p>
-    </div>
-  );
-}
-
-function motionlessRow({ children }: { children: ReactNode }) {
-  return (
-    <div data-layout="row" data-coupling="pair">
-      {children}
-    </div>
-  );
-}
-
-function motionlessStack({ children }: { children: ReactNode }) {
-  return (
-    <div data-layout="stack" data-coupling="pair">
-      {children}
     </div>
   );
 }
