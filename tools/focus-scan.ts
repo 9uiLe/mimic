@@ -1,6 +1,11 @@
-import { resolve } from "node:path";
+import { relative } from "node:path";
 import ts from "typescript";
-import { loadScanCorpus, parseSource, type ScanFile } from "./ast-scan";
+import {
+  type GuardrailAnalyzer,
+  getSharedAnalyzer,
+  parseCached,
+  sourceFileFromAnalyzer,
+} from "./ast-program";
 import { ROOT } from "./paths";
 
 export type FocusPreventScrollHit = {
@@ -31,7 +36,13 @@ const WATCHED_FNS = new Set<string>(["focus", "scrollIntoView", "scrollTo", "scr
 const scanCache = new WeakMap<ts.SourceFile, FocusPreventScrollHit[]>();
 
 export function scanFocusPreventScroll(fileName: string, source: string): FocusPreventScrollHit[] {
-  const sourceFile = parseSource(fileName, source, false, ts.JSDocParsingMode.ParseNone);
+  return scanFocusSourceFile(fileName, parseCached(fileName, source));
+}
+
+export function scanFocusSourceFile(
+  fileName: string,
+  sourceFile: ts.SourceFile,
+): FocusPreventScrollHit[] {
   const cached = scanCache.get(sourceFile);
   if (cached) return cached;
   const hits: FocusPreventScrollHit[] = [];
@@ -97,44 +108,26 @@ export function scanFocusPreventScroll(fileName: string, source: string): FocusP
 
 const THEME_DEMO_FILE = /^content\/themes\/[^/]+\/demos\/[^/]+\.(?:ts|tsx)$/;
 
-type ThemeScanCache = {
-  root: string;
-  corpus: ScanFile[];
-  hits: FocusPreventScrollHit[];
-};
-
-let themeScanCache: ThemeScanCache | undefined;
-
-export function needsFocusScan(source: string): boolean {
-  return (
-    source.includes("focus") ||
-    source.includes("scrollIntoView") ||
-    source.includes("scrollTo") ||
-    source.includes("scrollBy") ||
-    source.includes("scrollTop") ||
-    source.includes("scrollLeft") ||
-    source.includes("setTimeout") ||
-    source.includes("setInterval") ||
-    /(?:\bscroll|\.scroll)\s*\(/.test(source)
-  );
-}
-
 export async function checkThemeDemoFocusPreventScroll(
   root: string = ROOT,
+  analyzer?: GuardrailAnalyzer,
 ): Promise<FocusPreventScrollHit[]> {
-  const corpus = await loadScanCorpus(root);
-  const resolvedRoot = resolve(root);
-  if (themeScanCache && themeScanCache.root === resolvedRoot && themeScanCache.corpus === corpus) {
-    return themeScanCache.hits;
-  }
+  const shared = analyzer ?? (await getSharedAnalyzer(root));
   const hits: FocusPreventScrollHit[] = [];
-  for (const file of corpus) {
-    const rel = file.rel.replaceAll("\\", "/");
+  for (const file of shared.files) {
+    const rel = relative(shared.root, file).replaceAll("\\", "/");
     if (!THEME_DEMO_FILE.test(rel)) continue;
-    if (!needsFocusScan(file.source)) continue;
-    hits.push(...scanFocusPreventScroll(rel, file.source));
+    const sourceFile = sourceFileFromAnalyzer(shared, rel) ?? shared.program.getSourceFile(file);
+    if (!sourceFile) {
+      hits.push({
+        line: 1,
+        call: rel,
+        message: `GR-008 ${rel}:1 theme demo is missing from the shared TypeScript program`,
+      });
+      continue;
+    }
+    hits.push(...scanFocusSourceFile(rel, sourceFile));
   }
-  themeScanCache = { root: resolvedRoot, corpus, hits };
   return hits;
 }
 
@@ -730,5 +723,5 @@ function isExplicitFalseJsx(node: ts.JsxAttribute): boolean {
 }
 
 export function resetFocusScanCache(): void {
-  themeScanCache = undefined;
+  // WeakMap entries expire with SourceFiles; the shared program owns those objects.
 }

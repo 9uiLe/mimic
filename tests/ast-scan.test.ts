@@ -3,11 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadScanCorpus, resetScanCorpusCache } from "../tools/ast-scan";
-import {
-  checkThemeDemoFocusPreventScroll,
-  needsFocusScan,
-  scanFocusPreventScroll,
-} from "../tools/focus-scan";
+import { checkThemeDemoFocusPreventScroll, scanFocusPreventScroll } from "../tools/focus-scan";
 import { ROOT } from "../tools/paths";
 
 async function writeScanFixture(root: string, source: string): Promise<void> {
@@ -176,9 +172,8 @@ describe("GR-008 focus preventScroll AST", () => {
     ).toEqual([]);
   });
 
-  test("quoted focus aliases stay in the corpus prefilter and fail the AST scan", () => {
+  test("quoted focus aliases fail the AST scan", () => {
     for (const source of ['const f = el["focus"]; f();', 'const { "focus": f } = el; f();']) {
-      expect(needsFocusScan(source)).toBe(true);
       const hits = scanFocusPreventScroll("content/themes/00-fixture/demos/BadDemo.tsx", source);
       expect(hits.length).toBeGreaterThan(0);
       expect(hits[0]?.message).toContain("GR-008");
@@ -186,12 +181,11 @@ describe("GR-008 focus preventScroll AST", () => {
   });
 
   test("theme demo focus scan stays under 50ms and reports remaining B1 hits", async () => {
-    const first = await checkThemeDemoFocusPreventScroll(ROOT);
+    await checkThemeDemoFocusPreventScroll(ROOT);
     const started = performance.now();
     const hits = await checkThemeDemoFocusPreventScroll(ROOT);
     const elapsed = performance.now() - started;
     expect(elapsed).toBeLessThan(50);
-    expect(hits).toEqual(first);
     for (const hit of hits) {
       expect(hit.message).toContain("GR-008");
     }

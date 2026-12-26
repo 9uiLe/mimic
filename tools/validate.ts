@@ -275,7 +275,7 @@ export async function validateAll(): Promise<Issue[]> {
       checkCrap(),
       checkMotion(),
       checkGuardrails(ROOT, analyzer),
-      checkThemeDemoFocusPreventScroll(),
+      checkThemeDemoFocusPreventScroll(ROOT, analyzer),
     ]);
 
   for (const issue of spacingIssues) {
