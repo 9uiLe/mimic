@@ -1,4 +1,7 @@
-import { describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { Window } from "happy-dom";
+import { act, type ComponentType, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
 import {
   createVirtualAnalyzer,
   getFileAnalyzer,
@@ -6,11 +9,261 @@ import {
   resetAstProgramCache,
   resetSharedAnalyzerCache,
 } from "../tools/ast-program";
+import { assertInitialMountGuards } from "../tools/demo-bun-guards";
+import {
+  assertRenderedGuards,
+  beginMountProbe,
+  dialogAccessibleNameError,
+  openDialogNameErrors,
+  pageLoadGuardError,
+  resetMountScroll,
+} from "../tools/demo-guardrails";
 import { scanExemptSource } from "../tools/exempt-scope";
+import { scanFocusPreventScroll } from "../tools/focus-scan";
 import { checkGuardrails } from "../tools/guardrail-check";
 import { scanRawHex } from "../tools/hex-check";
+import { installMountGuard, MOUNT_GUARD_CONFIG } from "../tools/mount-guard";
 import { ROOT } from "../tools/paths";
 import { resolveStaticValues } from "../tools/static-resolve";
+import {
+  DelayedTimeoutFocus20Demo,
+  DelayedTimeoutFocus300Demo,
+  DelayedTimeoutFocus1200Demo,
+  DelayedTimeoutFocusDemo,
+  DelayedTimeoutScroll20Demo,
+  IntervalFocus700Demo,
+  MountElementScrollByDemo,
+  MountElementScrollToDemo,
+  MountElementScrollTopDemo,
+  MountScrollIntoViewDemo,
+  NamedAlertDialogDemo,
+  NamedNativeDialogDemo,
+  RafFocusDemo,
+  UnnamedAlertDialogDemo,
+} from "./fixtures/guardrail-demos";
+
+const windowRef = { current: null as Window | null };
+
+function assignGlobal(name: string, value: unknown): void {
+  (globalThis as Record<string, unknown>)[name] = value;
+}
+
+function installDom(): Window {
+  const window = new Window({ url: "https://example.test/mimic/" });
+  assignGlobal("window", window);
+  assignGlobal("document", window.document);
+  assignGlobal("navigator", window.navigator);
+  assignGlobal("HTMLElement", window.HTMLElement);
+  assignGlobal("HTMLButtonElement", window.HTMLButtonElement);
+  assignGlobal("HTMLInputElement", window.HTMLInputElement);
+  assignGlobal("HTMLDialogElement", window.HTMLDialogElement);
+  assignGlobal("Element", window.Element);
+  assignGlobal("SVGElement", window.SVGElement);
+  assignGlobal("MouseEvent", window.MouseEvent);
+  assignGlobal("KeyboardEvent", window.KeyboardEvent);
+  assignGlobal("Event", window.Event);
+  assignGlobal("Node", window.Node);
+  assignGlobal("MutationObserver", window.MutationObserver);
+  assignGlobal("getComputedStyle", window.getComputedStyle.bind(window));
+  assignGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
+    window.setTimeout(() => callback(Date.now()), 0),
+  );
+  assignGlobal("cancelAnimationFrame", (id: number) => {
+    window.clearTimeout(id as unknown as Parameters<Window["clearTimeout"]>[0]);
+  });
+  assignGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  windowRef.current = window;
+  return window;
+}
+
+async function renderDemo(Demo: ComponentType): Promise<{
+  host: HTMLElement;
+  root: Root;
+  demo: HTMLElement;
+}> {
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  await act(async () => {
+    root.render(createElement(Demo));
+  });
+  const demo = host.querySelector<HTMLElement>("[data-demo-id]");
+  if (!demo) throw new Error("Demo must render data-demo-id");
+  return { host, root, demo };
+}
+
+async function unmount(root: Root, host: HTMLElement): Promise<void> {
+  await act(async () => {
+    root.unmount();
+  });
+  host.remove();
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+}
+
+describe("guardrail review fixes", () => {
+  beforeAll(() => {
+    installDom();
+  });
+
+  afterAll(() => {
+    windowRef.current?.close();
+  });
+
+  async function expectMountGuardFailure(Demo: ComponentType): Promise<void> {
+    resetMountScroll();
+    expect(window.scrollY).toBe(0);
+    let probe: ReturnType<typeof beginMountProbe> | undefined;
+    let rendered: Awaited<ReturnType<typeof renderDemo>> | undefined;
+    try {
+      probe = beginMountProbe();
+      rendered = await renderDemo(Demo);
+      await expect(
+        assertInitialMountGuards(
+          rendered.demo.dataset.demoId ?? "mount",
+          rendered.demo,
+          probe.state,
+        ),
+      ).rejects.toThrow(/GR-008/);
+    } finally {
+      probe?.restore();
+      if (rendered) await unmount(rendered.root, rendered.host);
+      resetMountScroll();
+    }
+  }
+
+  test("GR-008 fail-closes delayed setTimeout focus, rAF focus, and mount scrollIntoView", async () => {
+    for (const Demo of [
+      DelayedTimeoutFocusDemo,
+      DelayedTimeoutFocus20Demo,
+      DelayedTimeoutFocus300Demo,
+      DelayedTimeoutFocus1200Demo,
+      DelayedTimeoutScroll20Demo,
+      IntervalFocus700Demo,
+      RafFocusDemo,
+      MountScrollIntoViewDemo,
+    ]) {
+      await expectMountGuardFailure(Demo);
+    }
+  });
+
+  test("GR-008 fail-closes element scrollTo on mount", async () => {
+    await expectMountGuardFailure(MountElementScrollToDemo);
+  });
+
+  test("GR-008 fail-closes element scrollTop on mount", async () => {
+    await expectMountGuardFailure(MountElementScrollTopDemo);
+  });
+
+  test("GR-008 fail-closes element scrollBy on mount", async () => {
+    await expectMountGuardFailure(MountElementScrollByDemo);
+  });
+
+  test("GR-008 clearInterval decrements pending without hanging", () => {
+    resetMountScroll();
+    const installed = installMountGuard(
+      { ...MOUNT_GUARD_CONFIG, captureTimers: false },
+      window as unknown as Parameters<typeof installMountGuard>[1],
+    );
+    try {
+      const started = Date.now();
+      const id = window.setInterval(() => {}, 700);
+      expect(installed.state.pending).toBe(1);
+      window.clearInterval(id);
+      expect(installed.state.pending).toBe(0);
+      expect(Date.now() - started).toBeLessThan(200);
+    } finally {
+      installed.restore();
+    }
+  });
+
+  test("GR-008 cross-clearTimeout and clearInterval decrement pending", () => {
+    resetMountScroll();
+    const installed = installMountGuard(
+      { ...MOUNT_GUARD_CONFIG, captureTimers: false },
+      window as unknown as Parameters<typeof installMountGuard>[1],
+    );
+    try {
+      const started = Date.now();
+      const intervalId = window.setInterval(() => {}, 700);
+      expect(installed.state.pending).toBe(1);
+      window.clearTimeout(intervalId);
+      expect(installed.state.pending).toBe(0);
+      const timeoutId = window.setTimeout(() => {}, 700);
+      expect(installed.state.pending).toBe(1);
+      window.clearInterval(timeoutId);
+      expect(installed.state.pending).toBe(0);
+      expect(Date.now() - started).toBeLessThan(200);
+    } finally {
+      installed.restore();
+    }
+  });
+
+  test("GR-008 page-load helper fail-closes unrequested focus and scroll records", () => {
+    expect(
+      pageLoadGuardError({
+        scrollY: 0,
+        activeElementIsBody: true,
+        nestedDemoPanel: false,
+        unrequestedFocusWithoutPreventScroll: 1,
+      }),
+    ).toContain("focus");
+    expect(
+      pageLoadGuardError({
+        scrollY: 0,
+        activeElementIsBody: true,
+        nestedDemoPanel: false,
+        unrequestedScroll: 1,
+      }),
+    ).toContain("scroll");
+  });
+
+  test("GR-010 fail-closes unnamed alertdialog and accepts named dialogs", async () => {
+    const unnamed = await renderDemo(UnnamedAlertDialogDemo);
+    try {
+      const open = unnamed.demo.querySelector("button");
+      if (!open) throw new Error("missing open button");
+      await act(async () => {
+        open.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      });
+      const dialog = unnamed.demo.querySelector("[role='alertdialog']");
+      if (!dialog) throw new Error("alertdialog did not open");
+      expect(dialogAccessibleNameError(dialog, document)).toContain("GR-010");
+      expect(openDialogNameErrors(unnamed.demo, document).join(" ")).toContain("GR-010");
+      expect(() => assertRenderedGuards("unnamed-alertdialog", unnamed.demo)).toThrow(/GR-010/);
+    } finally {
+      await unmount(unnamed.root, unnamed.host);
+    }
+
+    const namedAlert = await renderDemo(NamedAlertDialogDemo);
+    try {
+      const open = namedAlert.demo.querySelector("button");
+      if (!open) throw new Error("missing open button");
+      await act(async () => {
+        open.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      });
+      expect(() => assertRenderedGuards("named-alertdialog", namedAlert.demo)).not.toThrow();
+    } finally {
+      await unmount(namedAlert.root, namedAlert.host);
+    }
+
+    const namedNative = await renderDemo(NamedNativeDialogDemo);
+    try {
+      const open = namedNative.demo.querySelector("button");
+      if (!open) throw new Error("missing open button");
+      await act(async () => {
+        open.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      });
+      expect(namedNative.demo.querySelector("dialog[open]")).toBeTruthy();
+      expect(() => assertRenderedGuards("named-native-dialog", namedNative.demo)).not.toThrow();
+    } finally {
+      await unmount(namedNative.root, namedNative.host);
+    }
+  });
+
+  test("GR-008 AST scanner stays on the shared parse path", () => {
+    expect(scanFocusPreventScroll("ok.tsx", "el.focus({ preventScroll: true });")).toEqual([]);
+  });
+});
 
 describe("GR-005 before-demo exemption scope", () => {
   test("allows before-demo on a top-level before panel", () => {

@@ -1,0 +1,181 @@
+[data-theme="61-datetime-picker-slider"] .dtp-stage {
+  padding: var(--space-16);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-warn {
+  padding: var(--space-8);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-8);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-nav-btn {
+  min-width: var(--space-32);
+  min-height: var(--space-32);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-split-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-range-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-num-input {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-num-input-year {
+  flex: 0 0 auto;
+  width: calc(5ch + 2 * var(--space-8) + 2px);
+  min-width: calc(5ch + 2 * var(--space-8) + 2px);
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-num-input-md {
+  flex: 0 0 auto;
+  width: calc(2ch + 2 * var(--space-8) + 2px);
+  min-width: calc(2ch + 2 * var(--space-8) + 2px);
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-range-label {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-4);
+  text-align: center;
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-cal-head {
+  color: var(--color-ink-secondary);
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-cal-spacer {
+  display: block;
+  min-height: var(--space-32);
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-day-btn {
+  min-height: var(--space-32);
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-day-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-day-edge {
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-day-edge [data-salience="primary"] {
+  color: var(--color-on-accent);
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-day-in-range {
+  background: var(--color-accent-soft);
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-range-thin {
+  width: 100%;
+  height: var(--space-16);
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-readout-large {
+  font-size: var(--type-h1-size);
+  line-height: var(--type-h1-leading);
+  font-weight: var(--type-h1-weight);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-step-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-step-btn {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-range-after {
+  flex: 1;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-tick-row {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-secondary);
+}
+
+[data-theme="61-datetime-picker-slider"] .dtp-note {
+  color: var(--color-ink-secondary);
+}
