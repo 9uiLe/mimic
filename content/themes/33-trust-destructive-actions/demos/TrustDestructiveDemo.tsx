@@ -207,7 +207,7 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
     if (!dialogOpen) {
       if (wasOpenRef.current) {
         wasOpenRef.current = false;
-        triggerRef.current?.focus();
+        triggerRef.current?.focus({ preventScroll: true });
       }
       return;
     }
@@ -215,7 +215,7 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
     const dialog = dialogRef.current;
     const focusTarget =
       dialog?.querySelector<HTMLElement>("input, button:not([disabled])") ?? dialog;
-    focusTarget?.focus();
+    focusTarget?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       flushSync(() => {
