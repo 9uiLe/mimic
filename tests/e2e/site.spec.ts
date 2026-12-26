@@ -33,7 +33,9 @@ for (const viewport of [
           () => document.documentElement.scrollWidth - window.innerWidth,
         );
         expect(overflow).toBeLessThanOrEqual(1);
-        const results = await new AxeBuilder({ page }).analyze();
+        const results = await new AxeBuilder({ page })
+          .options({ resultTypes: ["violations"] })
+          .analyze();
         const serious = results.violations.filter(
           (item) => item.impact === "serious" || item.impact === "critical",
         );
