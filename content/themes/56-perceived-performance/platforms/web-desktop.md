@@ -1,0 +1,1 @@
+Web PC では Core Web Vitals（CLS・INP）をフィールドデータで監視し、画像と埋め込みに width/height または aspect-ratio を必ず付けます。一覧の詳細遷移は link prefetch で実測を短縮しつつ、いいね・保存は React useOptimistic や TanStack Query の onMutate で 0.1 秒以内に UI を更新、onError でロールバックします。200ms 未満でチラつくスピナーは delayed loading（150〜300ms）で抑え、1 秒超の処理だけスケルトンを見せます。決済・削除は楽観更新せず進行状態を明示します。

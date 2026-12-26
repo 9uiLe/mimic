@@ -1,0 +1,1 @@
+モバイル Web では 390px でバナー遅延読み込みが下の固定 CTA を押し下げないよう、スケルトンまたは min-height で 72px 相当を先に確保します。font-display: swap 時は size-adjust で字肩の跳ねを減らします。タップ後 400ms 以内に視覚反応がなければ連打されるため、トグルは即時反映＋失敗 Snackbar を基本にします。屋外の遅い回線を想定し、Lighthouse モバイルの CLS 0.1・INP 200ms を PR ゲートに含めます。日本語ボタンラベルは単語途中で折れないよう padding と white-space を調整します。

@@ -1,0 +1,147 @@
+[data-theme="56-perceived-performance"] .perf-stage {
+  padding: var(--space-16);
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 8px;
+}
+
+[data-theme="56-perceived-performance"] .perf-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+[data-theme="56-perceived-performance"] .perf-toggle input {
+  width: 24px;
+  height: 24px;
+}
+
+[data-theme="56-perceived-performance"] .perf-card {
+  padding: var(--space-16);
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-bg-elevated);
+}
+
+[data-theme="56-perceived-performance"] .perf-save-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--space-8) var(--space-16);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 8px;
+  background: var(--color-bg-subtle);
+  color: var(--color-ink);
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
+  font-weight: var(--type-body-2-weight);
+  letter-spacing: var(--type-body-2-tracking);
+  cursor: pointer;
+}
+
+[data-theme="56-perceived-performance"] .perf-save-btn[data-active="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+[data-theme="56-perceived-performance"] .perf-save-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+[data-theme="56-perceived-performance"] .perf-step-row {
+  flex-wrap: wrap;
+}
+
+[data-theme="56-perceived-performance"] .perf-step-btn {
+  min-height: 44px;
+  padding: var(--space-8) var(--space-16);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 8px;
+  background: var(--color-bg-elevated);
+  color: var(--color-ink);
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
+  font-weight: var(--type-body-2-weight);
+  letter-spacing: var(--type-body-2-tracking);
+  cursor: pointer;
+}
+
+[data-theme="56-perceived-performance"] .perf-step-btn--danger {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+[data-theme="56-perceived-performance"] .perf-notice {
+  margin: 0;
+  padding: var(--space-8);
+  border-radius: 8px;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-line);
+}
+
+[data-theme="56-perceived-performance"] .perf-notice[data-danger="true"] {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+[data-theme="56-perceived-performance"] .perf-mini-btn {
+  min-height: 32px;
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 8px;
+  background: var(--color-bg-elevated);
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
+  font-weight: var(--type-body-2-weight);
+  letter-spacing: var(--type-body-2-tracking);
+  cursor: pointer;
+}
+
+[data-theme="56-perceived-performance"] .perf-banner-shell {
+  padding: var(--space-16);
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-bg-elevated);
+}
+
+[data-theme="56-perceived-performance"] .perf-banner {
+  height: 72px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
+  font-weight: var(--type-body-2-weight);
+  letter-spacing: var(--type-body-2-tracking);
+}
+
+[data-theme="56-perceived-performance"] .perf-banner--loaded {
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+
+[data-theme="56-perceived-performance"] .perf-banner--skeleton {
+  background: var(--color-bg-subtle);
+  color: var(--color-ink-secondary);
+  border: 1px dashed var(--color-line);
+}
+
+[data-theme="56-perceived-performance"] .perf-banner-shell .perf-primary-cta {
+  margin-top: var(--space-16);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-8) var(--space-16);
+  border: none;
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
+  font-weight: var(--type-body-2-weight);
+  letter-spacing: var(--type-body-2-tracking);
+  cursor: pointer;
+}
