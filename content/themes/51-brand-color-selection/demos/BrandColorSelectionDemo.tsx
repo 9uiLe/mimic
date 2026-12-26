@@ -3,6 +3,8 @@ import { useState } from "react";
 type Version = "before" | "after";
 type Taste = "yellow" | "red";
 type Scenario = "finance" | "recipe" | "creative";
+type BrandPalette = "yellow-taste" | "red-taste" | "calibrated";
+type StatusBadgeId = "error" | "warning" | "success";
 
 const CHECKLIST = [
   "人格を形容詞3語に言語化したか",
@@ -13,31 +15,27 @@ const CHECKLIST = [
   "60pt 前後のアイコンで埋もれないか",
 ];
 
+type Rgb = { r: number; g: number; b: number };
+
 function linearize(channel: number): number {
   return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
 }
 
-function hexToRgb(hex: string): { r: number; g: number; b: number } {
-  const normalized = hex.replace("#", "");
-  const value = Number.parseInt(normalized, 16);
-  return {
-    r: (value >> 16) & 255,
-    g: (value >> 8) & 255,
-    b: value & 255,
-  };
-}
-
-function relativeLuminanceFromHex(hex: string): number {
-  const { r, g, b } = hexToRgb(hex);
+function relativeLuminanceFromRgb({ r, g, b }: Rgb): number {
   const rs = linearize(r / 255);
   const gs = linearize(g / 255);
   const bs = linearize(b / 255);
   return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
 }
 
-function contrastFromHex(bgHex: string, fgHex: string): number {
-  const yBg = relativeLuminanceFromHex(bgHex);
-  const yFg = relativeLuminanceFromHex(fgHex);
+function rgbToHex({ r, g, b }: Rgb): string {
+  const byte = (value: number) => value.toString(16).padStart(2, "0");
+  return `#${byte(r)}${byte(g)}${byte(b)}`;
+}
+
+function contrastFromRgb(bg: Rgb, fg: Rgb): number {
+  const yBg = relativeLuminanceFromRgb(bg);
+  const yFg = relativeLuminanceFromRgb(fg);
   const hi = Math.max(yBg, yFg);
   const lo = Math.min(yBg, yFg);
   return (hi + 0.05) / (lo + 0.05);
@@ -47,15 +45,14 @@ function fmt(n: number): string {
   return `${n.toFixed(1)}:1`;
 }
 
-type HexPair = { bgHex: string; fgHex: string };
-
 type BrandCandidate = {
   name: string;
   L: number;
   C: number;
   H: number;
-  swatchHex: string;
-  cta: HexPair;
+  palette: BrandPalette;
+  swatch: Rgb;
+  cta: { bg: Rgb; fg: Rgb };
 };
 
 const YELLOW_TASTE: BrandCandidate = {
@@ -63,8 +60,9 @@ const YELLOW_TASTE: BrandCandidate = {
   L: 0.93,
   C: 0.19,
   H: 102,
-  swatchHex: "#facc15",
-  cta: { bgHex: "#facc15", fgHex: "#111827" },
+  palette: "yellow-taste",
+  swatch: { r: 250, g: 204, b: 21 },
+  cta: { bg: { r: 250, g: 204, b: 21 }, fg: { r: 17, g: 24, b: 39 } },
 };
 
 const RED_TASTE: BrandCandidate = {
@@ -72,8 +70,9 @@ const RED_TASTE: BrandCandidate = {
   L: 0.63,
   C: 0.23,
   H: 27,
-  swatchHex: "#b91c1c",
-  cta: { bgHex: "#b91c1c", fgHex: "#ffffff" },
+  palette: "red-taste",
+  swatch: { r: 185, g: 28, b: 28 },
+  cta: { bg: { r: 185, g: 28, b: 28 }, fg: { r: 255, g: 255, b: 255 } },
 };
 
 const CALIBRATED: BrandCandidate = {
@@ -81,19 +80,16 @@ const CALIBRATED: BrandCandidate = {
   L: 0.52,
   C: 0.15,
   H: 258,
-  swatchHex: "#3d5a9a",
-  cta: { bgHex: "#3d5a9a", fgHex: "#ffffff" },
+  palette: "calibrated",
+  swatch: { r: 61, g: 90, b: 154 },
+  cta: { bg: { r: 61, g: 90, b: 154 }, fg: { r: 255, g: 255, b: 255 } },
 };
 
-const STATUS_BADGES: { label: string; pair: HexPair }[] = [
-  { label: "エラー", pair: { bgHex: "#fef2f2", fgHex: "#991b1b" } },
-  { label: "警告", pair: { bgHex: "#fffbeb", fgHex: "#92400e" } },
-  { label: "成功", pair: { bgHex: "#ecfdf5", fgHex: "#047857" } },
+const STATUS_BADGES: { label: string; status: StatusBadgeId }[] = [
+  { label: "エラー", status: "error" },
+  { label: "警告", status: "warning" },
+  { label: "成功", status: "success" },
 ];
-
-function brandBadgePair(candidate: BrandCandidate): HexPair {
-  return { bgHex: candidate.cta.bgHex, fgHex: candidate.cta.fgHex };
-}
 
 export default function BrandColorSelectionDemo() {
   const [version, setVersion] = useState<Version>("before");
@@ -224,8 +220,9 @@ export default function BrandColorSelectionDemo() {
 function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
   const candidate = before ? (taste === "yellow" ? YELLOW_TASTE : RED_TASTE) : CALIBRATED;
 
-  const { bgHex, fgHex } = candidate.cta;
-  const ctaRatio = contrastFromHex(bgHex, fgHex);
+  const bgHex = rgbToHex(candidate.cta.bg);
+  const fgHex = rgbToHex(candidate.cta.fg);
+  const ctaRatio = contrastFromRgb(candidate.cta.bg, candidate.cta.fg);
   const labelOk = ctaRatio >= 4.5;
 
   const note = before
@@ -234,7 +231,7 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
       : `CTA（${bgHex} / ${fgHex}）のコントラストは ${fmt(ctaRatio)}。主要ボタンがエラー表示と同系に見える候補です。`
     : `手順後の CTA は ${fmt(ctaRatio)}。状態バッジと分離し、L ${candidate.L.toFixed(2)}・C ${candidate.C.toFixed(2)} に収めています。`;
 
-  const badges = [...STATUS_BADGES, { label: "ブランド", pair: brandBadgePair(candidate) }];
+  const badges = [...STATUS_BADGES, { label: "ブランド", status: "brand" as const }];
 
   return (
     <div
@@ -248,13 +245,8 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
         <div data-layout="row" data-coupling="atom" style={{ alignItems: "center" }}>
           <span
             aria-hidden="true"
-            style={{
-              width: "28px",
-              height: "28px",
-              borderRadius: "var(--radius-sm)",
-              backgroundColor: candidate.swatchHex,
-              border: "1px solid var(--color-line-strong)",
-            }}
+            className="brand-swatch"
+            data-brand-palette={candidate.palette}
           />
           <span data-salience="secondary">{candidate.name}</span>
         </div>
@@ -272,13 +264,9 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
           明るい面の CTA
         </p>
         <span
-          className="cta-primary"
-          style={{
-            width: "100%",
-            backgroundColor: bgHex,
-            color: fgHex,
-            opacity: 1,
-          }}
+          className="cta-primary brand-cta"
+          data-brand-palette={candidate.palette}
+          style={{ width: "100%" }}
         >
           はじめる
         </span>
@@ -286,12 +274,10 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
           {badges.map((badge) => (
             <span
               key={badge.label}
-              className="badge"
+              className="badge brand-status-badge"
               data-salience="metadata"
-              style={{
-                backgroundColor: badge.pair.bgHex,
-                color: badge.pair.fgHex,
-              }}
+              data-status={badge.status}
+              data-brand-palette={badge.status === "brand" ? candidate.palette : undefined}
             >
               {badge.label}
             </span>

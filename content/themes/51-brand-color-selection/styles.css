@@ -8,3 +8,101 @@
 [data-theme="51-brand-color-selection"] fieldset.brand-check-fieldset legend {
   padding: 0 var(--space-4);
 }
+
+[data-theme="51-brand-color-selection"] .brand-swatch {
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  display: inline-block;
+  height: 28px;
+  width: 28px;
+}
+
+[data-theme="51-brand-color-selection"] .brand-swatch[data-brand-palette="yellow-taste"] {
+  background-color: rgb(250, 204, 21);
+}
+
+[data-theme="51-brand-color-selection"] .brand-swatch[data-brand-palette="red-taste"] {
+  background-color: rgb(185, 28, 28);
+}
+
+[data-theme="51-brand-color-selection"] .brand-swatch[data-brand-palette="calibrated"] {
+  background-color: rgb(61, 90, 154);
+}
+
+[data-theme="51-brand-color-selection"] .brand-cta[data-brand-palette="yellow-taste"] {
+  background-color: rgb(250, 204, 21);
+}
+
+[data-theme="51-brand-color-selection"] .brand-cta[data-brand-palette="yellow-taste"] {
+  color: rgb(17, 24, 39);
+}
+
+[data-theme="51-brand-color-selection"] .brand-cta[data-brand-palette="red-taste"] {
+  background-color: rgb(185, 28, 28);
+}
+
+[data-theme="51-brand-color-selection"] .brand-cta[data-brand-palette="red-taste"] {
+  color: rgb(255, 255, 255);
+}
+
+[data-theme="51-brand-color-selection"] .brand-cta[data-brand-palette="calibrated"] {
+  background-color: rgb(61, 90, 154);
+}
+
+[data-theme="51-brand-color-selection"] .brand-cta[data-brand-palette="calibrated"] {
+  color: rgb(255, 255, 255);
+}
+
+[data-theme="51-brand-color-selection"] .brand-status-badge[data-status="error"] {
+  background-color: rgb(254, 242, 242);
+}
+
+[data-theme="51-brand-color-selection"] .brand-status-badge[data-status="error"] {
+  color: rgb(153, 27, 27);
+}
+
+[data-theme="51-brand-color-selection"] .brand-status-badge[data-status="warning"] {
+  background-color: rgb(255, 251, 235);
+}
+
+[data-theme="51-brand-color-selection"] .brand-status-badge[data-status="warning"] {
+  color: rgb(146, 64, 14);
+}
+
+[data-theme="51-brand-color-selection"] .brand-status-badge[data-status="success"] {
+  background-color: rgb(236, 253, 245);
+}
+
+[data-theme="51-brand-color-selection"] .brand-status-badge[data-status="success"] {
+  color: rgb(4, 120, 87);
+}
+
+[data-theme="51-brand-color-selection"]
+  .brand-status-badge[data-status="brand"][data-brand-palette="yellow-taste"] {
+  background-color: rgb(250, 204, 21);
+}
+
+[data-theme="51-brand-color-selection"]
+  .brand-status-badge[data-status="brand"][data-brand-palette="yellow-taste"] {
+  color: rgb(17, 24, 39);
+}
+
+[data-theme="51-brand-color-selection"]
+  .brand-status-badge[data-status="brand"][data-brand-palette="red-taste"] {
+  background-color: rgb(185, 28, 28);
+}
+
+[data-theme="51-brand-color-selection"]
+  .brand-status-badge[data-status="brand"][data-brand-palette="red-taste"] {
+  color: rgb(255, 255, 255);
+}
+
+[data-theme="51-brand-color-selection"]
+  .brand-status-badge[data-status="brand"][data-brand-palette="calibrated"] {
+  background-color: rgb(61, 90, 154);
+}
+
+[data-theme="51-brand-color-selection"]
+  .brand-status-badge[data-status="brand"][data-brand-palette="calibrated"] {
+  color: rgb(255, 255, 255);
+}

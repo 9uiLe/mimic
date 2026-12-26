@@ -124,7 +124,7 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
 
   return (
     <article
-      data-coupling="pair"
+      data-coupling="group"
       data-inset="group"
       data-spacing-exempt={before ? "before-demo" : undefined}
       data-typography-exempt={before ? "before-demo" : undefined}
@@ -197,8 +197,9 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
           </div>
         </MotionBlock>
         <div
+          className="ec-recipe-actions"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="atom"
           style={{
             flexWrap: "wrap",
             width: before ? "auto" : "100%",
@@ -241,13 +242,12 @@ function MotionBlock({ before, children }: { before: boolean; children: ReactNod
   return (
     <div
       data-layout="row"
-      data-coupling="pair"
+      data-coupling="atom"
       style={{
         flexWrap: before ? "nowrap" : "wrap",
         alignItems: "flex-start",
         width: "100%",
         minWidth: 0,
-        gap: 8,
       }}
     >
       {children}

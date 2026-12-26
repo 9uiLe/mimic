@@ -178,9 +178,9 @@ function ModalPatternDemo() {
     const wasOpen = wasOpenRef.current;
 
     if (!wasOpen && open) {
-      cancelRef.current?.focus();
+      cancelRef.current?.focus({ preventScroll: true });
     } else if (wasOpen && !open) {
-      triggerRef.current?.focus();
+      triggerRef.current?.focus({ preventScroll: true });
     }
 
     wasOpenRef.current = open;
