@@ -49,13 +49,40 @@ export default function TabsAccordionStepperDemo() {
   const [stepIdx, setStepIdx] = useState(1);
   const [maxReached, setMaxReached] = useState(2);
   const [log, setLog] = useState("");
-  const panelRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const before = version === "before";
 
   const selectedTab = TAB_ITEMS.find((t) => t.id === activeTab) ?? TAB_ITEMS[0];
+  const activeTabIndex = TAB_ITEMS.findIndex((t) => t.id === activeTab);
 
-  const focusPanel = () => {
-    panelRef.current?.focus({ preventScroll: true });
+  const selectTab = (id: string, label: string) => {
+    setActiveTab(id);
+    setLog(`「${label}」タブを選びました。`);
+  };
+
+  const onOrderTablistKeyDown = (event: {
+    key: string;
+    preventDefault: () => void;
+    currentTarget: EventTarget & HTMLDivElement;
+  }) => {
+    if (before || kind !== "tabs") return;
+    let nextIndex = activeTabIndex;
+    if (event.key === "ArrowRight") {
+      nextIndex = (activeTabIndex + 1) % TAB_ITEMS.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (activeTabIndex - 1 + TAB_ITEMS.length) % TAB_ITEMS.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = TAB_ITEMS.length - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    const next = TAB_ITEMS[nextIndex];
+    if (!next) return;
+    selectTab(next.id, next.label);
+    tabRefs.current[nextIndex]?.focus({ preventScroll: true });
   };
 
   return (
@@ -128,11 +155,7 @@ export default function TabsAccordionStepperDemo() {
                       key={t.id}
                       type="button"
                       className="tas-tab-btn-bad"
-                      onClick={() => {
-                        setActiveTab(t.id);
-                        setLog(`「${t.label}」タブを選びました。`);
-                        focusPanel();
-                      }}
+                      onClick={() => selectTab(t.id, t.label)}
                     >
                       {t.label}
                     </button>
@@ -145,36 +168,50 @@ export default function TabsAccordionStepperDemo() {
             </div>
           ) : (
             <div data-layout="stack" data-coupling="group">
-              <div className="tas-tablist" role="tablist" aria-label="注文詳細">
-                {TAB_ITEMS.map((t) => {
+              <div
+                className="tas-tablist"
+                role="tablist"
+                aria-label="注文詳細"
+                onKeyDown={onOrderTablistKeyDown}
+              >
+                {TAB_ITEMS.map((t, index) => {
                   const active = t.id === activeTab;
                   return (
                     <button
                       key={t.id}
+                      id={`tas-tab-${t.id}`}
                       type="button"
                       role="tab"
                       aria-selected={active}
-                      className={active ? "tas-tab-btn tas-tab-btn-on" : "tas-tab-btn"}
-                      onClick={() => {
-                        setActiveTab(t.id);
-                        setLog(`「${t.label}」タブを選びました。`);
-                        focusPanel();
+                      aria-controls={`tas-panel-${t.id}`}
+                      tabIndex={active ? 0 : -1}
+                      ref={(node) => {
+                        tabRefs.current[index] = node;
                       }}
+                      className={active ? "tas-tab-btn tas-tab-btn-on" : "tas-tab-btn"}
+                      onClick={() => selectTab(t.id, t.label)}
                     >
                       {t.label}
                     </button>
                   );
                 })}
               </div>
-              <div
-                ref={panelRef}
-                role="tabpanel"
-                tabIndex={-1}
-                className="tas-panel"
-                data-salience="secondary"
-              >
-                {selectedTab.body}
-              </div>
+              {TAB_ITEMS.map((t) => {
+                const active = t.id === activeTab;
+                return (
+                  <div
+                    key={t.id}
+                    id={`tas-panel-${t.id}`}
+                    role="tabpanel"
+                    aria-labelledby={`tas-tab-${t.id}`}
+                    hidden={!active}
+                    className="tas-panel"
+                    data-salience="secondary"
+                  >
+                    {active ? t.body : null}
+                  </div>
+                );
+              })}
             </div>
           )
         ) : null}

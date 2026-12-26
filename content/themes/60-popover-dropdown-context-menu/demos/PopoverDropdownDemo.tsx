@@ -4,6 +4,9 @@ type Version = "before" | "after";
 type EdgePos = "left" | "right" | "bottom";
 type SurfaceMode = "desktop" | "mobile";
 
+const LIGHT_DISMISS_SKIP =
+  ".pdc-menu, .pdc-trigger, .pdc-sheet, .pdc-sheet-scrim, .pdc-stage-scrim";
+
 export default function PopoverDropdownDemo() {
   const [version, setVersion] = useState<Version>("after");
   const [edge, setEdge] = useState<EdgePos>("right");
@@ -20,9 +23,17 @@ export default function PopoverDropdownDemo() {
     triggerRef.current?.focus({ preventScroll: true });
   };
 
-  const onStageKeyDown = (event: { key: string }) => {
-    if (!open || event.key !== "Escape") return;
+  const onDemoKeyDown = (event: { key: string }) => {
+    if (event.key !== "Escape" || !open) return;
     closeMenu("Escape でメニューを閉じ、トリガーへフォーカスを戻しました。");
+  };
+
+  const onDemoMouseDown = (event: { target: EventTarget | null }) => {
+    if (!open) return;
+    const target = event.target as HTMLElement | null;
+    if (!target || target.closest(LIGHT_DISMISS_SKIP)) return;
+    if (target.closest(".pdc-stage")) return;
+    closeMenu("デモ領域の外側（ステージ外）をタップしてメニューを閉じました。");
   };
 
   const note = isMobileSheet
@@ -38,11 +49,14 @@ export default function PopoverDropdownDemo() {
             : "After：衝突回避と破壊的操作の分離を適用しました。";
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: demo shell captures Escape and exterior taps for light dismiss
     <div
       className="demo"
       data-demo-id="popover-dropdown"
       data-demo-state={version}
       data-theme="60-popover-dropdown-context-menu"
+      onKeyDown={onDemoKeyDown}
+      onMouseDown={onDemoMouseDown}
     >
       <div data-layout="stack" data-coupling="group">
         <div
@@ -135,67 +149,112 @@ export default function PopoverDropdownDemo() {
             </button>
           </div>
         ) : null}
-      </div>
 
-      {/* biome-ignore lint/a11y/useSemanticElements: phone-frame chrome; group captures Escape for menu dismiss */}
-      <div
-        className="phone-frame pdc-stage"
-        data-inset="group"
-        data-pdc-edge={edge}
-        data-pdc-placement={before ? "before" : "after"}
-        data-spacing-exempt={before ? "before-demo" : undefined}
-        role="group"
-        aria-label="ドロップダウンメニューの配置デモ。Escape で閉じます。"
-        tabIndex={open ? 0 : -1}
-        onKeyDown={onStageKeyDown}
-      >
-        <p className="pdc-viewport-label" data-salience="metadata">
-          Viewport
-        </p>
-        <button
-          ref={triggerRef}
-          type="button"
-          className="pdc-trigger"
-          aria-expanded={open}
-          aria-haspopup="menu"
-          onClick={() => setOpen((v) => !v)}
+        <div
+          className="phone-frame pdc-stage"
+          data-inset="group"
+          data-pdc-edge={edge}
+          data-pdc-placement={before ? "before" : "after"}
+          data-spacing-exempt={before ? "before-demo" : undefined}
         >
-          ⋯
-        </button>
+          <p className="pdc-viewport-label" data-salience="metadata">
+            Viewport
+          </p>
 
-        {open && !isMobileSheet ? (
-          <div role="menu" className="pdc-menu" data-layout="stack" data-coupling="atom">
+          {open && !isMobileSheet ? (
             <button
               type="button"
-              role="menuitem"
-              className="pdc-item"
-              onClick={() => closeMenu("「名前を変更」を選択しました。")}
-            >
-              名前を変更
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              className="pdc-item"
-              onClick={() => closeMenu("「共有リンクをコピー」を選択しました。")}
-            >
-              共有リンクをコピー
-            </button>
-            {before ? (
+              className="pdc-stage-scrim"
+              aria-label="メニューの外側をタップして閉じる"
+              onClick={() => closeMenu("ステージ内の余白をタップしてメニューを閉じました。")}
+            />
+          ) : null}
+
+          <button
+            ref={triggerRef}
+            type="button"
+            className="pdc-trigger"
+            aria-expanded={open}
+            aria-haspopup="menu"
+            onClick={() => {
+              setOpen((value) => !value);
+            }}
+          >
+            ⋯
+          </button>
+
+          {open && !isMobileSheet ? (
+            <div role="menu" className="pdc-menu" data-layout="stack" data-coupling="atom">
               <button
                 type="button"
                 role="menuitem"
                 className="pdc-item"
-                onClick={() => closeMenu("危険：確認も色分けもない「削除」を誤タップしました。")}
+                onClick={() => closeMenu("「名前を変更」を選択しました。")}
               >
-                削除
+                名前を変更
               </button>
-            ) : (
-              <>
+              <button
+                type="button"
+                role="menuitem"
+                className="pdc-item"
+                onClick={() => closeMenu("「共有リンクをコピー」を選択しました。")}
+              >
+                共有リンクをコピー
+              </button>
+              {before ? (
                 <button
                   type="button"
                   role="menuitem"
                   className="pdc-item"
+                  onClick={() => closeMenu("危険：確認も色分けもない「削除」を誤タップしました。")}
+                >
+                  削除
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="pdc-item"
+                    onClick={() => closeMenu("「複製を作成」を選択しました。")}
+                  >
+                    複製を作成
+                  </button>
+                  <hr className="pdc-divider" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="pdc-item pdc-item-danger"
+                    onClick={() => closeMenu("「削除する」を選択（本番では確認ダイアログへ）。")}
+                  >
+                    削除する
+                  </button>
+                </>
+              )}
+            </div>
+          ) : null}
+
+          {open && isMobileSheet ? (
+            <>
+              <button
+                type="button"
+                className="pdc-sheet-scrim"
+                aria-label="シートの外側をタップして閉じる"
+                onClick={() => closeMenu("モバイルのスクリムをタップしてシートを閉じました。")}
+              />
+              <div className="pdc-sheet" role="menu" data-layout="stack" data-coupling="atom">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="pdc-sheet-item"
+                  onClick={() => closeMenu("「共有リンクをコピー」を選択しました。")}
+                >
+                  共有リンクをコピー
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="pdc-sheet-item"
                   onClick={() => closeMenu("「複製を作成」を選択しました。")}
                 >
                   複製を作成
@@ -204,47 +263,15 @@ export default function PopoverDropdownDemo() {
                 <button
                   type="button"
                   role="menuitem"
-                  className="pdc-item pdc-item-danger"
-                  onClick={() => closeMenu("「削除する」を選択（本番では確認ダイアログへ）。")}
+                  className="pdc-sheet-item pdc-item-danger"
+                  onClick={() => closeMenu("「削除する」を選択（確認ステップへ）。")}
                 >
                   削除する
                 </button>
-              </>
-            )}
-          </div>
-        ) : null}
-
-        {open && isMobileSheet ? (
-          <div className="pdc-sheet-scrim" data-layout="stack" data-coupling="atom">
-            <div className="pdc-sheet" role="menu" data-layout="stack" data-coupling="atom">
-              <button
-                type="button"
-                role="menuitem"
-                className="pdc-sheet-item"
-                onClick={() => closeMenu("「共有リンクをコピー」を選択しました。")}
-              >
-                共有リンクをコピー
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                className="pdc-sheet-item"
-                onClick={() => closeMenu("「複製を作成」を選択しました。")}
-              >
-                複製を作成
-              </button>
-              <hr className="pdc-divider" />
-              <button
-                type="button"
-                role="menuitem"
-                className="pdc-sheet-item pdc-item-danger"
-                onClick={() => closeMenu("「削除する」を選択（確認ステップへ）。")}
-              >
-                削除する
-              </button>
-            </div>
-          </div>
-        ) : null}
+              </div>
+            </>
+          ) : null}
+        </div>
       </div>
 
       {log ? (

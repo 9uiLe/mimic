@@ -129,6 +129,8 @@
 [data-theme="59-tabs-accordion-stepper"] .tas-stepper {
   align-items: flex-start;
   width: 100%;
+  overflow-x: auto;
+  flex-wrap: nowrap;
 }
 
 [data-theme="59-tabs-accordion-stepper"] .tas-step-cell {
@@ -147,6 +149,10 @@
   border: none;
   background: transparent;
   color: var(--color-ink);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-step-node-btn span {
+  white-space: nowrap;
 }
 
 [data-theme="59-tabs-accordion-stepper"] .tas-step-node-btn:disabled {
