@@ -10,7 +10,6 @@ export const CI_TASK_NAMES = [
   "quality-test",
   "build-site",
   "astro-check",
-  "design-gate",
 ] as const;
 export type CiTaskName = (typeof CI_TASK_NAMES)[number];
 
@@ -80,13 +79,6 @@ export const CI_TASKS: Record<CiTaskName, CiTask> = {
     writes: ["site/.astro"],
     dependsOn: ["build-site"],
     requireSuccess: [],
-  },
-  "design-gate": {
-    name: "design-gate",
-    cmd: ["bun", "run", "design:gate"],
-    reads: ["site/dist"],
-    writes: [],
-    dependsOn: ["build-site"],
   },
 };
 

@@ -74,8 +74,8 @@ function asRecord(value: unknown): Record<string, unknown> | null {
     : null;
 }
 
-function isTruthyFlag(value: unknown): boolean {
-  return value === true || value === "true";
+function continueOnErrorRejected(value: unknown): boolean {
+  return value !== undefined && value !== false;
 }
 
 export function validateWorkflow(workflow: unknown): string[] {
@@ -84,18 +84,33 @@ export function validateWorkflow(workflow: unknown): string[] {
   const jobs = asRecord(root?.jobs);
   if (!jobs) return ["workflow is missing jobs"];
   const jobNames = Object.keys(jobs).sort();
-  if (jobNames.join(",") !== "check,deploy") {
-    issues.push(`workflow jobs must be check and deploy, found [${jobNames.join(", ")}]`);
+  if (jobNames.join(",") !== "browser-gate,check,deploy") {
+    issues.push(
+      `workflow jobs must be browser-gate, check, and deploy, found [${jobNames.join(", ")}]`,
+    );
   }
   const check = asRecord(jobs.check);
+  const browserGate = asRecord(jobs["browser-gate"]);
   const deploy = asRecord(jobs.deploy);
   if (!check) issues.push("workflow is missing the check job");
+  if (!browserGate) issues.push("workflow is missing the browser-gate job");
   if (!deploy) issues.push("workflow is missing the deploy job");
-  if (check && isTruthyFlag(check["continue-on-error"])) {
-    issues.push("check job sets continue-on-error");
-  }
-  if (deploy && isTruthyFlag(deploy["continue-on-error"])) {
-    issues.push("deploy job sets continue-on-error");
+  for (const [name, job] of [
+    ["check", check],
+    ["browser-gate", browserGate],
+    ["deploy", deploy],
+  ] as const) {
+    if (job && continueOnErrorRejected(job["continue-on-error"])) {
+      issues.push(`${name} job sets continue-on-error`);
+    }
+    const jobSteps = Array.isArray(job?.steps) ? job.steps : [];
+    for (const step of jobSteps.map((item) => asRecord(item))) {
+      if (step && continueOnErrorRejected(step["continue-on-error"])) {
+        issues.push(
+          `${name} step ${String(step.name ?? step.uses ?? step.run)} sets continue-on-error`,
+        );
+      }
+    }
   }
   const steps = Array.isArray(check?.steps) ? check.steps : [];
   const runSteps = steps
@@ -106,18 +121,36 @@ export function validateWorkflow(workflow: unknown): string[] {
   if (runSteps.length !== 1) {
     issues.push(`check job must have exactly one run step, found ${runSteps.length}`);
   }
-  for (const step of steps.map((item) => asRecord(item))) {
-    if (step && isTruthyFlag(step["continue-on-error"])) {
-      issues.push(
-        `check step ${String(step.name ?? step.uses ?? step.run)} sets continue-on-error`,
-      );
-    }
+  if (runSteps.some((step) => String(step.run).includes("design:gate"))) {
+    issues.push("check job must not run design:gate");
   }
   const verify = steps.map((step) => asRecord(step)).find((step) => step?.name === "Verify");
   if (!verify || typeof verify.run !== "string") {
     issues.push("check.Verify step is missing a run command");
   } else if (verify.run.trim() !== "bun tools/ci-verify.ts") {
     issues.push(`check.Verify run must be bun tools/ci-verify.ts, found ${verify.run.trim()}`);
+  }
+  const browserIf = typeof browserGate?.if === "string" ? browserGate.if : "";
+  if (!browserIf.includes("refs/heads/main")) {
+    issues.push("browser-gate must run on main");
+  }
+  const browserSteps = Array.isArray(browserGate?.steps) ? browserGate.steps : [];
+  const browserRuns = browserSteps
+    .map((step) => asRecord(step))
+    .filter(
+      (step): step is Record<string, unknown> => step !== null && typeof step.run === "string",
+    );
+  if (!browserRuns.some((step) => String(step.run).includes("design:gate"))) {
+    issues.push("browser-gate must run design:gate");
+  }
+  const deployNeeds = deploy?.needs;
+  const needs = Array.isArray(deployNeeds)
+    ? deployNeeds.map(String)
+    : typeof deployNeeds === "string"
+      ? [deployNeeds]
+      : [];
+  if (!needs.includes("check") || !needs.includes("browser-gate")) {
+    issues.push("deploy must need both check and browser-gate");
   }
   return issues;
 }
@@ -153,6 +186,9 @@ export function assertSafePackageScript(name: string, script: string): void {
   }
   if (/(^|[^&])&([^&]|$)/.test(stripped)) {
     throw new Error(`package.json script ${name} uses an unmodeled shell operator`);
+  }
+  if (/[<>]/.test(stripped)) {
+    throw new Error(`package.json script ${name} uses an unmodeled shell redirection`);
   }
 }
 
@@ -276,7 +312,7 @@ async function listTsFiles(dir: string): Promise<string[]> {
 async function repoAnalyzer(root = ROOT): Promise<Analyzer> {
   if (cachedAnalyzer && cachedAnalyzer.root === root) return cachedAnalyzer;
   const rootNames = [
-    ...(await listTsFiles(join(root, "tests"))).filter((file) => !file.includes("/e2e/")),
+    ...(await listTsFiles(join(root, "tests"))),
     join(root, "tools/generate-tokens.ts"),
     join(root, "tools/layout-compiler.ts"),
     join(root, "tools/validate.ts"),
@@ -430,8 +466,6 @@ function syntacticFsWrite(call: ts.CallExpression): boolean {
   };
   if (ts.isIdentifier(expr)) {
     if (fsExport(expr.text, imports.get(expr.text)?.exported ?? "")) return true;
-    const declaration = expr.parent && ts.isVariableDeclaration(expr.parent) ? null : null;
-    void declaration;
     const symbolFree = followLocalInitializer(source, expr.text);
     if (symbolFree) return syntacticFsWriteName(imports, symbolFree);
   }
@@ -572,6 +606,9 @@ function resolveCallee(checker: ts.TypeChecker, call: ts.CallExpression): Resolv
 }
 
 function resolveExpr(node: ts.Expression, bindings: Map<string, string>): string | null {
+  if (ts.isAwaitExpression(node) || ts.isParenthesizedExpression(node)) {
+    return resolveExpr(node.expression, bindings);
+  }
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
   if (ts.isIdentifier(node)) {
     if (node.text === "ROOT" || node.text === "root") return "";
@@ -598,6 +635,11 @@ function resolveExpr(node: ts.Expression, bindings: Map<string, string>): string
       if (inner === null) return null;
       const index = inner.lastIndexOf("/");
       return index === -1 ? "." : inner.slice(0, index);
+    }
+    if (name === "tmpdir") return "tmpdir";
+    if (name === "mkdtemp") {
+      const inner = node.arguments[0] ? resolveExpr(node.arguments[0], bindings) : null;
+      return inner ?? "tmpdir";
     }
   }
   return null;
@@ -926,7 +968,11 @@ function collectTestViolations(analyzer: Analyzer, files: string[]): string[] {
         if (callee?.name === "generateAgentOutputs") {
           const arg = node.arguments[0];
           const target = arg ? resolveExpr(arg, collectBindings(source)) : null;
-          if (!arg || (target && SHARED_PATH_MARKERS.some((marker) => target.includes(marker)))) {
+          if (
+            !arg ||
+            target === null ||
+            SHARED_PATH_MARKERS.some((marker) => target.includes(marker))
+          ) {
             issues.push(`${rel} calls generateAgentOutputs on a shared output path`);
           }
         }
@@ -956,55 +1002,6 @@ function collectTestViolations(analyzer: Analyzer, files: string[]): string[] {
 
 export async function findTestWriteViolations(root = ROOT): Promise<string[]> {
   const analyzer = await repoAnalyzer(root);
-  const files = (await listTsFiles(join(root, "tests"))).filter((file) => !file.includes("/e2e/"));
-  const issues = collectTestViolations(analyzer, files);
-  for (const file of await listTsFiles(join(root, "tests/e2e"))) {
-    const sourceText = await readFile(file, "utf8");
-    const source = ts.createSourceFile(file, sourceText, ts.ScriptTarget.Latest, true);
-    const rel = relative(root, file);
-    const imports = importBindings(source);
-    for (const [local, binding] of imports) {
-      if (FORBIDDEN_TEST_WRITERS.has(binding.exported) || FORBIDDEN_TEST_WRITERS.has(local)) {
-        issues.push(`${rel} imports ${binding.exported === "*" ? local : binding.exported}`);
-      }
-    }
-    const visit = (node: ts.Node) => {
-      if (ts.isCallExpression(node)) {
-        const expr = node.expression;
-        const name = ts.isIdentifier(expr)
-          ? expr.text
-          : ts.isPropertyAccessExpression(expr)
-            ? expr.name.text
-            : ts.isElementAccessExpression(expr)
-              ? elementAccessName(expr)
-              : null;
-        if (name && FORBIDDEN_TEST_WRITERS.has(name)) issues.push(`${rel} calls ${name}`);
-        if (
-          expr.kind === ts.SyntaxKind.ImportKeyword &&
-          node.arguments[0] &&
-          ts.isStringLiteral(node.arguments[0]) &&
-          (node.arguments[0].text.includes("generate-tokens") ||
-            node.arguments[0].text.includes("layout-compiler"))
-        ) {
-          issues.push(`${rel} dynamically imports ${node.arguments[0].text}`);
-        }
-        if (
-          syntacticFsWrite(node) ||
-          (ts.isPropertyAccessExpression(expr) &&
-            ts.isIdentifier(expr.expression) &&
-            expr.expression.text === "Bun" &&
-            expr.name.text === "write")
-        ) {
-          const arg = node.arguments[0];
-          const text = arg ? arg.getText(source) : "";
-          if (SHARED_PATH_MARKERS.some((marker) => text.includes(marker))) {
-            issues.push(`${rel} writes shared path via ${name ?? "write"}: ${text}`);
-          }
-        }
-      }
-      ts.forEachChild(node, visit);
-    };
-    visit(source);
-  }
-  return issues;
+  const files = await listTsFiles(join(root, "tests"));
+  return collectTestViolations(analyzer, files);
 }

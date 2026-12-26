@@ -39,6 +39,7 @@ describe("CI DAG", () => {
   test("task graph is acyclic and every dependsOn name is typed", () => {
     expect(findDagCycles()).toEqual([]);
     expect(() => assertDagAcyclic()).not.toThrow();
+    expect(CI_TASK_NAMES).not.toContain("design-gate");
     for (const name of CI_TASK_NAMES) {
       expect(taskByName(name).name).toBe(name);
       for (const dep of CI_TASKS[name].dependsOn) {
@@ -52,11 +53,11 @@ describe("CI DAG", () => {
     expect(findConflictsBetween(LOCAL_QUALITY_TASKS, "local-quality")).toEqual([]);
     expect(() => assertNoParallelConflicts()).not.toThrow();
     expect(
-      concurrentTaskPairs().some(([left, right]) => left === "tsc" && right === "design-gate"),
+      concurrentTaskPairs().some(([left, right]) => left === "tsc" && right === "astro-check"),
     ).toBe(true);
     expect(canRunConcurrently("build-site", "astro-check")).toBe(false);
     expect(canRunConcurrently("tokens", "build-site")).toBe(false);
-    expect(canRunConcurrently("tsc", "design-gate")).toBe(true);
+    expect(canRunConcurrently("tsc", "astro-check")).toBe(true);
   });
 
   test("detects astro build and astro check writing site/.astro together", () => {
@@ -92,7 +93,7 @@ describe("CI verify runner", () => {
 
   test("waits for every running job and still runs astro check after a failed build", async () => {
     const launched: string[] = [];
-    const { code, results } = await runCiVerify(async (cmd) => {
+    const { code } = await runCiVerify(async (cmd) => {
       launched.push(cmd.join(" "));
       if (cmd.join(" ").includes("build:site")) return 1;
       return 0;
@@ -104,10 +105,9 @@ describe("CI verify runner", () => {
     expect(launched.some((item) => item.includes("quality:test"))).toBe(true);
     expect(launched.some((item) => item.includes("astro check"))).toBe(true);
     expect(launched.some((item) => item.includes("design:gate"))).toBe(false);
-    expect(results.find((result) => result.name === "design-gate")?.skipped).toBe(true);
   });
 
-  test("runs astro check and design gate after a successful build", async () => {
+  test("runs astro check after a successful build and never runs design gate", async () => {
     const launched: string[] = [];
     const { code } = await runCiVerify(async (cmd) => {
       launched.push(cmd.join(" "));
@@ -115,18 +115,18 @@ describe("CI verify runner", () => {
     });
     expect(code).toBe(0);
     expect(launched.some((item) => item.includes("astro check"))).toBe(true);
-    expect(launched.some((item) => item.includes("design:gate"))).toBe(true);
+    expect(launched.some((item) => item.includes("design:gate"))).toBe(false);
   });
 
-  test("starts design gate after build without waiting for tsc", async () => {
+  test("starts astro check after build without waiting for tsc", async () => {
     const tscHold = deferred();
     const events: string[] = [];
     const verify = runCiVerify(async (cmd) => {
       const name = commandName(cmd);
       events.push(`start:${name}`);
       if (name === "tsc") await tscHold.promise;
-      if (name === "design-gate") {
-        events.push("gate-before-tsc-release");
+      if (name === "astro-check") {
+        events.push("astro-before-tsc-release");
         tscHold.resolve();
       }
       events.push(`end:${name}`);
@@ -134,8 +134,8 @@ describe("CI verify runner", () => {
     });
     const { code } = await verify;
     expect(code).toBe(0);
-    expect(events).toContain("gate-before-tsc-release");
-    expect(events.indexOf("start:design-gate")).toBeGreaterThan(events.indexOf("end:build-site"));
-    expect(events.indexOf("start:design-gate")).toBeLessThan(events.indexOf("end:tsc"));
+    expect(events).toContain("astro-before-tsc-release");
+    expect(events.indexOf("start:astro-check")).toBeGreaterThan(events.indexOf("end:build-site"));
+    expect(events.indexOf("start:astro-check")).toBeLessThan(events.indexOf("end:tsc"));
   });
 });

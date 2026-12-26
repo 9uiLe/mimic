@@ -33,9 +33,29 @@ jobs:
         with:
           path: site/dist
 
+  browser-gate:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.5"
+          no-cache: true
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Tokens
+        run: bun run tokens
+      - name: Build
+        run: bun run build:site
+      - name: Design gate
+        run: bun run design:gate
+
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: check
+    needs: [check, browser-gate]
     runs-on: ubuntu-latest
     permissions:
       pages: write

@@ -18,7 +18,14 @@ const workflow = {
     check: {
       steps: [{ uses: "actions/checkout@v7" }, { name: "Verify", run: "bun tools/ci-verify.ts" }],
     },
-    deploy: { needs: "check", steps: [{ uses: "actions/deploy-pages@v5" }] },
+    "browser-gate": {
+      if: "github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')",
+      steps: [{ name: "Design gate", run: "bun run design:gate" }],
+    },
+    deploy: {
+      needs: ["check", "browser-gate"],
+      steps: [{ uses: "actions/deploy-pages@v5" }],
+    },
   },
 };
 
@@ -38,9 +45,37 @@ describe("CI manifest ground truth", () => {
               { name: "sneak", run: "bun test" },
             ],
           },
-          deploy: { steps: [] },
+          "browser-gate": {
+            if: "github.ref == 'refs/heads/main'",
+            steps: [{ run: "bun run design:gate" }],
+          },
+          deploy: { needs: ["check", "browser-gate"], steps: [] },
         },
       }).some((issue) => issue.includes("exactly one run step")),
+    ).toBe(true);
+    expect(
+      validateWorkflow({
+        jobs: {
+          check: {
+            steps: [{ name: "Verify", run: "bun tools/ci-verify.ts" }],
+          },
+          deploy: { needs: "check", steps: [] },
+        },
+      }).some((issue) => issue.includes("browser-gate")),
+    ).toBe(true);
+    expect(
+      validateWorkflow({
+        jobs: {
+          check: {
+            steps: [{ name: "Verify", run: "bun tools/ci-verify.ts" }],
+          },
+          "browser-gate": {
+            if: "github.ref == 'refs/heads/main'",
+            steps: [{ run: "bun run design:gate" }],
+          },
+          deploy: { needs: "check", steps: [] },
+        },
+      }).some((issue) => issue.includes("deploy must need both check and browser-gate")),
     ).toBe(true);
     expect(
       validateWorkflow({
@@ -49,10 +84,50 @@ describe("CI manifest ground truth", () => {
             "continue-on-error": true,
             steps: [{ name: "Verify", run: "bun tools/ci-verify.ts" }],
           },
-          deploy: { steps: [] },
+          "browser-gate": {
+            if: "github.ref == 'refs/heads/main'",
+            steps: [{ run: "bun run design:gate" }],
+          },
+          deploy: { needs: ["check", "browser-gate"], steps: [] },
         },
       }).some((issue) => issue.includes("continue-on-error")),
     ).toBe(true);
+    expect(
+      validateWorkflow({
+        jobs: {
+          check: {
+            steps: [
+              {
+                name: "Verify",
+                run: "bun tools/ci-verify.ts",
+                "continue-on-error": `\${{ true }}`,
+              },
+            ],
+          },
+          "browser-gate": {
+            if: "github.ref == 'refs/heads/main'",
+            steps: [{ run: "bun run design:gate" }],
+          },
+          deploy: { needs: ["check", "browser-gate"], steps: [] },
+        },
+      }).some((issue) => issue.includes("continue-on-error")),
+    ).toBe(true);
+    expect(
+      validateWorkflow({
+        jobs: {
+          check: {
+            "continue-on-error": false,
+            steps: [{ name: "Verify", run: "bun tools/ci-verify.ts" }],
+          },
+          "browser-gate": {
+            if: "github.ref == 'refs/heads/main'",
+            "continue-on-error": false,
+            steps: [{ run: "bun run design:gate" }],
+          },
+          deploy: { needs: ["check", "browser-gate"], steps: [] },
+        },
+      }),
+    ).toEqual([]);
   });
 
   test("package.json expansion keeps build:site independent of tokens", async () => {
@@ -72,6 +147,9 @@ describe("CI manifest ground truth", () => {
     expect(() => assertSafePackageScript("bad", "bun test || true")).toThrow();
     expect(() => assertSafePackageScript("bad", "bun test | cat")).toThrow();
     expect(() => assertSafePackageScript("bad", "bun test &")).toThrow();
+    expect(() => assertSafePackageScript("bad", "bun test > site/dist/out.txt")).toThrow();
+    expect(() => assertSafePackageScript("bad", "bun test >> site/dist/out.txt")).toThrow();
+    expect(() => assertSafePackageScript("bad", "bun test < input.txt")).toThrow();
     expect(() => expandPackageScript("mystery", { mystery: "python tools/write.py" })).toThrow(
       /unclassified command/,
     );
@@ -139,6 +217,17 @@ describe("CI manifest ground truth", () => {
         import { writeFile } from "node:fs/promises";
         await writeFile("site/src/styles/tokens.css", "x");
       `,
+      "unresolved-agent.ts": `
+        declare function outDir(): string;
+        await generateAgentOutputs(outDir());
+      `,
+      "temp-agent.ts": `
+        import { mkdtemp } from "node:fs/promises";
+        import { tmpdir } from "node:os";
+        import { join } from "node:path";
+        const dir = await mkdtemp(join(tmpdir(), "mimic-agent-"));
+        await generateAgentOutputs(dir);
+      `,
     });
     expect(
       violations.some(
@@ -152,5 +241,7 @@ describe("CI manifest ground truth", () => {
     ).toBe(true);
     expect(violations.some((issue) => issue.includes("dynamic-writer.ts"))).toBe(true);
     expect(violations.some((issue) => issue.includes("shared-write.ts"))).toBe(true);
+    expect(violations.some((issue) => issue.includes("unresolved-agent.ts"))).toBe(true);
+    expect(violations.some((issue) => issue.includes("temp-agent.ts"))).toBe(false);
   });
 });
