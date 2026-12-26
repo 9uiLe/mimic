@@ -1,4 +1,4 @@
-import type { Axis, Personality, Profile } from "./demos/personalityProfiles";
+import type { Axis, PersonalityVisual, Profile } from "./demos/personalityProfiles";
 
 export function SpectrumPairs({ pairs }: { pairs: Profile["pairs"] }) {
   return (
@@ -17,10 +17,11 @@ export function ConfirmCard({
   personality,
 }: {
   profile: Profile;
-  personality: Personality;
+  personality: PersonalityVisual;
 }) {
+  const radius = String(profile.radius);
   return (
-    <article className="personality-card" data-personality={personality}>
+    <article className="personality-card" data-personality={personality} data-radius={radius}>
       <p data-salience="metadata">{profile.kicker}</p>
       <p data-salience="primary">{profile.title}</p>
       <p data-salience="secondary">{profile.detail}</p>
@@ -28,7 +29,12 @@ export function ConfirmCard({
         <span data-salience="secondary">{profile.amountLabel}</span>
         <span data-salience="primary">{profile.amount}</span>
       </div>
-      <button type="button" className="personality-cta cta-primary" data-demo-intentional="preview">
+      <button
+        type="button"
+        className="personality-cta cta-primary"
+        data-demo-intentional="preview"
+        data-radius={radius}
+      >
         {profile.button}
       </button>
       <p className="personality-note" data-salience="metadata">
@@ -67,6 +73,7 @@ export function TokenLines({ profile }: { profile: Profile }) {
     ["motion", profile.motion],
     ["copy tone", profile.copyTone],
     ["spacing", profile.spacing],
+    ["tracking", profile.tracking],
     ["border", profile.border],
   ];
   return (

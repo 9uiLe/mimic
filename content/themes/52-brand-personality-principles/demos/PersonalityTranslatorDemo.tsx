@@ -101,7 +101,7 @@ export default function PersonalityTranslatorDemo() {
             data-typography-exempt="before-demo"
             data-crap-exempt="before-demo"
           >
-            <TranslatorBody profile={profile} personality="sincere" before />
+            <TranslatorBody profile={profile} personality="average" before />
           </div>
         ) : (
           <div data-demo-panel="after">
@@ -123,7 +123,7 @@ function TranslatorBody({
   before,
 }: {
   profile: Profile;
-  personality: Personality;
+  personality: Personality | "average";
   before: boolean;
 }) {
   return (
@@ -133,7 +133,7 @@ function TranslatorBody({
         <p data-salience="secondary">{profile.category}</p>
         <p data-salience="secondary">利用の瞬間：{profile.emotion}</p>
       </header>
-      <ConfirmCard profile={profile} personality={before ? "sincere" : personality} />
+      <ConfirmCard profile={profile} personality={before ? "average" : personality} />
       <section
         className="personality-translator-block"
         aria-labelledby="spectrum-heading-translate"

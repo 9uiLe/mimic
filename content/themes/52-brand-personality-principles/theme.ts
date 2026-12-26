@@ -66,7 +66,7 @@ export const theme = {
     "色の選定そのものはテーマ51、配色展開はテーマ38で行う。ここでは人格と原則を先に固定する。",
   ],
   termIds: [
-    "brand-personality-ux",
+    "emotion-led-brand-personality",
     "this-not-that-matrix",
     "personality-tone-spectrum",
     "user-emotional-context",

@@ -1,9 +1,13 @@
 export type Personality = "sincere" | "warm" | "sharp";
 
+export type PersonalityVisual = Personality | "average";
+
+export type AxisValue = -2 | -1 | 0 | 1 | 2;
+
 export type Axis = {
   left: string;
   right: string;
-  value: number;
+  value: AxisValue;
 };
 
 export type Profile = {
