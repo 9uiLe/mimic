@@ -24,7 +24,7 @@ export const CATEGORY_IDS = [
 export type CategoryId = (typeof CATEGORY_IDS)[number];
 export const CATEGORY_COUNT = CATEGORY_IDS.length;
 
-export const THEME_COUNT = 68;
+export const THEME_COUNT = 71;
 
 export const THEME_ID_PATTERN = /^\d{2}$/;
 export const THEME_SLUG_PATTERN = /^\d{2}-[a-z0-9-]+$/;
@@ -51,6 +51,9 @@ export const DESIGN_ENGINEERING_THEME_IDS = [
   "66",
   "67",
   "68",
+  "69",
+  "70",
+  "71",
 ] as const;
 
 export function isThemeId(value: string): boolean {

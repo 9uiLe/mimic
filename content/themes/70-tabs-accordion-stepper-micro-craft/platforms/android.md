@@ -1,0 +1,1 @@
+Android では `TabRow` / `ScrollableTabRow` のインジケータ移動を基本とし、アコーディオンは `animateContentSize()` で高さを滑らかにします。展開アイコンは `rotationAngle` で 180° 回転、行は `Modifier.minimumInteractiveComponentSize()` で 48dp を確保します。手順表示のステッパーは線と丸の中心揃えを Compose で計測し、狭い幅は `LinearProgressIndicator` と「2 / 4」表記へ縮退します。

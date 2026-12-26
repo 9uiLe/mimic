@@ -1,0 +1,1 @@
+Android は `SnackbarHost` で原則1件ずつ順に出し、下部ナビと FAB の上にマージンを取ります。アクション付き Snackbar は表示を長めにし、スワイプで dismiss できます。同一メッセージの連打はキューに溜めず最新で置き換える設計も検討します。TalkBack では `importantForAccessibility` と live region の順序を確認します。

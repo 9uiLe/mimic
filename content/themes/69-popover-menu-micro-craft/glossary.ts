@@ -1,0 +1,68 @@
+import type { GlossaryTerm } from "../../../schema/glossary";
+
+export const terms: GlossaryTerm[] = [
+  {
+    id: "safe-triangle-hover-intent",
+    ja: "セーフトライアングル",
+    en: "Safe Triangle / Hover Intent",
+    definition: "親項目からサブメニューへ斜め移動するとき、閉じない三角形の範囲を維持する。",
+    relatedIds: ["dropdown-action-menu", "collision-flip-clamp"],
+    themeIds: ["69", "60"],
+  },
+  {
+    id: "menu-collision-flip-shift",
+    ja: "ビューポート衝突の反転とずらし",
+    en: "Flip / Shift / Arrow clamp",
+    definition: "画面端では向きを反転し、横を内側へ寄せ、矢印だけトリガー中央を指す。",
+    relatedIds: ["dropdown-action-menu", "collision-flip-clamp"],
+    themeIds: ["69"],
+  },
+  {
+    id: "menu-transform-origin",
+    ja: "出現起点",
+    en: "Transform origin",
+    definition: "浮遊メニューをトリガーに接する角から scale し、閉じる方を開くより速くする。",
+    relatedIds: ["motion-design"],
+    themeIds: ["69", "60"],
+  },
+  {
+    id: "menu-optical-padding",
+    ja: "メニュー行の光学余白",
+    en: "Optical padding / icon column",
+    definition: "アイコン列幅を固定し、危険操作は区切り線の下でホバー時だけ赤くする。",
+    relatedIds: ["dropdown-action-menu"],
+    themeIds: ["69"],
+  },
+  {
+    id: "menu-typeahead-roving",
+    ja: "タイプアヘッドとロービングタブインデックス",
+    en: "Typeahead / Roving tabindex",
+    definition: "メニュー内は矢印と頭文字で移り、Esc 後はトリガーへフォーカス復帰する。",
+    relatedIds: ["roving-tabindex", "focus-trap-restoration"],
+    themeIds: ["69", "57"],
+  },
+  {
+    id: "menu-portal-top-layer",
+    ja: "ポータルと Top Layer",
+    en: "Portal / Top Layer",
+    definition: "overflow と z-index の閉じ込めから外し、位置だけトリガーに合わせる。",
+    relatedIds: ["modal-vs-non-modal"],
+    themeIds: ["69"],
+  },
+  {
+    id: "menu-outside-click",
+    ja: "外側クリック閉じ",
+    en: "Light dismiss / outside click",
+    definition: "pointerdown で閉じ、背景へ click を通すかは操作の重さで決める。",
+    relatedIds: ["dropdown-action-menu", "collision-flip-clamp"],
+    themeIds: ["69", "60"],
+  },
+  {
+    id: "menu-mobile-fallback",
+    ja: "モバイルでの代替",
+    en: "Adaptive menu / action sheet",
+    definition: "狭い画面では OS Menu かボトムシートへ切り替え、行高 44px 以上を確保する。",
+    relatedIds: ["dropdown-action-menu", "collision-flip-clamp"],
+    themeIds: ["69", "60"],
+  },
+];

@@ -1,0 +1,1 @@
+Web PC では Dropdown / Popover を Portal または `popover` 属性で Top Layer に載せ、Floating UI または Anchor Positioning で flip・shift・arrow を行います。`transform-origin` はトリガーに接する角（下＋右揃えなら `top right`）に合わせ、開く約 180ms・閉じる約 110ms の非対称にします。サブメニューは Safe Triangle で斜め移動を維持し、タイプアヘッド・roving tabindex・Esc でのフォーカス復帰を実装します。外側クリックは pointerdown で閉じ、背景の危険操作へ click が通らないよう明示します。

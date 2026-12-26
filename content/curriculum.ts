@@ -4,7 +4,7 @@ export const curriculum: CurriculumCatalog = {
   hub: {
     title: "Design Knowledge — UI/UXデザイン学習ハブ",
     summary:
-      "これからデザインを学ぶエンジニアが、シニアプロダクトデザイナー水準の判断力を身につけるための全6カテゴリ・68テーマの学習サイトです。",
+      "これからデザインを学ぶエンジニアが、シニアプロダクトデザイナー水準の判断力を身につけるための全6カテゴリ・71テーマの学習サイトです。",
     audience: "デザインを言語化しにくいエンジニアと、その人が使う AI エージェント",
     pillars: [
       "具体例（Before / After デモ）",
@@ -53,10 +53,13 @@ export const curriculum: CurriculumCatalog = {
         "47",
         "66",
         "48",
+        "71",
         "49",
         "50",
         "59",
+        "70",
         "60",
+        "69",
         "61",
         "62",
       ],
@@ -418,6 +421,17 @@ export const curriculum: CurriculumCatalog = {
       summary: "一時通知・持続通知・即時警告の寿命と優先度を分ける。",
     },
     {
+      id: "71",
+      slug: "71-toast-banner-alert-micro-craft",
+      category: "components-craft",
+      title: {
+        ja: "トースト・バナー・アラートの細部解剖",
+        en: "Toast / Banner / Alert Micro-Craft",
+      },
+      summary:
+        "一時停止タイマー、スタック圧縮、同一ID集約、Safe Area、aria-live、バナー記憶など通知の細部を仕上げる。",
+    },
+    {
       id: "49",
       slug: "49-app-bar-tab-bar-drawer",
       category: "components-craft",
@@ -442,6 +456,17 @@ export const curriculum: CurriculumCatalog = {
       summary: "同じ階層の切替、段階的な開閉、手順の進行を部品ごとに分ける。",
     },
     {
+      id: "70",
+      slug: "70-tabs-accordion-stepper-micro-craft",
+      category: "components-craft",
+      title: {
+        ja: "タブ・アコーディオン・ステッパーの細部解剖",
+        en: "Tabs / Accordion / Stepper Micro-Craft",
+      },
+      summary:
+        "太字幅予約、滑る下線、端フェード、grid 開閉、シェブロン、ステッパー揃え、キーボード、スクロール保持の細部を仕上げる。",
+    },
+    {
       id: "60",
       slug: "60-popover-dropdown-context-menu",
       category: "components-craft",
@@ -450,6 +475,17 @@ export const curriculum: CurriculumCatalog = {
         en: "Popover / Dropdown / Context Menu",
       },
       summary: "一時的な補助面、選択リスト、対象依存の操作メニューを取り違えない。",
+    },
+    {
+      id: "69",
+      slug: "69-popover-menu-micro-craft",
+      category: "components-craft",
+      title: {
+        ja: "ポップオーバー・ドロップダウン・メニューの細部解剖",
+        en: "Popover / Dropdown / Menu Micro-Craft",
+      },
+      summary:
+        "Safe Triangle、衝突回避、出現起点、キーボード、ポータル、外側クリック、モバイル代替など浮遊メニューの細部を仕上げる。",
     },
     {
       id: "61",

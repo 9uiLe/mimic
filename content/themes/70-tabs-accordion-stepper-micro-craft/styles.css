@@ -1,0 +1,286 @@
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-stage {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+  padding: var(--space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-tag {
+  margin: 0;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-tab-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-tab {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: var(--space-8) var(--space-8) var(--space-8);
+  min-height: 44px;
+  font-size: var(--type-body-1-size);
+  line-height: var(--type-body-1-leading);
+  font-weight: var(--type-body-1-weight);
+  letter-spacing: var(--type-body-1-tracking);
+  color: var(--color-ink-secondary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: 0;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-tab[data-selected="true"] {
+  color: var(--color-ink-primary);
+  border-bottom-color: var(--color-accent);
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"]
+  .tac-tab-row-after
+  .tac-tab[data-selected="true"] {
+  border-bottom-color: transparent;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"]
+  .tac-tab-row:not(.tac-tab-row-after)
+  .tac-tab[data-selected="true"] {
+  font-weight: var(--type-h2-weight);
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-ghost {
+  display: inline-grid;
+  justify-items: center;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-ghost::after {
+  content: attr(data-label);
+  font-weight: var(--type-h2-weight);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-indicator {
+  position: absolute;
+  bottom: -1px;
+  left: var(--space-4);
+  width: calc(25% - var(--space-8));
+  height: 2px;
+  background: var(--color-accent);
+  border-radius: 2px;
+  transition: left var(--duration-fast) cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"]
+  .tac-tab-row-after[data-active-index="1"]
+  .tac-indicator {
+  left: calc(25% + var(--space-4));
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"]
+  .tac-tab-row-after[data-active-index="2"]
+  .tac-indicator {
+  left: calc(50% + var(--space-4));
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"]
+  .tac-tab-row-after[data-active-index="3"]
+  .tac-indicator {
+  left: calc(75% + var(--space-4));
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-acc-box {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-bg-subtle);
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-acc-item + .tac-acc-item {
+  border-top: 1px solid var(--color-line-subtle);
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-acc-trigger {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-8) var(--space-16);
+  background: transparent;
+  border: none;
+  font: inherit;
+  font-size: var(--type-body-1-size);
+  color: var(--color-ink-primary);
+  cursor: pointer;
+  text-align: left;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-chevron {
+  color: var(--color-ink-secondary);
+  transition: transform var(--duration-fast) cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-chevron[data-open="true"] {
+  transform: rotate(180deg);
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-acc-panel[data-panel-kind="instant"] {
+  display: none;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"]
+  .tac-acc-panel[data-panel-kind="instant"][data-open="true"] {
+  display: block;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-acc-panel[data-panel-kind="maxheight"] {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height var(--duration-slow) ease;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"]
+  .tac-acc-panel[data-panel-kind="maxheight"][data-open="true"] {
+  max-height: 400px;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-acc-body {
+  margin: 0;
+  padding: 0 var(--space-16) var(--space-16);
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
+  color: var(--color-ink-secondary);
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-acc-panel[data-panel-kind="grid"] {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-fast) cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"]
+  .tac-acc-panel[data-panel-kind="grid"][data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"]
+  .tac-acc-panel[data-panel-kind="grid"]
+  .tac-acc-body {
+  overflow: hidden;
+  min-height: 0;
+  opacity: 0;
+  transition: opacity var(--duration-fast) ease;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"]
+  .tac-acc-panel[data-panel-kind="grid"][data-open="true"]
+  .tac-acc-body {
+  opacity: 1;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 44px;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-toggle input[type="checkbox"] {
+  margin: 0;
+  font: inherit;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-scroll-shell {
+  max-width: 340px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+  overflow: hidden;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-scroll-tabs {
+  display: flex;
+  gap: var(--space-4);
+  overflow-x: auto;
+  padding: var(--space-4) var(--space-16) 0;
+  border-bottom: 1px solid var(--color-line);
+  scrollbar-width: none;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-scroll-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"]
+  .tac-scroll-shell[data-fade="true"][data-edge-right="true"]
+  .tac-scroll-tabs {
+  mask-image: linear-gradient(to right, black 0, black calc(100% - 32px), transparent 100%);
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"]
+  .tac-scroll-shell[data-fade="true"][data-edge-left="true"]
+  .tac-scroll-tabs {
+  mask-image: linear-gradient(to right, transparent 0, black 32px, black 100%);
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"]
+  .tac-scroll-shell[data-fade="true"][data-edge-left="true"][data-edge-right="true"]
+  .tac-scroll-tabs {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black 32px,
+    black calc(100% - 32px),
+    transparent 100%
+  );
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-scroll-tab {
+  flex-shrink: 0;
+  white-space: nowrap;
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: 0;
+  padding: var(--space-8);
+  min-height: 44px;
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
+  font-weight: var(--type-body-2-weight);
+  letter-spacing: var(--type-body-2-tracking);
+  color: var(--color-ink-secondary);
+  cursor: pointer;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-scroll-tab[data-selected="true"] {
+  color: var(--color-ink-primary);
+  border-bottom-color: var(--color-accent);
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-scroll-body {
+  padding: var(--space-16);
+  min-height: 64px;
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
+  font-weight: var(--type-body-2-weight);
+  letter-spacing: var(--type-body-2-tracking);
+  color: var(--color-ink-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-indicator,
+  [data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-chevron,
+  [data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-acc-panel {
+    transition: none;
+  }
+}
