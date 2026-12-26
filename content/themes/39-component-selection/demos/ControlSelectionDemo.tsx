@@ -252,7 +252,12 @@ export default function ControlSelectionDemo() {
                     </span>
                   </button>
                   {menuOpen ? (
-                    <div className="dropdown-panel" data-coupling="atom">
+                    <div
+                      className="dropdown-panel"
+                      data-coupling="atom"
+                      role="listbox"
+                      aria-label="並び順"
+                    >
                       {SORTS.map((s) => (
                         <button
                           key={s}
@@ -360,7 +365,6 @@ export default function ControlSelectionDemo() {
                   data-coupling="group"
                   data-inset="group"
                   role="dialog"
-                  aria-modal="true"
                   aria-label="都道府県を選択"
                 >
                   <div data-layout="row" data-coupling="atom">

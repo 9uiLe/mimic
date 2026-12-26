@@ -43,6 +43,18 @@ function fmt(n: number): string {
   return `${n.toFixed(1)}:1`;
 }
 
+const INK_L = 0.2;
+const PAPER_L = 0.99;
+
+function foregroundOnBrand(L: number, C: number, H: number): string {
+  const yBrand = luminanceFromOklch(L, C, H);
+  const yPaper = luminanceFromOklch(PAPER_L, 0.01, 0);
+  const yInk = luminanceFromOklch(INK_L, 0.02, 0);
+  return contrastRatio(yBrand, yPaper) >= contrastRatio(yBrand, yInk)
+    ? "oklch(0.99 0.01 0)"
+    : "oklch(0.2 0.02 0)";
+}
+
 type SwatchPick = { name: string; L: number; C: number; H: number; css: string };
 
 export default function BrandColorSelectionDemo() {
@@ -195,15 +207,21 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
   };
   const pick = before ? (taste === "yellow" ? yellow : red) : calibrated;
 
+  const ctaColor = foregroundOnBrand(pick.L, pick.C, pick.H);
   const yBrand = luminanceFromOklch(pick.L, pick.C, pick.H);
-  const whiteOn = contrastRatio(1, yBrand);
-  const labelOk = whiteOn >= 4.5;
+  const yCtaFg = luminanceFromOklch(
+    ctaColor.startsWith("oklch(0.99") ? PAPER_L : INK_L,
+    ctaColor.startsWith("oklch(0.99") ? 0.01 : 0.02,
+    0,
+  );
+  const ctaOnBrand = contrastRatio(yBrand, yCtaFg);
+  const labelOk = ctaOnBrand >= 4.5;
 
   const note = before
     ? taste === "yellow"
-      ? `白ラベルとのコントラストは約 ${fmt(whiteOn)}。警告の黄とも色相が重なりやすい候補です。`
-      : `白ラベルとのコントラストは約 ${fmt(whiteOn)}。主要ボタンがエラー表示と同系に見える候補です。`
-    : `手順後は ${fmt(whiteOn)}。状態バッジと分離し、L ${pick.L.toFixed(2)}・C ${pick.C.toFixed(2)} に収めています。`;
+      ? `CTA の前景・背景コントラストは約 ${fmt(ctaOnBrand)}。警告の黄とも色相が重なりやすい候補です。`
+      : `CTA の前景・背景コントラストは約 ${fmt(ctaOnBrand)}。主要ボタンがエラー表示と同系に見える候補です。`
+    : `手順後は ${fmt(ctaOnBrand)}。状態バッジと分離し、L ${pick.L.toFixed(2)}・C ${pick.C.toFixed(2)} に収めています。`;
 
   return (
     <div
@@ -245,7 +263,7 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
           style={{
             width: "100%",
             background: pick.css,
-            color: labelOk ? "oklch(0.99 0.01 0)" : "var(--color-ink)",
+            color: ctaColor,
             opacity: 1,
           }}
         >
@@ -253,18 +271,19 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
         </span>
         <div data-layout="row" style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-8)" }}>
           {[
-            { label: "エラー", color: "var(--color-danger)" },
-            { label: "警告", color: "var(--color-warning)" },
-            { label: "成功", color: "var(--color-success)" },
-            { label: "ブランド", color: pick.css },
+            { label: "エラー", accent: "var(--color-danger)" },
+            { label: "警告", accent: "var(--color-warning)" },
+            { label: "成功", accent: "var(--color-success)" },
+            { label: "ブランド", accent: pick.css },
           ].map((badge) => (
             <span
               key={badge.label}
               className="badge"
               data-salience="metadata"
               style={{
-                background: `color-mix(in oklch, ${badge.color} 18%, var(--color-bg))`,
-                color: `color-mix(in oklch, ${badge.color} 70%, var(--color-ink))`,
+                background: "var(--color-bg-elevated)",
+                color: "var(--color-ink-secondary)",
+                border: `1px solid color-mix(in oklch, ${badge.accent} 40%, var(--color-line))`,
               }}
             >
               {badge.label}

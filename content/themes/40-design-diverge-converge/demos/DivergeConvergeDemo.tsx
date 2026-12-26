@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 type Version = "before" | "after";
 type Direction = "a" | "b" | "c";
@@ -61,7 +61,11 @@ function MiniPreview({ direction, accent }: { direction: Direction | "single"; a
         <p className="muted" data-salience="supporting">
           根菜たっぷりの定番スープ
         </p>
-        <button type="button" className={`cta-primary diverge-save ${accentClass}`}>
+        <button
+          type="button"
+          className={`cta-primary diverge-save ${accentClass}`}
+          data-demo-intentional="preview"
+        >
           保存する
         </button>
       </div>
@@ -139,11 +143,8 @@ export default function DivergeConvergeDemo() {
   const [focus, setFocus] = useState<Direction>("b");
   const before = version === "before";
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset picks when toggling before/after
-  useEffect(() => {
-    setAccent("blue");
-    setFocus("b");
-  }, [version]);
+  const resetAccent = () => setAccent("blue");
+  const resetFocus = () => setFocus("b");
 
   const ranked = (["a", "b", "c"] as Direction[])
     .slice()
@@ -163,7 +164,11 @@ export default function DivergeConvergeDemo() {
           type="button"
           role="tab"
           aria-selected={before}
-          onClick={() => setVersion("before")}
+          onClick={() => {
+            setVersion("before");
+            resetAccent();
+            resetFocus();
+          }}
         >
           Before（早期収束）
         </button>
@@ -171,7 +176,11 @@ export default function DivergeConvergeDemo() {
           type="button"
           role="tab"
           aria-selected={!before}
-          onClick={() => setVersion("after")}
+          onClick={() => {
+            setVersion("after");
+            resetAccent();
+            resetFocus();
+          }}
         >
           After（3方向の発散と評価）
         </button>
@@ -228,23 +237,27 @@ export default function DivergeConvergeDemo() {
             {(["a", "b", "c"] as Direction[]).map((direction) => {
               const selected = direction === focus;
               return (
-                <button
+                <div
                   key={direction}
-                  type="button"
                   className="diverge-direction-card"
-                  aria-pressed={selected}
                   data-selected={selected ? "true" : undefined}
-                  onClick={() => setFocus(direction)}
                 >
-                  <strong data-salience="primary">
-                    {DIRECTIONS[direction].name}
-                    {direction === best ? "（加重スコア最上位）" : ""}
-                  </strong>
-                  <p className="muted" data-salience="secondary">
-                    {DIRECTIONS[direction].idea}
-                  </p>
+                  <button
+                    type="button"
+                    className="diverge-direction-heading"
+                    aria-pressed={selected}
+                    onClick={() => setFocus(direction)}
+                  >
+                    <strong data-salience="primary">
+                      {DIRECTIONS[direction].name}
+                      {direction === best ? "（加重スコア最上位）" : ""}
+                    </strong>
+                    <span className="muted" data-salience="secondary">
+                      {DIRECTIONS[direction].idea}
+                    </span>
+                  </button>
                   <MiniPreview direction={direction} accent="blue" />
-                </button>
+                </div>
               );
             })}
           </div>

@@ -8,7 +8,7 @@ function mix(brand: string, percent: number, other: string): string {
 }
 
 export default function BrandColorPaletteDemo() {
-  const [mode, setMode] = useState<Mode>("after");
+  const [mode, setMode] = useState<Mode>("before");
   const [roleFocus, setRoleFocus] = useState<RoleFocus>("none");
   const before = mode === "before";
 
@@ -87,13 +87,19 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
   const screenBg = before ? mix(accent, 62, bg) : bg;
   const headerBg = before ? mix(accent, 88, bg) : bg;
   const cardBg = before ? mix(accent, 40, bg) : mix(accent, 6, bgSubtle);
-  const chipBg = before ? accent : mix(accent, 12, bg);
-  const chipFg = before ? onAccent : accent;
-  const secondaryText = before ? "var(--color-ink-tertiary)" : inkSecondary;
+  const chipBg = before ? mix(accent, 14, bgSubtle) : mix(accent, 12, bg);
+  const chipFg = before ? accent : accent;
+  const cardSecondary = before ? ink : inkSecondary;
   const headerInk = before ? onAccent : ink;
+  const headerMeta = before ? onAccent : inkSecondary;
+  const titleInk = ink;
+  const ctaPrimaryBg = before ? accent : undefined;
+  const ctaPrimaryFg = onAccent;
+  const subtleBtnBg = before ? mix(accent, 22, bgSubtle) : undefined;
+  const subtleBtnFg = before ? ink : undefined;
 
-  const outline = (role: RoleFocus) =>
-    roleFocus === role ? "2px solid var(--color-accent)" : "1px solid transparent";
+  const focusRing = (role: RoleFocus) =>
+    roleFocus === role ? "0 0 0 2px var(--color-accent)" : "none";
 
   return (
     <div
@@ -108,14 +114,10 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
           padding: "var(--space-16)",
           background: headerBg,
           borderBottom: `1px solid ${before ? mix(accent, 70, bg) : line}`,
-          boxShadow: outline("surface"),
+          boxShadow: focusRing("surface"),
         }}
       >
-        <p
-          className="muted"
-          data-salience="metadata"
-          style={{ color: before ? onAccent : inkSecondary }}
-        >
+        <p className="muted" data-salience="metadata" style={{ color: headerMeta }}>
           レシピ
         </p>
         <p data-salience="primary" style={{ color: headerInk }}>
@@ -139,7 +141,7 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
               background: cardBg,
               borderRadius: "var(--radius-lg)",
               border: `1px solid ${before ? mix(accent, 70, bg) : line}`,
-              boxShadow: outline("surface"),
+              boxShadow: focusRing("surface"),
             }}
           >
             <span
@@ -148,15 +150,15 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
               style={{
                 background: chipBg,
                 color: chipFg,
-                border: before ? `1px solid ${onAccent}` : "none",
+                border: before ? `1px solid ${accent}` : "none",
               }}
             >
               {item.tag}
             </span>
-            <p data-salience="primary" style={{ color: before ? onAccent : ink }}>
+            <p data-salience="primary" style={{ color: titleInk }}>
               {item.title}
             </p>
-            <p className="muted" data-salience="secondary" style={{ color: secondaryText }}>
+            <p className="muted" data-salience="secondary" style={{ color: cardSecondary }}>
               {item.time}
             </p>
           </article>
@@ -165,8 +167,9 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
           className="cta-primary"
           style={{
             width: "100%",
-            boxShadow: outline("accent"),
-            border: before ? `2px solid ${onAccent}` : undefined,
+            boxShadow: focusRing("accent"),
+            background: ctaPrimaryBg,
+            color: before ? ctaPrimaryFg : undefined,
           }}
         >
           調理を始める
@@ -176,9 +179,9 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
             className="cta-secondary"
             style={{
               flex: "1 1 0",
-              background: before ? mix(accent, 80, bg) : undefined,
-              color: before ? onAccent : undefined,
-              borderColor: before ? onAccent : undefined,
+              background: subtleBtnBg,
+              color: subtleBtnFg,
+              borderColor: before ? line : undefined,
             }}
           >
             保存
@@ -187,10 +190,10 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
             className="cta-flat"
             style={{
               flex: "1 1 0",
-              background: before ? mix(accent, 80, bg) : dangerSoft,
-              color: before ? onAccent : danger,
-              borderColor: before ? onAccent : danger,
-              boxShadow: outline("destructive"),
+              background: before ? subtleBtnBg : dangerSoft,
+              color: before ? ink : danger,
+              borderColor: before ? line : danger,
+              boxShadow: focusRing("destructive"),
             }}
           >
             {before ? "共有" : "削除"}
@@ -253,10 +256,10 @@ function RatioBar({ before }: { before: boolean }) {
               className="muted"
               data-salience="metadata"
               style={{
-                color:
-                  part.color === accent && (before || part.pct <= 10)
-                    ? "var(--color-on-accent)"
-                    : "var(--color-ink)",
+                color: "var(--color-ink)",
+                background: "var(--color-bg-elevated)",
+                borderRadius: "var(--radius-sm)",
+                padding: "0 var(--space-4)",
               }}
             >
               {part.pct}%

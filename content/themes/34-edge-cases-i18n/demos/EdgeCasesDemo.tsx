@@ -122,7 +122,7 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
 
   return (
     <article
-      data-coupling="pair"
+      data-coupling="group"
       data-inset="group"
       data-spacing-exempt={before ? "before-demo" : undefined}
       data-typography-exempt={before ? "before-demo" : undefined}
@@ -149,7 +149,7 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
               height: 48,
               flex: "0 0 48px",
               borderRadius: 8,
-              background: "var(--fill-secondary, #e8e8ec)",
+              background: "var(--color-bg-subtle)",
             }}
           />
           <div
@@ -196,7 +196,7 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
         </MotionBlock>
         <div
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="atom"
           style={{
             flexWrap: "wrap",
             width: before ? "auto" : "100%",
@@ -205,6 +205,7 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
         >
           <button
             type="button"
+            data-demo-intentional="preview"
             style={{ whiteSpace: "nowrap" }}
             onClick={() =>
               setDetailNote(
@@ -218,14 +219,28 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
           >
             {detailArrow}
           </button>
-          <button type="button" onClick={() => setDetailNote("保存しました。")}>
+          <button
+            type="button"
+            data-demo-intentional="preview"
+            onClick={() => setDetailNote("保存しました。")}
+          >
             保存
           </button>
         </div>
       </div>
       <p className="status" data-salience="secondary" role="status">
-        {detailNote || note}
+        {note}
       </p>
+      {detailNote ? (
+        <p
+          className="muted"
+          data-salience="supporting"
+          data-demo-intentional="preview"
+          role="status"
+        >
+          {detailNote}
+        </p>
+      ) : null}
       <p className="demo-note" data-salience="supporting">
         最長の訳文・空データ・RTL・大きな数値を標準のプレビュー条件にすると、固定寸法の弱点を早い段階で見つけられます。
       </p>
@@ -237,7 +252,7 @@ function MotionBlock({ before, children }: { before: boolean; children: ReactNod
   return (
     <div
       data-layout="row"
-      data-coupling="pair"
+      data-coupling="atom"
       style={{
         flexWrap: before ? "nowrap" : "wrap",
         alignItems: "flex-start",
