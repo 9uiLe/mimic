@@ -14,7 +14,8 @@ export const terms: GlossaryTerm[] = [
     id: "text-expansion",
     ja: "文字の膨張",
     en: "Text Expansion",
-    definition: "翻訳によって文字列が長くなる現象。短いラベルがドイツ語などで大きく伸びることがある。",
+    definition:
+      "翻訳によって文字列が長くなる現象。短いラベルがドイツ語などで大きく伸びることがある。",
     relatedIds: ["i18n-l10n", "pseudolocalization"],
     themeIds: ["34"],
   },
@@ -47,7 +48,8 @@ export const terms: GlossaryTerm[] = [
     id: "pseudolocalization",
     ja: "疑似ローカライズ",
     en: "Pseudolocalization",
-    definition: "翻訳前に文字を長くしたり記号を付けたりした偽訳文で、レイアウト余裕を確かめる手法。",
+    definition:
+      "翻訳前に文字を長くしたり記号を付けたりした偽訳文で、レイアウト余裕を確かめる手法。",
     relatedIds: ["text-expansion", "edge-case-stress"],
     themeIds: ["34"],
   },

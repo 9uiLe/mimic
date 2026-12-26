@@ -31,8 +31,7 @@ export const rules: GuardrailRule[] = [
       ios: ["同左"],
       android: ["同左"],
     },
-    rationale:
-      "点数の妥当性は人が決めるが、記入漏れや理由の欠落はテンプレートで検査できる。",
+    rationale: "点数の妥当性は人が決めるが、記入漏れや理由の欠落はテンプレートで検査できる。",
     sourceIds: ["design-council-double-diamond"],
   },
 ];

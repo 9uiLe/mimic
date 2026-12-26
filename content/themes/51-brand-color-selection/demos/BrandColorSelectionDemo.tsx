@@ -46,7 +46,7 @@ function fmt(n: number): string {
 type SwatchPick = { name: string; L: number; C: number; H: number; css: string };
 
 export default function BrandColorSelectionDemo() {
-  const [version, setVersion] = useState<Version>("before");
+  const [version, setVersion] = useState<Version>("after");
   const [taste, setTaste] = useState<Taste>("yellow");
   const [scenario, setScenario] = useState<Scenario>("finance");
   const [checks, setChecks] = useState<boolean[]>(() => CHECKLIST.map(() => false));
@@ -144,19 +144,14 @@ export default function BrandColorSelectionDemo() {
       </div>
       <ScenarioBoard scenario={scenario} />
       {!before ? (
-        <fieldset
-          data-coupling="pair"
-          data-inset="group"
-          style={{ border: "none", padding: 0, margin: 0 }}
-        >
+        <fieldset data-coupling="pair" data-inset="group" className="brand-check-fieldset">
           <legend data-salience="primary">制約チェックリスト（候補を落とす門）</legend>
           <ul className="plain-list" data-coupling="atom">
             {CHECKLIST.map((label, index) => (
               <li
                 key={label}
                 data-layout="row"
-                data-coupling="pair"
-                style={{ alignItems: "center" }}
+                style={{ alignItems: "center", gap: "var(--space-8)" }}
               >
                 <input
                   id={`check-${index}`}
@@ -212,27 +207,26 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
 
   return (
     <div
-      data-coupling="pair"
+      data-coupling="group"
       data-inset="group"
       data-spacing-exempt={before ? "before-demo" : undefined}
       data-typography-exempt={before ? "before-demo" : undefined}
+      data-crap-exempt={before ? "before-demo" : undefined}
     >
-      <div
-        data-layout="row"
-        data-coupling="pair"
-        style={{ alignItems: "center", flexWrap: "wrap" }}
-      >
-        <span
-          aria-hidden="true"
-          style={{
-            width: "28px",
-            height: "28px",
-            borderRadius: "var(--radius-sm)",
-            background: pick.css,
-            border: "1px solid var(--color-line-strong)",
-          }}
-        />
-        <span data-salience="secondary">{pick.name}</span>
+      <div data-layout="stack" data-coupling="pair">
+        <div data-layout="row" data-coupling="atom" style={{ alignItems: "center" }}>
+          <span
+            aria-hidden="true"
+            style={{
+              width: "28px",
+              height: "28px",
+              borderRadius: "var(--radius-sm)",
+              background: pick.css,
+              border: "1px solid var(--color-line-strong)",
+            }}
+          />
+          <span data-salience="secondary">{pick.name}</span>
+        </div>
         <span className="muted" data-salience="metadata" style={{ fontFamily: "var(--font-mono)" }}>
           L {pick.L.toFixed(2)} · C {pick.C.toFixed(2)} · H {pick.H}°
         </span>
@@ -240,7 +234,7 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
       <div
         className="preview-card"
         data-coupling="pair"
-        data-inset="group"
+        data-inset="pair"
         style={{ background: "var(--color-bg-elevated)" }}
       >
         <p className="muted" data-salience="metadata">
@@ -251,13 +245,13 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
           style={{
             width: "100%",
             background: pick.css,
-            color: "var(--color-on-accent)",
-            opacity: labelOk ? 1 : 0.85,
+            color: labelOk ? "oklch(0.99 0.01 0)" : "var(--color-ink)",
+            opacity: 1,
           }}
         >
           はじめる
         </span>
-        <div data-layout="row" data-coupling="pair" style={{ flexWrap: "wrap" }}>
+        <div data-layout="row" style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-8)" }}>
           {[
             { label: "エラー", color: "var(--color-danger)" },
             { label: "警告", color: "var(--color-warning)" },
@@ -268,7 +262,10 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
               key={badge.label}
               className="badge"
               data-salience="metadata"
-              style={{ background: `color-mix(in oklch, ${badge.color} 18%, var(--color-bg))` }}
+              style={{
+                background: `color-mix(in oklch, ${badge.color} 18%, var(--color-bg))`,
+                color: `color-mix(in oklch, ${badge.color} 70%, var(--color-ink))`,
+              }}
             >
               {badge.label}
             </span>
@@ -335,7 +332,7 @@ function ScenarioBoard({ scenario }: { scenario: Scenario }) {
   return (
     <div data-coupling="pair" data-inset="group">
       {current.steps.map((step) => (
-        <article key={step.title} className="metric" data-coupling="pair" data-inset="group">
+        <article key={step.title} className="metric" data-inset="group">
           <p data-salience="primary">{step.title}</p>
           <p className="muted" data-salience="secondary">
             {step.body}

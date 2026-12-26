@@ -53,8 +53,7 @@ export const theme = {
       "ストレスプレビュー条件を PR の必須添付にし、通常データだけでは完成とみなしません。テーマ37が入れ物の幅なら、ここでは中身の長さへの耐性を設計します。",
   },
   engineering: {
-    conclusion:
-      "はみ出しや欠けは自動で見つけやすいが、省略が許容かどうかは意味を読む必要がある。",
+    conclusion: "はみ出しや欠けは自動で見つけやすいが、省略が許容かどうかは意味を読む必要がある。",
     detectability: "partial",
     autofix: "partial",
     checks: [

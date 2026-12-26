@@ -31,8 +31,7 @@ export const rules: GuardrailRule[] = [
       ios: ["Picker スタイルのコードレビュー"],
       android: ["Exposed dropdown とセグメントの使い分けレビュー"],
     },
-    rationale:
-      "少数の選択肢を隠すと比較のための開閉操作が毎回必要になり、見落としやすくなる。",
+    rationale: "少数の選択肢を隠すと比較のための開閉操作が毎回必要になり、見落としやすくなる。",
     sourceIds: ["apple-hig-buttons", "material-3-dialogs"],
   },
 ];

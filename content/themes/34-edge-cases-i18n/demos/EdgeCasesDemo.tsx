@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 type DemoMode = "before" | "after";
 type DataCase = "normal" | "long" | "empty" | "rtl";
@@ -71,20 +71,10 @@ export default function EdgeCasesDemo() {
         role="tablist"
         aria-label="レイアウト切替"
       >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={before}
-          onClick={() => setMode("before")}
-        >
+        <button type="button" role="tab" aria-selected={before} onClick={() => setMode("before")}>
           Before（固定レイアウト）
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={!before}
-          onClick={() => setMode("after")}
-        >
+        <button type="button" role="tab" aria-selected={!before} onClick={() => setMode("after")}>
           After（適応レイアウト）
         </button>
       </div>
@@ -94,9 +84,9 @@ export default function EdgeCasesDemo() {
 }
 
 function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean }) {
+  const [detailNote, setDetailNote] = useState("");
   const sample = CASES[dataCase];
-  const title =
-    sample.title === "" ? (before ? "" : "タイトル未設定のレシピ") : sample.title;
+  const title = sample.title === "" ? (before ? "" : "タイトル未設定のレシピ") : sample.title;
   const authorLabel =
     sample.author === ""
       ? before
@@ -213,14 +203,28 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
             flex: before ? "0 0 auto" : "1 1 auto",
           }}
         >
-          <button type="button" style={{ whiteSpace: "nowrap" }}>
+          <button
+            type="button"
+            style={{ whiteSpace: "nowrap" }}
+            onClick={() =>
+              setDetailNote(
+                detailNote
+                  ? ""
+                  : sample.rtl && !before
+                    ? "詳細を先頭列へ移動しました（RTL）。"
+                    : "詳細パネルを開きました。",
+              )
+            }
+          >
             {detailArrow}
           </button>
-          <button type="button">保存</button>
+          <button type="button" onClick={() => setDetailNote("保存しました。")}>
+            保存
+          </button>
         </div>
       </div>
       <p className="status" data-salience="secondary" role="status">
-        {note}
+        {detailNote || note}
       </p>
       <p className="demo-note" data-salience="supporting">
         最長の訳文・空データ・RTL・大きな数値を標準のプレビュー条件にすると、固定寸法の弱点を早い段階で見つけられます。

@@ -9,7 +9,10 @@ export const rules: GuardrailRule[] = [
     detect: "partial",
     autofix: "impossible",
     tools: {
-      "web-desktop": ["E2E で deleteAccount 導線と確認フィールドを検査", "Playwright codegen レビュー"],
+      "web-desktop": [
+        "E2E で deleteAccount 導線と確認フィールドを検査",
+        "Playwright codegen レビュー",
+      ],
       "web-mobile": ["Playwright で破壊的フローと disabled 状態を確認"],
       ios: ["SwiftUI の confirmationDialog と TextField 連動を UI テスト"],
       android: ["Compose で破壊的ダイアログと入力バリデーションを UI Test"],

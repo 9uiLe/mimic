@@ -235,10 +235,7 @@ scope.launch {
         "HIG の destructive と confirmationDialog の使い分けを守る。",
         "サブスクリプション解約は App Store 手続きと分けて説明する。",
       ],
-      interactions: [
-        "VoiceOver が影響リストを順に読む。",
-        "Undo は操作直後にアクセス可能である。",
-      ],
+      interactions: ["VoiceOver が影響リストを順に読む。", "Undo は操作直後にアクセス可能である。"],
       detectionNotes: "XCUITest でボタン role と確認フィールドの有効化を確認する。",
       sourceIds: ["apple-hig-alerts", "apple-hig-buttons"],
     },

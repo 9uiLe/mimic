@@ -48,7 +48,11 @@ function MiniPreview({ direction, accent }: { direction: Direction | "single"; a
 
   if (direction === "single") {
     return (
-      <div className={`preview-card diverge-single ${accentClass}`} data-coupling="pair" data-inset="group">
+      <div
+        className={`preview-card diverge-single ${accentClass}`}
+        data-coupling="pair"
+        data-inset="group"
+      >
         <p className="muted" data-salience="metadata">
           レシピ詳細
         </p>
@@ -135,6 +139,7 @@ export default function DivergeConvergeDemo() {
   const [focus, setFocus] = useState<Direction>("b");
   const before = version === "before";
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset picks when toggling before/after
   useEffect(() => {
     setAccent("blue");
     setFocus("b");
@@ -260,7 +265,8 @@ export default function DivergeConvergeDemo() {
                   <p className="muted" data-salience="supporting">
                     {CRITERIA.map((criterion, index) => (
                       <span key={criterion.key}>
-                        {criterion.label}（×{criterion.weight}）：{DIRECTIONS[direction].scores[index]}
+                        {criterion.label}（×{criterion.weight}）：
+                        {DIRECTIONS[direction].scores[index]}
                         {" · "}
                       </span>
                     ))}

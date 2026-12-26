@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 type DemoMode = "before" | "after";
 type Scenario = "archive" | "delete";
@@ -103,13 +104,12 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
           <li
             key={note}
             data-layout="row"
-            data-coupling="pair"
             data-inset="group"
             style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}
           >
             <span data-salience="secondary">{note}</span>
             {!isAfter && confirming === note ? (
-              <span data-layout="row" data-coupling="pair" style={{ flexWrap: "wrap" }}>
+              <span data-layout="row" style={{ flexWrap: "wrap", gap: "var(--space-4)" }}>
                 <span className="muted" data-salience="supporting">
                   アーカイブしますか？
                 </span>
@@ -202,7 +202,6 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputId = useId();
   const dialogOpen = stage === "confirm";
-
   useEffect(() => {
     if (!dialogOpen) return;
     const dialog = dialogRef.current;
@@ -211,8 +210,10 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
     focusTarget?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      setStage("idle");
-      setTyped("");
+      flushSync(() => {
+        setStage("idle");
+        setTyped("");
+      });
       triggerRef.current?.focus();
     };
     document.addEventListener("keydown", onKey);
@@ -220,8 +221,10 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
   }, [dialogOpen]);
 
   const closeDialog = () => {
-    setStage("idle");
-    setTyped("");
+    flushSync(() => {
+      setStage("idle");
+      setTyped("");
+    });
     triggerRef.current?.focus();
   };
 
@@ -230,7 +233,7 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
       <p className="text-danger" data-salience="primary">
         元に戻せない操作：アカウント削除
       </p>
-      {stage === "idle" ? (
+      {stage !== "deleted" ? (
         <>
           <h3 data-salience="primary">アカウント設定</h3>
           <p className="muted" data-salience="secondary">
@@ -240,6 +243,8 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
             ref={triggerRef}
             type="button"
             className="text-danger"
+            tabIndex={dialogOpen ? -1 : 0}
+            aria-hidden={dialogOpen}
             onClick={() => {
               setStage("confirm");
               setTyped("");
@@ -284,7 +289,8 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
               <ul className="plain-list" data-coupling="atom" data-salience="secondary">
                 <li>保存したメモ3件と購入履歴が完全に削除され、元に戻せません。</li>
                 <li>
-                  有効なプレミアムは自動では解約されません。App Store の設定から別途解約してください。
+                  有効なプレミアムは自動では解約されません。App Store
+                  の設定から別途解約してください。
                 </li>
                 <li>同じメールアドレスで再登録しても、データは戻りません。</li>
               </ul>

@@ -8,7 +8,7 @@ function mix(brand: string, percent: number, other: string): string {
 }
 
 export default function BrandColorPaletteDemo() {
-  const [mode, setMode] = useState<Mode>("before");
+  const [mode, setMode] = useState<Mode>("after");
   const [roleFocus, setRoleFocus] = useState<RoleFocus>("none");
   const before = mode === "before";
 
@@ -100,6 +100,7 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
       className="phone-frame"
       data-spacing-exempt={before ? "before-demo" : undefined}
       data-typography-exempt={before ? "before-demo" : undefined}
+      data-crap-exempt={before ? "before-demo" : undefined}
       style={{ background: screenBg, borderColor: line, maxWidth: "24rem", marginInline: "auto" }}
     >
       <div
@@ -218,7 +219,12 @@ function RatioBar({ before }: { before: boolean }) {
       ];
 
   return (
-    <div data-coupling="pair" data-inset="group">
+    <div
+      data-coupling="pair"
+      data-inset="group"
+      data-crap-exempt={before ? "before-demo" : undefined}
+      data-typography-exempt={before ? "before-demo" : undefined}
+    >
       <p className="muted" data-salience="metadata">
         {before ? "配色比率：およそ 33-33-33" : "配色比率：60-30-10"}
       </p>
@@ -241,11 +247,20 @@ function RatioBar({ before }: { before: boolean }) {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "var(--type-body-2-size)",
-              color: part.pct < 20 ? "var(--color-on-accent)" : "var(--color-ink)",
             }}
           >
-            {part.pct}%
+            <span
+              className="muted"
+              data-salience="metadata"
+              style={{
+                color:
+                  part.color === accent && (before || part.pct <= 10)
+                    ? "var(--color-on-accent)"
+                    : "var(--color-ink)",
+              }}
+            >
+              {part.pct}%
+            </span>
           </div>
         ))}
       </div>
@@ -301,9 +316,10 @@ function TonalStrip() {
               }}
             >
               <span
+                className="muted"
+                data-salience="metadata"
                 style={{
                   fontFamily: "var(--font-mono)",
-                  fontSize: "var(--type-body-2-size)",
                   background: "var(--color-bg-elevated)",
                   borderRadius: "var(--radius-sm)",
                   padding: "0 var(--space-4)",

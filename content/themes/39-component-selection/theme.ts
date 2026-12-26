@@ -169,7 +169,8 @@ Picker("並び順", selection: $order) { ForEach(SortOrder.allCases) { Text($0.r
       detect: "partial",
       autofix: "partial",
       tools: ["Compose UI Test", "TalkBack", "Material コンポーネントレビュー"],
-      impossibleReason: "Exposed dropdown と bottom sheet の選択は情報密度と頻度のトレードオフによる。",
+      impossibleReason:
+        "Exposed dropdown と bottom sheet の選択は情報密度と頻度のトレードオフによる。",
       guardrails: [
         "Switch は即時反映、Checkbox は確定送信のグループにまとめる。",
         "6件超の単一選択は ModalBottomSheet と LazyColumn、必要なら検索を付ける。",
@@ -201,7 +202,8 @@ Picker("並び順", selection: $order) { ForEach(SortOrder.allCases) { Text($0.r
         "スイッチ操作後に追加の保存を要求しない。",
         "長い select は検索またはタイプアヘッドを付ける。",
       ],
-      detectionNotes: "DOM で switch + submit の同居と、option 件数と select の組み合わせを検査する。",
+      detectionNotes:
+        "DOM で switch + submit の同居と、option 件数と select の組み合わせを検査する。",
       sourceIds: ["nng-heuristics", "material-3"],
     },
     "web-mobile": {
@@ -226,7 +228,10 @@ Picker("並び順", selection: $order) { ForEach(SortOrder.allCases) { Text($0.r
         "Toggle・Picker・sheet の HIG 慣習に合わせ、約束と動きを一致させる。",
         "LabeledContent と navigationLink ピッカーで長い一覧を畳む。",
       ],
-      constraints: ["Dynamic Type でもセグメントとシート行が読める。", "セーフエリア内にシートを収める。"],
+      constraints: [
+        "Dynamic Type でもセグメントとシート行が読める。",
+        "セーフエリア内にシートを収める。",
+      ],
       interactions: ["searchable で都道府県などを絞る。", "シートは detent で高さを調整する。"],
       detectionNotes: "SwiftUI で pickerStyle と sheet の組み合わせをコードレビューする。",
       sourceIds: ["apple-hig-buttons", "apple-hig-alerts"],
@@ -238,8 +243,14 @@ Picker("並び順", selection: $order) { ForEach(SortOrder.allCases) { Text($0.r
         "Material の switch / checkbox / radio / exposed dropdown の役割分担を守る。",
         "単一選択の長い一覧は bottom sheet と検索を組み合わせる。",
       ],
-      constraints: ["フォントスケール拡大でも行が欠けない。", "複数ウィンドウでもシートが遮らない。"],
-      interactions: ["即時反映の Switch は haptic や snackbar で確認する。", "シート外タップで閉じる。"],
+      constraints: [
+        "フォントスケール拡大でも行が欠けない。",
+        "複数ウィンドウでもシートが遮らない。",
+      ],
+      interactions: [
+        "即時反映の Switch は haptic や snackbar で確認する。",
+        "シート外タップで閉じる。",
+      ],
       detectionNotes: "Compose で SegmentedButton と ModalBottomSheet の使い分けを lint する。",
       sourceIds: ["material-3", "material-3-dialogs"],
     },
