@@ -1,0 +1,1 @@
+Web PC では `overflow: hidden` な親に切られないよう Portal（または Popover API / CSS Anchor Positioning）で最上位レイヤーに描画し、Floating UI 等で Flip & Clamp を行う。キーボードでは矢印キーで項目移動、Enter で実行、Esc で閉じてトリガーへフォーカスを戻す（Focus Return）ことが必須である。
