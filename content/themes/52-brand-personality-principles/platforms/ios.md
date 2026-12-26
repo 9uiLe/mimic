@@ -1,0 +1,1 @@
+iOS では Swift の BrandPersonalitySpectrum で4軸から baselineTokens を生成し、cornerRadius・accentChroma・springResponse の逸脱を CI で拾う。SF Symbols とボタンスタイル（borderedProminent 等）は人格のフォーマル度に合わせ、コピーは String Catalog でトーンを揃える。Dynamic Type でも角丸と余白密度の印象が人格と矛盾しないか、最大サイズで確認する。

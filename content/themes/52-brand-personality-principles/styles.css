@@ -1,0 +1,179 @@
+[data-theme="52-brand-personality-principles"] .personality-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+[data-theme="52-brand-personality-principles"] .personality-chip {
+  display: inline-block;
+  border-radius: 999px;
+  padding: var(--space-4) var(--space-8);
+  background: var(--color-bg-subtle);
+  color: var(--color-ink);
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
+}
+
+[data-theme="52-brand-personality-principles"] .personality-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-line-strong);
+  box-sizing: border-box;
+}
+
+[data-theme="52-brand-personality-principles"] .personality-card--before {
+  background: var(--color-accent-soft);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--space-4);
+}
+
+[data-theme="52-brand-personality-principles"] .personality-card[data-personality="sincere"] {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-line-strong);
+}
+
+[data-theme="52-brand-personality-principles"] .personality-card[data-personality="warm"] {
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-line);
+}
+
+[data-theme="52-brand-personality-principles"] .personality-card[data-personality="sharp"] {
+  background: var(--color-bg-base);
+  border: 2px solid var(--color-ink);
+}
+
+[data-theme="52-brand-personality-principles"] .personality-amount-row {
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-line);
+}
+
+[data-theme="52-brand-personality-principles"] .personality-cta {
+  min-height: 44px;
+  width: 100%;
+  border: none;
+  cursor: pointer;
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
+  text-align: center;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  padding: var(--space-8) var(--space-16);
+  box-sizing: border-box;
+}
+
+[data-theme="52-brand-personality-principles"] .personality-cta--before {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-radius: var(--space-4);
+}
+
+[data-theme="52-brand-personality-principles"]
+  .personality-card[data-personality="warm"]
+  .personality-cta {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+[data-theme="52-brand-personality-principles"]
+  .personality-card[data-personality="sharp"]
+  .personality-cta {
+  background: var(--color-ink);
+  color: var(--color-bg-elevated);
+}
+
+[data-theme="52-brand-personality-principles"] .personality-note {
+  text-align: center;
+}
+
+[data-theme="52-brand-personality-principles"] .personality-spectrum-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+[data-theme="52-brand-personality-principles"] .personality-spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+
+[data-theme="52-brand-personality-principles"] .personality-axis-value {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="52-brand-personality-principles"] .personality-spectrum-track {
+  position: relative;
+  height: var(--space-8);
+  border-radius: 999px;
+  background: var(--color-bg-subtle);
+}
+
+[data-theme="52-brand-personality-principles"] .personality-spectrum-mid {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--color-line-strong);
+}
+
+[data-theme="52-brand-personality-principles"] .personality-spectrum-thumb {
+  position: absolute;
+  top: 50%;
+  left: var(--spectrum-pct);
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: var(--color-accent);
+}
+
+[data-theme="52-brand-personality-principles"] .personality-translator-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+[data-theme="52-brand-personality-principles"] .personality-translator-intro,
+[data-theme="52-brand-personality-principles"] .personality-translator-block,
+[data-theme="52-brand-personality-principles"] .personality-pairs,
+[data-theme="52-brand-personality-principles"] .preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+[data-theme="52-brand-personality-principles"] .personality-translator-block {
+  gap: var(--space-8);
+}
+
+[data-theme="52-brand-personality-principles"] .personality-token-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+[data-theme="52-brand-personality-principles"] .personality-token-heading {
+  margin: 0;
+}
+
+[data-theme="52-brand-personality-principles"] .personality-token-line {
+  justify-content: space-between;
+  gap: var(--space-16);
+  flex-wrap: wrap;
+  padding: 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+[data-theme="52-brand-personality-principles"] .personality-token-line:last-child {
+  border-bottom: none;
+}
