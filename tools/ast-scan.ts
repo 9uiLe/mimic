@@ -1,6 +1,7 @@
-import { access, readdir } from "node:fs/promises";
-import { join } from "node:path";
+import { access, readdir, readFile } from "node:fs/promises";
+import { join, relative, resolve } from "node:path";
 import ts from "typescript";
+import { ROOT } from "./paths";
 import { isTypographyExemptReason } from "./typography";
 
 export const SCAN_ROOTS = ["site/src", "content", "tools"] as const;
@@ -57,6 +58,15 @@ export function stripCssCommentsPreservingLines(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, " "));
 }
 
+export type ScanFile = {
+  file: string;
+  rel: string;
+  source: string;
+};
+
+const parseCache = new Map<string, ts.SourceFile>();
+const corpusCache = new Map<string, Promise<ScanFile[]>>();
+
 export function parseSource(fileName: string, source: string): ts.SourceFile {
   const kind =
     fileName.endsWith(".tsx") || fileName.endsWith(".jsx")
@@ -64,7 +74,64 @@ export function parseSource(fileName: string, source: string): ts.SourceFile {
       : fileName.endsWith(".js")
         ? ts.ScriptKind.JS
         : ts.ScriptKind.TS;
-  return ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, kind);
+  const key = `${fileName}\0${kind}\0${source}`;
+  const cached = parseCache.get(key);
+  if (cached) return cached;
+  const sourceFile = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, kind);
+  parseCache.set(key, sourceFile);
+  return sourceFile;
+}
+
+export function resetScanCorpusCache(): void {
+  corpusCache.clear();
+}
+
+function scanCorpusKey(root: string, roots: readonly string[], extensions: Set<string>): string {
+  return `${resolve(root)}\0${roots.join("\0")}\0${[...extensions].sort().join("\0")}`;
+}
+
+function isDefaultScanCorpus(
+  root: string,
+  roots: readonly string[],
+  extensions: Set<string>,
+): boolean {
+  return resolve(root) === resolve(ROOT) && roots === SCAN_ROOTS && extensions === SCAN_EXTENSIONS;
+}
+
+async function loadScanCorpusUncached(
+  root: string,
+  roots: readonly string[],
+  extensions: Set<string>,
+): Promise<ScanFile[]> {
+  const files = await listScanFiles(root, roots, extensions);
+  return Promise.all(
+    files.map(async (file) => ({
+      file,
+      rel: relative(root, file),
+      source: await readFile(file, "utf8"),
+    })),
+  );
+}
+
+export async function loadScanCorpus(
+  root: string,
+  roots: readonly string[] = SCAN_ROOTS,
+  extensions: Set<string> = SCAN_EXTENSIONS,
+): Promise<ScanFile[]> {
+  if (!isDefaultScanCorpus(root, roots, extensions)) {
+    return loadScanCorpusUncached(root, roots, extensions);
+  }
+  const key = scanCorpusKey(root, roots, extensions);
+  const cached = corpusCache.get(key);
+  if (cached) return cached;
+  const pending = loadScanCorpusUncached(resolve(ROOT), SCAN_ROOTS, SCAN_EXTENSIONS).catch(
+    (error: unknown) => {
+      corpusCache.delete(key);
+      throw error;
+    },
+  );
+  corpusCache.set(key, pending);
+  return pending;
 }
 
 export function scanScriptStyles(

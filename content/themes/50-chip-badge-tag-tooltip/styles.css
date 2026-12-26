@@ -1,0 +1,93 @@
+[data-theme="50-chip-badge-tag-tooltip"] .mc-filter-row {
+  flex-wrap: wrap;
+}
+
+[data-theme="50-chip-badge-tag-tooltip"] .mc-fake-chip,
+[data-theme="50-chip-badge-tag-tooltip"] .mc-chip {
+  min-height: 44px;
+  padding: var(--space-4) var(--space-16);
+  border-radius: 9999px;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-bg);
+}
+
+[data-theme="50-chip-badge-tag-tooltip"] .mc-fake-chip {
+  min-height: 28px;
+  padding: var(--space-4) var(--space-8);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+[data-theme="50-chip-badge-tag-tooltip"] .mc-chip-on {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+[data-theme="50-chip-badge-tag-tooltip"] .mc-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--space-4);
+  background: var(--color-bg-subtle);
+  pointer-events: none;
+}
+
+[data-theme="50-chip-badge-tag-tooltip"] .mc-tab-badge-btn {
+  position: relative;
+  min-height: 44px;
+  padding: var(--space-8) var(--space-16);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+}
+
+[data-theme="50-chip-badge-tag-tooltip"] .mc-badge-bad {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 22px;
+  height: 18px;
+  padding: 0 var(--space-4);
+  border-radius: 9999px;
+  background: var(--color-danger);
+  color: var(--color-on-accent);
+}
+
+[data-theme="50-chip-badge-tag-tooltip"] .mc-badge-num {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 var(--space-4);
+  border-radius: 9999px;
+  background: var(--color-danger);
+  color: var(--color-on-accent);
+}
+
+[data-theme="50-chip-badge-tag-tooltip"] .mc-badge-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--color-danger);
+  box-shadow: 0 0 0 2px var(--color-bg);
+}
+
+[data-theme="50-chip-badge-tag-tooltip"] .mc-help-trigger {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
+[data-theme="50-chip-badge-tag-tooltip"] .mc-help-panel {
+  padding: var(--space-8);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+[data-theme="50-chip-badge-tag-tooltip"] .mc-hover-only {
+  font-style: italic;
+}

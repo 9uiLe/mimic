@@ -1,0 +1,1 @@
+Android では Material 3 の primary・error・surfaceContainer ロールへブランド方針をマップする。Dynamic color を使ってもマーケ用に固定 seed を上書きできるようにする。Compose Preview の複数テーマで FAB と filled ボタンが両方 primary にならないか確認し、Accessibility Scanner で状態色との差を見る。

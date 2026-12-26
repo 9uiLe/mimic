@@ -1,0 +1,1 @@
+Android では Material 3 の surfaceContainer 系ロールで tonal elevation を表現し、黒い elevation シャドウに頼らない。values-night で色を分け、ベクター drawable の #000 固定を避ける。Compose の uiMode=night Preview と Lint で直書き色を落とし、ModalBottomSheet が背景と同化していないか TalkBack と視覚の両方で確認する。

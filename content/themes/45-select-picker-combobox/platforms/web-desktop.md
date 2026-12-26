@@ -1,0 +1,1 @@
+Web PC では少数の選択は `radiogroup` かボタン式セグメントで常時表示し、11 件以上は `role="combobox"` と `listbox` でキーボード操作を実装します。`aria-expanded` と `aria-controls` で開閉を伝え、ハイライトは `aria-activedescendant` で移動します。ネイティブ `select` はスタイル自由度が低いため短い一覧に限り、長い国名一覧などは検索付きコンボボックスへ置き換えます。
