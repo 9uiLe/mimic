@@ -206,7 +206,14 @@ function tokenize(command: string): string[] {
 
 function classify(argv: readonly string[]): ExpandedCommand {
   if (argv[0] === "bun" && argv[1] === "install") return { kind: "install" };
-  if ((argv[0] === "bunx" || argv[0] === "bun") && argv.includes("tsc")) return { kind: "tsc" };
+  if (
+    ((argv[0] === "bunx" || argv[0] === "bun") && argv.includes("tsc")) ||
+    argv.some(
+      (part) => part === "tools/typecheck.ts" || part.endsWith("/tsc") || part.endsWith("/bin/tsc"),
+    )
+  ) {
+    return { kind: "tsc" };
+  }
   if ((argv[0] === "bunx" || argv[0] === "bun") && argv.includes("biome")) return { kind: "biome" };
   if (argv.includes("astro") && argv.includes("build")) return { kind: "astro-build" };
   if (argv.includes("astro") && argv.includes("check")) {

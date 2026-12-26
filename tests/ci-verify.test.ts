@@ -64,6 +64,9 @@ describe("CI DAG", () => {
     expect(canRunConcurrently("tokens", "build-site")).toBe(false);
     expect(canRunConcurrently("tsc", "astro-check")).toBe(true);
     expect(CI_TASKS["astro-check"].cmd).toContain("--noSync");
+    expect(CI_TASKS["astro-check"].cmd).toContain("--tsconfig");
+    expect(CI_TASKS["astro-check"].cmd).toContain("tsconfig.json");
+    expect(CI_TASKS.tsc.cmd).toEqual(["bun", "tools/typecheck.ts"]);
     expect(CI_TASKS["astro-check"].writes).toEqual([]);
     expect(CI_TASKS["astro-check"].requireSuccess).toBeUndefined();
     expect(requiredSuccess("astro-check")).toEqual(["tokens"]);
@@ -121,7 +124,7 @@ describe("CI verify runner", () => {
     });
     expect(code).toBe(1);
     expect(launched.some((item) => item.includes("validate.ts"))).toBe(true);
-    expect(launched.some((item) => item.includes("tsc"))).toBe(true);
+    expect(launched.some((item) => item.includes("typecheck.ts"))).toBe(true);
     expect(launched.some((item) => item.includes("biome"))).toBe(true);
     expect(launched.some((item) => item.includes("quality:test"))).toBe(true);
     expect(launched.some((item) => item.includes("astro check"))).toBe(true);
