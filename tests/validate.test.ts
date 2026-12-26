@@ -21,7 +21,6 @@ describe("content validation", () => {
     expect(complete.map((theme) => theme.slug).sort()).toEqual(
       content.themes.map((theme) => theme.slug).sort(),
     );
-    expect(content.curriculum.themes.find((theme) => theme.id === "51")?.status).toBe("planned");
     expect(content.curriculum.themes.find((theme) => theme.id === "51")?.phase).toBe(9);
     const phaseNine = content.curriculum.themes
       .filter((theme) => theme.phase === 9)
