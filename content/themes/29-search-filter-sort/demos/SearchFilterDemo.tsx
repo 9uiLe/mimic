@@ -1,4 +1,4 @@
-import { type ComponentProps, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 type DemoMode = "before" | "after";
 
@@ -168,7 +168,7 @@ export default function SearchFilterDemo() {
         </div>
 
         {!isBefore ? (
-          <FilterChips data-coupling="pair" data-inset="pair">
+          <div className="filter-chips" data-coupling="pair" data-inset="pair">
             {filter.area !== null ? (
               <button
                 type="button"
@@ -205,7 +205,7 @@ export default function SearchFilterDemo() {
                 0件状態に戻す
               </button>
             ) : null}
-          </FilterChips>
+          </div>
         ) : null}
 
         <div className="search-results" data-coupling="pair" data-inset="pair">
@@ -217,12 +217,12 @@ export default function SearchFilterDemo() {
               </p>
             </div>
           ) : filtered.length === 0 ? (
-            <EmptyRecovery data-inset="pair">
+            <div data-inset="pair">
               <p data-salience="primary">3つの条件すべてに一致する店舗がありません</p>
               <p data-salience="secondary">
                 条件を1つ緩めると見つかります（上のチップでも個別に解除可能）：
               </p>
-              <RelaxActions data-coupling="atom">
+              <div className="relax-actions" data-coupling="atom">
                 {relaxations.map((suggestion, index) => (
                   <button
                     key={suggestion.id}
@@ -233,13 +233,13 @@ export default function SearchFilterDemo() {
                     {suggestion.label}（{suggestion.expectedCount}件）
                   </button>
                 ))}
-              </RelaxActions>
-            </EmptyRecovery>
+              </div>
+            </div>
           ) : (
             <ul className="shop-list" data-coupling="atom">
               {filtered.map((shop) => (
                 <li key={shop.id} data-inset="pair">
-                  <ShopRow>
+                  <div className="shop-row" data-layout="row">
                     <div>
                       <strong data-salience="primary">{shop.name}</strong>
                       <span data-salience="metadata">
@@ -247,7 +247,7 @@ export default function SearchFilterDemo() {
                       </span>
                     </div>
                     <span data-salience="secondary">¥{shop.price.toLocaleString()}</span>
-                  </ShopRow>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -261,20 +261,4 @@ export default function SearchFilterDemo() {
       </p>
     </div>
   );
-}
-
-function FilterChips(props: ComponentProps<"div">) {
-  return <div className="filter-chips" {...props} />;
-}
-
-function EmptyRecovery(props: ComponentProps<"div">) {
-  return <div {...props} />;
-}
-
-function RelaxActions(props: ComponentProps<"div">) {
-  return <div className="relax-actions" {...props} />;
-}
-
-function ShopRow(props: ComponentProps<"div">) {
-  return <div className="shop-row" data-layout="row" {...props} />;
 }

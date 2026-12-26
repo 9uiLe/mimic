@@ -154,7 +154,7 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
       {undoNote ? (
         <div
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="atom"
           data-inset="group"
           role="status"
           style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}
@@ -235,7 +235,7 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
   };
 
   return (
-    <div data-coupling="pair" data-inset="group">
+    <div data-coupling="cluster" data-inset="group">
       <div
         className="phone-frame"
         data-spacing-exempt={isAfter ? undefined : "before-demo"}
