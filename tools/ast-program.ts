@@ -81,14 +81,20 @@ function compilerOptions(): ts.CompilerOptions {
     moduleResolution: ts.ModuleResolutionKind.Bundler,
     jsx: ts.JsxEmit.ReactJSX,
     skipLibCheck: true,
+    skipDefaultLibCheck: true,
     noEmit: true,
-    noLib: false,
+    noLib: true,
     noResolve: false,
     types: [],
     jsxImportSource: "react",
     allowImportingTsExtensions: true,
     strict: true,
   };
+}
+
+function isExternalModule(fileName: string): boolean {
+  const normalized = fileName.replace(/\\/g, "/");
+  return normalized.includes("/node_modules/") || normalized.includes("/typescript/lib/");
 }
 
 function createHost(options: ts.CompilerOptions, virtual: Map<string, string>): ts.CompilerHost {
@@ -114,18 +120,26 @@ function createHost(options: ts.CompilerOptions, virtual: Map<string, string>): 
     }
     return originalDirectoryExists ? originalDirectoryExists(directoryName) : false;
   };
+  const virtualSources = new Map<string, ts.SourceFile>();
   host.getSourceFile = (fileName, languageVersion, onError, shouldCreateNewSourceFile) => {
     const text = virtualText(fileName);
     if (text !== undefined) {
       const resolvedName = virtual.has(fileName)
         ? fileName
         : ([...virtual.keys()].find((candidate) => candidate.startsWith(fileName)) ?? fileName);
+      const cachedSource = virtualSources.get(resolvedName);
+      if (cachedSource && cachedSource.text === text && !shouldCreateNewSourceFile) {
+        return cachedSource;
+      }
       const kind =
         resolvedName.endsWith(".tsx") || resolvedName.endsWith(".jsx")
           ? ts.ScriptKind.TSX
           : ts.ScriptKind.TS;
-      return ts.createSourceFile(resolvedName, text, languageVersion, true, kind);
+      const sourceFile = ts.createSourceFile(resolvedName, text, languageVersion, true, kind);
+      virtualSources.set(resolvedName, sourceFile);
+      return sourceFile;
     }
+    if (isExternalModule(fileName)) return undefined;
     const diskText = originalRead(fileName);
     if (diskText !== undefined && !shouldCreateNewSourceFile) {
       const hit = externalSourceCache.get(fileName);
@@ -138,9 +152,16 @@ function createHost(options: ts.CompilerOptions, virtual: Map<string, string>): 
     return sourceFile;
   };
   host.resolveModuleNameLiterals = (moduleLiterals, containingFile) =>
-    moduleLiterals.map((moduleLiteral) =>
-      ts.resolveModuleName(moduleLiteral.text, containingFile, options, host),
-    );
+    moduleLiterals.map((moduleLiteral) => {
+      const specifier = moduleLiteral.text;
+      if (!specifier.startsWith(".") && !specifier.startsWith("/")) {
+        return { resolvedModule: undefined };
+      }
+      const resolved = ts.resolveModuleName(specifier, containingFile, options, host);
+      const fileName = resolved.resolvedModule?.resolvedFileName;
+      if (fileName && isExternalModule(fileName)) return { resolvedModule: undefined };
+      return resolved;
+    });
   return host;
 }
 
