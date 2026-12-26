@@ -1,0 +1,1 @@
+Web PC ではマウスよりキーボード到達性がレビューの中心になる。`:focus-visible` でリングコントラスト 3:1 以上を満たし、`role="toolbar"` のロービング tabindex は Tab で入って矢印で項目移動する。`dialog` や inert でモーダルトラップし、Esc 閉鎖後は `triggerRef.focus()` で起動元へ戻す。取り消せる削除は toast と aria-live の Undo、入力欄にフォーカスがあるときは ⌘Z を奪わない。Playwright で Tab / Arrow / Esc と `activeElement` を自動検査する。

@@ -1,0 +1,1 @@
+Android では Kotlin `@Deprecated(message, replaceWith = ReplaceWith(...))` で IDE ワンクリック置換を促す。OpenRewrite や自分たちの Kotlin 変換でトークン名・コンポーネント Props を一括更新する。Compose Theme は生成物だけを編集可能にし、生の `Color(0x…)` を/detekt で落とす。Federated チームには Material ラッパーを配布し、採用率はモジュールごとの import 解析で測る。Sunset 前に Play 内部テストでビルド警告ゼロと非推奨ウィンドウ経過をゲートにする。

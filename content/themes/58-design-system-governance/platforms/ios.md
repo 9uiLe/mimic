@@ -1,0 +1,1 @@
+iOS では `@available(*, deprecated, renamed:, message:)` で Xcode 警告と Fix-it を出す。swift-syntax Codemod でモジュール横断の置換 PR を作り、Legacy API はラッパーで新 API を呼ぶ。Style Dictionary から Color Asset と Swift enum を生成し、手書き色を Lint で拒否する。Escape Hatch は機能モジュール内 `Local*` 命名で許容し、3 回ルールで DS へ昇格する。Sunset は静的解析で参照 0 を確認してから削除し、TestFlight 前に非推奨期間（例 8 週）を満たす。

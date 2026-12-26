@@ -1,0 +1,70 @@
+[data-theme="58-design-system-governance"] .gov-stage {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+[data-theme="58-design-system-governance"] .gov-danger {
+  color: var(--color-danger);
+}
+
+[data-theme="58-design-system-governance"] .gov-success {
+  color: var(--color-success);
+}
+
+[data-theme="58-design-system-governance"] .gov-card {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+[data-theme="58-design-system-governance"] .gov-step,
+[data-theme="58-design-system-governance"] .gov-step-active {
+  min-height: 44px;
+  padding: var(--space-8) var(--space-16);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+}
+
+[data-theme="58-design-system-governance"] .gov-step-active {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+[data-theme="58-design-system-governance"] .gov-meter {
+  height: var(--space-8);
+  border-radius: 9999px;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+[data-theme="58-design-system-governance"] .gov-meter-fill {
+  height: 100%;
+  background: var(--color-accent);
+}
+
+[data-theme="58-design-system-governance"] .gov-metrics {
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+[data-theme="58-design-system-governance"] .gov-dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  margin: 0;
+}
+
+[data-theme="58-design-system-governance"] .gov-dl dt {
+  margin: 0;
+}
+
+[data-theme="58-design-system-governance"] .gov-dl dd {
+  margin: 0 0 var(--space-8);
+}
