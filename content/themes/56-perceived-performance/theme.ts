@@ -251,10 +251,7 @@ runCatching { repo.save(_uiState.value.saved) }
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "Paging キャッシュ先行。",
-        "Snackbar でロールバックを通知。",
-      ],
+      principles: ["Paging キャッシュ先行。", "Snackbar でロールバックを通知。"],
       constraints: ["固定フッター上への遅延挿入を避ける。"],
       interactions: ["主操作ボタンは 48dp 以上。"],
       detectionNotes: "Compose 高さアサートと API 失敗テスト。",

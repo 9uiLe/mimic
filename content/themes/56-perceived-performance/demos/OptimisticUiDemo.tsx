@@ -164,20 +164,19 @@ export default function OptimisticUiDemo() {
         </div>
 
         {showResultButtons && (
-          <div
-            className="perf-step-row"
-            data-layout="row"
-            data-coupling="pair"
-            role="group"
-            aria-label="通信結果の再現"
-          >
+          <fieldset className="perf-step-row" data-layout="row" data-coupling="pair">
+            <legend data-salience="metadata">通信結果の再現</legend>
             <button type="button" className="perf-step-btn" onClick={handleSuccess}>
               通信完了（成功）
             </button>
-            <button type="button" className="perf-step-btn perf-step-btn--danger" onClick={handleFailure}>
+            <button
+              type="button"
+              className="perf-step-btn perf-step-btn--danger"
+              onClick={handleFailure}
+            >
               通信失敗
             </button>
-          </div>
+          </fieldset>
         )}
 
         <p
@@ -190,7 +189,8 @@ export default function OptimisticUiDemo() {
       </div>
 
       <p className="demo-note" data-salience="supporting">
-        Before は完了までボタンがブロックされ、After は先に UI を更新してから失敗時だけ戻します。タイマーは使わず結果ボタンで待ち時間を再現しています。
+        Before は完了までボタンがブロックされ、After は先に UI
+        を更新してから失敗時だけ戻します。タイマーは使わず結果ボタンで待ち時間を再現しています。
       </p>
     </div>
   );

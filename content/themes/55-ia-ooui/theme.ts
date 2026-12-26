@@ -260,9 +260,15 @@ composable("books/{bookId}") { BookDetailScreen() }`,
     formalizableShare: 0.58,
     definitions: [
       { term: "breadth (b)", meaning: "最上位ナビの主要オブジェクト（名詞）の個数。推奨 3〜5。" },
-      { term: "depth (d)", meaning: "そのオブジェクトから詳細までの階層深さ。OOUI では 2 が目安。" },
+      {
+        term: "depth (d)",
+        meaning: "そのオブジェクトから詳細までの階層深さ。OOUI では 2 が目安。",
+      },
       { term: "N", meaning: "b^d による到達画面数のオーダー感。深さ増加が指数で画面を増やす。" },
-      { term: "canonical route", meaning: "同一データへの正準 pathname／route。1画面に1表示ブロック。" },
+      {
+        term: "canonical route",
+        meaning: "同一データへの正準 pathname／route。1画面に1表示ブロック。",
+      },
     ],
     codeExample: {
       language: "typescript",

@@ -51,8 +51,24 @@
   cursor: wait;
 }
 
-[data-theme="56-perceived-performance"] .perf-step-row {
+[data-theme="56-perceived-performance"] fieldset.perf-step-row {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  display: flex;
   flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+[data-theme="56-perceived-performance"] fieldset.perf-step-row legend {
+  width: 100%;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
+  font-weight: var(--type-body-2-weight);
+  letter-spacing: var(--type-body-2-tracking);
 }
 
 [data-theme="56-perceived-performance"] .perf-step-btn {
