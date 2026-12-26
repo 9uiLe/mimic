@@ -109,10 +109,34 @@ export type ScanFile = {
   source: string;
 };
 
+const parseCache = new Map<string, ts.SourceFile>();
 const corpusCache = new Map<string, Promise<ScanFile[]>>();
 
-export function parseSource(fileName: string, source: string): ts.SourceFile {
-  return parseCached(fileName, source);
+export function parseSource(
+  fileName: string,
+  source: string,
+  setParentNodes = true,
+  jsDocParsingMode: ts.JSDocParsingMode = ts.JSDocParsingMode.ParseAll,
+): ts.SourceFile {
+  if (setParentNodes && jsDocParsingMode === ts.JSDocParsingMode.ParseAll) {
+    return parseCached(fileName, source);
+  }
+  const kind =
+    fileName.endsWith(".tsx") || fileName.endsWith(".jsx")
+      ? ts.ScriptKind.TSX
+      : fileName.endsWith(".js")
+        ? ts.ScriptKind.JS
+        : ts.ScriptKind.TS;
+  const key = `${fileName}\0${kind}\0${setParentNodes ? 1 : 0}\0${jsDocParsingMode}\0${source}`;
+  const cached = parseCache.get(key);
+  if (cached) return cached;
+  const languageVersion =
+    jsDocParsingMode === ts.JSDocParsingMode.ParseAll
+      ? ts.ScriptTarget.Latest
+      : { languageVersion: ts.ScriptTarget.Latest, jsDocParsingMode };
+  const sourceFile = ts.createSourceFile(fileName, source, languageVersion, setParentNodes, kind);
+  parseCache.set(key, sourceFile);
+  return sourceFile;
 }
 
 export function resetScanCorpusCache(): void {

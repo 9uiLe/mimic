@@ -11,6 +11,7 @@ import { getSharedAnalyzer } from "./ast-program";
 import { checkCrap } from "./crap-check";
 import { checkDemoContract } from "./demo-contract";
 import { tryDiscoverContent } from "./discover";
+import { checkThemeDemoFocusPreventScroll } from "./focus-scan";
 import { checkGuardrails } from "./guardrail-check";
 import { checkMotion } from "./motion-check";
 import { CONTENT, ROOT } from "./paths";
@@ -291,13 +292,14 @@ export async function validateAll(): Promise<Issue[]> {
   }
 
   const analyzer = await getSharedAnalyzer(ROOT);
-  const [spacingIssues, typographyIssues, crapIssues, motionIssues, guardrailResult] =
+  const [spacingIssues, typographyIssues, crapIssues, motionIssues, guardrailResult, focusIssues] =
     await Promise.all([
       checkSpacing(ROOT, analyzer),
       checkTypography(ROOT, analyzer),
       checkCrap(),
       checkMotion(),
       checkGuardrails(ROOT, analyzer),
+      checkThemeDemoFocusPreventScroll(ROOT, analyzer),
     ]);
 
   for (const issue of spacingIssues) {
@@ -329,6 +331,13 @@ export async function validateAll(): Promise<Issue[]> {
     issues.push({
       code: issue.code,
       message: `${issue.file}:${issue.line} ${issue.message}`,
+    });
+  }
+
+  for (const issue of focusIssues) {
+    issues.push({
+      code: "demo.focus-prevent-scroll",
+      message: issue.message,
     });
   }
 
