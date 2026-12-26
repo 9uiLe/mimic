@@ -154,11 +154,7 @@ function ArticlePanel({
   const before = panel === "before";
 
   const bodyCopy = before ? (
-    <div
-      data-demo-panel="before"
-      data-typography-exempt="before-demo"
-      data-spacing-exempt="before-demo"
-    >
+    <div data-typography-exempt="before-demo" data-spacing-exempt="before-demo">
       <p
         data-salience="secondary"
         style={{

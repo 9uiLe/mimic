@@ -69,6 +69,7 @@ export default function ButtonVariantDemo() {
               ]
                 .filter(Boolean)
                 .join(" ")}
+              data-demo-intentional="preview"
               data-typography-exempt="before-demo"
               data-spacing-exempt="before-demo"
               data-before-large={isLarge ? "true" : "false"}

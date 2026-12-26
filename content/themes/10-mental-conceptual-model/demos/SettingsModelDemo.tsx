@@ -95,7 +95,7 @@ function FeedbackDemo({
   return (
     <div
       className="preview-card"
-      data-coupling="group"
+      data-coupling="section"
       data-inset="group"
       data-spacing-exempt={isAfter ? undefined : "before-demo"}
       data-typography-exempt={isAfter ? undefined : "before-demo"}
@@ -126,37 +126,35 @@ function FeedbackDemo({
           ))}
         </ul>
       ) : (
-        <div data-coupling="section">
-          {TASK_GROUPS.map((group) => (
-            <section key={group.title} data-coupling="group" data-inset="pair">
-              <p className="muted" data-salience="metadata">
-                {group.title}
-              </p>
-              <ul className="activity-list" data-coupling="pair">
-                {group.rows.map((row) => (
-                  <li key={row.label}>
-                    <button
-                      type="button"
-                      className="plan-row"
-                      data-layout="row"
-                      data-coupling="atom"
-                      onClick={() =>
-                        setNote(
-                          `「${row.label}」をタップしました。やりたいこと単位の言葉で書かれ、「${group.title}」のまとまりにあるので、探す場所を予測できます。`,
-                        )
-                      }
-                    >
-                      <span data-salience="primary">{row.label}</span>
-                      <span className="muted" data-salience="secondary">
-                        {row.value} ›
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+        TASK_GROUPS.map((group) => (
+          <section key={group.title} data-coupling="group" data-inset="pair">
+            <p className="muted" data-salience="metadata">
+              {group.title}
+            </p>
+            <ul className="activity-list" data-coupling="pair">
+              {group.rows.map((row) => (
+                <li key={row.label}>
+                  <button
+                    type="button"
+                    className="plan-row"
+                    data-layout="row"
+                    data-coupling="atom"
+                    onClick={() =>
+                      setNote(
+                        `「${row.label}」をタップしました。やりたいこと単位の言葉で書かれ、「${group.title}」のまとまりにあるので、探す場所を予測できます。`,
+                      )
+                    }
+                  >
+                    <span data-salience="primary">{row.label}</span>
+                    <span className="muted" data-salience="secondary">
+                      {row.value} ›
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
       )}
 
       <p className="status" data-inset="group" data-salience="secondary" role="status">
