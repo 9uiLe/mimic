@@ -1,8 +1,11 @@
 ---
-import { curriculum } from "../../../../content/curriculum";
 import { platforms } from "../../../../content/taxonomy";
 import type { PlatformId } from "../../../../schema/ids";
-import { loadCompleteThemes, loadPlatformOverview } from "../../../../tools/load-content";
+import {
+  loadCompleteThemes,
+  loadPlatformOverview,
+  loadStaticContent,
+} from "../../../../tools/load-content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { withBase } from "../../lib/paths";
 
@@ -14,6 +17,7 @@ const id = Astro.params.id as PlatformId;
 const platform = platforms[id];
 const overview = await loadPlatformOverview(id);
 const themes = await loadCompleteThemes();
+const { curriculum } = await loadStaticContent();
 ---
 <BaseLayout title={`${platform.title} の入口`} description={platform.summary}>
   <header data-archetype="ThemeHeader" data-coupling="pair">

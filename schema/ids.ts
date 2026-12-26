@@ -13,7 +13,8 @@ export type Detectability = (typeof DETECTABILITY)[number];
 export const AUTOFIX = ["possible", "partial", "impossible"] as const;
 export type Autofix = (typeof AUTOFIX)[number];
 
-export const PILOT_THEME_IDS = ["01", "09", "17", "18", "37"] as const;
-
 export const PHASE_COUNT = 11;
-export const THEME_COUNT = 50;
+export const THEME_COUNT = 51;
+
+export const THEME_ID_PATTERN = /^\d{2}$/;
+export const THEME_SLUG_PATTERN = /^\d{2}-[a-z0-9-]+$/;

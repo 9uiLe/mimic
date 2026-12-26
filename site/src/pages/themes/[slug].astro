@@ -1,9 +1,10 @@
 ---
-import { curriculum } from "../../../../content/curriculum";
-import { terms } from "../../../../content/glossary/terms";
-import { sources } from "../../../../content/sources/sources";
 import { platformOrder, platforms } from "../../../../content/taxonomy";
-import { loadCompleteThemes, loadPlatformMarkdown } from "../../../../tools/load-content";
+import {
+  loadCompleteThemes,
+  loadPlatformMarkdown,
+  loadStaticContent,
+} from "../../../../tools/load-content";
 import DemoHost from "../../components/DemoHost";
 import LaneMatrix from "../../components/LaneMatrix";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -15,6 +16,7 @@ export async function getStaticPaths() {
 }
 
 const { theme } = Astro.props;
+const { curriculum, terms, sources } = await loadStaticContent();
 const termMap = Object.fromEntries(terms.map((term) => [term.id, term]));
 const sourceMap = Object.fromEntries(sources.map((source) => [source.id, source]));
 const related = curriculum.themes.filter((item) => theme.relatedThemeIds.includes(item.id));
@@ -24,7 +26,7 @@ const laneMarkdown = Object.fromEntries(
   ),
 );
 ---
-<BaseLayout title={`${theme.id}. ${theme.title.ja}`} description={theme.summary}>
+<BaseLayout title={`${theme.id}. ${theme.title.ja}`} description={theme.summary} themeSlug={theme.slug}>
   <header data-archetype="ThemeHeader" data-coupling="pair">
     <p data-slot="kicker" data-salience="metadata">Phase {theme.phase}</p>
     <h1 data-slot="title" data-salience="focal">{theme.id}. {theme.title.ja}（{theme.title.en}）</h1>
@@ -74,7 +76,7 @@ const laneMarkdown = Object.fromEntries(
         <h3 data-slot="title" data-salience="primary">{demo.title}</h3>
         <p data-slot="caption" data-salience="supporting">{demo.caption}</p>
         <div data-slot="demo">
-          <DemoHost client:load demoId={demo.id as "plan-card"} />
+          <DemoHost client:load demoId={demo.id} />
         </div>
       </article>
     ))}

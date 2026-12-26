@@ -1,5 +1,13 @@
 import { z } from "zod";
-import { AUTOFIX, DETECTABILITY, LANE_ROLES, PLATFORM_IDS } from "./ids";
+import {
+  AUTOFIX,
+  DETECTABILITY,
+  LANE_ROLES,
+  PHASE_COUNT,
+  PLATFORM_IDS,
+  THEME_ID_PATTERN,
+  THEME_SLUG_PATTERN,
+} from "./ids";
 
 const nonEmpty = z.string().trim().min(1);
 
@@ -109,10 +117,10 @@ export const designEngineeringSchema = z.object({
 });
 
 export const completeThemeObjectSchema = z.object({
-  id: z.string().regex(/^\d{2}$/),
-  slug: z.string().regex(/^\d{2}-[a-z0-9-]+$/),
+  id: z.string().regex(THEME_ID_PATTERN),
+  slug: z.string().regex(THEME_SLUG_PATTERN),
   status: z.literal("complete"),
-  phase: z.number().int().min(1).max(11),
+  phase: z.number().int().min(1).max(PHASE_COUNT),
   title: z.object({
     ja: nonEmpty,
     en: nonEmpty,
@@ -152,7 +160,7 @@ export const completeThemeObjectSchema = z.object({
     android: laneSchema,
   }),
   checklist: z.array(nonEmpty).min(3),
-  relatedThemeIds: z.array(z.string().regex(/^\d{2}$/)).min(1),
+  relatedThemeIds: z.array(z.string().regex(THEME_ID_PATTERN)).min(1),
   sourceIds: z.array(nonEmpty).min(2),
   designEngineering: designEngineeringSchema.optional(),
 });
@@ -168,10 +176,21 @@ export const completeThemeSchema = completeThemeObjectSchema.superRefine((theme,
 });
 
 export const plannedThemeSchema = z.object({
-  id: z.string().regex(/^\d{2}$/),
-  slug: z.string().regex(/^\d{2}-[a-z0-9-]+$/),
+  id: z.string().regex(THEME_ID_PATTERN),
+  slug: z.string().regex(THEME_SLUG_PATTERN),
   status: z.literal("planned"),
-  phase: z.number().int().min(1).max(11),
+  phase: z.number().int().min(1).max(PHASE_COUNT),
+  title: z.object({
+    ja: nonEmpty,
+    en: nonEmpty,
+  }),
+  summary: nonEmpty,
+});
+
+export const catalogThemeMetaSchema = z.object({
+  id: z.string().regex(THEME_ID_PATTERN),
+  slug: z.string().regex(THEME_SLUG_PATTERN),
+  phase: z.number().int().min(1).max(PHASE_COUNT),
   title: z.object({
     ja: nonEmpty,
     en: nonEmpty,
@@ -193,6 +212,7 @@ export const catalogThemeSchema = z.discriminatedUnion("status", [
 
 export type CompleteTheme = z.infer<typeof completeThemeObjectSchema>;
 export type PlannedTheme = z.infer<typeof plannedThemeSchema>;
+export type CatalogThemeMeta = z.infer<typeof catalogThemeMetaSchema>;
 export type Lane = z.infer<typeof laneSchema>;
 export type PlatformEngineering = z.infer<typeof platformEngineeringSchema>;
 export type DesignEngineering = z.infer<typeof designEngineeringSchema>;

@@ -1,6 +1,8 @@
 ---
-import { terms } from "../../../../content/glossary/terms";
+import { loadStaticContent } from "../../../../tools/load-content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const { terms } = await loadStaticContent();
 ---
 <BaseLayout title="用語集" description="日本語と英語のデザイン用語">
   <header data-archetype="ThemeHeader" data-coupling="pair">

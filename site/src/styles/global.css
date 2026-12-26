@@ -411,11 +411,35 @@ ol {
   }
 }
 
+.motion-sheet-linear,
+.motion-sheet-ease {
+  transform: translateZ(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-sheet-linear {
+    transition: transform var(--duration-slow) linear;
+  }
+
+  .motion-sheet-ease {
+    transition: transform var(--duration-fast) ease;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-slow: 0ms;
+  }
+
   *,
   *::before,
   *::after {
-    transition: none;
-    animation: none;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override component durations */
+    transition-duration: var(--duration-fast) !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override component durations */
+    animation-duration: var(--duration-fast) !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override component scroll behavior */
+    scroll-behavior: auto !important;
   }
 }

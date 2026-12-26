@@ -6,7 +6,7 @@ export const sourceSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   title: nonEmpty,
   publisher: nonEmpty,
-  url: z.string().url(),
+  url: z.url(),
   accessed: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
 

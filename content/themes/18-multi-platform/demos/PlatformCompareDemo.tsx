@@ -213,7 +213,7 @@ function ActionPreview({ platform, after }: { platform: PlatformKind; after: boo
     <div className="preview-card" data-coupling="atom" data-inset="group">
       <div className="preview-nav">
         <strong data-salience="primary">メモ一覧</strong>
-        <button type="button" className="cta-primary">
+        <button type="button" className="cta-primary" data-demo-intentional="preview">
           新規メモ
         </button>
       </div>
@@ -233,8 +233,10 @@ function DialogPreview({ platform, after }: { platform: PlatformKind; after: boo
         <strong data-salience="primary">下書きを削除しますか？</strong>
         <p data-salience="secondary">この操作は取り消せません。</p>
         <div className="dialog-actions">
-          <button type="button">キャンセル</button>
-          <button type="button" className="danger-soft">
+          <button type="button" data-demo-intentional="preview">
+            キャンセル
+          </button>
+          <button type="button" className="danger-soft" data-demo-intentional="preview">
             削除する
           </button>
         </div>
