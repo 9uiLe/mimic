@@ -30,7 +30,11 @@ export async function generateTokens(): Promise<string> {
   const vars = flatten(parsed as unknown as TokenNode)
     .map(([name, value]) => `  --${name}: ${value};`)
     .join("\n");
-  const css = `:root {\n${vars}\n}\n`;
+  return `:root {\n${vars}\n}\n`;
+}
+
+export async function writeTokens(): Promise<string> {
+  const css = await generateTokens();
   const out = join(ROOT, "site/src/styles/tokens.css");
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, css);
@@ -38,5 +42,5 @@ export async function generateTokens(): Promise<string> {
 }
 
 if (import.meta.main) {
-  await generateTokens();
+  await writeTokens();
 }

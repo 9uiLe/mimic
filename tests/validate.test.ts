@@ -30,7 +30,12 @@ describe("content validation", () => {
 
 describe("generated outputs", () => {
   test("tokens generate OKLCH variables", async () => {
+    const tokensPath = join(import.meta.dir, "../site/src/styles/tokens.css");
+    const existed = await Bun.file(tokensPath).exists();
+    const before = existed ? await Bun.file(tokensPath).text() : "";
     const css = await generateTokens();
+    if (existed) expect(await Bun.file(tokensPath).text()).toBe(before);
+    else expect(await Bun.file(tokensPath).exists()).toBe(false);
     expect(css).toContain("--color-bg:");
     expect(css).toContain("oklch(");
     expect(css).toContain("--space-4: 4px;");

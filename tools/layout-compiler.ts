@@ -159,7 +159,7 @@ export function compileCrapCss(): string {
   return `${lines.join("\n")}\n`;
 }
 
-export async function compileLayout(root = ROOT): Promise<string> {
+export async function writeLayout(root = ROOT): Promise<string> {
   const css = compileCrapCss();
   const out = join(root, "site/src/styles/crap.css");
   await mkdir(dirname(out), { recursive: true });
@@ -168,5 +168,5 @@ export async function compileLayout(root = ROOT): Promise<string> {
 }
 
 if (import.meta.main) {
-  await compileLayout();
+  await writeLayout();
 }

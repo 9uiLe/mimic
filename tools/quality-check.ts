@@ -1,30 +1,45 @@
-export {};
+import { LOCAL_QUALITY_TASKS, taskByName } from "./ci-manifest";
 
-const jobs = [
-  { name: "validate", cmd: ["bun", "tools/validate.ts"] },
-  { name: "tsc", cmd: ["bunx", "tsc", "--noEmit"] },
-  { name: "astro-check", cmd: ["bunx", "astro", "check", "--root", "site"] },
-  { name: "biome", cmd: ["bunx", "biome", "check", "."] },
-] as const;
+export type QualityJobResult = { name: string; code: number };
+export type SpawnJob = (cmd: readonly string[]) => Promise<number>;
 
-const results = await Promise.all(
-  jobs.map(async (job) => {
-    const proc = Bun.spawn([...job.cmd], {
-      stdout: "inherit",
-      stderr: "inherit",
-      stdin: "inherit",
-    });
-    const code = await proc.exited;
-    return { name: job.name, code };
-  }),
-);
+export function qualityJobs(mode: "local" | "ci-static" = "local") {
+  const names =
+    mode === "ci-static"
+      ? LOCAL_QUALITY_TASKS.filter((name) => name !== "astro-check")
+      : LOCAL_QUALITY_TASKS;
+  return names.map((name) => taskByName(name));
+}
 
-const failed = results.filter((result) => result.code !== 0);
-if (failed.length) {
+async function defaultSpawn(cmd: readonly string[]): Promise<number> {
+  const proc = Bun.spawn([...cmd], {
+    stdout: "inherit",
+    stderr: "inherit",
+    stdin: "inherit",
+  });
+  return proc.exited;
+}
+
+export async function runQualityJobs(
+  jobs = qualityJobs("local"),
+  spawnJob: SpawnJob = defaultSpawn,
+): Promise<{ code: number; results: QualityJobResult[] }> {
+  const results = await Promise.all(
+    jobs.map(async (job) => ({
+      name: job.name,
+      code: await spawnJob(job.cmd),
+    })),
+  );
+  const failed = results.filter((result) => result.code !== 0);
   for (const result of failed) {
     console.error(`${result.name} failed with exit ${result.code}`);
   }
-  process.exit(1);
+  return { code: failed.length ? 1 : 0, results };
 }
 
-console.log("quality check passed");
+if (import.meta.main) {
+  const mode = process.argv.includes("--ci-static") ? "ci-static" : "local";
+  const { code } = await runQualityJobs(qualityJobs(mode));
+  if (code !== 0) process.exit(code);
+  console.log("quality check passed");
+}
