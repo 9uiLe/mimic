@@ -1,0 +1,1 @@
+Web PC では Design Tokens を CSS 変数として配布し、画面は var(--color-bg)・color-mix(in oklch) で作った surface・brand 段階だけを参照する。広い画面でも土台 60% を背景に保ち、カードは tinted neutral、ブランド塗りは主 CTA 1つに絞る。Stylelint と axe-core、Playwright で直書き色とコントラストを検査する。
