@@ -56,17 +56,33 @@ export default function SelectionStateDemo() {
   };
 
   return (
-    <div className="demo" data-demo-id="selection-state" data-demo-state={version} data-theme="68-selection-controls-micro-craft">
+    <div
+      className="demo"
+      data-demo-id="selection-state"
+      data-demo-state={version}
+      data-theme="68-selection-controls-micro-craft"
+    >
       <div className="segmented" data-layout="row" role="tablist" aria-label="表示バージョン">
-        <button type="button" role="tab" aria-selected={version === "after"} onClick={() => setVersion("after")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={version === "after"}
+          onClick={() => setVersion("after")}
+        >
           After（mixed・楽観更新）
         </button>
-        <button type="button" role="tab" aria-selected={version === "before"} onClick={() => setVersion("before")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={version === "before"}
+          onClick={() => setVersion("before")}
+        >
           Before（中間状態なし）
         </button>
       </div>
       <div className="sel-mc-card">
         <p data-salience="primary">親チェックの中間状態</p>
+        {/* biome-ignore lint/a11y/useSemanticElements: mixed parent checkbox demo */}
         <button
           type="button"
           role="checkbox"
@@ -74,13 +90,19 @@ export default function SelectionStateDemo() {
           onClick={toggleParent}
           className="sel-mc-row-after"
         >
-          <span className="sel-mc-box" data-mixed={parent === "mixed" ? "true" : "false"} data-on={parent === "on" ? "true" : "false"} aria-hidden="true">
+          <span
+            className="sel-mc-box"
+            data-mixed={parent === "mixed" ? "true" : "false"}
+            data-on={parent === "on" ? "true" : "false"}
+            aria-hidden="true"
+          >
             {parent === "mixed" ? "−" : parent === "on" ? "✓" : ""}
           </span>
           買い物リストをすべて選ぶ
         </button>
         <div className="sel-mc-nested">
           {CHILDREN.map((label, i) => (
+            // biome-ignore lint/a11y/useSemanticElements: nested checkbox rows in tri-state demo
             <button
               key={label}
               type="button"

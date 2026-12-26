@@ -46,7 +46,8 @@ export const theme = {
     {
       id: "list-craft-lab",
       title: "具体例① インセット区切り線と数値列",
-      caption: "4つのトグルで区切り線・数値・ホバー・行末予約の Before/After 感を切り替えられます。",
+      caption:
+        "4つのトグルで区切り線・数値・ホバー・行末予約の Before/After 感を切り替えられます。",
       file: "demos/ListCraftLabDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -64,7 +65,8 @@ export const theme = {
     {
       id: "skeleton-height",
       title: "具体例③ スケルトン行と実データの高さ一致",
-      caption: "読み込み中／実データの切替で、Before は行が伸び、After は 56px 固定のまま中身だけ入れ替わります。",
+      caption:
+        "読み込み中／実データの切替で、Before は行が伸び、After は 56px 固定のまま中身だけ入れ替わります。",
       file: "demos/SkeletonHeightDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -78,16 +80,36 @@ export const theme = {
       "縦走査は左レールと桁の縦線が導線。横シフトは比較のたびに目の再定位を強いる。CLS は読もうとした位置をずらす。",
     whyItSolves:
       "インセットと tabular nums は走査を静かにし、領域予約と scroll-linked 影は状態の説明になり、高さ一致で跳ねを消す。",
-    practicalPrinciples: "ListRow/Table 部品に insetLeft、reservedActionWidth、rowHeight トークンを持たせる。",
+    practicalPrinciples:
+      "ListRow/Table 部品に insetLeft、reservedActionWidth、rowHeight トークンを持たせる。",
   },
   engineering: {
-    conclusion: "inset・tabular・影条件・行末 x 座標・スケルトン高さ差は検知可能。縞要否は意味判断。",
+    conclusion:
+      "inset・tabular・影条件・行末 x 座標・スケルトン高さ差は検知可能。縞要否は意味判断。",
     detectability: "partial",
     autofix: "partial",
     checks: [
-      { target: "インセット開始位置", detect: "possible", autofix: "partial", tools: ["座標差"], notes: "線の左端とテキスト左端" },
-      { target: "scrollTop>0 でのみ影", detect: "possible", autofix: "possible", tools: ["スクロールテスト"], notes: "先頭で影があると失敗。" },
-      { target: "ホバー前後の金額 x", detect: "possible", autofix: "partial", tools: ["bounding box"], notes: "Δx=0 を目標" },
+      {
+        target: "インセット開始位置",
+        detect: "possible",
+        autofix: "partial",
+        tools: ["座標差"],
+        notes: "線の左端とテキスト左端",
+      },
+      {
+        target: "scrollTop>0 でのみ影",
+        detect: "possible",
+        autofix: "possible",
+        tools: ["スクロールテスト"],
+        notes: "先頭で影があると失敗。",
+      },
+      {
+        target: "ホバー前後の金額 x",
+        detect: "possible",
+        autofix: "partial",
+        tools: ["bounding box"],
+        notes: "Δx=0 を目標",
+      },
     ],
     rootCauses: ["縞模様の要否は横読み距離と列数次第。", "2行省略か1行かは内容の重要度次第。"],
     realisticApproach: "寸法と影・ズレを CI、縞と省略行数はレビュー。",
@@ -132,7 +154,11 @@ export const theme = {
       tools: ["SwiftUI List"],
       impossibleReason: "alignmentGuide の光学補正",
       guardrails: [".alignmentGuide(.listRowSeparatorLeading)", ".monospacedDigit()"],
-      codeExample: { language: "swift", title: "区切り線の開始", source: `Text(title).alignmentGuide(.listRowSeparatorLeading) { d in d[.leading] }` },
+      codeExample: {
+        language: "swift",
+        title: "区切り線の開始",
+        source: `Text(title).alignmentGuide(.listRowSeparatorLeading) { d in d[.leading] }`,
+      },
     },
     android: {
       status: "applies",
@@ -149,7 +175,15 @@ export const theme = {
     },
   },
   lanes: {
-    "web-desktop": { status: "applies", role: "core", principles: ["hover reveal は opacity", "sticky shadow"], constraints: ["桁列は flex-shrink:0"], interactions: ["行クリックと…は分離"], detectionNotes: "hover 前後 x 座標", sourceIds: ["mdn-font-variant-numeric"] },
+    "web-desktop": {
+      status: "applies",
+      role: "core",
+      principles: ["hover reveal は opacity", "sticky shadow"],
+      constraints: ["桁列は flex-shrink:0"],
+      interactions: ["行クリックと…は分離"],
+      detectionNotes: "hover 前後 x 座標",
+      sourceIds: ["mdn-font-variant-numeric"],
+    },
     "web-mobile": {
       status: "applies",
       role: "core",
@@ -187,7 +221,8 @@ export const theme = {
   sourceIds: ["mdn-font-variant-numeric", "wcag-target-size-minimum"],
   designEngineering: {
     verdict: "insetLeft・影条件・rowHeight・min-width:0 は式化できる。縞の要否は人が決める。",
-    summary: "insetLeft = padX+avatar+gap；showHeaderShadow = scrollTop>0；shift = loadedH − skeletonH。",
+    summary:
+      "insetLeft = padX+avatar+gap；showHeaderShadow = scrollTop>0；shift = loadedH − skeletonH。",
     formalizableShare: 0.75,
     definitions: [
       { term: "insetLeft", meaning: "区切り線の左端（px）。" },
@@ -199,6 +234,9 @@ export const theme = {
       tunable: ["影の濃さ", "ゼブラの差"],
       humanJudgment: ["縞を使うか", "タイトル1行か2行か"],
     },
-    lanes: { ios: { notes: "listRowSeparatorLeading", formula: "monospacedDigit" }, android: { notes: "Divider padding", formula: "ROW_HEIGHT match" } },
+    lanes: {
+      ios: { notes: "listRowSeparatorLeading", formula: "monospacedDigit" },
+      android: { notes: "Divider padding", formula: "ROW_HEIGHT match" },
+    },
   },
 } satisfies CompleteTheme;

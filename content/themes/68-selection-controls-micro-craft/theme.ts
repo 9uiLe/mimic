@@ -45,7 +45,8 @@ export const theme = {
     {
       id: "selection-hit-area",
       title: "具体例① デッドゾーンとラベル一体のヒット領域",
-      caption: "箱だけが反応する Before と、行全体が反応する After を比較し、反応回数を数えられます。",
+      caption:
+        "箱だけが反応する Before と、行全体が反応する After を比較し、反応回数を数えられます。",
       file: "demos/SelectionHitAreaDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -72,18 +73,39 @@ export const theme = {
   ],
   mechanism: {
     problem: "ラベル横の隙間が死に、Switch が瞬時切替、Segmented で幅が揺れ、保存失敗が見えない。",
-    cognitiveOrStructural: "小さな印は見た目と押せる範囲を分けないと押し損ねる。押下中の手応えがないと二度押しする。",
+    cognitiveOrStructural:
+      "小さな印は見た目と押せる範囲を分けないと押し損ねる。押下中の手応えがないと二度押しする。",
     whyItSolves: "行一体ヒット、伸長とピル移動、mixed と状態機械で期待とフィードバックが揃う。",
-    practicalPrinciples: "Toggle/Checkbox を label 包み、Switch に pressed 幅、Segmented に hidden bold 幅、保存に phase。",
+    practicalPrinciples:
+      "Toggle/Checkbox を label 包み、Switch に pressed 幅、Segmented に hidden bold 幅、保存に phase。",
   },
   engineering: {
-    conclusion: "ヒット44、label 関連、mixed 属性、選択時幅揺れ、focus-visible は検知可能。手応えの心地よさは不可。",
+    conclusion:
+      "ヒット44、label 関連、mixed 属性、選択時幅揺れ、focus-visible は検知可能。手応えの心地よさは不可。",
     detectability: "partial",
     autofix: "partial",
     checks: [
-      { target: "ヒット 44 未満", detect: "possible", autofix: "partial", tools: ["axe target-size"], notes: "行高と bounding box で検査。" },
-      { target: "太字で幅が揺れる", detect: "possible", autofix: "possible", tools: ["幅前後比較"], notes: "選択前後の outerWidth 差分。" },
-      { target: "outline:none のみ", detect: "possible", autofix: "partial", tools: ["axe"], notes: ":focus-visible を足す" },
+      {
+        target: "ヒット 44 未満",
+        detect: "possible",
+        autofix: "partial",
+        tools: ["axe target-size"],
+        notes: "行高と bounding box で検査。",
+      },
+      {
+        target: "太字で幅が揺れる",
+        detect: "possible",
+        autofix: "possible",
+        tools: ["幅前後比較"],
+        notes: "選択前後の outerWidth 差分。",
+      },
+      {
+        target: "outline:none のみ",
+        detect: "possible",
+        autofix: "partial",
+        tools: ["axe"],
+        notes: ":focus-visible を足す",
+      },
     ],
     rootCauses: ["サム弾みの倍率はブランド判断。", "checkbox vs switch の選択は用途判断。"],
     realisticApproach: "寸法と属性を CI、弾みと部品選択は標準部品比較レビュー。",
@@ -96,7 +118,11 @@ export const theme = {
       tools: ["axe", "Tab 走査"],
       impossibleReason: "1.22 倍が心地よいかは知覚。",
       guardrails: ["label で行包み", ":focus-visible 2px"],
-      codeExample: { language: "css", title: "行ヒット", source: `.choice { min-height: 44px; display: flex; gap: 8px; }` },
+      codeExample: {
+        language: "css",
+        title: "行ヒット",
+        source: `.choice { min-height: 44px; display: flex; gap: 8px; }`,
+      },
     },
     "web-mobile": {
       status: "applies",
@@ -105,7 +131,11 @@ export const theme = {
       tools: ["390px target-size"],
       impossibleReason: "ハプティクスは端末依存。",
       guardrails: ["touch-action: manipulation", "行全体 label"],
-      codeExample: { language: "css", title: "ピル移動", source: `.pill { transform: translateX(calc(var(--i) * 100%)); }` },
+      codeExample: {
+        language: "css",
+        title: "ピル移動",
+        source: `.pill { transform: translateX(calc(var(--i) * 100%)); }`,
+      },
     },
     ios: {
       status: "applies",
@@ -114,7 +144,11 @@ export const theme = {
       tools: ["SwiftUI Preview"],
       impossibleReason: "カスタム ToggleStyle の弾み調整。",
       guardrails: ["contentShape", "sensoryFeedback", "Picker segmented"],
-      codeExample: { language: "swift", title: "pressed 幅", source: `let w = pressed ? thumbIdle * 1.22 : thumbIdle` },
+      codeExample: {
+        language: "swift",
+        title: "pressed 幅",
+        source: `let w = pressed ? thumbIdle * 1.22 : thumbIdle`,
+      },
     },
     android: {
       status: "applies",
@@ -123,14 +157,50 @@ export const theme = {
       tools: ["Compose"],
       impossibleReason: "Material Switch の押下拡大の強さ。",
       guardrails: ["minimumInteractiveComponentSize", "SingleChoiceSegmentedButtonRow"],
-      codeExample: { language: "kotlin", title: "48dp", source: `Modifier.minimumInteractiveComponentSize()` },
+      codeExample: {
+        language: "kotlin",
+        title: "48dp",
+        source: `Modifier.minimumInteractiveComponentSize()`,
+      },
     },
   },
   lanes: {
-    "web-desktop": { status: "applies", role: "core", principles: [":focus-visible のみ太枠", "ラジオ roving tabindex"], constraints: ["Space で toggle"], interactions: ["矢印キーでラジオ移動"], detectionNotes: "Tab 停まり場所", sourceIds: ["mdn-focus-visible"] },
-    "web-mobile": { status: "applies", role: "core", principles: ["行 44px", "ピルは transform"], constraints: ["16px 以上ラベル推奨"], interactions: ["タップで即時 switch"], detectionNotes: "390px デッドゾーン", sourceIds: ["wcag-target-size-minimum"] },
-    ios: { status: "applies", role: "core", principles: ["標準 Toggle 伸長", "Picker segmented"], constraints: ["reduce motion"], interactions: ["sensoryFeedback"], detectionNotes: "VoiceOver mixed", sourceIds: ["apple-hig-modality"] },
-    android: { status: "applies", role: "core", principles: ["M3 switch 押下拡大", "Segmented button"], constraints: ["48dp"], interactions: ["HapticFeedback 任意"], detectionNotes: "tri-state checkbox", sourceIds: ["material-3"] },
+    "web-desktop": {
+      status: "applies",
+      role: "core",
+      principles: [":focus-visible のみ太枠", "ラジオ roving tabindex"],
+      constraints: ["Space で toggle"],
+      interactions: ["矢印キーでラジオ移動"],
+      detectionNotes: "Tab 停まり場所",
+      sourceIds: ["mdn-focus-visible"],
+    },
+    "web-mobile": {
+      status: "applies",
+      role: "core",
+      principles: ["行 44px", "ピルは transform"],
+      constraints: ["16px 以上ラベル推奨"],
+      interactions: ["タップで即時 switch"],
+      detectionNotes: "390px デッドゾーン",
+      sourceIds: ["wcag-target-size-minimum"],
+    },
+    ios: {
+      status: "applies",
+      role: "core",
+      principles: ["標準 Toggle 伸長", "Picker segmented"],
+      constraints: ["reduce motion"],
+      interactions: ["sensoryFeedback"],
+      detectionNotes: "VoiceOver mixed",
+      sourceIds: ["apple-hig-modality"],
+    },
+    android: {
+      status: "applies",
+      role: "core",
+      principles: ["M3 switch 押下拡大", "Segmented button"],
+      constraints: ["48dp"],
+      interactions: ["HapticFeedback 任意"],
+      detectionNotes: "tri-state checkbox",
+      sourceIds: ["material-3"],
+    },
   },
   checklist: [
     "ラベルと隙間を押して切り替わり、行高 44px 以上で複数行は 1 行目中央に揃っているか。",
@@ -153,6 +223,9 @@ export const theme = {
       tunable: ["1.15〜1.3 倍", "スプリング曲線"],
       humanJudgment: ["switch vs checkbox", "ハプティクス強度"],
     },
-    lanes: { ios: { notes: "ToggleStyle", formula: "w_pressed" }, android: { notes: "M3 Switch", formula: "48dp" } },
+    lanes: {
+      ios: { notes: "ToggleStyle", formula: "w_pressed" },
+      android: { notes: "M3 Switch", formula: "48dp" },
+    },
   },
 } satisfies CompleteTheme;

@@ -1,4 +1,24 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
+
+function TableScrollRegion({
+  children,
+  onScroll,
+}: {
+  children: ReactNode;
+  onScroll: (event: React.UIEvent<HTMLElement>) => void;
+}) {
+  return (
+    <section
+      className="table-mc-scroll"
+      aria-label="プロジェクト一覧（横スクロール）"
+      onScroll={onScroll}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: focusable scroll region for keyboard users (design gate / axe)
+      tabIndex={0}
+    >
+      {children}
+    </section>
+  );
+}
 
 function TablePane({ crafted, label }: { crafted: boolean; label: string }) {
   const [scrollTop, setScrollTop] = useState(0);
@@ -18,10 +38,7 @@ function TablePane({ crafted, label }: { crafted: boolean; label: string }) {
     <div className="table-mc-pane">
       <p data-salience="primary">{label}</p>
       <div className="table-mc-wrap">
-        <div
-          className="table-mc-scroll"
-          tabIndex={0}
-          aria-label="プロジェクト一覧（横スクロール）"
+        <TableScrollRegion
           onScroll={(e) => {
             const el = e.currentTarget;
             setScrollTop(el.scrollTop);
@@ -48,7 +65,7 @@ function TablePane({ crafted, label }: { crafted: boolean; label: string }) {
               {body.map((r) => (
                 <tr key={r[0]}>
                   {r.map((cell, i) => (
-                    <td key={cell + i} style={{ textAlign: i >= 3 ? "right" : "left" }}>
+                    <td key={`${r[0]}-${cols[i]}`} style={{ textAlign: i >= 3 ? "right" : "left" }}>
                       {cell}
                     </td>
                   ))}
@@ -56,11 +73,14 @@ function TablePane({ crafted, label }: { crafted: boolean; label: string }) {
               ))}
             </tbody>
           </table>
-        </div>
-        {crafted && scrollLeft + 280 < 520 ? <div className="table-mc-fade" aria-hidden="true" /> : null}
+        </TableScrollRegion>
+        {crafted && scrollLeft + 280 < 520 ? (
+          <div className="table-mc-fade" aria-hidden="true" />
+        ) : null}
       </div>
       <p data-salience="metadata" className="table-mc-meta">
-        scrollTop = {Math.round(scrollTop)}px ／ 影：{crafted ? (scrolled ? "表示" : "なし") : "枠線常時"}
+        scrollTop = {Math.round(scrollTop)}px ／ 影：
+        {crafted ? (scrolled ? "表示" : "なし") : "枠線常時"}
       </p>
     </div>
   );
@@ -69,12 +89,27 @@ function TablePane({ crafted, label }: { crafted: boolean; label: string }) {
 export default function TableScrollDemo() {
   const [version, setVersion] = useState<"before" | "after">("after");
   return (
-    <div className="demo" data-demo-id="table-scroll" data-demo-state={version} data-theme="67-list-table-micro-craft">
+    <div
+      className="demo"
+      data-demo-id="table-scroll"
+      data-demo-state={version}
+      data-theme="67-list-table-micro-craft"
+    >
       <div className="segmented" data-layout="row" role="tablist" aria-label="表示バージョン">
-        <button type="button" role="tab" aria-selected={version === "before"} onClick={() => setVersion("before")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={version === "before"}
+          onClick={() => setVersion("before")}
+        >
           Before
         </button>
-        <button type="button" role="tab" aria-selected={version === "after"} onClick={() => setVersion("after")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={version === "after"}
+          onClick={() => setVersion("after")}
+        >
           After
         </button>
       </div>

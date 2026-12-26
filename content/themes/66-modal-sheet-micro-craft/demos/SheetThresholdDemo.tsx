@@ -11,7 +11,9 @@ export default function SheetThresholdDemo() {
   const [distancePct, setDistancePct] = useState(20);
   const [velocity, setVelocity] = useState(300);
   const [offset, setOffset] = useState(0);
-  const [result, setResult] = useState("スライダーで条件を指定し「この条件で離す」を押してください。");
+  const [result, setResult] = useState(
+    "スライダーで条件を指定し「この条件で離す」を押してください。",
+  );
 
   const ratio = version === "before" ? 0.15 : DISMISS_RATIO;
   const velLimit = version === "before" ? 900 : VELOCITY_LIMIT;
@@ -28,7 +30,12 @@ export default function SheetThresholdDemo() {
   };
 
   return (
-    <div className="demo" data-demo-id="sheet-threshold" data-demo-state={version} data-theme="66-modal-sheet-micro-craft">
+    <div
+      className="demo"
+      data-demo-id="sheet-threshold"
+      data-demo-state={version}
+      data-theme="66-modal-sheet-micro-craft"
+    >
       <div
         className="segmented"
         data-layout="row"
@@ -36,10 +43,20 @@ export default function SheetThresholdDemo() {
         role="tablist"
         aria-label="表示バージョン"
       >
-        <button type="button" role="tab" aria-selected={version === "before"} onClick={() => setVersion("before")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={version === "before"}
+          onClick={() => setVersion("before")}
+        >
           Before（しきい値が厳しすぎ／緩すぎ）
         </button>
-        <button type="button" role="tab" aria-selected={version === "after"} onClick={() => setVersion("after")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={version === "after"}
+          onClick={() => setVersion("after")}
+        >
           After（35% OR 500px/s）
         </button>
       </div>
@@ -84,7 +101,9 @@ export default function SheetThresholdDemo() {
           シートを戻す
         </button>
       </div>
-      <p className="demo-note" data-salience="supporting">{result}</p>
+      <p className="demo-note" data-salience="supporting">
+        {result}
+      </p>
     </div>
   );
 }

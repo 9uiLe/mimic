@@ -12,7 +12,12 @@ type Version = "before" | "after";
 
 export default function ListCraftLabDemo() {
   const [version, setVersion] = useState<Version>("after");
-  const [flags, setFlags] = useState<Flags>({ inset: true, nums: true, hover: true, reserve: true });
+  const [flags, setFlags] = useState<Flags>({
+    inset: true,
+    nums: true,
+    hover: true,
+    reserve: true,
+  });
   const [hoverRow, setHoverRow] = useState<number | null>(1);
   const [preview, setPreview] = useState(true);
   const activeHover = hoverRow ?? (preview ? 1 : null);
@@ -29,10 +34,26 @@ export default function ListCraftLabDemo() {
       data-theme="67-list-table-micro-craft"
     >
       <div className="segmented" data-layout="row" role="tablist" aria-label="表示バージョン">
-        <button type="button" role="tab" aria-selected={version === "before"} onClick={() => { setVersion("before"); setFlags({ inset: false, nums: false, hover: false, reserve: false }); }}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={version === "before"}
+          onClick={() => {
+            setVersion("before");
+            setFlags({ inset: false, nums: false, hover: false, reserve: false });
+          }}
+        >
           Before
         </button>
-        <button type="button" role="tab" aria-selected={version === "after"} onClick={() => { setVersion("after"); setFlags({ inset: true, nums: true, hover: true, reserve: true }); }}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={version === "after"}
+          onClick={() => {
+            setVersion("after");
+            setFlags({ inset: true, nums: true, hover: true, reserve: true });
+          }}
+        >
           After
         </button>
       </div>
@@ -88,7 +109,10 @@ export default function ListCraftLabDemo() {
                     円
                   </span>
                 </span>
-                <span className="list-mc-slot" data-reserved={flags.reserve || hovered ? "true" : "false"} />
+                <span
+                  className="list-mc-slot"
+                  data-reserved={flags.reserve || hovered ? "true" : "false"}
+                />
               </button>
               <button
                 type="button"
@@ -110,7 +134,8 @@ export default function ListCraftLabDemo() {
         })}
       </div>
       <p className="demo-note" data-salience="supporting">
-        insetLeft = {padX} + {avatar} + {gap} = {insetLeft}px。行末「…」は opacity のみで金額を動かしません。
+        insetLeft = {padX} + {avatar} + {gap} = {insetLeft}px。行末「…」は opacity
+        のみで金額を動かしません。
       </p>
     </div>
   );
