@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { curriculum } from "../content/curriculum";
 import { theme as visualHierarchy } from "../content/themes/01-visual-hierarchy/theme";
 import { theme as button } from "../content/themes/41-button/theme";
-import { theme as avatarMedia } from "../content/themes/62-avatar-media-carousel/theme";
+import { theme as avatarMedia } from "../content/themes/65-textfield-micro-craft/theme";
 import { curriculumCatalogSchema, flattenCategoryThemeIds } from "../schema/curriculum";
 import {
   CATEGORY_COUNT,

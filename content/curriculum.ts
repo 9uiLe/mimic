@@ -4,7 +4,7 @@ export const curriculum: CurriculumCatalog = {
   hub: {
     title: "Design Knowledge — UI/UXデザイン学習ハブ",
     summary:
-      "これからデザインを学ぶエンジニアが、シニアプロダクトデザイナー水準の判断力を身につけるための全6カテゴリ・62テーマの学習サイトです。",
+      "これからデザインを学ぶエンジニアが、シニアプロダクトデザイナー水準の判断力を身につけるための全6カテゴリ・65テーマの学習サイトです。",
     audience: "デザインを言語化しにくいエンジニアと、その人が使う AI エージェント",
     pillars: [
       "具体例（Before / After デモ）",
@@ -40,8 +40,11 @@ export const curriculum: CurriculumCatalog = {
         "16",
         "39",
         "41",
+        "63",
         "42",
+        "64",
         "43",
+        "65",
         "44",
         "45",
         "46",
@@ -315,6 +318,14 @@ export const curriculum: CurriculumCatalog = {
       summary: "主操作・副操作・破壊的操作を、強調度とサイズの式で設計する。",
     },
     {
+      id: "63",
+      slug: "63-button-micro-craft",
+      category: "components-craft",
+      title: { ja: "ボタンの細部解剖", en: "Button Micro-Craft" },
+      summary:
+        "光学補正・ヒット領域・表面の光・押下感・ローディング安定・フォーカスなど、1個のボタンの内側を仕上げる。",
+    },
+    {
       id: "42",
       slug: "42-card",
       category: "components-craft",
@@ -322,11 +333,27 @@ export const curriculum: CurriculumCatalog = {
       summary: "まとまりの境界、内側余白、クリック領域をカードとして定義する。",
     },
     {
+      id: "64",
+      slug: "64-card-micro-craft",
+      category: "components-craft",
+      title: { ja: "カードの細部解剖", en: "Card Micro-Craft" },
+      summary:
+        "入れ子角丸・表面の質感・Stretched Link・画像枠・高さ揃えなど、1枚のカードの表面と振る舞いを仕上げる。",
+    },
+    {
       id: "43",
       slug: "43-text-field",
       category: "components-craft",
       title: { ja: "TextField / TextArea", en: "TextField / TextArea" },
       summary: "ラベル、入力、補助文、エラーを一つの入力単位として組む。",
+    },
+    {
+      id: "65",
+      slug: "65-textfield-micro-craft",
+      category: "components-craft",
+      title: { ja: "テキストフィールドの細部解剖", en: "TextField Micro-Craft" },
+      summary:
+        "領域予約・検証タイミング・キャレット復元・クリア時のフォーカス・16px 下限など、入力中の細部を仕上げる。",
     },
     {
       id: "44",
