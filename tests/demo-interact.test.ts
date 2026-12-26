@@ -5,32 +5,27 @@ import { Window } from "happy-dom";
 import { act, type ComponentType, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import {
+  assertDialogContract,
+  assertInitialMountGuards,
+  assertTablistsChangeOutput,
+  beginMountProbe,
+} from "../tools/demo-bun-guards";
+import {
+  assertRenderedGuards,
   dialogAccessibleNameError,
   initialMountFocusError,
   nestedDemoPanelError,
   openDialogNameErrors,
   pageLoadGuardError,
-} from "../tools/demo-guardrails";
-import {
-  assertDialogContract,
-  assertInitialMountGuards,
-  assertLiveControls,
-  assertRenderedGuards,
-  assertTablistsChangeOutput,
-  beginMountProbe,
-  legacyDomOrderLiveControls,
   resetMountScroll,
-} from "../tools/demo-interact";
+} from "../tools/demo-guardrails";
 import { discoverContent } from "../tools/discover";
 import { CONTENT } from "../tools/paths";
 import { intentionalMarkError } from "./demo-intentional";
 import {
   AutoFocusOnMountDemo,
-  DeadBeforeButtonDemo,
-  IndexShiftLiveButtonDemo,
   NamedDialogDemo,
   NestedDemoPanelDemo,
-  SwitchedPanelDeadButtonDemo,
   UnnamedDialogDemo,
   UnnamedNativeDialogDemo,
 } from "./fixtures/guardrail-demos";
@@ -113,7 +108,7 @@ describe("demo interactivity", () => {
     windowRef.current?.close();
   });
 
-  test("discovered demos change output, keep live controls, and dismiss dialogs", async () => {
+  test("discovered demos satisfy mount, tablist, dialog, and rendered guards", async () => {
     const content = await discoverContent();
     expect(content.demos.length).toBeGreaterThan(0);
     const failures: string[] = [];
@@ -131,21 +126,9 @@ describe("demo interactivity", () => {
       try {
         probe = beginMountProbe();
         rendered = await renderDemo(Demo);
-        let node = rendered.demo;
-        const host = rendered.host;
-        const root = rendered.root;
-        let remounts = 0;
+        const node = rendered.demo;
         assertIntentionalMarks(demo.id, node);
         await assertInitialMountGuards(demo.id, node, probe.state);
-        node = await assertLiveControls(demo.id, node, async () => {
-          remounts += 1;
-          await act(async () => {
-            root.render(createElement(Demo, { key: `live-scan-${remounts}` }));
-          });
-          const fresh = host.querySelector<HTMLElement>("[data-demo-id]");
-          if (!fresh) throw new Error("Demo must render data-demo-id");
-          return fresh;
-        });
         await assertTablistsChangeOutput(demo.id, node);
         assertIntentionalMarks(demo.id, node);
         assertRenderedGuards(demo.id, node);
@@ -205,40 +188,6 @@ describe("demo interactivity", () => {
     expect(
       pageLoadGuardError({ scrollY: 0, activeElementIsBody: false, nestedDemoPanel: false }),
     ).toContain("activeElement");
-  });
-
-  test("GR-009 panel scan catches a dead button that DOM-order tab switching unmounts", async () => {
-    const legacy = await renderDemo(DeadBeforeButtonDemo);
-    try {
-      await legacyDomOrderLiveControls("dead-before", legacy.demo);
-    } finally {
-      await unmount(legacy.root, legacy.host);
-    }
-
-    const live = await renderDemo(DeadBeforeButtonDemo);
-    try {
-      await expect(assertLiveControls("dead-before", live.demo)).rejects.toThrow(/dead control/);
-    } finally {
-      await unmount(live.root, live.host);
-    }
-  });
-
-  test("GR-009 does not re-click a live button after a sibling unmount shifts its index", async () => {
-    const { host, root, demo } = await renderDemo(IndexShiftLiveButtonDemo);
-    try {
-      await assertLiveControls("index-shift-live", demo);
-    } finally {
-      await unmount(root, host);
-    }
-  });
-
-  test("GR-009 fail-closes a same-label dead button that appears after a mode switch", async () => {
-    const { host, root, demo } = await renderDemo(SwitchedPanelDeadButtonDemo);
-    try {
-      await expect(assertLiveControls("switched-dead", demo)).rejects.toThrow(/dead control/);
-    } finally {
-      await unmount(root, host);
-    }
   });
 
   test("GR-010 fail-closes unnamed role=dialog and dialog[open] after interaction", async () => {

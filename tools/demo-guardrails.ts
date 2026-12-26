@@ -91,65 +91,21 @@ export function openDialogNameErrors(root: ParentNode, doc: Document): string[] 
     .filter((error): error is string => error !== null);
 }
 
-const MODE_SWITCH_LABEL = /^(改善前|改善後)$|^(Before|After)(?:$|[（(])/;
-
-function controlSwitchLabel(control: Element): string {
-  return (control.getAttribute("aria-label") || control.textContent || "").trim();
+export function assertRenderedGuards(demoId: string, node: HTMLElement): void {
+  const nested = nestedDemoPanelError(node);
+  if (nested) throw new Error(`${demoId} ${nested}`);
+  const dialogErrors = openDialogNameErrors(node, document);
+  if (dialogErrors.length) throw new Error(`${demoId} ${dialogErrors.join("; ")}`);
 }
 
-function isAriaCurrentNavButton(control: Element): boolean {
-  if (control.tagName !== "BUTTON") return false;
-  if (control.hasAttribute("aria-current")) return true;
-  const parent = control.parentElement;
-  if (!parent) return false;
-  return [...parent.children].some(
-    (sibling) => sibling.tagName === "BUTTON" && sibling.hasAttribute("aria-current"),
-  );
-}
-
-export function isModeSwitchControl(control: Element): boolean {
-  if (control.hasAttribute("data-demo-mode")) return true;
-  if (control.getAttribute("role") === "tab") return true;
-  if (control.closest("[role='tablist']") && control.tagName === "BUTTON") return true;
-  if (isAriaCurrentNavButton(control)) return true;
-  return MODE_SWITCH_LABEL.test(controlSwitchLabel(control));
-}
-
-export function isPreviewControl(control: Element): boolean {
-  return control.getAttribute("data-demo-intentional") === "preview";
-}
-
-export function isSelectedTab(control: Element): boolean {
-  return control.getAttribute("role") === "tab" && control.getAttribute("aria-selected") === "true";
-}
-
-export function isActiveModeSwitch(control: Element): boolean {
-  if (isSelectedTab(control)) return true;
-  const current = control.getAttribute("aria-current");
-  if (current !== null && current !== "false") return true;
-  if (isModeSwitchControl(control) && control.getAttribute("aria-pressed") === "true") return true;
-  const mode = control.getAttribute("data-demo-mode");
-  if (mode === null) return false;
-  const root = control.closest("[data-demo-state]");
-  return root?.getAttribute("data-demo-state") === mode;
-}
-
-function isSelectedRadio(control: Element): boolean {
-  if (control.getAttribute("role") === "radio" && control.getAttribute("aria-checked") === "true") {
-    return true;
+export function resetMountScroll(): void {
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.documentElement.scrollLeft = 0;
+  if (document.body) {
+    document.body.scrollTop = 0;
+    document.body.scrollLeft = 0;
   }
-  return (
-    control instanceof HTMLInputElement &&
-    control.type === "radio" &&
-    (control.checked || control.getAttribute("aria-checked") === "true")
-  );
-}
-
-export function isInertControl(control: Element): boolean {
-  if (control.hasAttribute("disabled")) return true;
-  if (control.getAttribute("aria-disabled") === "true") return true;
-  if (control.closest("[inert], [aria-hidden='true']")) return true;
-  return isSelectedRadio(control);
 }
 
 export {
@@ -170,3 +126,5 @@ export function installMountProbe(win: Window = window): {
   );
   return { state: installed.probe, restore: installed.restore };
 }
+
+export const beginMountProbe = installMountProbe;

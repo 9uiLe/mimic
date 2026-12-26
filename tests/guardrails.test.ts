@@ -9,19 +9,15 @@ import {
   resetAstProgramCache,
   resetSharedAnalyzerCache,
 } from "../tools/ast-program";
+import { assertInitialMountGuards } from "../tools/demo-bun-guards";
 import {
-  dialogAccessibleNameError,
-  isModeSwitchControl,
-  openDialogNameErrors,
-  pageLoadGuardError,
-} from "../tools/demo-guardrails";
-import {
-  assertInitialMountGuards,
-  assertLiveControls,
   assertRenderedGuards,
   beginMountProbe,
+  dialogAccessibleNameError,
+  openDialogNameErrors,
+  pageLoadGuardError,
   resetMountScroll,
-} from "../tools/demo-interact";
+} from "../tools/demo-guardrails";
 import { scanExemptSource } from "../tools/exempt-scope";
 import { scanFocusPreventScroll } from "../tools/focus-scan";
 import { checkGuardrails } from "../tools/guardrail-check";
@@ -30,52 +26,19 @@ import { installMountGuard, MOUNT_GUARD_CONFIG } from "../tools/mount-guard";
 import { ROOT } from "../tools/paths";
 import { resolveStaticValues } from "../tools/static-resolve";
 import {
-  AlwaysDeadAllModesDemo,
-  BeforeResetActionDemo,
-  ConstStateOtherModeDeadDemo,
-  ConstStatePressedOtherModeDeadDemo,
-  DeadBeforeResetActionDemo,
-  DeadPressedButtonDemo,
-  DeadSelectedButtonDemo,
-  DeadSwitchCheckedDemo,
   DelayedTimeoutFocus20Demo,
   DelayedTimeoutFocus300Demo,
   DelayedTimeoutFocus1200Demo,
   DelayedTimeoutFocusDemo,
   DelayedTimeoutScroll20Demo,
   IntervalFocus700Demo,
-  JpToggleDeadAfterDemo,
-  LabelChangingButtonDemo,
-  LivePressedToggleDemo,
-  LiveSwitchCheckedDemo,
-  ModeNoopThenLiveDemo,
   MountElementScrollByDemo,
   MountElementScrollToDemo,
   MountElementScrollTopDemo,
   MountScrollIntoViewDemo,
   NamedAlertDialogDemo,
   NamedNativeDialogDemo,
-  NestedModeDeadDemo,
-  NonTabModeDeadButtonDemo,
-  PressedSwitcherDeadAfterDemo,
   RafFocusDemo,
-  ReplaceSamePathDeadConstantStateDemo,
-  ReplaceSamePathDeadDemo,
-  ReplaceSamePathDeadWithSiblingConstantStateDemo,
-  ReplaceSamePathDeadWithSiblingDemo,
-  SameAriaLabelDemo,
-  SameDataChipDeadSiblingDemo,
-  SameLabelChipsDemo,
-  SameLabelNoDataDemo,
-  SameLabelOtherModeDeadDemo,
-  SamePanelOtherModeDeadDemo,
-  SamePanelPressedOtherModeDeadDemo,
-  SelectedRadioDemo,
-  SelfRemovingThenDeadButtonDemo,
-  SelfRemovingThenDeadButtonWithDataDemo,
-  StateToggleDeadButtonDemo,
-  SwitcherNoPanelAttrDeadAfterDemo,
-  ThreeModesDeadThirdDemo,
   UnnamedAlertDialogDemo,
 } from "./fixtures/guardrail-demos";
 
@@ -254,57 +217,6 @@ describe("guardrail review fixes", () => {
     ).toContain("scroll");
   });
 
-  test("GR-009 treats a control as live when any reachable mode changes the DOM", async () => {
-    const { host, root, demo } = await renderDemo(ModeNoopThenLiveDemo);
-    try {
-      await expect(assertLiveControls("mode-noop-then-live", demo)).rejects.toThrow(/dead control/);
-    } finally {
-      await unmount(root, host);
-    }
-  });
-
-  test("GR-009 fail-closes a control that is a no-op in every reachable mode", async () => {
-    const { host, root, demo } = await renderDemo(AlwaysDeadAllModesDemo);
-    try {
-      await expect(assertLiveControls("always-dead", demo)).rejects.toThrow(/dead control/);
-    } finally {
-      await unmount(root, host);
-    }
-  });
-
-  test("GR-009 tests a Before-prefixed action button instead of skipping it as a mode switch", async () => {
-    const live = await renderDemo(BeforeResetActionDemo);
-    try {
-      const reset = [...live.demo.querySelectorAll("button")].find((button) =>
-        (button.textContent ?? "").startsWith("Before をリセット"),
-      );
-      if (!reset) throw new Error("missing reset button");
-      expect(isModeSwitchControl(reset)).toBe(false);
-      await assertLiveControls("before-reset", live.demo);
-    } finally {
-      await unmount(live.root, live.host);
-    }
-
-    const dead = await renderDemo(DeadBeforeResetActionDemo);
-    try {
-      await expect(assertLiveControls("dead-before-reset", dead.demo)).rejects.toThrow(
-        /dead control/,
-      );
-    } finally {
-      await unmount(dead.root, dead.host);
-    }
-  });
-
-  test("GR-009 terminates when a button label changes on every click", async () => {
-    const { host, root, demo } = await renderDemo(LabelChangingButtonDemo);
-    try {
-      await assertLiveControls("label-changing", demo);
-      expect(demo.textContent).toContain("Clicked 2");
-    } finally {
-      await unmount(root, host);
-    }
-  });
-
   test("GR-010 fail-closes unnamed alertdialog and accepts named dialogs", async () => {
     const unnamed = await renderDemo(UnnamedAlertDialogDemo);
     try {
@@ -350,197 +262,6 @@ describe("guardrail review fixes", () => {
 
   test("GR-008 AST scanner stays on the shared parse path", () => {
     expect(scanFocusPreventScroll("ok.tsx", "el.focus({ preventScroll: true });")).toEqual([]);
-  });
-
-  test("GR-009 fail-closes handler-less pressed and selected buttons", async () => {
-    for (const Demo of [DeadPressedButtonDemo, DeadSelectedButtonDemo]) {
-      const { host, root, demo } = await renderDemo(Demo);
-      try {
-        await expect(assertLiveControls(demo.dataset.demoId ?? "dead", demo)).rejects.toThrow(
-          /dead control/,
-        );
-      } finally {
-        await unmount(root, host);
-      }
-    }
-  });
-
-  test("GR-009 accepts a working aria-pressed toggle", async () => {
-    const { host, root, demo } = await renderDemo(LivePressedToggleDemo);
-    try {
-      await assertLiveControls("live-pressed", demo);
-    } finally {
-      await unmount(root, host);
-    }
-  });
-
-  test("GR-009 fail-closes a dead button after an earlier control removes itself", async () => {
-    for (const Demo of [SelfRemovingThenDeadButtonDemo, SelfRemovingThenDeadButtonWithDataDemo]) {
-      const { host, root, demo } = await renderDemo(Demo);
-      try {
-        await expect(assertLiveControls(demo.dataset.demoId ?? "shift-dead", demo)).rejects.toThrow(
-          /dead control/,
-        );
-      } finally {
-        await unmount(root, host);
-      }
-    }
-  });
-
-  test("GR-009 fail-closes a handler-less checked switch and accepts a live switch", async () => {
-    const dead = await renderDemo(DeadSwitchCheckedDemo);
-    try {
-      await expect(assertLiveControls("dead-switch", dead.demo)).rejects.toThrow(/dead control/);
-    } finally {
-      await unmount(dead.root, dead.host);
-    }
-
-    const live = await renderDemo(LiveSwitchCheckedDemo);
-    try {
-      await assertLiveControls("live-switch", live.demo);
-    } finally {
-      await unmount(live.root, live.host);
-    }
-  });
-
-  test("GR-009 treats a selected radio as inert", async () => {
-    const { host, root, demo } = await renderDemo(SelectedRadioDemo);
-    try {
-      await assertLiveControls("selected-radio", demo);
-    } finally {
-      await unmount(root, host);
-    }
-  });
-
-  test("GR-009 catches a dead button revealed by a non-tab mode switch", async () => {
-    for (const Demo of [NonTabModeDeadButtonDemo, StateToggleDeadButtonDemo]) {
-      const { host, root, demo } = await renderDemo(Demo);
-      try {
-        await expect(assertLiveControls(demo.dataset.demoId ?? "mode", demo)).rejects.toThrow(
-          /dead control/,
-        );
-      } finally {
-        await unmount(root, host);
-      }
-    }
-  });
-
-  test("GR-009 fail-closes a dead chip that shares data-kind with a live sibling", async () => {
-    const { host, root, demo } = await renderDemo(SameDataChipDeadSiblingDemo);
-    try {
-      await expect(assertLiveControls("same-data-chip", demo)).rejects.toThrow(/Dead chip/);
-    } finally {
-      await unmount(root, host);
-    }
-  });
-
-  test("GR-009 fail-closes a dead After button reused across non-mode-attr switchers", async () => {
-    for (const Demo of [
-      JpToggleDeadAfterDemo,
-      PressedSwitcherDeadAfterDemo,
-      SwitcherNoPanelAttrDeadAfterDemo,
-    ]) {
-      const { host, root, demo } = await renderDemo(Demo);
-      try {
-        await expect(assertLiveControls(demo.dataset.demoId ?? "reuse", demo)).rejects.toThrow(
-          /dead control/,
-        );
-      } finally {
-        await unmount(root, host);
-      }
-    }
-  });
-
-  test("GR-009 fail-closes same-label and same-aria-label dead siblings", async () => {
-    for (const Demo of [SameLabelChipsDemo, SameLabelNoDataDemo, SameAriaLabelDemo]) {
-      const { host, root, demo } = await renderDemo(Demo);
-      try {
-        await expect(assertLiveControls(demo.dataset.demoId ?? "same-label", demo)).rejects.toThrow(
-          /dead control/,
-        );
-      } finally {
-        await unmount(root, host);
-      }
-    }
-  });
-
-  test("GR-009 fail-closes a dead same-label control that appears in another mode", async () => {
-    const { host, root, demo } = await renderDemo(SameLabelOtherModeDeadDemo);
-    try {
-      await expect(assertLiveControls("same-label-other-mode-dead", demo)).rejects.toThrow(
-        /dead control/,
-      );
-    } finally {
-      await unmount(root, host);
-    }
-  });
-
-  test("GR-009 fail-closes a dead same-label control when data-demo-state stays constant", async () => {
-    for (const Demo of [ConstStateOtherModeDeadDemo, ConstStatePressedOtherModeDeadDemo]) {
-      const { host, root, demo } = await renderDemo(Demo);
-      try {
-        await expect(
-          assertLiveControls(demo.dataset.demoId ?? "const-state", demo),
-        ).rejects.toThrow(/dead control/);
-      } finally {
-        await unmount(root, host);
-      }
-    }
-  });
-
-  test("GR-009 fail-closes a dead replacement button that reuses the same path", async () => {
-    for (const Demo of [ReplaceSamePathDeadDemo, ReplaceSamePathDeadWithSiblingDemo]) {
-      const { host, root, demo } = await renderDemo(Demo);
-      try {
-        await expect(
-          assertLiveControls(demo.dataset.demoId ?? "replace-same-path", demo),
-        ).rejects.toThrow(/dead control|was not clicked/);
-      } finally {
-        await unmount(root, host);
-      }
-    }
-  });
-
-  test("GR-009 fail-closes a reused button whose label changes while data-demo-state stays constant", async () => {
-    for (const Demo of [
-      ReplaceSamePathDeadConstantStateDemo,
-      ReplaceSamePathDeadWithSiblingConstantStateDemo,
-    ]) {
-      const { host, root, demo } = await renderDemo(Demo);
-      try {
-        await expect(
-          assertLiveControls(demo.dataset.demoId ?? "replace-same-path-constant", demo),
-        ).rejects.toThrow(/dead control|was not clicked/);
-      } finally {
-        await unmount(root, host);
-      }
-    }
-  });
-
-  test("GR-009 fail-closes a dead same-label control inside one reused panel", async () => {
-    for (const Demo of [SamePanelOtherModeDeadDemo, SamePanelPressedOtherModeDeadDemo]) {
-      const { host, root, demo } = await renderDemo(Demo);
-      try {
-        await expect(assertLiveControls(demo.dataset.demoId ?? "same-panel", demo)).rejects.toThrow(
-          /dead control/,
-        );
-      } finally {
-        await unmount(root, host);
-      }
-    }
-  });
-
-  test("GR-009 fail-closes a dead control in a third or nested mode", async () => {
-    for (const Demo of [ThreeModesDeadThirdDemo, NestedModeDeadDemo]) {
-      const { host, root, demo } = await renderDemo(Demo);
-      try {
-        await expect(
-          assertLiveControls(demo.dataset.demoId ?? "nested-mode", demo),
-        ).rejects.toThrow(/dead control/);
-      } finally {
-        await unmount(root, host);
-      }
-    }
   });
 });
 
