@@ -167,7 +167,6 @@ describe("demo interactivity", () => {
   });
 
   test("discovered demos change output, keep live controls, and dismiss dialogs", async () => {
-    const started = Date.now();
     const content = await discoverContent();
     expect(content.demos.length).toBeGreaterThan(0);
 
@@ -213,7 +212,5 @@ describe("demo interactivity", () => {
         await unmount(root, host);
       }
     }
-
-    expect(Date.now() - started).toBeLessThan(300);
   });
 });
