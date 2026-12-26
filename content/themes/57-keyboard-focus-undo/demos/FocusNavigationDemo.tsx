@@ -1,5 +1,4 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { type KeyboardEvent, useRef, useState } from "react";
 
 type DemoMode = "before" | "after";
 
@@ -18,6 +17,9 @@ const MODAL_ITEMS = [
 ] as const;
 
 type FocusTarget = ToolbarId | (typeof MODAL_ITEMS)[number]["id"];
+
+const ESCAPE_RESTORE_MESSAGE =
+  "Esc で閉じました → 起動元（詳細モーダルを開く）へフォーカスを復帰しました。";
 
 export default function FocusNavigationDemo() {
   const [mode, setMode] = useState<DemoMode>("after");
@@ -71,8 +73,8 @@ function FocusPanel({ isAfter }: { isAfter: boolean }) {
     "キーボードの ←→ でツールバー移動、Tab ボタンで次要素へ。モーダル中は Esc も試せます。",
   );
   const refs = useRef<Partial<Record<FocusTarget, HTMLButtonElement>>>({});
-  const dialogRef = useRef<HTMLDialogElement | null>(null);
   const pendingFocusOpenModal = useRef(false);
+  const pendingFocusModalCancel = useRef(false);
 
   const register =
     (id: FocusTarget) =>
@@ -117,63 +119,45 @@ function FocusPanel({ isAfter }: { isAfter: boolean }) {
     );
   };
 
-  const openModal = () => {
-    flushSync(() => setModalOpen(true));
-    dialogRef.current?.showModal();
-    if (isAfter) {
-      moveFocus("modal-cancel", "モーダル起動 → 最初の操作要素へフォーカスを移動しました。");
-      return;
-    }
-    setStatus("モーダル起動 → フォーカスが背面に取り残されています。");
-  };
-
-  const closeModal = (message: string) => {
-    const restoreId: FocusTarget = isAfter ? "open-modal" : "search";
-    if (dialogRef.current?.open) dialogRef.current.close();
-    flushSync(() => setModalOpen(false));
+  const restoreFocusAfterClose = () => {
     if (isAfter) {
       pendingFocusOpenModal.current = true;
-      setFocusId(restoreId);
-      setStatus(message);
+      setFocusId("open-modal");
       refs.current["open-modal"]?.focus({ preventScroll: true });
       return;
     }
     moveFocus("search", "問題：モーダルを閉じたらフォーカスが画面先頭へ迷子になりました。");
   };
 
-  const onDialogClose = () => {
-    if (!modalOpen) return;
-    closeModal("Esc で閉じました → 起動元（詳細モーダルを開く）へフォーカスを復帰しました。");
+  const closeModal = (message: string) => {
+    setModalOpen(false);
+    setStatus(message);
+    restoreFocusAfterClose();
   };
 
-  useEffect(() => {
-    if (!modalOpen) return;
-    const escapeMessage =
-      "Esc で閉じました → 起動元（詳細モーダルを開く）へフォーカスを復帰しました。";
-    const onDocumentKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      if (dialogRef.current?.open) dialogRef.current.close();
-      flushSync(() => setModalOpen(false));
-      if (isAfter) {
-        pendingFocusOpenModal.current = true;
-        setFocusId("open-modal");
-        setStatus(escapeMessage);
-        refs.current["open-modal"]?.focus({ preventScroll: true });
-        return;
-      }
-      setFocusId("search");
-      setStatus("問題：モーダルを閉じたらフォーカスが画面先頭へ迷子になりました。");
-      refs.current.search?.focus({ preventScroll: true });
-    };
-    document.addEventListener("keydown", onDocumentKeyDown);
-    return () => document.removeEventListener("keydown", onDocumentKeyDown);
-  }, [modalOpen, isAfter]);
+  const openModal = () => {
+    setModalOpen(true);
+    if (isAfter) {
+      pendingFocusModalCancel.current = true;
+      setFocusId("modal-cancel");
+      setStatus("モーダル起動 → 最初の操作要素へフォーカスを移動しました。");
+      return;
+    }
+    setStatus("モーダル起動 → フォーカスが背面に取り残されています。");
+  };
 
   const registerOpenModal = (element: HTMLButtonElement | null): void => {
     register("open-modal")(element);
     if (element && pendingFocusOpenModal.current) {
       pendingFocusOpenModal.current = false;
+      element.focus({ preventScroll: true });
+    }
+  };
+
+  const registerModalCancel = (element: HTMLButtonElement | null): void => {
+    register("modal-cancel")(element);
+    if (element && pendingFocusModalCancel.current) {
+      pendingFocusModalCancel.current = false;
       element.focus({ preventScroll: true });
     }
   };
@@ -197,16 +181,31 @@ function FocusPanel({ isAfter }: { isAfter: boolean }) {
     }
   };
 
+  const dismissModalFromEscape = (event: { preventDefault: () => void }) => {
+    event.preventDefault();
+    closeModal(ESCAPE_RESTORE_MESSAGE);
+  };
+
   const onModalKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
     if (event.key === "Escape") {
-      event.preventDefault();
-      closeModal("Esc で閉じました → 起動元（詳細モーダルを開く）へフォーカスを復帰しました。");
+      dismissModalFromEscape(event);
+      return;
     }
     if (!isAfter) return;
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
       event.preventDefault();
       stepTab();
     }
+  };
+
+  const onModalButtonKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== "Escape") return;
+    dismissModalFromEscape(event);
+  };
+
+  const onStageKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Escape" || !modalOpen) return;
+    dismissModalFromEscape(event);
   };
 
   const body = (
@@ -257,26 +256,27 @@ function FocusPanel({ isAfter }: { isAfter: boolean }) {
 
       {modalOpen ? (
         <dialog
-          ref={dialogRef}
           className="kb-modal"
           aria-label="詳細モーダル"
           data-coupling="group"
           data-inset="group"
           onKeyDown={onModalKeyDown}
-          onClose={onDialogClose}
+          onCancel={dismissModalFromEscape}
         >
           <p data-salience="primary">詳細モーダル（Esc で閉じる）</p>
           <div data-layout="row" data-coupling="pair" style={{ flexWrap: "wrap" }}>
             {MODAL_ITEMS.map((item) => {
               const active = focusId === item.id;
+              const itemRef = item.id === "modal-cancel" ? registerModalCancel : register(item.id);
               return (
                 <button
                   key={item.id}
                   type="button"
-                  ref={register(item.id)}
+                  ref={itemRef}
                   className={`kb-modal-btn ${active ? "kb-active" : ""} ${isAfter ? "kb-ring" : "kb-no-ring"}`}
                   tabIndex={isAfter ? (active ? 0 : -1) : 0}
                   onFocus={() => setFocusId(item.id)}
+                  onKeyDown={onModalButtonKeyDown}
                   onClick={() =>
                     closeModal("モーダルを閉じました → 起動元へフォーカスを復帰しました。")
                   }
@@ -295,27 +295,23 @@ function FocusPanel({ isAfter }: { isAfter: boolean }) {
     </>
   );
 
+  const stageProps = {
+    className: "kb-focus-stage",
+    "data-coupling": "group" as const,
+    "data-inset": "group" as const,
+    onKeyDown: onStageKeyDown,
+  };
+
   if (isAfter) {
     return (
-      <div
-        className="kb-focus-stage"
-        data-demo-panel="after"
-        data-coupling="group"
-        data-inset="group"
-      >
+      <div {...stageProps} data-demo-panel="after">
         {body}
       </div>
     );
   }
 
   return (
-    <div
-      className="kb-focus-stage"
-      data-demo-panel="before"
-      data-coupling="group"
-      data-inset="group"
-      data-spacing-exempt="before-demo"
-    >
+    <div {...stageProps} data-demo-panel="before" data-spacing-exempt="before-demo">
       {body}
     </div>
   );
