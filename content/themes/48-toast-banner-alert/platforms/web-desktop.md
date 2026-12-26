@@ -1,0 +1,1 @@
+Web PC では Toast は `role="status"` と `aria-live="polite"`、緊急のインラインは `role="alert"`。対応必須エラーはフォーム直近に固定し、2秒タイマーで消す API を禁止する。Banner は `position: sticky` でアプリバー下に押し下げ、オフライン等の継続状態を示す。Z-index は content < banner < modal < toast の秩序を守る。

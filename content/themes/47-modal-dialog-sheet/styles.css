@@ -1,0 +1,106 @@
+[data-theme="47-modal-dialog-sheet"] .md-overlay-stage {
+  position: relative;
+  min-height: 320px;
+  overflow: hidden;
+}
+
+[data-theme="47-modal-dialog-sheet"] .md-underlay {
+  padding: var(--space-16);
+}
+
+[data-theme="47-modal-dialog-sheet"] .md-project-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+[data-theme="47-modal-dialog-sheet"] .md-project-list li {
+  padding: var(--space-8);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+[data-theme="47-modal-dialog-sheet"] .md-open-trigger {
+  margin-top: var(--space-16);
+  min-height: 44px;
+  width: 100%;
+}
+
+[data-theme="47-modal-dialog-sheet"] .md-scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklch, var(--color-text) 38%, transparent);
+}
+
+[data-theme="47-modal-dialog-sheet"] .md-dialog {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(100% - var(--space-32));
+  max-width: 280px;
+  padding: var(--space-16);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-line);
+  background: var(--color-bg-elevated);
+  z-index: 2;
+}
+
+[data-theme="47-modal-dialog-sheet"] .md-destructive {
+  color: var(--color-danger);
+}
+
+[data-theme="47-modal-dialog-sheet"] .md-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--space-16);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border: 1px solid var(--color-line);
+  background: var(--color-bg-elevated);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+[data-theme="47-modal-dialog-sheet"] .md-sheet-medium {
+  min-height: 45%;
+}
+
+[data-theme="47-modal-dialog-sheet"] .md-sheet-large {
+  min-height: 72%;
+}
+
+[data-theme="47-modal-dialog-sheet"] .md-grabber {
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 0 auto var(--space-8);
+  border-radius: 9999px;
+  background: var(--color-line-strong);
+}
+
+[data-theme="47-modal-dialog-sheet"] .md-sheet-head {
+  justify-content: space-between;
+  align-items: center;
+}
+
+[data-theme="47-modal-dialog-sheet"] .md-fullscreen {
+  position: absolute;
+  inset: 0;
+  padding: var(--space-16);
+  background: var(--color-bg-elevated);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+[data-theme="47-modal-dialog-sheet"] .md-fullscreen input {
+  min-height: 44px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}

@@ -1,0 +1,1 @@
+Web PC ではリストとテーブルをマウスホバー・キーボードフォーカスで走査する。行は `min-height: 44px` を満たし、金額列は `text-align: end` と `font-variant-numeric: tabular-nums` を指定する。広いビューポートでは `<table>` の列比較を活かし、ゼブラストライプは行追跡が難しいときだけ控えめに使う。インセット区切りは疑似要素または `border-image` でテキスト起点に揃え、全幅の濃い罫線は避ける。axe と Playwright で行高と tabular-nums の適用を検査する。
