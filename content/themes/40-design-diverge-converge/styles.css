@@ -1,0 +1,98 @@
+[data-theme="40-design-diverge-converge"] .diverge-before-wrap {
+  max-width: 18rem;
+  margin-inline: auto;
+}
+
+[data-theme="40-design-diverge-converge"] .preview-media {
+  height: 4rem;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-line);
+}
+
+[data-theme="40-design-diverge-converge"] .diverge-save.accent-blue {
+  background: var(--color-accent);
+}
+
+[data-theme="40-design-diverge-converge"] .diverge-save.accent-green {
+  background: var(--color-success);
+}
+
+[data-theme="40-design-diverge-converge"] .diverge-save.accent-orange {
+  background: var(--color-warning);
+}
+
+[data-theme="40-design-diverge-converge"] .diverge-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+[data-theme="40-design-diverge-converge"] .diverge-day {
+  text-align: center;
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-subtle);
+}
+
+[data-theme="40-design-diverge-converge"] .diverge-nav {
+  border-top: 1px solid var(--color-line);
+  padding-top: var(--space-8);
+}
+
+[data-theme="40-design-diverge-converge"] .diverge-directions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+[data-theme="40-design-diverge-converge"] .diverge-direction-card {
+  width: 100%;
+  text-align: left;
+  padding: var(--space-16);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-line);
+  background: var(--color-bg-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+[data-theme="40-design-diverge-converge"] .diverge-direction-heading {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+[data-theme="40-design-diverge-converge"] .diverge-direction-card[data-selected="true"] {
+  border-color: var(--color-line-strong);
+  border-width: 2px;
+}
+
+[data-theme="40-design-diverge-converge"] .diverge-scores {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+[data-theme="40-design-diverge-converge"] .diverge-score-card {
+  padding: var(--space-16);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-line);
+  background: var(--color-bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+[data-theme="40-design-diverge-converge"] .diverge-score-card[data-selected="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
