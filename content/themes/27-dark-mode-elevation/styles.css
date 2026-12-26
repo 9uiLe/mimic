@@ -107,10 +107,16 @@
 
 [data-theme="27-dark-mode-elevation"] .dark-elevation-pill.is-muted {
   background: var(--dark-accent-bg);
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-pill.is-muted {
   color: var(--dark-text-primary);
 }
 
 [data-theme="27-dark-mode-elevation"] .dark-elevation-pill.is-accent {
   background: var(--dark-accent-bg);
+}
+
+[data-theme="27-dark-mode-elevation"] .dark-elevation-pill.is-accent {
   color: var(--dark-accent-text);
 }
