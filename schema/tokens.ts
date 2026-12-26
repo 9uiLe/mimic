@@ -22,8 +22,44 @@ export const BODY1_LEADING_MAX = 1.85;
 export const ALLOWED_SPACING_PX = [4, 8, 16, 24, 32] as const;
 export const INK_DELTA_L_MIN = 0.08;
 export const WCAG_AA_NORMAL = 4.5;
+export const WCAG_AA_NON_TEXT = 3;
+export const CHROMA_MAX = 0.18;
+
+export const COLOR_MODES = ["light", "dark"] as const;
+export type ColorMode = (typeof COLOR_MODES)[number];
+
+export const COLOR_TOKEN_NAMES = [
+  "bg",
+  "bg-elevated",
+  "bg-subtle",
+  "line",
+  "line-strong",
+  "ink",
+  "ink-secondary",
+  "ink-tertiary",
+  "accent",
+  "accent-soft",
+  "on-accent",
+  "success",
+  "warning",
+  "danger",
+  "danger-soft",
+] as const;
+export type ColorTokenName = (typeof COLOR_TOKEN_NAMES)[number];
+
+export const TEXT_FOREGROUNDS = [
+  "ink",
+  "ink-secondary",
+  "ink-tertiary",
+  "accent",
+  "success",
+  "warning",
+  "danger",
+] as const;
+export const TEXT_SURFACES = ["bg", "bg-elevated", "bg-subtle"] as const;
 
 const SAFE_CSS_VALUE = /^(?:oklch\([^)]+\)|-?\d+(?:\.\d+)?(?:px|em|rem)?|[A-Za-z][A-Za-z0-9 -]*)$/;
+const OKLCH_VALUE = /^oklch\(\s*([0-9]*\.?[0-9]+)\s+([0-9]*\.?[0-9]+)\s+([0-9]*\.?[0-9]+)\s*\)$/;
 
 const tokenLeaf = z.object({
   $type: z.string().min(1),
@@ -35,6 +71,24 @@ const colorLeaf = tokenLeaf.extend({
   $value: z.string().regex(/^oklch\(/),
 });
 
+const colorModeSchema = z.object({
+  bg: colorLeaf,
+  "bg-elevated": colorLeaf,
+  "bg-subtle": colorLeaf,
+  line: colorLeaf,
+  "line-strong": colorLeaf,
+  ink: colorLeaf,
+  "ink-secondary": colorLeaf,
+  "ink-tertiary": colorLeaf,
+  accent: colorLeaf,
+  "accent-soft": colorLeaf,
+  "on-accent": colorLeaf,
+  success: colorLeaf,
+  warning: colorLeaf,
+  danger: colorLeaf,
+  "danger-soft": colorLeaf,
+});
+
 const typeRoleSchema = z.object({
   size: tokenLeaf.extend({ $value: z.string().regex(/^\d+px$/) }),
   leading: tokenLeaf.extend({ $value: z.number() }),
@@ -42,25 +96,14 @@ const typeRoleSchema = z.object({
   tracking: tokenLeaf.extend({ $value: z.string().regex(/^-?\d+(?:\.\d+)?em$/) }),
 });
 
+export type ColorModeTokens = z.infer<typeof colorModeSchema>;
+
 export const tokensSchema = z
   .object({
     $schema: z.string().optional(),
     color: z.object({
-      bg: colorLeaf,
-      "bg-elevated": colorLeaf,
-      "bg-subtle": colorLeaf,
-      ink: colorLeaf,
-      "ink-secondary": colorLeaf,
-      "ink-tertiary": colorLeaf,
-      line: colorLeaf,
-      "line-strong": colorLeaf,
-      accent: colorLeaf,
-      "accent-soft": colorLeaf,
-      "on-accent": colorLeaf,
-      success: colorLeaf,
-      warning: colorLeaf,
-      danger: colorLeaf,
-      "danger-soft": colorLeaf,
+      light: colorModeSchema,
+      dark: colorModeSchema,
     }),
     font: z.object({
       sans: tokenLeaf,
@@ -156,31 +199,8 @@ export const tokensSchema = z
         ctx.addIssue({ code: "custom", message: `space.${px} must be ${px}px` });
       }
     }
-    const secondaryL = oklchLightness(tokens.color["ink-secondary"].$value);
-    const tertiaryL = oklchLightness(tokens.color["ink-tertiary"].$value);
-    if (secondaryL === null || tertiaryL === null) {
-      ctx.addIssue({ code: "custom", message: "ink-secondary and ink-tertiary must be oklch()" });
-    } else if (Math.abs(tertiaryL - secondaryL) < INK_DELTA_L_MIN) {
-      ctx.addIssue({
-        code: "custom",
-        message: `ink-secondary and ink-tertiary must differ by at least ΔL ${INK_DELTA_L_MIN}`,
-      });
-    }
-    const surfaces = [
-      tokens.color.bg.$value,
-      tokens.color["bg-elevated"].$value,
-      tokens.color["bg-subtle"].$value,
-    ];
-    for (const ink of [tokens.color["ink-secondary"].$value, tokens.color["ink-tertiary"].$value]) {
-      for (const surface of surfaces) {
-        const ratio = contrastRatio(ink, surface);
-        if (ratio !== null && ratio + 0.05 < WCAG_AA_NORMAL) {
-          ctx.addIssue({
-            code: "custom",
-            message: `${ink} contrast ${ratio.toFixed(2)} < ${WCAG_AA_NORMAL} against ${surface}`,
-          });
-        }
-      }
+    for (const mode of COLOR_MODES) {
+      refineColorMode(mode, tokens.color[mode], ctx);
     }
     visitKeys(tokens, (key) => {
       if (key.startsWith("$")) return;
@@ -211,6 +231,121 @@ export function parseTokens(raw: unknown): DesignTokens {
   return tokensSchema.parse(raw);
 }
 
+function refineColorMode(mode: ColorMode, colors: ColorModeTokens, ctx: z.RefinementCtx): void {
+  for (const name of COLOR_TOKEN_NAMES) {
+    const parsed = parseOklch(colors[name].$value);
+    if (!parsed) {
+      ctx.addIssue({
+        code: "custom",
+        message: `${mode}.${name} must be oklch(L C H)`,
+      });
+      continue;
+    }
+    if (parsed.c > CHROMA_MAX) {
+      ctx.addIssue({
+        code: "custom",
+        message: `${mode}.${name} chroma ${parsed.c} exceeds ${CHROMA_MAX}`,
+      });
+    }
+  }
+
+  const secondaryL = oklchLightness(colors["ink-secondary"].$value);
+  const tertiaryL = oklchLightness(colors["ink-tertiary"].$value);
+  if (secondaryL === null || tertiaryL === null) {
+    ctx.addIssue({
+      code: "custom",
+      message: `${mode} ink-secondary and ink-tertiary must be oklch()`,
+    });
+  } else if (Math.abs(tertiaryL - secondaryL) < INK_DELTA_L_MIN) {
+    ctx.addIssue({
+      code: "custom",
+      message: `${mode} ink-secondary and ink-tertiary must differ by at least ΔL ${INK_DELTA_L_MIN}`,
+    });
+  }
+
+  for (const foreground of TEXT_FOREGROUNDS) {
+    for (const surface of TEXT_SURFACES) {
+      requireContrast(
+        mode,
+        foreground,
+        colors[foreground].$value,
+        surface,
+        colors[surface].$value,
+        ctx,
+      );
+    }
+  }
+  requireContrast(
+    mode,
+    "on-accent",
+    colors["on-accent"].$value,
+    "accent",
+    colors.accent.$value,
+    ctx,
+  );
+  requireContrast(
+    mode,
+    "danger",
+    colors.danger.$value,
+    "danger-soft",
+    colors["danger-soft"].$value,
+    ctx,
+  );
+  requireContrast(
+    mode,
+    "accent",
+    colors.accent.$value,
+    "accent-soft",
+    colors["accent-soft"].$value,
+    ctx,
+  );
+  requireContrast(mode, "ink", colors.ink.$value, "accent-soft", colors["accent-soft"].$value, ctx);
+  requireContrast(mode, "ink", colors.ink.$value, "danger-soft", colors["danger-soft"].$value, ctx);
+  requireContrast(
+    mode,
+    "line-strong",
+    colors["line-strong"].$value,
+    "bg",
+    colors.bg.$value,
+    ctx,
+    WCAG_AA_NON_TEXT,
+  );
+  requireContrast(
+    mode,
+    "line-strong",
+    colors["line-strong"].$value,
+    "bg-elevated",
+    colors["bg-elevated"].$value,
+    ctx,
+    WCAG_AA_NON_TEXT,
+  );
+}
+
+function requireContrast(
+  mode: ColorMode,
+  foregroundName: string,
+  foreground: string,
+  backgroundName: string,
+  background: string,
+  ctx: z.RefinementCtx,
+  minimum = WCAG_AA_NORMAL,
+): void {
+  const ratio = contrastRatio(foreground, background);
+  if (ratio === null) {
+    ctx.addIssue({
+      code: "custom",
+      message: `${mode} ${foregroundName} / ${backgroundName} contrast could not be computed`,
+    });
+    return;
+  }
+  if (ratio < minimum) {
+    ctx.addIssue({
+      code: "custom",
+      message: `${mode} ${foregroundName} contrast ${ratio.toFixed(2)} < ${minimum} against ${backgroundName}`,
+    });
+  }
+}
+
 function assertTokenKeys(node: unknown): void {
   if (Array.isArray(node)) {
     for (const child of node) assertTokenKeys(child);
@@ -225,10 +360,23 @@ function assertTokenKeys(node: unknown): void {
   }
 }
 
+export function parseOklch(value: string): { l: number; c: number; h: number } | null {
+  const match = OKLCH_VALUE.exec(value);
+  if (!match?.[1] || !match[2] || !match[3]) return null;
+  const l = Number(match[1]);
+  const c = Number(match[2]);
+  const h = Number(match[3]);
+  if (![l, c, h].every(Number.isFinite)) return null;
+  if (l < 0 || l > 1 || c < 0 || h < 0 || h > 360) return null;
+  return { l, c, h };
+}
+
 export function oklchLightness(value: string): number | null {
-  const match = /^oklch\(\s*([0-9.]+)/.exec(value);
-  if (!match?.[1]) return null;
-  return Number(match[1]);
+  return parseOklch(value)?.l ?? null;
+}
+
+export function oklchChroma(value: string): number | null {
+  return parseOklch(value)?.c ?? null;
 }
 
 function visitKeys(node: unknown, visit: (key: string) => void): void {
@@ -255,41 +403,60 @@ function visitValues(node: unknown, visit: (value: unknown) => void): void {
   }
 }
 
-function contrastRatio(foreground: string, background: string): number | null {
-  const fg = oklchToSrgb(foreground);
-  const bg = oklchToSrgb(background);
+export function contrastRatio(foreground: string, background: string): number | null {
+  const fg = oklchToLinearSrgb(foreground);
+  const bg = oklchToLinearSrgb(background);
   if (!fg || !bg) return null;
   const lighter = Math.max(relativeLuminance(fg), relativeLuminance(bg));
   const darker = Math.min(relativeLuminance(fg), relativeLuminance(bg));
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-function relativeLuminance(rgb: [number, number, number]): number {
-  const channel = (value: number) =>
-    value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  return 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+export function relativeLuminance(rgb: [number, number, number]): number {
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
 }
 
-function oklchToSrgb(value: string): [number, number, number] | null {
-  const match = /^oklch\(\s*([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s*\)$/.exec(value);
-  if (!match?.[1] || !match[2] || !match[3]) return null;
-  const L = Number(match[1]);
-  const C = Number(match[2]);
-  const h = Number(match[3]);
-  const a = C * Math.cos((h * Math.PI) / 180);
-  const b = C * Math.sin((h * Math.PI) / 180);
-  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
-  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
-  const s_ = L - 0.0894841775 * a - 1.291485548 * b;
-  const l = l_ ** 3;
+export function oklchToLinearSrgb(value: string): [number, number, number] | null {
+  const parsed = parseOklch(value);
+  if (!parsed) return null;
+  return gamutMapLinearSrgb(parsed.l, parsed.c, parsed.h);
+}
+
+function oklchChannelsToLinearSrgb(l: number, c: number, h: number): [number, number, number] {
+  const a = c * Math.cos((h * Math.PI) / 180);
+  const b = c * Math.sin((h * Math.PI) / 180);
+  const l_ = l + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = l - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = l - 0.0894841775 * a - 1.291485548 * b;
+  const l3 = l_ ** 3;
   const m = m_ ** 3;
   const s = s_ ** 3;
-  const r = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
-  const g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
-  const b2 = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s;
-  const encode = (u: number) => {
-    const x = Math.max(0, Math.min(1, u));
-    return x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
-  };
-  return [encode(r), encode(g), encode(b2)];
+  return [
+    4.0767416621 * l3 - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l3 + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l3 - 0.7034186147 * m + 1.707614701 * s,
+  ];
+}
+
+function inSrgbGamut(rgb: [number, number, number]): boolean {
+  return rgb.every((channel) => channel >= 0 && channel <= 1);
+}
+
+function gamutMapLinearSrgb(l: number, c: number, h: number): [number, number, number] {
+  const raw = oklchChannelsToLinearSrgb(l, c, h);
+  if (inSrgbGamut(raw)) return raw;
+
+  let low = 0;
+  let high = c;
+  for (let step = 0; step < 24; step += 1) {
+    const mid = (low + high) / 2;
+    if (inSrgbGamut(oklchChannelsToLinearSrgb(l, mid, h))) low = mid;
+    else high = mid;
+  }
+  const mapped = oklchChannelsToLinearSrgb(l, low, h);
+  return [clamp01(mapped[0]), clamp01(mapped[1]), clamp01(mapped[2])];
+}
+
+function clamp01(value: number): number {
+  return Math.max(0, Math.min(1, value));
 }

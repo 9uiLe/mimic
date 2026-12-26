@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { cpus } from "node:os";
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, chromium, expect, type Page } from "@playwright/test";
-import { assertCrapInvariants } from "../tests/e2e/crap";
+import { assertCrapContrast, assertCrapInvariants } from "../tests/e2e/crap";
 import { assertSpacingScale } from "../tests/e2e/spacing";
 import { assertDemoTypographyBehavior, assertTypographyRoles } from "../tests/e2e/typography";
 import { auditedPages, auditedThemePages } from "./audited-pages";
@@ -45,6 +45,23 @@ async function waitForServer(): Promise<void> {
   throw new Error(`Timed out waiting for ${BASE_URL}`);
 }
 
+async function applyColorMode(page: Page, mode: "light" | "dark"): Promise<void> {
+  await page.emulateMedia({ colorScheme: mode });
+  await page.evaluate((colorMode) => {
+    localStorage.removeItem("mimic-color-mode");
+    document.documentElement.dataset.colorMode = colorMode;
+  }, mode);
+}
+
+async function seriousViolations(page: Page, rules?: string[]) {
+  let builder = new AxeBuilder({ page }).setLegacyMode().options({ resultTypes: ["violations"] });
+  if (rules) builder = builder.withRules(rules);
+  const results = await builder.analyze();
+  return results.violations.filter(
+    (item) => item.impact === "serious" || item.impact === "critical",
+  );
+}
+
 async function checkRenderedPage(
   page: Page,
   path: string,
@@ -54,22 +71,22 @@ async function checkRenderedPage(
     waitUntil: "domcontentloaded",
   });
   expect(response?.ok()).toBeTruthy();
+  await applyColorMode(page, "light");
+  await expect(page.locator("html")).toHaveAttribute("data-color-mode", "light");
   await expect(page.locator("h1")).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(overflow).toBeLessThanOrEqual(1);
-  const results = await new AxeBuilder({ page })
-    .setLegacyMode()
-    .options({ resultTypes: ["violations"] })
-    .analyze();
-  const serious = results.violations.filter(
-    (item) => item.impact === "serious" || item.impact === "critical",
-  );
-  expect(serious).toEqual([]);
+  expect(await seriousViolations(page)).toEqual([]);
   await assertSpacingScale(page);
   await assertTypographyRoles(page, viewport);
   await assertCrapInvariants(page, viewport);
+
+  await applyColorMode(page, "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
+  expect(await seriousViolations(page, ["color-contrast"])).toEqual([]);
+  await assertCrapContrast(page);
 }
 
 async function checkDemoSpacing(page: Page): Promise<void> {
@@ -159,11 +176,12 @@ try {
           });
           await checkRenderedPage(page, job.path, job.viewport.name as "desktop" | "mobile");
           if (job.desktopTheme) {
+            await applyColorMode(page, "light");
             await checkDemoSpacing(page);
             await checkThemeDesktopExtras(page, job.path);
-            console.log(`ok desktop theme ${job.path}`);
+            console.log(`ok light+dark desktop theme ${job.path}`);
           } else {
-            console.log(`ok ${job.viewport.name} ${job.path}`);
+            console.log(`ok light+dark ${job.viewport.name} ${job.path}`);
           }
         }
       } finally {
@@ -171,6 +189,28 @@ try {
       }
     }),
   );
+
+  const interaction = await launched.newContext({
+    viewport: { width: 1280, height: 720 },
+    baseURL: BASE_URL,
+  });
+  const page = await interaction.newPage();
+  await page.goto(new URL("./", BASE_URL).href, { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => localStorage.removeItem("mimic-color-mode"));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  const toggle = page.locator("[data-theme-toggle]");
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveText("ダークモード");
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toHaveText("ダークモード");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
+  await page.locator("[data-theme-toggle]").click();
+  await expect(page.locator("html")).toHaveAttribute("data-color-mode", "light");
+  await expect(page.locator("[data-theme-toggle]")).toHaveAttribute("aria-pressed", "false");
+  await interaction.close();
 
   for (const path of ["/mimic/agent/rules.json", "/mimic/agent/llms.txt", "/mimic/agent/ios.md"]) {
     const response = await fetch(`http://127.0.0.1:4321${path}`);

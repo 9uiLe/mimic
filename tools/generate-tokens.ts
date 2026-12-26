@@ -1,36 +1,98 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { parseTokens } from "../schema/tokens";
+import {
+  COLOR_TOKEN_NAMES,
+  type ColorModeTokens,
+  type DesignTokens,
+  parseOklch,
+  parseTokens,
+} from "../schema/tokens";
 import { ROOT } from "./paths";
 
-type TokenNode = {
-  $type?: string;
-  $value?: unknown;
-  [key: string]: unknown;
+type TokenLeaf = {
+  $value: unknown;
 };
 
-function flatten(node: TokenNode, prefix: string[] = []): Array<[string, string]> {
-  if (node && typeof node === "object" && "$value" in node) {
+function isTokenLeaf(node: unknown): node is TokenLeaf {
+  return Boolean(node && typeof node === "object" && "$value" in node);
+}
+
+function flatten(node: unknown, prefix: string[] = []): Array<[string, string]> {
+  if (isTokenLeaf(node)) {
     const value = node.$value;
     const cssValue = Array.isArray(value) ? value.join(", ") : String(value);
     return [[prefix.join("-"), cssValue]];
   }
+  if (!node || typeof node !== "object") return [];
   const entries: Array<[string, string]> = [];
-  for (const [key, child] of Object.entries(node)) {
+  for (const [key, child] of Object.entries(node as Record<string, unknown>)) {
     if (key.startsWith("$")) continue;
-    entries.push(...flatten(child as TokenNode, [...prefix, key]));
+    entries.push(...flatten(child, [...prefix, key]));
   }
   return entries;
+}
+
+function cssVars(entries: Array<[string, string]>, indent = "  "): string {
+  return entries.map(([name, value]) => `${indent}--${name}: ${value};`).join("\n");
+}
+
+function formatOklch(value: string): string {
+  const parsed = parseOklch(value);
+  if (!parsed) return value;
+  return `oklch(${parsed.l} ${parsed.c} ${parsed.h})`;
+}
+
+function colorVars(colors: ColorModeTokens, indent = "  "): string {
+  return COLOR_TOKEN_NAMES.map(
+    (name) => `${indent}--color-${name}: ${formatOklch(colors[name].$value)};`,
+  ).join("\n");
+}
+
+function sharedVars(tokens: DesignTokens): string {
+  return cssVars(
+    flatten({
+      font: tokens.font,
+      type: tokens.type,
+      measure: tokens.measure,
+      space: tokens.space,
+      radius: tokens.radius,
+      duration: tokens.duration,
+    }),
+  );
+}
+
+export function renderTokensCss(tokens: DesignTokens): string {
+  const light = `${colorVars(tokens.color.light)}\n  color-scheme: light;`;
+  const dark = `${colorVars(tokens.color.dark)}\n  color-scheme: dark;`;
+  return [
+    ":root {",
+    sharedVars(tokens),
+    light,
+    "}",
+    "",
+    "@media (prefers-color-scheme: dark) {",
+    '  :root:not([data-color-mode="light"]) {',
+    colorVars(tokens.color.dark, "    "),
+    "    color-scheme: dark;",
+    "  }",
+    "}",
+    "",
+    ':root[data-color-mode="light"] {',
+    light,
+    "}",
+    "",
+    ':root[data-color-mode="dark"] {',
+    dark,
+    "}",
+    "",
+  ].join("\n");
 }
 
 export async function generateTokens(): Promise<string> {
   const parsed = parseTokens(
     JSON.parse(await readFile(join(ROOT, "content/tokens/tokens.json"), "utf8")) as unknown,
   );
-  const vars = flatten(parsed as unknown as TokenNode)
-    .map(([name, value]) => `  --${name}: ${value};`)
-    .join("\n");
-  return `:root {\n${vars}\n}\n`;
+  return renderTokensCss(parsed);
 }
 
 export async function writeTokens(): Promise<string> {

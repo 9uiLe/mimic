@@ -12,17 +12,70 @@ export async function assertCrapInvariants(
   page: Page,
   viewport: "desktop" | "mobile",
 ): Promise<void> {
+  await collectCrapIssues(page, viewport, "all");
+}
+
+export async function assertCrapContrast(page: Page): Promise<void> {
+  await collectCrapIssues(page, "desktop", "contrast");
+}
+
+async function collectCrapIssues(
+  page: Page,
+  viewport: "desktop" | "mobile",
+  checks: "all" | "contrast",
+): Promise<void> {
   const issues = await page.evaluate(
-    ({ couplingPx, viewportName }) => {
+    ({ couplingPx, viewportName, checkMode }) => {
       const found: string[] = [];
       const exempt = (el: Element | null) => Boolean(el?.closest("[data-crap-exempt]"));
-
       const visible = (el: Element) => {
         const style = getComputedStyle(el);
         if (style.display === "none" || style.visibility === "hidden") return false;
         const rect = el.getBoundingClientRect();
         return rect.width > 0 && rect.height > 0;
       };
+      if (checkMode === "contrast") {
+        const parseRgb = (value: string): [number, number, number] | null => {
+          const match = value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+          if (!match) return null;
+          return [Number(match[1]), Number(match[2]), Number(match[3])];
+        };
+        const channel = (value: number) => {
+          const scaled = value / 255;
+          return scaled <= 0.04045 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4;
+        };
+        const luminance = (rgb: [number, number, number]) =>
+          0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+        const contrast = (a: [number, number, number], b: [number, number, number]) => {
+          const lighter = Math.max(luminance(a), luminance(b));
+          const darker = Math.min(luminance(a), luminance(b));
+          return (lighter + 0.05) / (darker + 0.05);
+        };
+        const backgroundOf = (el: Element): [number, number, number] => {
+          let current: Element | null = el;
+          while (current) {
+            const rgb = parseRgb(getComputedStyle(current).backgroundColor);
+            if (rgb && getComputedStyle(current).backgroundColor !== "rgba(0, 0, 0, 0)") return rgb;
+            current = current.parentElement;
+          }
+          const bodyBg = parseRgb(getComputedStyle(document.body).backgroundColor);
+          return bodyBg ?? [255, 255, 255];
+        };
+        for (const el of Array.from(document.querySelectorAll("[data-salience]"))) {
+          if (!visible(el) || exempt(el) || el.closest("[data-demo-id]")) continue;
+          const fg = parseRgb(getComputedStyle(el).color);
+          if (!fg) continue;
+          const ratio = contrast(fg, backgroundOf(el));
+          const size = Number.parseFloat(getComputedStyle(el).fontSize);
+          const weight = Number.parseInt(getComputedStyle(el).fontWeight, 10);
+          const large = size >= 24 || (size >= 18.66 && weight >= 700);
+          const min = large ? 3 : 4.5;
+          if (ratio + 0.05 < min) {
+            found.push(`WCAG contrast ${ratio.toFixed(2)} < ${min} on ${el.tagName.toLowerCase()}`);
+          }
+        }
+        return found;
+      }
 
       const screens = Array.from(document.querySelectorAll("[data-crap-screen]"));
       for (const screen of screens) {
@@ -174,7 +227,8 @@ export async function assertCrapInvariants(
           if (rgb && getComputedStyle(current).backgroundColor !== "rgba(0, 0, 0, 0)") return rgb;
           current = current.parentElement;
         }
-        return [255, 255, 255];
+        const bodyBg = parseRgb(getComputedStyle(document.body).backgroundColor);
+        return bodyBg ?? [255, 255, 255];
       };
 
       for (const el of Array.from(document.querySelectorAll("[data-salience]"))) {
@@ -193,7 +247,7 @@ export async function assertCrapInvariants(
 
       return found;
     },
-    { couplingPx: COUPLING_PX, viewportName: viewport },
+    { couplingPx: COUPLING_PX, viewportName: viewport, checkMode: checks },
   );
 
   expect(issues, issues.join("\n")).toEqual([]);

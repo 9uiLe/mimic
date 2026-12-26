@@ -6,10 +6,6 @@
   box-sizing: border-box;
 }
 
-html {
-  color-scheme: light;
-}
-
 body,
 h1,
 h2,
@@ -55,6 +51,10 @@ textarea {
 
 button {
   padding: var(--space-8) var(--space-16);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  color: var(--color-ink);
 }
 
 h1,
@@ -205,6 +205,7 @@ input:focus-visible,
 
 .segmented button,
 .toggle,
+.theme-toggle,
 .cta-primary,
 .cta-secondary,
 .cta-flat,

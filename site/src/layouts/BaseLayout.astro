@@ -17,6 +17,16 @@ const { title, description = "Design Knowledge — UI/UXデザイン学習サイ
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      (function () {
+        try {
+          var mode = localStorage.getItem("mimic-color-mode");
+          if (mode === "light" || mode === "dark") {
+            document.documentElement.setAttribute("data-color-mode", mode);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -34,6 +44,15 @@ const { title, description = "Design Knowledge — UI/UXデザイン学習サイ
         <a href={withBase("/guardrails/")} data-salience="metadata">ガードレール</a>
         <a href={withBase("/glossary/")} data-salience="metadata">用語集</a>
       </nav>
+      <button
+        type="button"
+        class="theme-toggle"
+        data-theme-toggle
+        data-salience="metadata"
+        aria-pressed="false"
+      >
+        ダークモード
+      </button>
     </header>
     <main id="main" class="wrap" data-crap-screen data-axis="reading-spine" data-coupling="section" data-theme={themeSlug}>
       <slot />
@@ -41,5 +60,57 @@ const { title, description = "Design Knowledge — UI/UXデザイン学習サイ
     <footer class="site-footer wrap">
       <p data-salience="metadata">正本は content/。人向けページと AI 向け出力は同じ正本から生成します。</p>
     </footer>
+    <script is:inline>
+      (function () {
+        var storageKey = "mimic-color-mode";
+        var root = document.documentElement;
+        var button = document.querySelector("[data-theme-toggle]");
+        if (!button) return;
+        var media = window.matchMedia("(prefers-color-scheme: dark)");
+
+        function storedMode() {
+          try {
+            var value = localStorage.getItem(storageKey);
+            return value === "light" || value === "dark" ? value : null;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function systemMode() {
+          return media.matches ? "dark" : "light";
+        }
+
+        function currentMode() {
+          var explicit = root.getAttribute("data-color-mode");
+          if (explicit === "light" || explicit === "dark") return explicit;
+          return storedMode() || systemMode();
+        }
+
+        function syncButton(mode) {
+          button.setAttribute("aria-pressed", mode === "dark" ? "true" : "false");
+          button.textContent = "ダークモード";
+        }
+
+        function applyMode(mode, persist) {
+          root.setAttribute("data-color-mode", mode);
+          if (persist) {
+            try {
+              localStorage.setItem(storageKey, mode);
+            } catch (e) {}
+          }
+          syncButton(mode);
+        }
+
+        syncButton(currentMode());
+        button.addEventListener("click", function () {
+          applyMode(currentMode() === "dark" ? "light" : "dark", true);
+        });
+        media.addEventListener("change", function () {
+          if (storedMode()) return;
+          syncButton(systemMode());
+        });
+      })();
+    </script>
   </body>
 </html>

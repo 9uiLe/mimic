@@ -87,6 +87,24 @@ test("educational demos keep independent type controls", async ({ page }) => {
   await assertDemoTypographyBehavior(page);
 });
 
+test("theme toggle persists light and dark preference", async ({ page }) => {
+  await page.goto("./", { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => localStorage.removeItem("mimic-color-mode"));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  const toggle = page.locator("[data-theme-toggle]");
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveText("ダークモード");
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toHaveText("ダークモード");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
+  await page.locator("[data-theme-toggle]").click();
+  await expect(page.locator("html")).toHaveAttribute("data-color-mode", "light");
+  await expect(page.locator("[data-theme-toggle]")).toHaveAttribute("aria-pressed", "false");
+});
+
 test("agent outputs are served under /mimic/agent", async ({ request }) => {
   const rules = await request.get("/mimic/agent/rules.json");
   expect(rules.ok()).toBeTruthy();
