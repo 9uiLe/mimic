@@ -25,33 +25,41 @@ export async function runCiVerify(spawnJob: SpawnJob = defaultSpawn): Promise<{
   assertNoParallelConflicts();
   const results: TaskStatus[] = [];
 
-  for (const phase of CI_PHASES) {
-    if (phase.mode === "serial") {
-      for (const name of phase.tasks) {
-        const status = await runTask(taskByName(name), spawnJob);
-        results.push(status);
-        if (status.code !== 0) {
-          return { code: 1, results };
-        }
-      }
-      continue;
-    }
+  const setup = CI_PHASES.find((phase) => phase.name === "setup");
+  const staticAndBuild = CI_PHASES.find((phase) => phase.name === "static-and-build");
+  if (!setup || !staticAndBuild) throw new Error("CI phases are incomplete");
 
-    const build = results.find((result) => result.name === "build-site");
-    const scheduled = phase.tasks.filter((name) => {
-      if (name !== "design-gate") return true;
-      return build?.code === 0;
-    });
-    if (phase.tasks.some((name) => name === "design-gate") && build?.code !== 0) {
-      results.push({ name: "design-gate", code: 1, skipped: true });
-      console.error("design-gate skipped because build-site failed");
+  for (const name of setup.tasks) {
+    const status = await runTask(taskByName(name), spawnJob);
+    results.push(status);
+    if (status.code !== 0) {
+      return { code: 1, results };
     }
-
-    const phaseResults = await Promise.all(
-      scheduled.map((name) => runTask(taskByName(name), spawnJob)),
-    );
-    results.push(...phaseResults);
   }
+
+  const pending = new Map(
+    staticAndBuild.tasks.map((name) => [name, runTask(taskByName(name), spawnJob)]),
+  );
+  const buildPromise = pending.get("build-site");
+  if (!buildPromise) throw new Error("build-site is missing from the static-and-build phase");
+
+  const build = await buildPromise;
+  results.push(build);
+
+  const followups: Promise<TaskStatus>[] = [runTask(taskByName("astro-check"), spawnJob)];
+  if (build.code === 0) {
+    followups.push(runTask(taskByName("design-gate"), spawnJob));
+  } else {
+    results.push({ name: "design-gate", code: 1, skipped: true });
+    console.error("design-gate skipped because build-site failed");
+  }
+
+  const remaining = staticAndBuild.tasks
+    .filter((name) => name !== "build-site")
+    .map((name) => pending.get(name))
+    .filter((job): job is Promise<TaskStatus> => job !== undefined);
+
+  results.push(...(await Promise.all([...remaining, ...followups])));
 
   const failed = results.filter((result) => result.code !== 0);
   return { code: failed.length ? 1 : 0, results };

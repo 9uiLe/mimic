@@ -92,4 +92,22 @@ describe("CI verify runner", () => {
     expect(launched.some((item) => item.includes("astro check"))).toBe(true);
     expect(launched.some((item) => item.includes("design:gate"))).toBe(true);
   });
+
+  test("starts design gate after build without waiting for tsc", async () => {
+    let tscRunning = false;
+    let gateStartedDuringTsc = false;
+    const { code } = await runCiVerify(async (cmd) => {
+      const joined = cmd.join(" ");
+      if (joined.includes("tsc")) {
+        tscRunning = true;
+        await Bun.sleep(40);
+        tscRunning = false;
+        return 0;
+      }
+      if (joined.includes("design:gate") && tscRunning) gateStartedDuringTsc = true;
+      return 0;
+    });
+    expect(code).toBe(0);
+    expect(gateStartedDuringTsc).toBe(true);
+  });
 });

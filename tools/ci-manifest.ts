@@ -90,13 +90,26 @@ export const CI_PHASES = [
   { name: "astro-and-gate", mode: "parallel", tasks: ["astro-check", "design-gate"] },
 ] as const satisfies readonly CiPhase[];
 
+export const CI_CONCURRENT_SETS = [
+  {
+    name: "static-and-build",
+    mode: "parallel",
+    tasks: ["validate", "tsc", "biome", "quality-test", "build-site"],
+  },
+  {
+    name: "after-build",
+    mode: "parallel",
+    tasks: ["validate", "tsc", "biome", "quality-test", "astro-check", "design-gate"],
+  },
+] as const satisfies readonly CiPhase[];
+
 export function taskByName(name: string): CiTask {
   const task = CI_TASKS[name as CiTaskName];
   if (!task) throw new Error(`Unknown CI task: ${name}`);
   return task;
 }
 
-export function findParallelConflicts(phases: readonly CiPhase[] = CI_PHASES): string[] {
+export function findParallelConflicts(phases: readonly CiPhase[] = CI_CONCURRENT_SETS): string[] {
   const conflicts: string[] = [];
   for (const phase of phases) {
     if (phase.mode !== "parallel") continue;
