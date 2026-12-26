@@ -1,0 +1,1 @@
+Android では Material の Switch・Checkbox・RadioButton・Exposed dropdown menu がそれぞれ異なる約束を持ちます。即時反映は Switch で、確定送信の複数選択は Checkbox グループにまとめます。少数の排他選択は Segmented button 行を使い、6件を超える単一選択は ModalBottomSheet と LazyColumn、必要なら検索フィールドを付けます。TalkBack で「選択済み」「ボタン」の読み上げが意図と一致するかを Espresso と手動で確認し、dropdown に静的三択だけを入れないよう lint します。
