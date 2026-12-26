@@ -9,6 +9,8 @@ import { assertDemoTypographyBehavior, assertTypographyRoles } from "../tests/e2
 import { auditedPages, auditedThemePages } from "./audited-pages";
 import {
   NESTED_DEMO_PANEL_SELECTOR,
+  OPEN_DIALOG_SELECTOR,
+  PAGE_LOAD_GUARD_INIT_SCRIPT,
   type PageLoadGuardState,
   pageLoadGuardError,
 } from "./demo-guardrails";
@@ -67,12 +69,40 @@ async function seriousViolations(page: Page, rules?: string[]) {
   );
 }
 
+const guardedPages = new WeakSet<Page>();
+
+async function ensurePageLoadHooks(page: Page): Promise<void> {
+  if (guardedPages.has(page)) return;
+  guardedPages.add(page);
+  await page.addInitScript(PAGE_LOAD_GUARD_INIT_SCRIPT);
+}
+
+async function waitForDemoHydration(page: Page): Promise<void> {
+  await page.waitForLoadState("load");
+  await page
+    .waitForFunction(() => document.querySelectorAll("astro-island[ssr]").length === 0, undefined, {
+      timeout: 1500,
+    })
+    .catch(() => undefined);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      }),
+  );
+}
+
 async function readPageLoadGuardState(page: Page): Promise<PageLoadGuardState> {
   return page.evaluate((nestedSelector) => {
+    const recorded = (window as Window & { __mimicGr008?: { focus: number; scroll: number } })
+      .__mimicGr008 ?? { focus: 0, scroll: 0 };
+    const active = document.activeElement;
     return {
       scrollY: window.scrollY,
-      activeElementIsBody: document.activeElement === document.body,
+      activeElementIsBody: active === document.body || active === null,
       nestedDemoPanel: document.querySelector(nestedSelector) !== null,
+      unrequestedFocusWithoutPreventScroll: recorded.focus,
+      unrequestedScroll: recorded.scroll,
     };
   }, NESTED_DEMO_PANEL_SELECTOR);
 }
@@ -80,6 +110,25 @@ async function readPageLoadGuardState(page: Page): Promise<PageLoadGuardState> {
 async function assertPageLoadGuards(page: Page): Promise<void> {
   const error = pageLoadGuardError(await readPageLoadGuardState(page));
   expect(error).toBe(null);
+}
+
+async function assertOpenDialogNames(page: Page): Promise<void> {
+  const unnamed = await page.evaluate((selector) => {
+    const dialogs = [...document.querySelectorAll(selector)];
+    return dialogs
+      .filter((dialog) => {
+        const label = dialog.getAttribute("aria-label")?.trim() ?? "";
+        if (label) return false;
+        const labelledBy = dialog.getAttribute("aria-labelledby")?.trim() ?? "";
+        if (!labelledBy) return true;
+        return labelledBy.split(/\s+/).some((id) => {
+          const target = document.getElementById(id);
+          return !target || !(target.textContent ?? "").trim();
+        });
+      })
+      .map((dialog) => dialog.getAttribute("role") ?? dialog.tagName.toLowerCase());
+  }, OPEN_DIALOG_SELECTOR);
+  expect(unnamed, "GR-010 opened dialogs need a non-empty accessible name").toEqual([]);
 }
 
 async function assertNoNestedDemoPanels(page: Page): Promise<void> {
@@ -95,11 +144,14 @@ async function checkRenderedPage(
   path: string,
   viewport: "desktop" | "mobile",
 ): Promise<void> {
+  await ensurePageLoadHooks(page);
   const response = await page.goto(new URL(path, BASE_URL).href, {
-    waitUntil: "domcontentloaded",
+    waitUntil: "load",
   });
   expect(response?.ok()).toBeTruthy();
+  await waitForDemoHydration(page);
   await assertPageLoadGuards(page);
+  await assertOpenDialogNames(page);
   await applyColorMode(page, "light");
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", "light");
   await expect(page.locator("h1")).toBeVisible();
@@ -128,6 +180,7 @@ async function checkDemoSpacing(page: Page): Promise<void> {
       await before.click();
       await expect(demo).toHaveAttribute("data-demo-state", "before");
       await assertNoNestedDemoPanels(page);
+      await assertOpenDialogNames(page);
       await assertSpacingScale(page);
       await assertTypographyRoles(page, "desktop");
     }
@@ -136,6 +189,7 @@ async function checkDemoSpacing(page: Page): Promise<void> {
       await after.click();
       await expect(demo).toHaveAttribute("data-demo-state", "after");
       await assertNoNestedDemoPanels(page);
+      await assertOpenDialogNames(page);
       await assertSpacingScale(page);
       await assertTypographyRoles(page, "desktop");
     }
@@ -257,6 +311,7 @@ try {
     baseURL: BASE_URL,
   });
   const page = await interaction.newPage();
+  await ensurePageLoadHooks(page);
   await page.goto(new URL("./", BASE_URL).href, { waitUntil: "domcontentloaded" });
   await page.evaluate(() => localStorage.removeItem("mimic-color-mode"));
   await page.reload({ waitUntil: "domcontentloaded" });

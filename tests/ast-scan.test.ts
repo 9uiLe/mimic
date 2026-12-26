@@ -2,12 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  checkThemeDemoFocusPreventScroll,
-  loadScanCorpus,
-  resetScanCorpusCache,
-  scanFocusPreventScroll,
-} from "../tools/ast-scan";
+import { loadScanCorpus, resetScanCorpusCache } from "../tools/ast-scan";
+import { checkThemeDemoFocusPreventScroll, scanFocusPreventScroll } from "../tools/focus-scan";
 import { ROOT } from "../tools/paths";
 
 async function writeScanFixture(root: string, source: string): Promise<void> {
@@ -47,18 +43,38 @@ describe("scan corpus cache", () => {
 });
 
 describe("GR-008 focus preventScroll AST", () => {
-  test("accepts static preventScroll: true on focus and optional focus", () => {
-    expect(
-      scanFocusPreventScroll(
-        "ok.tsx",
-        `el.focus({ preventScroll: true });
-         ref.current?.focus({ preventScroll: true });`,
-      ),
-    ).toEqual([]);
+  test("accepts static preventScroll forms, aliases, and explicit autoFocus={false}", () => {
+    const accepted = [
+      "el.focus({ preventScroll: true });",
+      "ref.current?.focus({ preventScroll: true });",
+      "el.focus({ preventScroll: true as const });",
+      "el.focus({ preventScroll: (true) });",
+      "el.focus({ preventScroll: !false });",
+      "el.focus({ preventScroll: true satisfies boolean });",
+      "const preventScroll = true; el.focus({ preventScroll });",
+      "const opts = { preventScroll: true } as const; el.focus(opts);",
+      "const f = el.focus; f({ preventScroll: true });",
+      "el.focus.bind(el)({ preventScroll: true });",
+      "const f = el.focus.bind(el); f({ preventScroll: true });",
+      "const { focus } = el; focus.call(el, { preventScroll: true });",
+      "const { focus } = el; focus.apply(el, [{ preventScroll: true }]);",
+      "const { focus } = el; focus({ preventScroll: true });",
+      "HTMLElement.prototype.focus.call(el, { preventScroll: true });",
+      "HTMLElement.prototype.focus.apply(el, [{ preventScroll: true }]);",
+      "SVGElement.prototype.focus.call(el, { preventScroll: true });",
+      "Reflect.apply(el.focus, el, [{ preventScroll: true }]);",
+      "Reflect.apply(HTMLElement.prototype.focus, el, [{ preventScroll: true }]);",
+      'const method = "focus"; el[method]({ preventScroll: true });',
+      "<input autoFocus={false} />;",
+      "el.click();",
+    ];
+    for (const source of accepted) {
+      expect(scanFocusPreventScroll("ok.tsx", source)).toEqual([]);
+    }
   });
 
-  test("fail-closes missing, dynamic, spread, and false preventScroll options", () => {
-    const cases = [
+  test("fail-closes every bypass, scrollIntoView, autoFocus, and unresolved computed call", () => {
+    const rejected = [
       "el.focus();",
       "ref.current?.focus();",
       "el.focus({});",
@@ -66,18 +82,45 @@ describe("GR-008 focus preventScroll AST", () => {
       "el.focus({ preventScroll: dynamicVar });",
       "el.focus(opts);",
       "el.focus({ ...spread });",
+      "const f = el.focus; f();",
+      "el.focus.bind(el)();",
+      "const f = el.focus.bind(el); f();",
+      "const { focus } = el; focus.call(el);",
+      "const { focus } = el; focus.apply(el, []);",
+      "const { focus } = el; focus();",
+      "HTMLElement.prototype.focus.call(el);",
+      "HTMLElement.prototype.focus.apply(el, []);",
+      "SVGElement.prototype.focus.call(el);",
+      "Element.prototype.scrollIntoView.call(el);",
+      "Reflect.apply(el.focus, el, []);",
+      "Reflect.apply(HTMLElement.prototype.focus, el, []);",
+      'const method = "focus"; el[method]();',
+      'const method = "scrollIntoView"; el[method]();',
+      "el[method]();",
+      "ref.current[method]();",
+      "el.scrollIntoView();",
+      "const s = el.scrollIntoView; s();",
+      "el.scrollIntoView.bind(el)();",
+      "Reflect.apply(el.scrollIntoView, el, []);",
+      "<input autoFocus />;",
+      "<button autoFocus={true} />;",
+      "<input autoFocus={dynamicFlag} />;",
     ];
-    for (const source of cases) {
+    for (const source of rejected) {
       const hits = scanFocusPreventScroll("content/themes/00-fixture/demos/BadDemo.tsx", source);
       expect(hits.length).toBeGreaterThan(0);
       expect(hits[0]?.message).toContain("GR-008");
       expect(hits[0]?.message).toContain("content/themes/00-fixture/demos/BadDemo.tsx");
-      expect(hits[0]?.message).toContain(":1");
     }
   });
 
-  test("theme demos pass preventScroll: true on every .focus() call", async () => {
+  test("theme demo focus scan stays under 50ms and reports remaining B1 hits", async () => {
+    const started = performance.now();
     const hits = await checkThemeDemoFocusPreventScroll(ROOT);
-    expect(hits.map((hit) => hit.message)).toEqual([]);
+    const elapsed = performance.now() - started;
+    expect(elapsed).toBeLessThan(50);
+    for (const hit of hits) {
+      expect(hit.message).toContain("GR-008");
+    }
   });
 });

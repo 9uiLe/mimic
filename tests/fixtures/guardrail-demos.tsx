@@ -183,9 +183,233 @@ export function SwitchedPanelDeadButtonDemo() {
           Apply
         </button>
       ) : (
-        <button type="button">Apply</button>
+        <div>
+          <button type="button">Apply</button>
+        </div>
       )}
       <p>Count {count}</p>
+    </div>
+  );
+}
+
+export function DelayedTimeoutFocusDemo() {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      buttonRef.current?.focus();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <div data-demo-id="delayed-timeout-focus" data-demo-state="idle">
+      <button ref={buttonRef} type="button">
+        Delayed
+      </button>
+    </div>
+  );
+}
+
+export function RafFocusDemo() {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      buttonRef.current?.focus();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+  return (
+    <div data-demo-id="raf-focus" data-demo-state="idle">
+      <button ref={buttonRef} type="button">
+        Raf
+      </button>
+    </div>
+  );
+}
+
+export function MountScrollIntoViewDemo() {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    buttonRef.current?.scrollIntoView();
+  }, []);
+  return (
+    <div data-demo-id="mount-scroll" data-demo-state="idle">
+      <button ref={buttonRef} type="button">
+        Scroll
+      </button>
+    </div>
+  );
+}
+
+export function ModeNoopThenLiveDemo() {
+  const [mode, setMode] = useState<"a" | "b">("a");
+  const [count, setCount] = useState(0);
+  return (
+    <div data-demo-id="mode-noop-then-live" data-demo-state={mode}>
+      <div role="tablist" aria-label="mode">
+        <button type="button" role="tab" aria-selected={mode === "a"} onClick={() => setMode("a")}>
+          Mode A
+        </button>
+        <button type="button" role="tab" aria-selected={mode === "b"} onClick={() => setMode("b")}>
+          Mode B
+        </button>
+      </div>
+      <button
+        type="button"
+        aria-label="Shared action"
+        onClick={() => {
+          if (mode === "b") setCount((value) => value + 1);
+        }}
+      >
+        Shared
+      </button>
+      <p>Count {count}</p>
+    </div>
+  );
+}
+
+export function AlwaysDeadAllModesDemo() {
+  const [mode, setMode] = useState<"a" | "b">("a");
+  return (
+    <div data-demo-id="always-dead" data-demo-state={mode}>
+      <div role="tablist" aria-label="mode">
+        <button type="button" role="tab" aria-selected={mode === "a"} onClick={() => setMode("a")}>
+          Mode A
+        </button>
+        <button type="button" role="tab" aria-selected={mode === "b"} onClick={() => setMode("b")}>
+          Mode B
+        </button>
+      </div>
+      <button type="button" aria-label="Stuck action">
+        Stuck
+      </button>
+    </div>
+  );
+}
+
+export function BeforeResetActionDemo() {
+  const [mode, setMode] = useState<"before" | "after">("after");
+  const [count, setCount] = useState(1);
+  return (
+    <div data-demo-id="before-reset" data-demo-state={mode}>
+      <div role="tablist" aria-label="mode">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "before"}
+          onClick={() => setMode("before")}
+        >
+          Before
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "after"}
+          onClick={() => setMode("after")}
+        >
+          After
+        </button>
+      </div>
+      <button type="button" onClick={() => setCount(0)}>
+        Before をリセット
+      </button>
+      <p>Count {count}</p>
+    </div>
+  );
+}
+
+export function DeadBeforeResetActionDemo() {
+  const [mode, setMode] = useState<"before" | "after">("after");
+  return (
+    <div data-demo-id="dead-before-reset" data-demo-state={mode}>
+      <div role="tablist" aria-label="mode">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "before"}
+          onClick={() => setMode("before")}
+        >
+          Before
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "after"}
+          onClick={() => setMode("after")}
+        >
+          After
+        </button>
+      </div>
+      <button type="button">Before をリセット</button>
+    </div>
+  );
+}
+
+export function LabelChangingButtonDemo() {
+  const [count, setCount] = useState(0);
+  return (
+    <div data-demo-id="label-changing" data-demo-state="idle">
+      <button
+        type="button"
+        className="label-changing"
+        onClick={() => setCount((value) => value + 1)}
+      >
+        Clicked {count}
+      </button>
+    </div>
+  );
+}
+
+export function UnnamedAlertDialogDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div data-demo-id="unnamed-alertdialog" data-demo-state={open ? "open" : "idle"}>
+      <button type="button" onClick={() => setOpen(true)}>
+        Open alert
+      </button>
+      {open ? (
+        <div role="alertdialog">
+          <button type="button" onClick={() => setOpen(false)}>
+            Close
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function NamedAlertDialogDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div data-demo-id="named-alertdialog" data-demo-state={open ? "open" : "idle"}>
+      <button type="button" onClick={() => setOpen(true)}>
+        Open named alert
+      </button>
+      {open ? (
+        <div role="alertdialog" aria-label="Delete item">
+          <button type="button" onClick={() => setOpen(false)}>
+            Close
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function NamedNativeDialogDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div data-demo-id="named-native-dialog" data-demo-state={open ? "open" : "idle"}>
+      <button type="button" onClick={() => setOpen(true)}>
+        Open named native
+      </button>
+      {open ? (
+        <dialog open aria-labelledby="native-title">
+          <strong id="native-title">Native title</strong>
+          <button type="button" onClick={() => setOpen(false)}>
+            Close
+          </button>
+        </dialog>
+      ) : null}
     </div>
   );
 }

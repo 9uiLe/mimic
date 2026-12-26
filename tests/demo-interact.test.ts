@@ -17,6 +17,7 @@ import {
   assertLiveControls,
   assertRenderedGuards,
   assertTablistsChangeOutput,
+  beginMountProbe,
   legacyDomOrderLiveControls,
 } from "../tools/demo-interact";
 import { discoverContent } from "../tools/discover";
@@ -123,10 +124,11 @@ describe("demo interactivity", () => {
       const Demo = module.default;
       expect(Demo).toBeTruthy();
 
+      const probe = beginMountProbe();
       const { host, root, demo: node } = await renderDemo(Demo);
       try {
         assertIntentionalMarks(demo.id, node);
-        assertInitialMountGuards(demo.id, node);
+        await assertInitialMountGuards(demo.id, node, probe.state);
         await assertLiveControls(demo.id, node);
         await assertTablistsChangeOutput(demo.id, node);
         assertIntentionalMarks(demo.id, node);
@@ -136,6 +138,7 @@ describe("demo interactivity", () => {
         const message = error instanceof Error ? error.message : String(error);
         failures.push(`${demo.slug}/${demo.file} (${demo.id}): ${message}`);
       } finally {
+        probe.restore();
         await unmount(root, host);
       }
     }
@@ -144,7 +147,7 @@ describe("demo interactivity", () => {
   });
 
   test("GR-008 static AST requires preventScroll: true on demo focus calls", async () => {
-    const { scanFocusPreventScroll } = await import("../tools/ast-scan");
+    const { scanFocusPreventScroll } = await import("../tools/focus-scan");
     expect(scanFocusPreventScroll("ok.tsx", "el.focus({ preventScroll: true });")).toEqual([]);
     expect(
       scanFocusPreventScroll("ok.tsx", "ref.current?.focus({ preventScroll: true });"),
@@ -168,7 +171,7 @@ describe("demo interactivity", () => {
     try {
       expect(document.activeElement === document.body).toBe(false);
       expect(initialMountFocusError(document)).toContain("GR-008");
-      expect(() => assertInitialMountGuards("autofocus-mount", demo)).toThrow(/GR-008/);
+      await expect(assertInitialMountGuards("autofocus-mount", demo)).rejects.toThrow(/GR-008/);
     } finally {
       await unmount(root, host);
     }
