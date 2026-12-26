@@ -17,10 +17,28 @@ export async function assertSpacingScale(page: Page): Promise<void> {
         return Number.isFinite(parsed) ? parsed : 0;
       };
 
-      const isVisible = (el: Element) => {
+      const styleCache = new Map<Element, CSSStyleDeclaration>();
+      const computed = (el: Element) => {
+        const cached = styleCache.get(el);
+        if (cached) return cached;
         const style = getComputedStyle(el);
-        if (style.display === "none" || style.visibility === "hidden") return false;
+        styleCache.set(el, style);
+        return style;
+      };
+
+      const rectCache = new Map<Element, DOMRect>();
+      const rectOf = (el: Element) => {
+        const cached = rectCache.get(el);
+        if (cached) return cached;
         const rect = el.getBoundingClientRect();
+        rectCache.set(el, rect);
+        return rect;
+      };
+
+      const isVisible = (el: Element) => {
+        const style = computed(el);
+        if (style.display === "none" || style.visibility === "hidden") return false;
+        const rect = rectOf(el);
         return rect.width > 0 || rect.height > 0;
       };
 
@@ -42,7 +60,54 @@ export async function assertSpacingScale(page: Page): Promise<void> {
         );
       };
 
+      type AutoMarginRule = {
+        selector: string;
+        left: boolean;
+        right: boolean;
+      };
+
+      const hasAuto = (value: string) => value === "auto" || /\bauto\b/.test(value);
+
+      const autoMarginRules: AutoMarginRule[] = [];
+      const collectAutoMarginRules = (rules: CSSRuleList) => {
+        for (const rule of Array.from(rules)) {
+          if (rule instanceof CSSMediaRule || rule instanceof CSSSupportsRule) {
+            collectAutoMarginRules(rule.cssRules);
+            continue;
+          }
+          if (!(rule instanceof CSSStyleRule)) continue;
+          const style = rule.style;
+          const left = [
+            style.margin,
+            style.marginInline,
+            style.marginLeft,
+            style.marginInlineStart,
+          ].some(hasAuto);
+          const right = [
+            style.margin,
+            style.marginInline,
+            style.marginRight,
+            style.marginInlineEnd,
+          ].some(hasAuto);
+          if (left || right) {
+            autoMarginRules.push({ selector: rule.selectorText, left, right });
+          }
+        }
+      };
+
+      for (const sheet of Array.from(document.styleSheets)) {
+        try {
+          collectAutoMarginRules(sheet.cssRules);
+        } catch {}
+      }
+
+      const declaredAutoLeft = new WeakMap<Element, boolean>();
+      const declaredAutoRight = new WeakMap<Element, boolean>();
       const declaredAuto = (el: Element, side: "left" | "right") => {
+        const cache = side === "left" ? declaredAutoLeft : declaredAutoRight;
+        const cached = cache.get(el);
+        if (cached !== undefined) return cached;
+
         const html = el as HTMLElement;
         const inline = html.style;
         const inlineValues = [
@@ -54,41 +119,25 @@ export async function assertSpacingScale(page: Page): Promise<void> {
           inline.marginInlineEnd,
           side === "left" ? inline.marginLeft : inline.marginRight,
         ];
-        if (inlineValues.some((value) => value === "auto")) return true;
-        if (/\bauto\b/.test(inline.margin) || inline.marginInline === "auto") return true;
-
-        const visitRules = (rules: CSSRuleList): boolean => {
-          for (const rule of Array.from(rules)) {
-            if (rule instanceof CSSMediaRule || rule instanceof CSSSupportsRule) {
-              if (visitRules(rule.cssRules)) return true;
-              continue;
-            }
-            if (!(rule instanceof CSSStyleRule)) continue;
+        let result = false;
+        if (inlineValues.some((value) => value === "auto")) result = true;
+        else if (/\bauto\b/.test(inline.margin) || inline.marginInline === "auto") result = true;
+        else {
+          for (const rule of autoMarginRules) {
+            if (side === "left" ? !rule.left : !rule.right) continue;
             try {
-              if (!el.matches(rule.selectorText)) continue;
+              if (el.matches(rule.selector)) {
+                result = true;
+                break;
+              }
             } catch {
-              continue;
-            }
-            const style = rule.style;
-            const candidates = [
-              style.margin,
-              style.marginInline,
-              side === "left" ? style.marginLeft : style.marginRight,
-              side === "left" ? style.marginInlineStart : style.marginInlineEnd,
-            ];
-            if (candidates.some((value) => value === "auto" || /\bauto\b/.test(value))) {
-              return true;
+              // Invalid selectors are ignored, matching the previous scanner.
             }
           }
-          return false;
-        };
-
-        for (const sheet of Array.from(document.styleSheets)) {
-          try {
-            if (visitRules(sheet.cssRules)) return true;
-          } catch {}
         }
-        return false;
+
+        cache.set(el, result);
+        return result;
       };
 
       const describe = (el: Element) => {
@@ -114,33 +163,37 @@ export async function assertSpacingScale(page: Page): Promise<void> {
         const exempt = exemptRoot(el);
         if (exempt && exemptionIsValid(exempt)) continue;
 
-        const style = getComputedStyle(el);
-        const sides: Array<[string, string, boolean]> = [
-          ["padding-top", style.paddingTop, false],
-          ["padding-right", style.paddingRight, false],
-          ["padding-bottom", style.paddingBottom, false],
-          ["padding-left", style.paddingLeft, false],
-          ["margin-top", style.marginTop, false],
-          ["margin-bottom", style.marginBottom, false],
-          ["margin-left", style.marginLeft, declaredAuto(el, "left")],
-          ["margin-right", style.marginRight, declaredAuto(el, "right")],
-          ["row-gap", style.rowGap, false],
-          ["column-gap", style.columnGap, false],
+        const style = computed(el);
+        const sides: Array<[string, string]> = [
+          ["padding-top", style.paddingTop],
+          ["padding-right", style.paddingRight],
+          ["padding-bottom", style.paddingBottom],
+          ["padding-left", style.paddingLeft],
+          ["margin-top", style.marginTop],
+          ["margin-bottom", style.marginBottom],
+          ["margin-left", style.marginLeft],
+          ["margin-right", style.marginRight],
+          ["row-gap", style.rowGap],
+          ["column-gap", style.columnGap],
         ];
 
-        for (const [prop, raw, skip] of sides) {
-          if (skip) continue;
+        for (const [prop, raw] of sides) {
           const px = parsePx(raw);
-          if (!isAllowedPx(px)) {
-            found.push(`${describe(el)} ${prop}=${raw} is outside {0,4,8,16,24,32}px`);
+          if (isAllowedPx(px)) continue;
+          if (
+            (prop === "margin-left" && declaredAuto(el, "left")) ||
+            (prop === "margin-right" && declaredAuto(el, "right"))
+          ) {
+            continue;
           }
+          found.push(`${describe(el)} ${prop}=${raw} is outside {0,4,8,16,24,32}px`);
         }
       }
 
       const inFlowChildren = (parent: Element) =>
         Array.from(parent.children).filter((child) => {
           if (!isVisible(child)) return false;
-          const style = getComputedStyle(child);
+          const style = computed(child);
           if (style.position === "absolute" || style.position === "fixed") return false;
           if (style.display === "inline" || style.display === "contents") return false;
           return true;
@@ -151,7 +204,7 @@ export async function assertSpacingScale(page: Page): Promise<void> {
         if (!isVisible(parent)) continue;
         const exempt = exemptRoot(parent);
         if (exempt && exemptionIsValid(exempt)) continue;
-        const parentStyle = getComputedStyle(parent);
+        const parentStyle = computed(parent);
         const justify = parentStyle.justifyContent;
         if (
           justify === "space-between" ||
@@ -166,8 +219,8 @@ export async function assertSpacingScale(page: Page): Promise<void> {
           const current = children[i];
           const next = children[i + 1];
           if (!current || !next) continue;
-          const a = current.getBoundingClientRect();
-          const b = next.getBoundingClientRect();
+          const a = rectOf(current);
+          const b = rectOf(next);
           const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
           const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
           let gap: number | null = null;

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
 import { assertCrapInvariants } from "./crap";
+import { expect, test } from "./fixtures";
 import { assertSpacingScale } from "./spacing";
 
 const pages = [
@@ -27,14 +27,17 @@ for (const viewport of [
 
     for (const path of pages) {
       test(`renders ${path}`, async ({ page }) => {
-        const response = await page.goto(path);
+        const response = await page.goto(path, { waitUntil: "domcontentloaded" });
         expect(response?.ok()).toBeTruthy();
         await expect(page.locator("h1")).toBeVisible();
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - window.innerWidth,
         );
         expect(overflow).toBeLessThanOrEqual(1);
-        const results = await new AxeBuilder({ page }).analyze();
+        const results = await new AxeBuilder({ page })
+          .setLegacyMode()
+          .options({ resultTypes: ["violations"] })
+          .analyze();
         const serious = results.violations.filter(
           (item) => item.impact === "serious" || item.impact === "critical",
         );
@@ -47,7 +50,7 @@ for (const viewport of [
 }
 
 test("theme demos toggle before and after", async ({ page }) => {
-  await page.goto("./themes/01-visual-hierarchy/");
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
   const demo = page.locator('[data-demo-id="plan-card"]');
   await expect(demo).toHaveAttribute("data-demo-state", "after");
   await demo.getByRole("tab", { name: "Before（全部同じ強さ）" }).click();
@@ -55,16 +58,15 @@ test("theme demos toggle before and after", async ({ page }) => {
   await assertSpacingScale(page);
 });
 
-test("theme pages keep spacing on scale in before and after", async ({ page }) => {
-  const themePages = [
-    "./themes/01-visual-hierarchy/",
-    "./themes/09-mobile-touch-thumb-zone/",
-    "./themes/17-accessibility/",
-    "./themes/18-multi-platform/",
-    "./themes/37-constraint-layout-responsive/",
-  ];
-  for (const path of themePages) {
-    await page.goto(path);
+for (const path of [
+  "./themes/01-visual-hierarchy/",
+  "./themes/09-mobile-touch-thumb-zone/",
+  "./themes/17-accessibility/",
+  "./themes/18-multi-platform/",
+  "./themes/37-constraint-layout-responsive/",
+]) {
+  test(`theme ${path} keeps spacing on scale in before and after`, async ({ page }) => {
+    await page.goto(path, { waitUntil: "domcontentloaded" });
     const demos = page.locator("[data-demo-id]");
     const count = await demos.count();
     for (let index = 0; index < count; index += 1) {
@@ -82,11 +84,11 @@ test("theme pages keep spacing on scale in before and after", async ({ page }) =
         await assertSpacingScale(page);
       }
     }
-  }
-});
+  });
+}
 
 test("platform lane matrix shows all four lanes", async ({ page }) => {
-  await page.goto("./themes/09-mobile-touch-thumb-zone/");
+  await page.goto("./themes/09-mobile-touch-thumb-zone/", { waitUntil: "domcontentloaded" });
   const lanes = page.locator("#lanes [data-archetype='PlatformLaneSpec']");
   await expect(lanes).toHaveCount(4);
   await expect(page.locator("#lanes").getByText("対象外。").first()).toBeVisible();
