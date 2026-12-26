@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { crapDomain } from "../content/crap";
 import { PLATFORM_IDS, type PlatformId } from "../schema/ids";
 import { loadCompleteThemes, loadStaticContent } from "./load-content";
-import { DIST } from "./paths";
+import { AGENT_OUT } from "./paths";
 
 function stableStringify(value: unknown): string {
   return `${JSON.stringify(sortValue(value), null, 2)}\n`;
@@ -28,9 +28,7 @@ export async function getAgentOutputs(): Promise<Record<string, string>> {
   return cachedOutputs;
 }
 
-export async function generateAgentOutputs(
-  outDir = join(DIST, "agent"),
-): Promise<Record<string, string>> {
+export async function generateAgentOutputs(outDir: string): Promise<Record<string, string>> {
   const files = await getAgentOutputs();
   await mkdir(outDir, { recursive: true });
   for (const [name, body] of Object.entries(files)) {
@@ -185,5 +183,5 @@ function renderPlatformGuardrails(
 }
 
 if (import.meta.main) {
-  await generateAgentOutputs();
+  await generateAgentOutputs(AGENT_OUT);
 }
