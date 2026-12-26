@@ -1,0 +1,1 @@
+iOS では通知・写真・位置などの権限が一度「許可しない」にされると設定アプリ誘導になり、FTUE でのタイミングミスが永続化します。`UNUserNotificationCenter.requestAuthorization` を起動直後の `onAppear` や AppDelegate に置かず、ユーザーの肯定操作とプリパーミッション UI のあとだけ呼びます。静的カルーセルとログイン壁を避け、ホームとサンプルデータで Aha Moment を先に作ります。Sign in with Apple など必須ログインは理由を画面内で説明し、遅延登録が不可能な場合の妥当性を示します。
