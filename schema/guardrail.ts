@@ -1,12 +1,11 @@
 import { z } from "zod";
-import { THEME_ID_PATTERN } from "./ids";
-import { autofixSchema, detectabilitySchema, platformIdSchema } from "./theme";
+import { autofixSchema, detectabilitySchema, platformIdSchema, themeIdSchema } from "./theme";
 
 const nonEmpty = z.string().trim().min(1);
 
 export const guardrailRuleSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
-  themeId: z.string().regex(THEME_ID_PATTERN),
+  themeId: themeIdSchema,
   title: nonEmpty,
   platforms: z.array(platformIdSchema).min(1),
   detect: detectabilitySchema,

@@ -2,15 +2,19 @@ import { z } from "zod";
 import {
   AUTOFIX,
   DETECTABILITY,
+  isThemeId,
   LANE_ROLES,
   PHASE_COUNT,
   PLATFORM_IDS,
-  THEME_ID_PATTERN,
+  THEME_COUNT,
   THEME_SLUG_PATTERN,
 } from "./ids";
 
 const nonEmpty = z.string().trim().min(1);
 
+export const themeIdSchema = z.string().refine(isThemeId, {
+  message: `Theme id must be a two-digit id between 01 and ${String(THEME_COUNT).padStart(2, "0")}.`,
+});
 export const platformIdSchema = z.enum(PLATFORM_IDS);
 export const detectabilitySchema = z.enum(DETECTABILITY);
 export const autofixSchema = z.enum(AUTOFIX);
@@ -117,7 +121,7 @@ export const designEngineeringSchema = z.object({
 });
 
 export const completeThemeObjectSchema = z.object({
-  id: z.string().regex(THEME_ID_PATTERN),
+  id: themeIdSchema,
   slug: z.string().regex(THEME_SLUG_PATTERN),
   status: z.literal("complete"),
   phase: z.number().int().min(1).max(PHASE_COUNT),
@@ -160,7 +164,7 @@ export const completeThemeObjectSchema = z.object({
     android: laneSchema,
   }),
   checklist: z.array(nonEmpty).min(3),
-  relatedThemeIds: z.array(z.string().regex(THEME_ID_PATTERN)).min(1),
+  relatedThemeIds: z.array(themeIdSchema).min(1),
   sourceIds: z.array(nonEmpty).min(2),
   designEngineering: designEngineeringSchema.optional(),
 });
@@ -176,7 +180,7 @@ export const completeThemeSchema = completeThemeObjectSchema.superRefine((theme,
 });
 
 export const plannedThemeSchema = z.object({
-  id: z.string().regex(THEME_ID_PATTERN),
+  id: themeIdSchema,
   slug: z.string().regex(THEME_SLUG_PATTERN),
   status: z.literal("planned"),
   phase: z.number().int().min(1).max(PHASE_COUNT),
@@ -188,7 +192,7 @@ export const plannedThemeSchema = z.object({
 });
 
 export const catalogThemeMetaSchema = z.object({
-  id: z.string().regex(THEME_ID_PATTERN),
+  id: themeIdSchema,
   slug: z.string().regex(THEME_SLUG_PATTERN),
   phase: z.number().int().min(1).max(PHASE_COUNT),
   title: z.object({

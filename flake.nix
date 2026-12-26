@@ -43,10 +43,21 @@
             pkgs.noto-fonts
             pkgs.noto-fonts-cjk-sans
           ];
+          hookSetup = ''
+            if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+              current="$(git config --get core.hooksPath 2>/dev/null || true)"
+              if [ -z "$current" ]; then
+                git config --local core.hooksPath .githooks
+              elif [ "$current" != ".githooks" ]; then
+                echo "warning: core.hooksPath is already set to '$current'; leaving it unchanged" >&2
+              fi
+            fi
+          '';
         in
         {
           default = pkgs.mkShellNoCC {
             packages = shared;
+            shellHook = hookSetup;
           };
           verification = pkgs.mkShellNoCC {
             packages = shared ++ linuxVerify;

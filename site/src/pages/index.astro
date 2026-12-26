@@ -35,7 +35,7 @@ const cards = curriculum.themes.map((theme) => ({
       <span data-salience="metadata">公開済みテーマ</span>
     </div>
     <div class="metric" data-coupling="atom" data-inset="group">
-      <strong data-salience="primary">11</strong>
+      <strong data-salience="primary">{curriculum.phases.length}</strong>
       <span data-salience="metadata">学習フェーズ</span>
     </div>
     <div class="metric" data-coupling="atom" data-inset="group">
@@ -82,7 +82,7 @@ const cards = curriculum.themes.map((theme) => ({
   </section>
 
   <section data-coupling="cluster" data-crap-scope>
-    <h2 data-salience="primary">全11フェーズのカリキュラム</h2>
+    <h2 data-salience="primary">全{curriculum.phases.length}フェーズのカリキュラム</h2>
     <p data-salience="secondary">{complete.length}テーマは公開中、残り{planned.length}テーマは準備中です。実装済みテーマはスキーマと網羅検査で4本柱・4レーンを強制します。</p>
     <HubFilter client:load themes={cards} />
   </section>

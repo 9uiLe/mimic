@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { curriculumSchema } from "../schema/curriculum";
 import { glossarySchema } from "../schema/glossary";
 import { guardrailCatalogSchema } from "../schema/guardrail";
-import { PLATFORM_IDS, THEME_COUNT } from "../schema/ids";
+import { PHASE_COUNT, PLATFORM_IDS, THEME_COUNT } from "../schema/ids";
 import { sourceCatalogSchema } from "../schema/source";
 import { completeThemeSchema } from "../schema/theme";
 import { parseTokens } from "../schema/tokens";
@@ -50,6 +50,30 @@ export async function validateAll(): Promise<Issue[]> {
       code: "catalog.count",
       message: `Curriculum must register exactly ${THEME_COUNT} unique themes.`,
     });
+  }
+  const phaseIds = curriculum.phases.map((phase) => phase.id);
+  if (new Set(phaseIds).size !== PHASE_COUNT || curriculum.phases.length !== PHASE_COUNT) {
+    issues.push({
+      code: "catalog.phase-count",
+      message: `Curriculum must register exactly ${PHASE_COUNT} unique phases.`,
+    });
+  }
+  for (let phaseId = 1; phaseId <= PHASE_COUNT; phaseId += 1) {
+    if (!phaseIds.includes(phaseId)) {
+      issues.push({
+        code: "catalog.phase-missing",
+        message: `Curriculum is missing phase ${phaseId}.`,
+      });
+    }
+  }
+  const knownPhases = new Set(phaseIds);
+  for (const theme of curriculum.themes) {
+    if (!knownPhases.has(theme.phase)) {
+      issues.push({
+        code: "catalog.theme-phase",
+        message: `Curriculum theme ${theme.id} refers to missing phase ${theme.phase}.`,
+      });
+    }
   }
   const completeIds = curriculum.themes
     .filter((theme) => theme.status === "complete")
