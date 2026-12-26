@@ -9,6 +9,7 @@ import { checkTypography, scanAstro, scanCss, scanScript } from "../tools/typogr
 describe("typography value rules", () => {
   test("accepts matching type tokens and inherit", () => {
     expect(checkTypographyCssValue("font-size", "var(--type-h1-size)")).toBeNull();
+    expect(checkTypographyCssValue("font-size", "var(--type-compact-size)")).toBeNull();
     expect(checkTypographyCssValue("line-height", "var(--type-body-1-leading)")).toBeNull();
     expect(checkTypographyCssValue("font-weight", "var(--type-h2-weight)")).toBeNull();
     expect(checkTypographyCssValue("letter-spacing", "var(--type-body-2-tracking)")).toBeNull();
@@ -97,17 +98,39 @@ const title = "x";
 
 describe("rendered typography role tuples", () => {
   const tuples = renderedRoleTuples();
+  const mobileTuples = renderedRoleTuples("mobile");
   const h1 = tuples.find((tuple) => tuple.fontSize === 24);
   const h2 = tuples.find((tuple) => tuple.fontSize === 18);
   const body1 = tuples.find((tuple) => tuple.fontSize === 15);
+  const compact = tuples.find((tuple) => tuple.fontSize === 14);
+  const mobileBody1 = mobileTuples.find(
+    (tuple) => tuple.fontSize === 14 && tuple.fontWeight === 400,
+  );
 
   test("accepts exact role tuples and scoped emphasis at weight 600", () => {
     expect(h1 && typographyTupleAllowed(h1, { emphasis: false })).toBe(true);
     expect(h2 && typographyTupleAllowed(h2, { emphasis: false })).toBe(true);
+    expect(
+      h2 && typographyTupleAllowed({ ...h2, fontWeight: 700 }, { emphasis: false, heading: true }),
+    ).toBe(true);
     expect(body1 && typographyTupleAllowed(body1, { emphasis: false })).toBe(true);
+    expect(compact && typographyTupleAllowed(compact, { emphasis: false, allowed: tuples })).toBe(
+      true,
+    );
     expect(body1 && typographyTupleAllowed({ ...body1, fontWeight: 600 }, { emphasis: true })).toBe(
       true,
     );
+  });
+
+  test("accepts 14px mobile body-1 and keeps h2 larger than body", () => {
+    expect(
+      mobileBody1 &&
+        typographyTupleAllowed(mobileBody1, { emphasis: false, allowed: mobileTuples }),
+    ).toBe(true);
+    expect(mobileTuples.some((tuple) => tuple.fontSize === 15)).toBe(false);
+    expect((h2?.fontSize ?? 0) > (mobileBody1?.fontSize ?? 0)).toBe(true);
+    expect((h2?.fontSize ?? 0) > (compact?.fontSize ?? 0)).toBe(true);
+    expect((body1?.fontSize ?? 0) > 12).toBe(true);
   });
 
   test("rejects h1/h2 weight 400, body weight 700, and unscoped body weight 600", () => {
@@ -115,6 +138,9 @@ describe("rendered typography role tuples", () => {
       false,
     );
     expect(h2 && typographyTupleAllowed({ ...h2, fontWeight: 400 }, { emphasis: false })).toBe(
+      false,
+    );
+    expect(h2 && typographyTupleAllowed({ ...h2, fontWeight: 700 }, { emphasis: false })).toBe(
       false,
     );
     expect(
@@ -126,6 +152,13 @@ describe("rendered typography role tuples", () => {
     expect(h1 && typographyTupleAllowed({ ...h1, fontWeight: 400 }, { emphasis: true })).toBe(
       false,
     );
+    expect(
+      compact &&
+        typographyTupleAllowed(
+          { ...compact, fontWeight: 400 },
+          { emphasis: false, allowed: tuples },
+        ),
+    ).toBe(false);
   });
 });
 

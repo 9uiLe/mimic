@@ -62,9 +62,7 @@ const laneMarkdown = Object.fromEntries(
         const term = termMap[id];
         return term ? (
           <div data-archetype="TerminologyEntry" data-coupling="atom">
-            <dt data-slot="term" data-salience="primary">
-              <a href={withBase(`/glossary/#${term.id}`)}>{term.ja}（{term.en}）</a>
-            </dt>
+            <dt data-slot="term" data-salience="primary">{term.ja}（{term.en}）</dt>
             <dd data-slot="definition" data-salience="secondary">{term.definition}</dd>
           </div>
         ) : null;

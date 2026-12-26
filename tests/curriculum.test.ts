@@ -5,7 +5,6 @@ import { theme as button } from "../content/themes/41-button/theme";
 import { curriculumCatalogSchema } from "../schema/curriculum";
 import { PHASE_COUNT, THEME_COUNT } from "../schema/ids";
 import { completeThemeSchema, themeIdSchema } from "../schema/theme";
-import { themeMatchesHubFilter } from "../site/src/lib/hub-filter";
 import { discoverContent, tryDiscoverContent } from "../tools/discover";
 import {
   assertCatalogShape,
@@ -129,11 +128,10 @@ describe("curriculum catalog", () => {
     expect(result.content.curriculum.themes).toEqual([]);
   });
 
-  test("hub filter keeps Phase 12 with Phase 10-12", () => {
-    expect(themeMatchesHubFilter(12, "p10-12")).toBe(true);
-    expect(themeMatchesHubFilter(11, "p10-12")).toBe(true);
-    expect(themeMatchesHubFilter(9, "p10-12")).toBe(false);
-    expect(themeMatchesHubFilter(12, "all")).toBe(true);
+  test("Phase 12 remains in the 12-phase catalog", () => {
+    expect(curriculum.phases).toHaveLength(PHASE_COUNT);
+    expect(curriculum.phases.some((phase) => phase.id === 12)).toBe(true);
+    expect(curriculum.themes.filter((theme) => theme.phase === 12)).toHaveLength(6);
   });
 });
 
@@ -167,7 +165,7 @@ describe("resolved curriculum", () => {
     expect(content.curriculum.themes.find((theme) => theme.id === "52")?.phase).toBe(9);
   });
 
-  test("Phase 12 stays planned on the hub filter when excluded from an implemented fixture", () => {
+  test("Phase 12 stays planned in the catalog when excluded from an implemented fixture", () => {
     const phaseTwelveCatalog = curriculum.themes.filter((theme) => theme.phase === 12);
     expect(phaseTwelveCatalog).toHaveLength(6);
     expect(phaseTwelveCatalog.map((theme) => theme.id)).toEqual([
@@ -186,8 +184,8 @@ describe("resolved curriculum", () => {
     const phaseTwelve = resolved.filter((theme) => theme.phase === 12);
     expect(phaseTwelve.every((theme) => theme.status === "planned")).toBe(true);
     expect(curriculum.phases.some((phase) => phase.id === 12)).toBe(true);
-    const visible = phaseTwelve.filter((theme) => themeMatchesHubFilter(theme.phase, "p10-12"));
-    expect(visible.map((theme) => theme.id)).toEqual(phaseTwelveCatalog.map((theme) => theme.id));
-    expect(visible.filter((theme) => themeMatchesHubFilter(theme.phase, "p7-9"))).toEqual([]);
+    expect(phaseTwelve.map((theme) => theme.id)).toEqual(
+      phaseTwelveCatalog.map((theme) => theme.id),
+    );
   });
 });

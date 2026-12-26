@@ -3,7 +3,14 @@ import { existsSync } from "node:fs";
 import { cpus } from "node:os";
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, chromium, expect, type Page } from "@playwright/test";
+import { PHASE_COUNT, THEME_COUNT } from "../schema/ids";
 import { assertCrapContrast, assertCrapInvariants } from "../tests/e2e/crap";
+import {
+  assertHeaderAndTabHitAreas,
+  assertHubLinkTapTargets,
+  assertMinHitArea,
+  assertNoHitEncroachment,
+} from "../tests/e2e/hit-area";
 import { assertSpacingScale } from "../tests/e2e/spacing";
 import {
   assertDemoTypographyBehavior,
@@ -197,6 +204,10 @@ async function checkRenderedPage(
   await assertSpacingScale(page);
   await assertTypographyRoles(page, viewport);
   await assertCrapInvariants(page, viewport);
+  await assertNoHitEncroachment(page);
+  if (path === "./" || path === "./index.html") {
+    await assertHubLinkTapTargets(page);
+  }
 
   await applyColorMode(page, "dark");
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
@@ -217,6 +228,7 @@ async function checkDemoSpacing(page: Page): Promise<void> {
       await assertOpenDialogNames(page);
       await assertSpacingScale(page);
       await assertTypographyRoles(page, "desktop");
+      await assertNoHitEncroachment(page);
     }
     const after = demo.getByRole("tab", { name: /After/ }).first();
     if (await after.count()) {
@@ -226,6 +238,7 @@ async function checkDemoSpacing(page: Page): Promise<void> {
       await assertOpenDialogNames(page);
       await assertSpacingScale(page);
       await assertTypographyRoles(page, "desktop");
+      await assertNoHitEncroachment(page);
     }
   }
 }
@@ -369,17 +382,62 @@ try {
   await page.reload({ waitUntil: "domcontentloaded" });
   const toggle = page.locator("[data-theme-toggle]");
   await expect(toggle).toBeVisible();
-  await expect(toggle).toHaveText("ダークモード");
+  await expect(toggle).toHaveAttribute("aria-label", "ダークモードに切り替え");
   await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await expect(toggle).toHaveText("ダークモード");
+  await expect(toggle).toHaveAttribute("aria-label", "ライトモードに切り替え");
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
   await page.locator("[data-theme-toggle]").click();
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", "light");
   await expect(page.locator("[data-theme-toggle]")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("main .theme-card")).toHaveCount(THEME_COUNT);
+  await expect(page.locator("main h2")).toHaveCount(PHASE_COUNT);
+  await expect(page.locator(".metric")).toHaveCount(0);
+  await expect(page.getByRole("tablist", { name: "フェーズ絞り込み" })).toHaveCount(0);
+  await assertHeaderAndTabHitAreas(page);
+  await assertHubLinkTapTargets(page);
+  await assertNoHitEncroachment(page);
+  await page.goto(new URL("./themes/01-visual-hierarchy/", BASE_URL).href, {
+    waitUntil: "domcontentloaded",
+  });
+  await expect(page.locator("#lanes [data-platform-tabs='ready']")).toBeVisible();
+  await assertMinHitArea(page.locator("#lanes [role='tab']").first());
+  await assertNoHitEncroachment(page);
   await interaction.close();
+
+  const mobile = await launched.newContext({
+    viewport: { width: 390, height: 844 },
+    baseURL: BASE_URL,
+  });
+  const mobilePage = await mobile.newPage();
+  await ensurePageLoadHooks(mobilePage);
+  await mobilePage.goto(new URL("./", BASE_URL).href, { waitUntil: "domcontentloaded" });
+  const menu = mobilePage.locator("[data-nav-toggle]");
+  await expect(menu).toBeVisible();
+  await assertMinHitArea(mobilePage.locator("[data-theme-toggle]"));
+  await assertMinHitArea(menu);
+  await menu.focus();
+  await mobilePage.keyboard.press("Enter");
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(mobilePage.locator("#primary-nav")).toBeVisible();
+  await expect(mobilePage.locator("#primary-nav a").first()).toBeFocused();
+  await expect(mobilePage.locator("#primary-nav a").first()).toHaveText("学習ハブ");
+  const mobileNav = await mobilePage.locator("#primary-nav").evaluate((el) => {
+    return getComputedStyle(el).flexDirection;
+  });
+  expect(mobileNav).toBe("column");
+  await assertNoHitEncroachment(mobilePage);
+  await mobilePage.keyboard.press("Escape");
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await expect(mobilePage.locator("#primary-nav a").first()).toBeFocused();
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(menu).toBeFocused();
+  await mobile.close();
 
   const clsContext = await launched.newContext({
     viewport: { width: 1280, height: 800 },
