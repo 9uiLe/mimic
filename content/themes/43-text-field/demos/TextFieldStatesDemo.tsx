@@ -3,7 +3,15 @@ import { useId, useState } from "react";
 type Version = "before" | "after";
 type FieldScene = "default" | "focus" | "error" | "valid" | "disabled";
 
-const SCENES: Record<FieldScene, string> = {
+const SCENE_KEYS = [
+  "default",
+  "focus",
+  "error",
+  "valid",
+  "disabled",
+] as const satisfies readonly FieldScene[];
+
+const SCENE_LABELS: Record<FieldScene, string> = {
   default: "Default",
   focus: "Focus",
   error: "Error",
@@ -61,7 +69,7 @@ export default function TextFieldStatesDemo() {
         role="tablist"
         aria-label="入力状態"
       >
-        {(Object.keys(SCENES) as FieldScene[]).map((key) => (
+        {SCENE_KEYS.map((key) => (
           <button
             key={key}
             type="button"
@@ -69,7 +77,7 @@ export default function TextFieldStatesDemo() {
             aria-selected={scene === key}
             onClick={() => setScene(key)}
           >
-            {SCENES[key]}
+            {SCENE_LABELS[key]}
           </button>
         ))}
       </div>

@@ -11,13 +11,15 @@ export default function ModalOverlayDemo() {
   const [log, setLog] = useState("");
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const wasOpenRef = useRef(false);
   const before = version === "before";
 
   useEffect(() => {
     if (!open) {
-      triggerRef.current?.focus();
+      if (wasOpenRef.current) triggerRef.current?.focus();
       return;
     }
+    wasOpenRef.current = true;
     const panel = dialogRef.current;
     const focusable = panel?.querySelector<HTMLElement>(
       'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
@@ -49,63 +51,65 @@ export default function ModalOverlayDemo() {
       data-demo-state={version}
       data-theme="47-modal-dialog-sheet"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "before"}
-          onClick={() => {
-            setVersion("before");
-            setOpen(false);
-          }}
+      <div inert={open ? true : undefined} aria-hidden={open ? true : undefined}>
+        <div
+          className="segmented"
+          data-layout="row"
+          data-coupling="pair"
+          role="tablist"
+          aria-label="表示バージョン"
         >
-          Before（破綻例）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "after"}
-          onClick={() => {
-            setVersion("after");
-            setOpen(false);
-          }}
-        >
-          After（設計済み）
-        </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="オーバーレイ種別"
-      >
-        {(
-          [
-            ["dialog", "アラート"],
-            ["sheet", "ハーフシート"],
-            ["fullscreen", "フルスクリーン"],
-          ] as const
-        ).map(([key, label]) => (
           <button
-            key={key}
             type="button"
             role="tab"
-            aria-selected={kind === key}
+            aria-selected={version === "before"}
             onClick={() => {
-              setKind(key);
+              setVersion("before");
               setOpen(false);
             }}
           >
-            {label}
+            Before（破綻例）
           </button>
-        ))}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={version === "after"}
+            onClick={() => {
+              setVersion("after");
+              setOpen(false);
+            }}
+          >
+            After（設計済み）
+          </button>
+        </div>
+        <div
+          className="segmented"
+          data-layout="row"
+          data-coupling="pair"
+          role="tablist"
+          aria-label="オーバーレイ種別"
+        >
+          {(
+            [
+              ["dialog", "アラート"],
+              ["sheet", "ハーフシート"],
+              ["fullscreen", "フルスクリーン"],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={kind === key}
+              onClick={() => {
+                setKind(key);
+                setOpen(false);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="phone-frame md-overlay-stage">
         <div
@@ -281,7 +285,9 @@ const OverlayPanel = forwardRef<
             <button type="button" onClick={() => onClose("← 戻る（ナビ風の悪例）。")}>
               ← 戻る
             </button>
-            <span data-salience="metadata">新規作成</span>
+            <p id="md-full-title" data-salience="primary">
+              新規作成
+            </p>
           </div>
           <p data-salience="supporting">
             入力破棄の確認なしで別シートを重ねる悪例を想定しています。
@@ -304,7 +310,9 @@ function FullscreenForm({ onClose }: { onClose: (msg: string) => void }) {
         <button type="button" onClick={() => onClose("キャンセルして一覧へ戻りました。")}>
           キャンセル
         </button>
-        <p data-salience="primary">新規タスク作成</p>
+        <p id="md-full-title" data-salience="primary">
+          新規タスク作成
+        </p>
         <button type="button" onClick={() => onClose("保存しました。")}>
           保存
         </button>

@@ -93,7 +93,7 @@
 }
 
 [data-theme="46-list-row-data-table"] .lr-chevron {
-  color: var(--color-text-muted);
+  color: var(--color-ink-tertiary);
   flex-shrink: 0;
 }
 

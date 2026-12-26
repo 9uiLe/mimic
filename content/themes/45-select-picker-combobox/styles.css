@@ -13,7 +13,7 @@
   padding: var(--space-8) var(--space-16);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
-  background: var(--color-bg-base);
+  background: var(--color-bg);
   font-size: var(--type-body-1-size);
   line-height: var(--type-body-1-leading);
   text-align: left;
@@ -61,7 +61,7 @@
   min-height: 32px;
   padding: 0 var(--space-4) 0 var(--space-8);
   border-radius: 9999px;
-  background: var(--color-fill-muted);
+  background: var(--color-bg-subtle);
 }
 
 [data-theme="45-select-picker-combobox"] .picker-chip button {
@@ -74,7 +74,7 @@
 [data-theme="45-select-picker-combobox"] .picker-backdrop {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--color-bg-base) 40%, transparent);
+  background: color-mix(in srgb, var(--color-bg) 40%, transparent);
   z-index: 1;
 }
 

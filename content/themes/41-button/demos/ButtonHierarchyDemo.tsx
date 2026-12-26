@@ -3,11 +3,13 @@ import { useEffect, useRef, useState } from "react";
 type Version = "before" | "after";
 type BtnScene = "default" | "loading" | "disabled";
 
-const SCENES = {
+const SCENE_KEYS = ["default", "loading", "disabled"] as const satisfies readonly BtnScene[];
+
+const SCENE_LABELS: Record<BtnScene, string> = {
   default: "Default",
   loading: "Loading",
   disabled: "Disabled",
-} as const satisfies Record<BtnScene, string>;
+};
 
 export default function ButtonHierarchyDemo() {
   const [version, setVersion] = useState<Version>("after");
@@ -51,7 +53,7 @@ export default function ButtonHierarchyDemo() {
         role="tablist"
         aria-label="ボタン状態"
       >
-        {(Object.keys(SCENES) as BtnScene[]).map((key) => (
+        {SCENE_KEYS.map((key) => (
           <button
             key={key}
             type="button"
@@ -59,7 +61,7 @@ export default function ButtonHierarchyDemo() {
             aria-selected={scene === key}
             onClick={() => setScene(key)}
           >
-            {SCENES[key]}
+            {SCENE_LABELS[key]}
           </button>
         ))}
       </div>
@@ -203,7 +205,7 @@ function MotionSecondary({ disabled, onPick }: { disabled: boolean; onPick: () =
         className="cta-secondary btn-secondary"
         disabled={disabled}
         data-demo-intentional={disabled ? "preview" : undefined}
-        aria-pressed={pressed}
+        data-pressed={pressed ? "true" : undefined}
         onPointerDown={() => setPressed(true)}
         onPointerUp={() => setPressed(false)}
         onPointerLeave={() => setPressed(false)}

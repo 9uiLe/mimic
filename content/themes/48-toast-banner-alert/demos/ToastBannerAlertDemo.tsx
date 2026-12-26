@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Version = "before" | "after";
 type AfterSurface = "toast" | "banner" | "inline";
@@ -11,7 +11,15 @@ export default function ToastBannerAlertDemo() {
   const [bannerOn, setBannerOn] = useState(true);
   const [inlineError, setInlineError] = useState(true);
   const [log, setLog] = useState("");
+  const undoTimerRef = useRef<number | null>(null);
   const before = version === "before";
+
+  useEffect(
+    () => () => {
+      if (undoTimerRef.current !== null) window.clearTimeout(undoTimerRef.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!before || !toastVisible) return;
@@ -31,7 +39,11 @@ export default function ToastBannerAlertDemo() {
     if (surface === "toast") {
       setUndoToast(true);
       setLog("軽微な完了を Undo 付きトーストで表示（5秒以上）。");
-      window.setTimeout(() => setUndoToast(false), 6000);
+      if (undoTimerRef.current !== null) window.clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = window.setTimeout(() => {
+        setUndoToast(false);
+        undoTimerRef.current = null;
+      }, 6000);
     } else if (surface === "banner") {
       setBannerOn(true);
       setLog("オフライン状態を上部バナーで常駐表示します。");

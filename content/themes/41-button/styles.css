@@ -35,6 +35,10 @@
   outline-offset: 2px;
 }
 
+[data-theme="41-button"] .btn-secondary[data-pressed="true"] {
+  opacity: 0.85;
+}
+
 [data-theme="41-button"] .btn-primary:disabled,
 [data-theme="41-button"] .btn-secondary:disabled,
 [data-theme="41-button"] .btn-tertiary:disabled {

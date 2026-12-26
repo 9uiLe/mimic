@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type Version = "before" | "after";
 type Meal = "breakfast" | "lunch" | "dinner";
@@ -8,6 +8,14 @@ const MEAL_LABEL: Record<Meal, string> = {
   lunch: "昼食のリマインド",
   dinner: "夕食のリマインド",
 };
+
+type Period = "day" | "week" | "month";
+
+const PERIOD_OPTIONS = [
+  ["day", "日"],
+  ["week", "週"],
+  ["month", "月"],
+] as const satisfies readonly (readonly [Period, string])[];
 
 export default function SelectionControlsDemo() {
   const [version, setVersion] = useState<Version>("after");
@@ -69,7 +77,15 @@ function SettingsPanel({ version }: { version: Version }) {
   }, [meals]);
 
   const [delivery, setDelivery] = useState<"push" | "email">("push");
-  const [period, setPeriod] = useState<"day" | "week" | "month">("week");
+  const [period, setPeriod] = useState<Period>("week");
+
+  const parentCheckboxRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (parentCheckboxRef.current) {
+      parentCheckboxRef.current.indeterminate = parentState === "indeterminate";
+    }
+  }, [parentState]);
 
   const toggleParent = () => {
     const allOn = parentState === "checked";
@@ -102,21 +118,20 @@ function SettingsPanel({ version }: { version: Version }) {
               />
               通知を受け取る
             </label>
-            <div className="sel-before-row">
+            <label className="sel-before-row">
               <span data-salience="secondary">ダークモード</span>
-              <button
-                type="button"
+              <input
+                type="checkbox"
+                role="switch"
+                aria-checked={darkSwitch}
                 className="sel-before-switch"
-                data-salience="metadata"
-                aria-pressed={darkSwitch}
-                onClick={() => {
-                  setDarkSwitch((v) => !v);
+                checked={darkSwitch}
+                onChange={(e) => {
+                  setDarkSwitch(e.target.checked);
                   setLog("スイッチ風の見た目ですが、切り替えても保存されません。");
                 }}
-              >
-                {darkSwitch ? "ON" : "OFF"}
-              </button>
-            </div>
+              />
+            </label>
             <button
               type="button"
               className="cta-primary sel-before-save"
@@ -148,29 +163,35 @@ function SettingsPanel({ version }: { version: Version }) {
             </div>
 
             <p data-salience="primary">リマインドする食事（保留する複数選択）</p>
-            <button type="button" className="sel-check-row" onClick={toggleParent}>
+            <label className="sel-check-row">
+              <input
+                ref={parentCheckboxRef}
+                type="checkbox"
+                checked={parentState === "checked"}
+                onChange={toggleParent}
+              />
               <span className={`sel-box ${parentState}`} aria-hidden="true" />
               <span>すべて</span>
               <span data-salience="metadata">
                 {parentState === "indeterminate" ? "一部選択" : ""}
               </span>
-            </button>
+            </label>
             {(Object.keys(meals) as Meal[]).map((key) => (
-              <button
-                key={key}
-                type="button"
-                className="sel-check-row"
-                onClick={() => {
-                  setMeals((m) => ({ ...m, [key]: !m[key] }));
-                  setLog(`「${MEAL_LABEL[key]}」を切り替えました。`);
-                }}
-              >
+              <label key={key} className="sel-check-row">
+                <input
+                  type="checkbox"
+                  checked={meals[key]}
+                  onChange={() => {
+                    setMeals((m) => ({ ...m, [key]: !m[key] }));
+                    setLog(`「${MEAL_LABEL[key]}」を切り替えました。`);
+                  }}
+                />
                 <span
                   className={`sel-box ${meals[key] ? "checked" : "unchecked"}`}
                   aria-hidden="true"
                 />
                 <span>{MEAL_LABEL[key]}</span>
-              </button>
+              </label>
             ))}
 
             <p data-salience="primary">受け取り方法（排他的な1つ）</p>
@@ -209,13 +230,7 @@ function SettingsPanel({ version }: { version: Version }) {
               data-layout="row"
               data-coupling="atom"
             >
-              {(
-                [
-                  ["day", "日"],
-                  ["week", "週"],
-                  ["month", "月"],
-                ] as const
-              ).map(([id, label]) => (
+              {PERIOD_OPTIONS.map(([id, label]) => (
                 <button
                   key={id}
                   type="button"

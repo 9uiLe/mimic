@@ -34,7 +34,7 @@
   border: none;
   border-radius: 0;
   cursor: pointer;
-  background: color-mix(in oklch, var(--color-text) 38%, transparent);
+  background: color-mix(in oklch, var(--color-ink) 38%, transparent);
 }
 
 [data-theme="47-modal-dialog-sheet"] .md-dialog {

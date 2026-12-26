@@ -28,7 +28,7 @@ export const terms: GlossaryTerm[] = [
     themeIds: ["44"],
   },
   {
-    id: "segmented-control",
+    id: "selection-segmented-control",
     ja: "セグメンテッドコントロール（Segmented Control）",
     en: "Segmented control",
     definition: "2〜4個の短い排他的選択肢を横一列に並べ、全体が見える切り替え UI。",

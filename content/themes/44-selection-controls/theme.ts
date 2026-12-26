@@ -24,7 +24,7 @@ export const theme = {
     "selection-controls",
     "checkbox-indeterminate",
     "immediate-vs-deferred-commit",
-    "segmented-control",
+    "selection-segmented-control",
     "control-hit-expansion",
   ],
   demos: [

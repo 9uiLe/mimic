@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Version = "before" | "after";
 
@@ -90,14 +90,28 @@ function PickerPanel({ version }: { version: Version }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string[]>(["鶏むね肉", "玉ねぎ"]);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const wasSheetOpenRef = useRef(false);
 
   useEffect(() => {
-    if (!sheetOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSheetOpen(false);
+    if (!sheetOpen) {
+      if (wasSheetOpenRef.current) triggerRef.current?.focus();
+      return;
+    }
+    wasSheetOpenRef.current = true;
+    const panel = sheetRef.current;
+    const focusable = panel?.querySelector<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    );
+    focusable?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setSheetOpen(false);
+      setLog("Escape で選択シートを閉じました。");
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, [sheetOpen]);
 
   const q = query.trim();
@@ -198,6 +212,7 @@ function PickerPanel({ version }: { version: Version }) {
                 </div>
               ) : null}
               <button
+                ref={triggerRef}
                 type="button"
                 className="picker-trigger"
                 aria-expanded={sheetOpen}
@@ -222,8 +237,18 @@ function PickerPanel({ version }: { version: Version }) {
               aria-hidden="true"
               onClick={() => setSheetOpen(false)}
             ></div>
-            <div className="picker-sheet" data-coupling="pair" data-inset="group">
-              <p data-salience="primary">食材を選ぶ（シート）</p>
+            <div
+              ref={sheetRef}
+              className="picker-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="picker-sheet-title"
+              data-coupling="pair"
+              data-inset="group"
+            >
+              <p id="picker-sheet-title" data-salience="primary">
+                食材を選ぶ（シート）
+              </p>
               <label className="picker-search-label" data-salience="secondary">
                 食材名で検索
                 <input
