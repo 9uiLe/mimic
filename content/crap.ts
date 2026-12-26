@@ -36,7 +36,7 @@ export const crapDomain = {
     })),
   },
   contrast: {
-    law: "At most 1 focal element per screen/section. Typography is compiled from SalienceTier. Runtime hierarchy: focal > primary > secondary >= metadata.",
+    law: "At most 1 focal element per screen/section. Typography is compiled from SalienceTier onto the compact 4-role system: focal=heading-1, primary=heading-2, secondary=body-1, supporting/metadata=body-2. Runtime hierarchy: focal > primary > secondary >= metadata.",
     salience: SALIENCE_TIERS,
     polarity: POLARITIES,
   },

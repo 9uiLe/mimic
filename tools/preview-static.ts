@@ -1,4 +1,5 @@
-import { extname, join, normalize, resolve } from "node:path";
+import { extname, resolve } from "node:path";
+import { resolvePreviewFile } from "./preview-path";
 
 const root = resolve(import.meta.dir, "../site/dist");
 const types: Record<string, string> = {
@@ -16,30 +17,22 @@ Bun.serve({
   port: 4321,
   async fetch(request) {
     const url = new URL(request.url);
-    let pathname = decodeURIComponent(url.pathname);
-    if (pathname === "/mimic") pathname = "/mimic/";
-    if (!pathname.startsWith("/mimic/")) {
+    const resolved = resolvePreviewFile(root, url.pathname);
+    if (resolved.status === 400) {
+      return new Response("Bad Request", { status: 400 });
+    }
+    if (resolved.status !== 200) {
       return new Response("Not found", { status: 404 });
     }
 
-    let relativePath = pathname.slice("/mimic/".length);
-    if (relativePath === "" || relativePath.endsWith("/")) {
-      relativePath += "index.html";
-    }
-
-    const resolved = normalize(join(root, relativePath));
-    if (!resolved.startsWith(root)) {
-      return new Response("Not found", { status: 404 });
-    }
-
-    const file = Bun.file(resolved);
+    const file = Bun.file(resolved.file);
     if (!(await file.exists())) {
       return new Response("Not found", { status: 404 });
     }
 
     return new Response(file, {
       headers: {
-        "content-type": types[extname(resolved)] ?? "application/octet-stream",
+        "content-type": types[extname(resolved.file)] ?? "application/octet-stream",
       },
     });
   },

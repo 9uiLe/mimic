@@ -69,31 +69,41 @@ export default function DynamicTypeDemo() {
           data-coupling="pair"
           data-inset="group"
           data-spacing-exempt="before-demo"
+          data-typography-exempt="before-demo"
           data-crap-exempt="before-demo"
         >
-          <p className="text-danger">Before: 固定高さ（height: 48px）＋ 1行切り捨て</p>
+          <p className="text-danger" data-salience="supporting">
+            Before: 固定高さ（height: 48px）＋ 1行切り捨て
+          </p>
           <div className="plan-row clipped" data-layout="row">
             <span style={{ fontSize: titleSize }}>年額プレミアムプラン（20%お得）</span>
             <span style={{ fontSize: subSize }}>¥9,800/年</span>
           </div>
           {scale !== "100" ? (
-            <p className="text-danger">
+            <p className="text-danger" data-salience="supporting">
               文字拡大で上下が見切れ、プラン名も省略されて内容が判読できません。
             </p>
           ) : null}
-          <p className="demo-note">
+          <p className="demo-note" data-salience="supporting">
             読み上げ Before:
             「年額プレミアムプラン…」「¥9,800/年」「ボタン」と分かれ、何のボタンか分かりにくい。
           </p>
         </div>
       ) : (
-        <div className="a11y-panel" data-coupling="pair" data-inset="group">
-          <p className="text-success">After: 最小高さ（min-height）＋ 拡大時は縦積みと折り返し</p>
+        <div
+          className="a11y-panel"
+          data-coupling="pair"
+          data-inset="group"
+          data-typography-exempt="dynamic-type-demo"
+        >
+          <p className="text-success" data-salience="supporting">
+            After: 最小高さ（min-height）＋ 拡大時は縦積みと折り返し
+          </p>
           <div className={`plan-row ${stacked ? "stacked" : ""}`} data-layout="row">
             <span style={{ fontSize: titleSize }}>年額プレミアムプラン（20%お得）</span>
             <span style={{ fontSize: subSize }}>¥9,800/年</span>
           </div>
-          <p className="demo-note">
+          <p className="demo-note" data-salience="supporting">
             読み上げ After:
             「年額プレミアムプラン、20%お得、9,800円/年、ボタン。ダブルタップでプランを選択します」と1フォーカスで完結します。
           </p>

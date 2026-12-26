@@ -9,7 +9,7 @@
       "coupling": "pair",
       "children": [
         { "slot": "title", "salience": "focal" },
-        { "slot": "summary", "salience": "supporting" }
+        { "slot": "summary", "salience": "secondary" }
       ]
     },
     {
@@ -19,8 +19,8 @@
           "archetype": "TerminologyEntry",
           "coupling": "atom",
           "children": [
-            { "slot": "term", "salience": "secondary" },
-            { "slot": "definition", "salience": "supporting" }
+            { "slot": "term", "salience": "primary" },
+            { "slot": "definition", "salience": "secondary" }
           ]
         }
       ]

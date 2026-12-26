@@ -22,15 +22,15 @@ const { title, description = "Design Knowledge — UI/UXデザイン学習サイ
   <body>
     <a class="skip-link" href="#main">本文へスキップ</a>
     <header class="site-header wrap" data-layout="row" data-coupling="group">
-      <a class="brand" href={withBase("/")} data-salience="secondary">mimic</a>
+      <a class="brand" href={withBase("/")} data-salience="primary">mimic</a>
       <nav class="nav" data-layout="row" data-coupling="pair" aria-label="主要">
-        <a href={withBase("/")}>学習ハブ</a>
-        <a href={withBase("/platforms/web-desktop/")}>Web PC</a>
-        <a href={withBase("/platforms/web-mobile/")}>Web モバイル</a>
-        <a href={withBase("/platforms/ios/")}>iOS</a>
-        <a href={withBase("/platforms/android/")}>Android</a>
-        <a href={withBase("/guardrails/")}>ガードレール</a>
-        <a href={withBase("/glossary/")}>用語集</a>
+        <a href={withBase("/")} data-salience="metadata">学習ハブ</a>
+        <a href={withBase("/platforms/web-desktop/")} data-salience="metadata">Web PC</a>
+        <a href={withBase("/platforms/web-mobile/")} data-salience="metadata">Web モバイル</a>
+        <a href={withBase("/platforms/ios/")} data-salience="metadata">iOS</a>
+        <a href={withBase("/platforms/android/")} data-salience="metadata">Android</a>
+        <a href={withBase("/guardrails/")} data-salience="metadata">ガードレール</a>
+        <a href={withBase("/glossary/")} data-salience="metadata">用語集</a>
       </nav>
     </header>
     <main id="main" class="wrap" data-crap-screen data-axis="reading-spine" data-coupling="section">

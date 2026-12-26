@@ -69,15 +69,16 @@ function ActivityPanel({ panel, hierarchical }: { panel: DemoMode; hierarchical:
       className="activity-list"
       data-demo-panel={panel}
       data-spacing-exempt={before ? "before-demo" : undefined}
+      data-typography-exempt={before ? "before-demo" : undefined}
       data-crap-exempt={before ? "before-demo" : undefined}
     >
       {ITEMS.map((item) => (
         <li key={item.title} data-coupling="atom" data-inset="group">
           <div className="activity-head" data-layout="row">
-            <strong data-salience={hierarchical ? "secondary" : "supporting"}>{item.title}</strong>
+            <strong data-salience={hierarchical ? "primary" : "supporting"}>{item.title}</strong>
             <span data-salience={hierarchical ? "metadata" : "supporting"}>{item.time}</span>
           </div>
-          <p data-salience="supporting">{item.body}</p>
+          <p data-salience="secondary">{item.body}</p>
         </li>
       ))}
     </ul>

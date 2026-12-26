@@ -18,7 +18,7 @@ import { ROOT } from "./paths";
 
 const TEMPLATE_ROOTS = ["site/src/pages", "site/src/layouts", "site/src/components"];
 const FORBIDDEN_TEMPLATE =
-  /--space-\d+|font-size\s*:|text-align\s*:|justify-content\s*:|align-items\s*:|align-content\s*:|place-items\s*:|place-content\s*:/;
+  /--space-\d+|font-size\s*:|line-height\s*:|font-weight\s*:|letter-spacing\s*:|text-align\s*:|justify-content\s*:|align-items\s*:|align-content\s*:|place-items\s*:|place-content\s*:/;
 
 export async function checkCrap(root = ROOT): Promise<CrapIssue[]> {
   const issues: CrapIssue[] = [];

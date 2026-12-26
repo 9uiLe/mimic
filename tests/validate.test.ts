@@ -38,6 +38,11 @@ describe("generated outputs", () => {
     expect(css).toContain("--space-16: 16px;");
     expect(css).toContain("--space-24: 24px;");
     expect(css).toContain("--space-32: 32px;");
+    expect(css).toContain("--type-h1-size: 24px;");
+    expect(css).toContain("--type-h2-size: 18px;");
+    expect(css).toContain("--type-body-1-size: 15px;");
+    expect(css).toContain("--type-body-2-size: 12px;");
+    expect(css).toContain("--measure-body: 40em;");
     expect(css).not.toContain("--space-1:");
     expect(css).not.toContain("--space-3:");
     expect(css).not.toContain("--space-7:");
@@ -52,8 +57,10 @@ describe("generated outputs", () => {
     expect(a["rules.json"]).toContain("contrast-aa-text");
     expect(a["llms.txt"]).toContain("01-visual-hierarchy");
     expect(a["llms.txt"]).toContain("spacing-scale");
+    expect(a["llms.txt"]).toContain("typography-roles");
     expect(a["llms.txt"]).toContain("CRAP Domain Model");
     expect(a["rules.json"]).toContain("spacing-scale");
+    expect(a["rules.json"]).toContain("typography-roles");
     expect(a["rules.json"]).toContain("crap-proximity-nesting");
     expect(a["rules.json"]).toContain("plannedThemes");
     expect(a["web-desktop.md"]).toContain("対象外");

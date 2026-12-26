@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { parseTokens } from "../schema/tokens";
 import { ROOT } from "./paths";
 
 type TokenNode = {
@@ -23,10 +24,10 @@ function flatten(node: TokenNode, prefix: string[] = []): Array<[string, string]
 }
 
 export async function generateTokens(): Promise<string> {
-  const raw = JSON.parse(
-    await readFile(join(ROOT, "content/tokens/tokens.json"), "utf8"),
-  ) as TokenNode;
-  const vars = flatten(raw)
+  const parsed = parseTokens(
+    JSON.parse(await readFile(join(ROOT, "content/tokens/tokens.json"), "utf8")) as unknown,
+  );
+  const vars = flatten(parsed as unknown as TokenNode)
     .map(([name, value]) => `  --${name}: ${value};`)
     .join("\n");
   const css = `:root {\n${vars}\n}\n`;

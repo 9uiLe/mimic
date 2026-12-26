@@ -20,10 +20,10 @@ const cards = curriculum.themes.map((theme) => ({
 <BaseLayout title={curriculum.hub.title} description={curriculum.hub.summary}>
   <section class="hero" data-archetype="ThemeHeader" data-coupling="pair" data-inset="cluster">
     <h1 data-slot="title" data-salience="focal">{curriculum.hub.title}</h1>
-    <p data-slot="summary" data-salience="supporting">{curriculum.hub.summary}</p>
-    <p data-salience="supporting">{curriculum.hub.audience}向けです。各テーマでは4本柱を必ず扱います。</p>
+    <p data-slot="summary" data-salience="secondary">{curriculum.hub.summary}</p>
+    <p data-salience="secondary">{curriculum.hub.audience}向けです。各テーマでは4本柱を必ず扱います。</p>
     <ul data-coupling="atom">
-      {curriculum.hub.pillars.map((pillar) => <li data-salience="supporting">{pillar}</li>)}
+      {curriculum.hub.pillars.map((pillar) => <li data-salience="secondary">{pillar}</li>)}
     </ul>
   </section>
 
@@ -53,8 +53,8 @@ const cards = curriculum.themes.map((theme) => ({
           data-inset="group"
           href={withBase(platforms[id].href)}
         >
-          <h3 data-slot="title" data-salience="secondary">{platforms[id].title}</h3>
-          <p data-slot="summary" data-salience="supporting">{platforms[id].summary}</p>
+          <h3 data-slot="title" data-salience="primary">{platforms[id].title}</h3>
+          <p data-slot="summary" data-salience="secondary">{platforms[id].summary}</p>
         </a>
       ))}
     </div>
@@ -71,9 +71,9 @@ const cards = curriculum.themes.map((theme) => ({
           data-inset="group"
           href={withBase(`/themes/${theme.slug}/`)}
         >
-          <span class="status-pill" data-slot="status">公開中</span>
-          <h3 data-slot="title" data-salience="secondary">{theme.id}. {theme.title.ja}</h3>
-          <p data-slot="summary" data-salience="supporting">{theme.summary}</p>
+          <span class="status-pill" data-slot="status" data-salience="metadata">公開中</span>
+          <h3 data-slot="title" data-salience="primary">{theme.id}. {theme.title.ja}</h3>
+          <p data-slot="summary" data-salience="secondary">{theme.summary}</p>
         </a>
       ))}
     </div>
@@ -81,7 +81,7 @@ const cards = curriculum.themes.map((theme) => ({
 
   <section data-coupling="cluster" data-crap-scope>
     <h2 data-salience="primary">全11フェーズのカリキュラム</h2>
-    <p data-salience="supporting">パイロット5テーマは公開中、残り45テーマは準備中です。実装済みテーマはスキーマと網羅検査で4本柱・4レーンを強制します。</p>
+    <p data-salience="secondary">パイロット5テーマは公開中、残り45テーマは準備中です。実装済みテーマはスキーマと網羅検査で4本柱・4レーンを強制します。</p>
     <HubFilter client:load themes={cards} />
   </section>
 </BaseLayout>

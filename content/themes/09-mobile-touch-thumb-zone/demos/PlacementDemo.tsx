@@ -40,7 +40,11 @@ export default function PlacementDemo() {
           After（下部バー＋シート）
         </button>
       </div>
-      <div className="phone-frame">
+      <div
+        className="phone-frame"
+        data-typography-exempt={isAfter ? undefined : "before-demo"}
+        data-spacing-exempt={isAfter ? undefined : "before-demo"}
+      >
         <div className="phone-nav" data-layout="row" data-coupling="pair" data-inset="group">
           {!isAfter ? (
             <button
@@ -55,9 +59,11 @@ export default function PlacementDemo() {
               削除
             </button>
           ) : (
-            <span className="muted">‹ 戻る</span>
+            <span className="muted" data-salience="metadata">
+              ‹ 戻る
+            </span>
           )}
-          <strong>メモ</strong>
+          <strong data-salience="primary">メモ</strong>
           {!isAfter ? (
             <button
               type="button"
@@ -75,9 +81,11 @@ export default function PlacementDemo() {
           )}
         </div>
         <div className="phone-body" data-coupling="atom" data-inset="group">
-          <h3>週末の買い物リスト</h3>
+          <h3 data-salience="primary">週末の買い物リスト</h3>
           {["牛乳", "卵", "トマト", "食パン", "コーヒー豆"].map((item) => (
-            <p key={item}>{item}</p>
+            <p key={item} data-salience="secondary">
+              {item}
+            </p>
           ))}
         </div>
         {isAfter ? (
@@ -136,10 +144,10 @@ export default function PlacementDemo() {
           </div>
         ) : null}
       </div>
-      <p className="status" data-inset="group" role="status">
+      <p className="status" data-inset="group" data-salience="secondary" role="status">
         {note}
       </p>
-      <p className="demo-note">
+      <p className="demo-note" data-salience="supporting">
         Before は保存が右上、削除が左上にあり、どちらも片手では届きにくい配置です。After
         は保存を下部バーへ移し、削除は「その他」から開くシートの中へ移しています。
       </p>

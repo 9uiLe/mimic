@@ -45,6 +45,11 @@ describe("CRAP static invariants", () => {
     expect(css).toContain('[data-coupling="atom"]');
     expect(css).toContain('[data-inset="section"]');
     expect(css).toContain('[data-salience="focal"]');
+    expect(css).toContain("var(--type-h1-size)");
+    expect(css).toContain("var(--type-h2-size)");
+    expect(css).toContain("var(--type-body-1-size)");
+    expect(css).toContain("var(--type-body-2-size)");
+    expect(css).toContain("var(--measure-body)");
     expect(css).toContain('[data-axis="lane-matrix"]');
     expect(css).toContain("grid-template-columns: 1fr 1fr");
   });

@@ -11,7 +11,7 @@
       "inset": "cluster",
       "children": [
         { "slot": "title", "salience": "focal" },
-        { "slot": "summary", "salience": "supporting" }
+        { "slot": "summary", "salience": "secondary" }
       ]
     },
     {
@@ -39,8 +39,8 @@
               "coupling": "pair",
               "inset": "group",
               "children": [
-                { "slot": "title", "salience": "secondary" },
-                { "slot": "summary", "salience": "supporting" }
+                { "slot": "title", "salience": "primary" },
+                { "slot": "summary", "salience": "secondary" }
               ]
             }
           ]
@@ -63,8 +63,8 @@
               "inset": "group",
               "children": [
                 { "slot": "status", "salience": "metadata" },
-                { "slot": "title", "salience": "secondary" },
-                { "slot": "summary", "salience": "supporting" }
+                { "slot": "title", "salience": "primary" },
+                { "slot": "summary", "salience": "secondary" }
               ]
             }
           ]
@@ -75,7 +75,7 @@
       "id": "curriculum",
       "coupling": "cluster",
       "crapScope": true,
-      "children": [{ "salience": "primary" }, { "salience": "supporting" }]
+      "children": [{ "salience": "primary" }, { "salience": "secondary" }]
     }
   ]
 }

@@ -119,6 +119,8 @@ export default function ThumbZoneDemo() {
             : "ゾーン分けのない端末図"
         }
         className="phone-map"
+        data-typography-exempt={showZones ? undefined : "before-demo"}
+        data-spacing-exempt={showZones ? undefined : "before-demo"}
       >
         <rect
           x="4"
@@ -150,7 +152,7 @@ export default function ThumbZoneDemo() {
             }),
           )
         ) : (
-          <text x="110" y="210" textAnchor="middle" fill="var(--color-ink-secondary)" fontSize="12">
+          <text x="110" y="210" textAnchor="middle" fill="var(--color-ink-secondary)">
             画面全体が同じ到達しやすさに見える
           </text>
         )}
@@ -158,14 +160,14 @@ export default function ThumbZoneDemo() {
       {showZones ? (
         <ul className="legend" data-layout="row" data-coupling="group">
           {(["natural", "stretch", "hard"] as Zone[]).map((zone) => (
-            <li key={zone}>
+            <li key={zone} data-salience="metadata">
               <span className="swatch" style={{ background: FILL[zone] }} />
               {ZONE_LABEL[zone]}
             </li>
           ))}
         </ul>
       ) : null}
-      <p className="demo-note">
+      <p className="demo-note" data-salience="supporting">
         {showZones
           ? "右手で持つと右下から弧を描くように届きます。左右どちらでも届きやすいのは画面下部の中央付近です。図は一般的な傾向を示す模式図です。"
           : "ゾーンを意識しない配置では、上部の隅も下部も同じように押せると誤解しやすいです。After で到達しやすさの差を確認してください。"}

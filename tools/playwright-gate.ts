@@ -5,33 +5,16 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Browser, chromium, expect, type Page } from "@playwright/test";
 import { assertCrapInvariants } from "../tests/e2e/crap";
 import { assertSpacingScale } from "../tests/e2e/spacing";
+import { assertDemoTypographyBehavior, assertTypographyRoles } from "../tests/e2e/typography";
+import { auditedPages, auditedThemePages } from "./audited-pages";
 
 const BASE_URL = "http://127.0.0.1:4321/mimic/";
-const pages = [
-  "./",
-  "./themes/01-visual-hierarchy/",
-  "./themes/09-mobile-touch-thumb-zone/",
-  "./themes/17-accessibility/",
-  "./themes/18-multi-platform/",
-  "./themes/37-constraint-layout-responsive/",
-  "./platforms/web-desktop/",
-  "./platforms/web-mobile/",
-  "./platforms/ios/",
-  "./platforms/android/",
-  "./guardrails/",
-  "./glossary/",
-];
+const pages = await auditedPages();
 const viewports = [
   { name: "desktop", width: 1280, height: 800 },
   { name: "mobile", width: 390, height: 844 },
 ];
-const themePages = [
-  "./themes/01-visual-hierarchy/",
-  "./themes/09-mobile-touch-thumb-zone/",
-  "./themes/17-accessibility/",
-  "./themes/18-multi-platform/",
-  "./themes/37-constraint-layout-responsive/",
-];
+const themePages = await auditedThemePages();
 
 function resolveChromiumPath(): string | undefined {
   const fromEnv = process.env.CHROMIUM_PATH || process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
@@ -85,6 +68,7 @@ async function checkRenderedPage(
   );
   expect(serious).toEqual([]);
   await assertSpacingScale(page);
+  await assertTypographyRoles(page, viewport);
   await assertCrapInvariants(page, viewport);
 }
 
@@ -99,12 +83,14 @@ async function checkDemoSpacing(page: Page, path: string): Promise<void> {
       await before.click();
       await expect(demo).toHaveAttribute("data-demo-state", "before");
       await assertSpacingScale(page);
+      await assertTypographyRoles(page, "desktop");
     }
     const after = demo.getByRole("tab", { name: /After/ }).first();
     if (await after.count()) {
       await after.click();
       await expect(demo).toHaveAttribute("data-demo-state", "after");
       await assertSpacingScale(page);
+      await assertTypographyRoles(page, "desktop");
     }
   }
 }
@@ -180,6 +166,7 @@ try {
   await demo.getByRole("tab", { name: "Before（全部同じ強さ）" }).click();
   await expect(demo).toHaveAttribute("data-demo-state", "before");
   await assertSpacingScale(page);
+  await assertTypographyRoles(page, "desktop");
 
   await page.goto(new URL("./themes/09-mobile-touch-thumb-zone/", BASE_URL).href, {
     waitUntil: "domcontentloaded",
@@ -188,6 +175,7 @@ try {
   await expect(lanes).toHaveCount(4);
   await expect(page.locator("#lanes").getByText("対象外。").first()).toBeVisible();
   await expect(page.locator("#lanes").getByText("44×44 pt のヒット領域を守る。")).toBeVisible();
+  await assertDemoTypographyBehavior(page);
   await interaction.close();
 
   for (const path of ["/mimic/agent/rules.json", "/mimic/agent/llms.txt", "/mimic/agent/ios.md"]) {

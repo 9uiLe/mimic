@@ -1,0 +1,126 @@
+import {
+  BODY1_LEADING_MAX,
+  BODY1_LEADING_MIN,
+  MEASURE_BODY_EM,
+  MEASURE_BODY_MAX_EM,
+  MEASURE_BODY_PX,
+  MIN_TYPE_SIZE_PX,
+  TYPE_PARTS,
+  TYPE_ROLE_SPECS,
+  TYPE_ROLES,
+  type TypePart,
+  type TypeRole,
+} from "../schema/tokens";
+
+export type { TypePart, TypeRole };
+export {
+  BODY1_LEADING_MAX,
+  BODY1_LEADING_MIN,
+  MEASURE_BODY_EM,
+  MEASURE_BODY_MAX_EM,
+  MEASURE_BODY_PX,
+  MIN_TYPE_SIZE_PX,
+  TYPE_PARTS,
+  TYPE_ROLE_SPECS,
+  TYPE_ROLES,
+};
+
+export const ALLOWED_FONT_SIZES_PX = [24, 18, 15, 12] as const;
+export const ALLOWED_FONT_WEIGHTS = [400, 600, 700] as const;
+
+export const SALIENCE_TYPE_ROLE = {
+  focal: "h1",
+  primary: "h2",
+  secondary: "body-1",
+  supporting: "body-2",
+  metadata: "body-2",
+} as const;
+
+export const TYPOGRAPHY_EXEMPT_REASONS = [
+  "before-demo",
+  "dynamic-type-demo",
+  "hierarchy-demo",
+] as const;
+export type TypographyExemptReason = (typeof TYPOGRAPHY_EXEMPT_REASONS)[number];
+export const TYPOGRAPHY_EXEMPT_SET = new Set<string>(TYPOGRAPHY_EXEMPT_REASONS);
+
+export const TYPOGRAPHY_PROPERTIES = [
+  "font-size",
+  "line-height",
+  "font-weight",
+  "letter-spacing",
+  "font",
+] as const;
+export type TypographyProperty = (typeof TYPOGRAPHY_PROPERTIES)[number];
+
+export type TypographyIssue = {
+  file: string;
+  line: number;
+  property: string;
+  value: string;
+  message: string;
+};
+
+const SIZE_TOKENS = TYPE_ROLES.map((role) => `var(--type-${role}-size)`);
+const LEADING_TOKENS = TYPE_ROLES.map((role) => `var(--type-${role}-leading)`);
+const WEIGHT_TOKENS = TYPE_ROLES.map((role) => `var(--type-${role}-weight)`);
+const TRACKING_TOKENS = TYPE_ROLES.map((role) => `var(--type-${role}-tracking)`);
+
+export const PROPERTY_TOKEN_SETS = {
+  "font-size": new Set(SIZE_TOKENS),
+  "line-height": new Set(LEADING_TOKENS),
+  "font-weight": new Set(WEIGHT_TOKENS),
+  "letter-spacing": new Set(TRACKING_TOKENS),
+  font: new Set<string>(),
+} as const satisfies Record<TypographyProperty, Set<string>>;
+
+export function typeToken(role: TypeRole, part: TypePart): string {
+  return `var(--type-${role}-${part})`;
+}
+
+export function isTypographyProperty(value: string): value is TypographyProperty {
+  return (TYPOGRAPHY_PROPERTIES as readonly string[]).includes(value);
+}
+
+export function isTypographyExemptReason(value: string): value is TypographyExemptReason {
+  return TYPOGRAPHY_EXEMPT_SET.has(value);
+}
+
+export function isAllowedTypographyValue(property: string, value: string): boolean {
+  const trimmed = value
+    .trim()
+    .replace(/!important$/i, "")
+    .trim();
+  if (!trimmed) return false;
+  if (!isTypographyProperty(property)) return false;
+  if (trimmed === "inherit") return true;
+  return PROPERTY_TOKEN_SETS[property].has(trimmed);
+}
+
+export function checkTypographyCssValue(property: string, value: string): string | null {
+  if (isAllowedTypographyValue(property, value)) return null;
+  return `${property} must use its matching --type-*-${propertySuffix(property)} token or inherit; raw typography values are forbidden`;
+}
+
+function propertySuffix(property: string): string {
+  if (property === "font-size") return "size";
+  if (property === "line-height") return "leading";
+  if (property === "font-weight") return "weight";
+  if (property === "letter-spacing") return "tracking";
+  return "inherit";
+}
+
+export function roleTuple(role: TypeRole): {
+  fontSize: number;
+  lineHeight: number;
+  fontWeight: number;
+  letterSpacingEm: number;
+} {
+  const spec = TYPE_ROLE_SPECS[role];
+  return {
+    fontSize: spec.sizePx,
+    lineHeight: spec.sizePx * spec.leading,
+    fontWeight: spec.weight,
+    letterSpacingEm: Number.parseFloat(spec.tracking),
+  };
+}

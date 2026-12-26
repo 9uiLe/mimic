@@ -9,7 +9,7 @@
       "coupling": "pair",
       "children": [
         { "slot": "title", "salience": "focal" },
-        { "slot": "summary", "salience": "supporting" }
+        { "slot": "summary", "salience": "secondary" }
       ]
     },
     {
@@ -26,8 +26,8 @@
               "coupling": "pair",
               "inset": "group",
               "children": [
-                { "slot": "title", "salience": "secondary" },
-                { "slot": "summary", "salience": "supporting" }
+                { "slot": "title", "salience": "primary" },
+                { "slot": "summary", "salience": "secondary" }
               ]
             }
           ]
