@@ -1,0 +1,1 @@
+iOS では Tab・NavigationStack・sheet の組み合わせを案ごとに変え、SwiftUI のラフプレビューを複数デバイス幅で並置します。Crazy 8s で出したスケッチから構造が重複しない3案を選び、それぞれに「保存単位」「戻ってくるきっかけ」を一文で書きます。収束では TestFlight 前に DesignDecisionRecord の validate を通し、選ばなかった Tab 案についても捨て理由を残します。Human Interface Guidelines のパターンに沿いつつ、カレンダー連携などアプリ固有の導線差を評価軸に含めます。
