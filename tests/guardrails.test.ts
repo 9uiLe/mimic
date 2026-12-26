@@ -15,11 +15,6 @@ import {
   openDialogNameErrors,
   pageLoadGuardError,
 } from "../tools/demo-guardrails";
-import { scanExemptSource } from "../tools/exempt-scope";
-import { checkGuardrails } from "../tools/guardrail-check";
-import { scanRawHex } from "../tools/hex-check";
-import { ROOT } from "../tools/paths";
-import { resolveStaticValues } from "../tools/static-resolve";
 import {
   assertInitialMountGuards,
   assertLiveControls,
@@ -27,8 +22,13 @@ import {
   beginMountProbe,
   resetMountScroll,
 } from "../tools/demo-interact";
+import { scanExemptSource } from "../tools/exempt-scope";
 import { scanFocusPreventScroll } from "../tools/focus-scan";
+import { checkGuardrails } from "../tools/guardrail-check";
+import { scanRawHex } from "../tools/hex-check";
 import { installMountGuard, MOUNT_GUARD_CONFIG } from "../tools/mount-guard";
+import { ROOT } from "../tools/paths";
+import { resolveStaticValues } from "../tools/static-resolve";
 import {
   AlwaysDeadAllModesDemo,
   BeforeResetActionDemo,
@@ -145,9 +145,10 @@ describe("guardrail review fixes", () => {
   async function expectMountGuardFailure(Demo: ComponentType): Promise<void> {
     resetMountScroll();
     expect(window.scrollY).toBe(0);
-    const probe = beginMountProbe();
+    let probe: ReturnType<typeof beginMountProbe> | undefined;
     let rendered: Awaited<ReturnType<typeof renderDemo>> | undefined;
     try {
+      probe = beginMountProbe();
       rendered = await renderDemo(Demo);
       await expect(
         assertInitialMountGuards(
@@ -157,7 +158,7 @@ describe("guardrail review fixes", () => {
         ),
       ).rejects.toThrow(/GR-008/);
     } finally {
-      probe.restore();
+      probe?.restore();
       if (rendered) await unmount(rendered.root, rendered.host);
       resetMountScroll();
     }

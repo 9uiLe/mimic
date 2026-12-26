@@ -275,15 +275,22 @@ type ClickRecord = {
   label: string;
   path: string;
   mode: string;
-  panel: string;
   occurrence: number;
   changed: boolean;
   switcher: boolean;
 };
 
+type HistoryClick = {
+  label: string;
+  occurrence: number;
+  switcher: boolean;
+  moved: boolean;
+};
+
 type ModeClicks = {
   elements: WeakSet<Element>;
   keys: Set<string>;
+  labels: Set<string>;
   sawRemoval: boolean;
 };
 
@@ -301,6 +308,9 @@ type LiveScanState = {
   discoveredSwitchers: WeakSet<Element>;
   previousSwitcherLabels: Set<string> | null;
   exploredModes: Set<string>;
+  history: HistoryClick[];
+  reset: (() => Promise<HTMLElement>) | null;
+  cursor: { node: HTMLElement } | null;
 };
 
 function createLiveScanState(): LiveScanState {
@@ -318,6 +328,9 @@ function createLiveScanState(): LiveScanState {
     discoveredSwitchers: new WeakSet<Element>(),
     previousSwitcherLabels: null,
     exploredModes: new Set(),
+    history: [],
+    reset: null,
+    cursor: null,
   };
 }
 
@@ -327,6 +340,7 @@ function modeClicks(store: Map<string, ModeClicks>, mode: string): ModeClicks {
   const created: ModeClicks = {
     elements: new WeakSet<Element>(),
     keys: new Set(),
+    labels: new Set(),
     sawRemoval: false,
   };
   store.set(mode, created);
@@ -352,9 +366,18 @@ function clickKey(node: HTMLElement, control: HTMLElement): string {
   return `${structuralPath(node, control)}::${controlLabel(control)}`;
 }
 
+function labelOccurrenceKey(node: HTMLElement, control: HTMLElement): string {
+  const label = controlLabel(control);
+  const occurrence = currentControls(node)
+    .filter((candidate) => controlLabel(candidate) === label)
+    .indexOf(control);
+  return `${label}::${occurrence}`;
+}
+
 function rememberClick(modeState: ModeClicks, node: HTMLElement, control: HTMLElement): void {
   modeState.elements.add(control);
   modeState.keys.add(clickKey(node, control));
+  modeState.labels.add(labelOccurrenceKey(node, control));
 }
 
 function controlWasClicked(
@@ -362,7 +385,11 @@ function controlWasClicked(
   node: HTMLElement,
   control: HTMLElement,
 ): boolean {
-  return modeState.elements.has(control) || modeState.keys.has(clickKey(node, control));
+  return (
+    modeState.elements.has(control) ||
+    modeState.keys.has(clickKey(node, control)) ||
+    modeState.labels.has(labelOccurrenceKey(node, control))
+  );
 }
 
 function switcherLabels(node: HTMLElement, state: LiveScanState): Set<string> {
@@ -441,7 +468,6 @@ async function recordClick(
     label,
     path,
     mode,
-    panel: control.closest("[data-demo-panel]")?.getAttribute("data-demo-panel") ?? "",
     occurrence,
     changed,
     switcher,
@@ -450,10 +476,70 @@ async function recordClick(
   state.lastClickWasAction = !switcher;
   const baseChanged = baseModeIdentity(node) !== baseBefore;
   state.lastClickChangedScreen = changed && (baseChanged || switcher);
+  state.history.push({
+    label,
+    occurrence,
+    switcher,
+    moved: switcher || baseChanged,
+  });
   if (!switcher && changed && baseChanged) {
     state.discoveredSwitchers.add(control);
   }
   return changed;
+}
+
+function findHistoryControl(
+  node: HTMLElement,
+  label: string,
+  occurrence: number,
+): HTMLElement | null {
+  return (
+    currentControls(node).filter((control) => controlLabel(control) === label)[occurrence] ?? null
+  );
+}
+
+async function replayClicks(
+  node: HTMLElement,
+  steps: readonly HistoryClick[],
+): Promise<HTMLElement> {
+  let current = node;
+  const host = current.parentElement;
+  for (const step of steps) {
+    const control = findHistoryControl(current, step.label, step.occurrence);
+    if (!control) {
+      throw new Error(`live-control reset could not replay "${step.label}"`);
+    }
+    await click(control);
+    if (!current.isConnected && host) {
+      const next = host.querySelector("[data-demo-id]");
+      if (next instanceof HTMLElement) current = next;
+    }
+  }
+  return current;
+}
+
+async function retryUnchangedAction(
+  demoId: string,
+  state: LiveScanState,
+  record: ClickRecord,
+): Promise<void> {
+  if (!state.reset || !state.cursor || record.changed || record.switcher) return;
+  const prefix = state.history.slice(0, -1).filter((step) => step.switcher || step.moved);
+  let fresh = await state.reset();
+  fresh = await replayClicks(fresh, prefix);
+  const target = findHistoryControl(fresh, record.label, record.occurrence);
+  if (!target || isInertControl(target)) {
+    state.cursor.node = await replayClicks(await state.reset(), state.history);
+    return;
+  }
+  const before = fingerprint(fresh);
+  await click(target);
+  if (fingerprint(fresh) !== before) record.changed = true;
+  assertRenderedGuards(demoId, fresh);
+  fresh = await state.reset();
+  state.cursor.node = await replayClicks(fresh, state.history);
+  state.heldMode = null;
+  state.heldBase = null;
 }
 
 export async function assertPanelActionButtons(
@@ -469,7 +555,13 @@ export async function assertPanelActionButtons(
     if (!next) return;
     const countBefore = currentControls(node).length;
     rememberClick(modeState, node, next);
-    const changed = await recordClick(demoId, node, state, next, clickMode, false);
+    let changed = await recordClick(demoId, node, state, next, clickMode, false);
+    const recorded = state.records[state.records.length - 1];
+    if (!changed && recorded) {
+      await retryUnchangedAction(demoId, state, recorded);
+      changed = recorded.changed;
+      if (state.cursor) node = state.cursor.node;
+    }
     const clicks = modeClicks(state.actionClicks, clickMode);
     if (currentControls(node).length < countBefore) clicks.sawRemoval = true;
     if (node.contains(next)) {
@@ -479,16 +571,8 @@ export async function assertPanelActionButtons(
   }
 }
 
-function controlIsLive(state: LiveScanState, record: ClickRecord): boolean {
-  if (record.changed) return true;
-  return state.records.some(
-    (entry) =>
-      entry.changed &&
-      !entry.switcher &&
-      entry.label === record.label &&
-      entry.occurrence === record.occurrence &&
-      (entry.mode === record.mode || (record.panel !== "" && entry.panel === record.panel)),
-  );
+function controlIsLive(record: ClickRecord): boolean {
+  return record.changed;
 }
 
 function deadControlError(demoId: string, state: LiveScanState): string | null {
@@ -505,7 +589,7 @@ function deadControlError(demoId: string, state: LiveScanState): string | null {
       if (!everChanged) return `${demoId} control "${record.label}" is a dead control`;
       continue;
     }
-    if (controlIsLive(state, record)) continue;
+    if (controlIsLive(record)) continue;
     return `${demoId} control "${record.label}" is a dead control`;
   }
   return null;
@@ -519,17 +603,22 @@ function requeueUnchangedActions(node: HTMLElement, state: LiveScanState, mode: 
     }
     const path = structuralPath(node, control);
     const label = controlLabel(control);
+    const occurrence = currentControls(node)
+      .filter((candidate) => controlLabel(candidate) === label)
+      .indexOf(control);
     const live = state.records.some(
       (record) =>
         !record.switcher &&
         record.mode === mode &&
         record.changed &&
-        record.path === path &&
-        (record.label === label || record.element === control || !modeState.sawRemoval),
+        ((record.label === label && record.occurrence === occurrence) ||
+          (record.path === path &&
+            (record.label === label || record.element === control || !modeState.sawRemoval))),
     );
     if (live) continue;
     modeState.elements.delete(control);
     modeState.keys.delete(clickKey(node, control));
+    modeState.labels.delete(labelOccurrenceKey(node, control));
   }
 }
 
@@ -585,15 +674,23 @@ export async function assertTablistsChangeOutput(demoId: string, node: HTMLEleme
   }
 }
 
-export async function assertLiveControls(demoId: string, node: HTMLElement): Promise<void> {
+export async function assertLiveControls(
+  demoId: string,
+  node: HTMLElement,
+  reset?: () => Promise<HTMLElement>,
+): Promise<HTMLElement> {
   const state = createLiveScanState();
+  state.reset = reset ?? null;
+  state.cursor = { node };
   const noopSwitchers = new Set<string>();
 
   while (true) {
     if (state.clicks > 240) {
       throw new Error(`${demoId} live-control scan exceeded the click budget`);
     }
+    node = state.cursor.node;
     await assertPanelActionButtons(demoId, node, state);
+    node = state.cursor.node;
     const mode = scanModeKey(node, state);
     state.exploredModes.add(mode);
     const modeState = modeClicks(state.switchClicks, mode);
@@ -617,7 +714,9 @@ export async function assertLiveControls(demoId: string, node: HTMLElement): Pro
     }
   }
 
+  node = state.cursor.node;
   await assertPanelActionButtons(demoId, node, state);
+  node = state.cursor.node;
   const leftover = unclickedControlError(demoId, node, state);
   if (leftover) throw new Error(leftover);
   if (
@@ -628,6 +727,7 @@ export async function assertLiveControls(demoId: string, node: HTMLElement): Pro
   }
   const dead = deadControlError(demoId, state);
   if (dead) throw new Error(dead);
+  return node;
 }
 
 export async function assertDialogContract(demoId: string, node: HTMLElement): Promise<void> {

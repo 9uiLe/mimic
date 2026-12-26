@@ -131,10 +131,21 @@ describe("demo interactivity", () => {
       try {
         probe = beginMountProbe();
         rendered = await renderDemo(Demo);
-        const node = rendered.demo;
+        let node = rendered.demo;
+        const host = rendered.host;
+        const root = rendered.root;
+        let remounts = 0;
         assertIntentionalMarks(demo.id, node);
         await assertInitialMountGuards(demo.id, node, probe.state);
-        await assertLiveControls(demo.id, node);
+        node = await assertLiveControls(demo.id, node, async () => {
+          remounts += 1;
+          await act(async () => {
+            root.render(createElement(Demo, { key: `live-scan-${remounts}` }));
+          });
+          const fresh = host.querySelector<HTMLElement>("[data-demo-id]");
+          if (!fresh) throw new Error("Demo must render data-demo-id");
+          return fresh;
+        });
         await assertTablistsChangeOutput(demo.id, node);
         assertIntentionalMarks(demo.id, node);
         assertRenderedGuards(demo.id, node);

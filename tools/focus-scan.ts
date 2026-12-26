@@ -1,5 +1,6 @@
+import { resolve } from "node:path";
 import ts from "typescript";
-import { loadScanCorpus, parseSource } from "./ast-scan";
+import { loadScanCorpus, parseSource, type ScanFile } from "./ast-scan";
 import { ROOT } from "./paths";
 
 export type FocusPreventScrollHit = {
@@ -95,20 +96,37 @@ export function scanFocusPreventScroll(fileName: string, source: string): FocusP
 }
 
 const THEME_DEMO_FILE = /^content\/themes\/[^/]+\/demos\/[^/]+\.(?:ts|tsx)$/;
-const FOCUS_SCAN_RISK =
-  /(?:\??\.focus\b|\bfocus\s*\(|\bfocus\s*=|[{,]\s*focus\b|autoFocus|scrollIntoView|scrollTo|scrollBy|\.scroll\b|\bscroll\s*\(|setTimeout|setInterval|scrollTop|scrollLeft)/;
-const QUOTED_WATCHED_NAME = /['"](?:focus|scrollIntoView|scrollTo|scroll|scrollBy)['"]/;
-const COMPUTED_OR_INDIRECT_CALL = /\]\s*\??\.?\s*\(|\.(?:call|apply|bind)\s*\(|Reflect\.apply/;
 
-function needsFocusScan(source: string): boolean {
-  if (FOCUS_SCAN_RISK.test(source)) return true;
-  return QUOTED_WATCHED_NAME.test(source) && COMPUTED_OR_INDIRECT_CALL.test(source);
+type ThemeScanCache = {
+  root: string;
+  corpus: ScanFile[];
+  hits: FocusPreventScrollHit[];
+};
+
+let themeScanCache: ThemeScanCache | undefined;
+
+export function needsFocusScan(source: string): boolean {
+  return (
+    source.includes("focus") ||
+    source.includes("scrollIntoView") ||
+    source.includes("scrollTo") ||
+    source.includes("scrollBy") ||
+    source.includes("scrollTop") ||
+    source.includes("scrollLeft") ||
+    source.includes("setTimeout") ||
+    source.includes("setInterval") ||
+    /(?:\bscroll|\.scroll)\s*\(/.test(source)
+  );
 }
 
 export async function checkThemeDemoFocusPreventScroll(
   root: string = ROOT,
 ): Promise<FocusPreventScrollHit[]> {
   const corpus = await loadScanCorpus(root);
+  const resolvedRoot = resolve(root);
+  if (themeScanCache && themeScanCache.root === resolvedRoot && themeScanCache.corpus === corpus) {
+    return themeScanCache.hits;
+  }
   const hits: FocusPreventScrollHit[] = [];
   for (const file of corpus) {
     const rel = file.rel.replaceAll("\\", "/");
@@ -116,6 +134,7 @@ export async function checkThemeDemoFocusPreventScroll(
     if (!needsFocusScan(file.source)) continue;
     hits.push(...scanFocusPreventScroll(rel, file.source));
   }
+  themeScanCache = { root: resolvedRoot, corpus, hits };
   return hits;
 }
 
@@ -600,7 +619,7 @@ function originOf(expr: ts.Expression, lookup: (name: string) => Binding | undef
 
 function originFromType(type: ts.TypeNode | undefined, sourceFile: ts.SourceFile): Origin {
   if (!type) return "unknown";
-  const text = type.getText(sourceFile);
+  const text = sourceFile.text.slice(type.pos, type.end);
   if (/\bWindow\b/.test(text)) return "window";
   if (
     /\b(HTMLElement|Element|SVGElement|Document|HTML\w*Element|SVG\w*Element|RefObject|MutableRefObject)\b/.test(
@@ -698,7 +717,9 @@ function isBareScrollName(name: string): boolean {
 }
 
 function jsxAttrName(node: ts.JsxAttribute, sourceFile: ts.SourceFile): string {
-  return ts.isIdentifier(node.name) ? node.name.text : node.name.getText(sourceFile);
+  return ts.isIdentifier(node.name)
+    ? node.name.text
+    : sourceFile.text.slice(node.name.pos, node.name.end).trim();
 }
 
 function isExplicitFalseJsx(node: ts.JsxAttribute): boolean {
@@ -709,5 +730,5 @@ function isExplicitFalseJsx(node: ts.JsxAttribute): boolean {
 }
 
 export function resetFocusScanCache(): void {
-  // WeakMap entries expire with SourceFiles; parse cache owns those objects.
+  themeScanCache = undefined;
 }
