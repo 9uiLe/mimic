@@ -406,6 +406,80 @@ describe("GR-005 raw hex ban", () => {
     ).toBe(true);
   });
 
+  test("allows resolved border templates and pure color helpers", () => {
+    expect(
+      scanRawHex(
+        "border-dashed.tsx",
+        `
+          export function Demo({ dashed }: { dashed: boolean }) {
+            return <div style={{ border: \`1px \${dashed ? "dashed" : "solid"} var(--color-line)\` }} />;
+          }
+        `,
+      ),
+    ).toEqual([]);
+    expect(
+      scanRawHex(
+        "border-mix.tsx",
+        `
+          function mix(brand: string, percent: number, other: string): string {
+            return \`color-mix(in oklch, \${brand} \${percent}%, \${other})\`;
+          }
+          export function Demo({ before }: { before: boolean }) {
+            const accent = "var(--color-accent)";
+            const bg = "var(--color-bg)";
+            const line = "var(--color-line)";
+            return <div style={{ borderBottom: \`1px solid \${before ? mix(accent, 70, bg) : line}\` }} />;
+          }
+        `,
+      ),
+    ).toEqual([]);
+  });
+
+  test("flags hex and unresolved interpolations inside border templates", () => {
+    expect(
+      scanRawHex(
+        "border-hex.tsx",
+        `
+          function paint(): string {
+            return "#112233";
+          }
+          export function Demo({ before }: { before: boolean }) {
+            return <div style={{ border: \`1px solid \${before ? paint() : "var(--color-line)"}\` }} />;
+          }
+        `,
+      ).some((issue) => issue.value === "#112233"),
+    ).toBe(true);
+    expect(
+      scanRawHex(
+        "border-unknown.tsx",
+        `
+          export function Demo({ unknownVar }: { unknownVar: string }) {
+            return <div style={{ border: \`1px solid \${unknownVar}\` }} />;
+          }
+        `,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
+  });
+
+  test("resolves static computed color keys and fail-closes unknown keys", () => {
+    expect(
+      scanRawHex(
+        "computed-color.tsx",
+        `export function Demo() { return <div style={{ ["color"]: "#112233" }} />; }`,
+      ).some((issue) => issue.value === "#112233"),
+    ).toBe(true);
+    expect(
+      scanRawHex(
+        "computed-unknown-key.tsx",
+        `
+          export function Demo({ keyName }: { keyName: string }) {
+            return <div style={{ [keyName]: "var(--color-ink)" }} />;
+          }
+        `,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
+  });
+
   test("allows const maps and helper returns that cannot produce hex", () => {
     expect(
       scanRawHex(

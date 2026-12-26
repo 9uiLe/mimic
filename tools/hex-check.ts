@@ -349,7 +349,12 @@ function collectStyleObject(
       continue;
     }
     if (!names.some((name) => isColorStyleProperty(name))) continue;
-    const resolved = resolveColorCandidates(property.initializer, ctx);
+    if (ts.isTemplateExpression(property.initializer)) {
+      collectTemplateHexLiterals(file, sourceFile, property.initializer, issues);
+    }
+    const resolved =
+      resolveColorStrings(property.initializer, ctx, emptyEnv()) ??
+      resolveColorCandidates(property.initializer, ctx);
     if (resolved) {
       for (const value of resolved) {
         collectHexInText(file, sourceFile, value, property.getStart(sourceFile), issues, "style");
@@ -363,6 +368,193 @@ function collectStyleObject(
       message: "raw hex color could not be statically resolved",
     });
   }
+}
+
+const MAX_COLOR_VALUES = 16;
+const MAX_COLOR_DEPTH = 8;
+
+type ColorEnv = {
+  params: Map<string, { expression: ts.Expression; env: ColorEnv }>;
+  depth: number;
+  visiting: Set<ts.Node>;
+};
+
+function emptyEnv(): ColorEnv {
+  return { params: new Map(), depth: 0, visiting: new Set() };
+}
+
+function resolveColorStrings(
+  expression: ts.Expression,
+  ctx: ResolveContext,
+  env: ColorEnv,
+  seen = new Set<ts.Node>(),
+): string[] | null {
+  if (env.depth > MAX_COLOR_DEPTH || seen.has(expression)) return null;
+  seen.add(expression);
+  if (
+    ts.isParenthesizedExpression(expression) ||
+    ts.isAsExpression(expression) ||
+    ts.isSatisfiesExpression(expression) ||
+    ts.isNonNullExpression(expression)
+  ) {
+    return resolveColorStrings(expression.expression, ctx, env, seen);
+  }
+  if (ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression)) {
+    return [expression.text];
+  }
+  if (ts.isNumericLiteral(expression)) return [expression.text];
+  if (expression.kind === ts.SyntaxKind.TrueKeyword) return ["true"];
+  if (expression.kind === ts.SyntaxKind.FalseKeyword) return ["false"];
+  if (ts.isTemplateExpression(expression)) {
+    return resolveTemplateStrings(expression, ctx, env, seen);
+  }
+  if (ts.isConditionalExpression(expression)) {
+    const whenTrue = resolveColorStrings(expression.whenTrue, ctx, env, new Set(seen));
+    const whenFalse = resolveColorStrings(expression.whenFalse, ctx, env, new Set(seen));
+    if (!whenTrue || !whenFalse) return null;
+    return capValues([...whenTrue, ...whenFalse]);
+  }
+  if (ts.isBinaryExpression(expression)) {
+    return resolveBinaryColorStrings(expression, ctx, env, seen);
+  }
+  if (ts.isIdentifier(expression)) {
+    const bound = env.params.get(expression.text);
+    if (bound) return resolveColorStrings(bound.expression, ctx, bound.env, new Set(seen));
+    const binding = lookupConstBinding(expression);
+    if (binding?.initializer) {
+      return resolveColorStrings(binding.initializer, ctx, env, seen);
+    }
+    return null;
+  }
+  if (ts.isCallExpression(expression) && ts.isIdentifier(expression.expression)) {
+    return resolveHelperCallStrings(expression, ctx, env, seen);
+  }
+  if (ts.isPropertyAccessExpression(expression) || ts.isElementAccessExpression(expression)) {
+    return resolveObjectPropertyColors(expression, ctx, seen);
+  }
+  return resolveStaticStrings(expression, ctx);
+}
+
+function resolveTemplateStrings(
+  expression: ts.TemplateExpression,
+  ctx: ResolveContext,
+  env: ColorEnv,
+  seen: Set<ts.Node>,
+): string[] | null {
+  let values = [expression.head.text];
+  for (const span of expression.templateSpans) {
+    const parts = resolveColorStrings(span.expression, ctx, env, new Set(seen));
+    if (!parts) return null;
+    const next: string[] = [];
+    for (const prefix of values) {
+      for (const part of parts) {
+        next.push(`${prefix}${part}${span.literal.text}`);
+        if (next.length > MAX_COLOR_VALUES) return null;
+      }
+    }
+    values = next;
+  }
+  return values;
+}
+
+function resolveBinaryColorStrings(
+  expression: ts.BinaryExpression,
+  ctx: ResolveContext,
+  env: ColorEnv,
+  seen: Set<ts.Node>,
+): string[] | null {
+  const operator = expression.operatorToken.kind;
+  if (operator === ts.SyntaxKind.PlusToken) {
+    const left = resolveColorStrings(expression.left, ctx, env, new Set(seen));
+    const right = resolveColorStrings(expression.right, ctx, env, new Set(seen));
+    if (!left || !right) return null;
+    const values: string[] = [];
+    for (const a of left) {
+      for (const b of right) {
+        values.push(`${a}${b}`);
+        if (values.length > MAX_COLOR_VALUES) return null;
+      }
+    }
+    return values;
+  }
+  if (operator === ts.SyntaxKind.BarBarToken || operator === ts.SyntaxKind.QuestionQuestionToken) {
+    const left = resolveColorStrings(expression.left, ctx, env, new Set(seen));
+    const right = resolveColorStrings(expression.right, ctx, env, new Set(seen));
+    if (!left || !right) return null;
+    return capValues([...left, ...right]);
+  }
+  return null;
+}
+
+function resolveHelperCallStrings(
+  call: ts.CallExpression,
+  ctx: ResolveContext,
+  env: ColorEnv,
+  seen: Set<ts.Node>,
+): string[] | null {
+  if (!ts.isIdentifier(call.expression)) return null;
+  const fn = findFunction(call.expression);
+  if (!fn || env.visiting.has(fn) || env.depth >= MAX_COLOR_DEPTH) return null;
+  const returned = singleReturnExpression(fn);
+  if (!returned) return null;
+  const params = new Map<string, { expression: ts.Expression; env: ColorEnv }>();
+  for (const [index, parameter] of fn.parameters.entries()) {
+    if (!ts.isIdentifier(parameter.name)) return null;
+    const argument = call.arguments[index];
+    if (!argument) return null;
+    params.set(parameter.name.text, { expression: argument, env });
+  }
+  const nextEnv: ColorEnv = {
+    params,
+    depth: env.depth + 1,
+    visiting: new Set(env.visiting).add(fn),
+  };
+  return resolveColorStrings(returned, ctx, nextEnv, new Set(seen));
+}
+
+function singleReturnExpression(fn: ts.FunctionLikeDeclaration): ts.Expression | null {
+  if (!fn.body) return null;
+  if (!ts.isBlock(fn.body)) return fn.body;
+  const statements = fn.body.statements.filter((statement) => !ts.isEmptyStatement(statement));
+  if (statements.length !== 1) return null;
+  const only = statements[0];
+  if (!only || !ts.isReturnStatement(only) || !only.expression) return null;
+  return only.expression;
+}
+
+function collectTemplateHexLiterals(
+  file: string,
+  sourceFile: ts.SourceFile,
+  expression: ts.TemplateExpression,
+  issues: HexIssue[],
+): void {
+  collectHexInText(
+    file,
+    sourceFile,
+    expression.head.text,
+    expression.head.getStart(sourceFile),
+    issues,
+    "style",
+  );
+  for (const span of expression.templateSpans) {
+    collectHexInText(
+      file,
+      sourceFile,
+      span.literal.text,
+      span.literal.getStart(sourceFile),
+      issues,
+      "style",
+    );
+  }
+}
+
+function capValues(values: string[]): string[] | null {
+  const unique: string[] = [];
+  for (const value of values) {
+    if (!unique.includes(value)) unique.push(value);
+    if (unique.length > MAX_COLOR_VALUES) return null;
+  }
+  return unique;
 }
 
 function resolveColorCandidates(expression: ts.Expression, ctx: ResolveContext): string[] | null {
