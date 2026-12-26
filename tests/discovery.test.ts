@@ -6,7 +6,6 @@ import { curriculum } from "../content/curriculum";
 import { terms as coreTerms } from "../content/glossary/terms";
 import { rules as coreRules } from "../content/guardrails/rules";
 import { sources as coreSources } from "../content/sources/sources";
-import { UPCOMING_CATALOG_THEMES } from "../schema/curriculum";
 import { THEME_COUNT } from "../schema/ids";
 import type { CatalogThemeMeta } from "../schema/theme";
 import { discoverContent, tryDiscoverContent } from "../tools/discover";
@@ -95,9 +94,9 @@ describe("theme auto-discovery", () => {
     }
   });
 
-  test("discovers a future Phase 12 theme against the expanded catalog stub", async () => {
-    const upcoming = UPCOMING_CATALOG_THEMES.find((theme) => theme.id === "53");
-    if (!upcoming) throw new Error("upcoming theme 53 is required");
+  test("discovers a future Phase 12 theme against the catalog", async () => {
+    const upcoming = curriculum.themes.find((theme) => theme.id === "53");
+    if (!upcoming) throw new Error("catalog theme 53 is required");
     const root = await mkdtemp(join(tmpdir(), "mimic-phase12-"));
     try {
       await writeThemeFixture(root, upcoming);
@@ -119,8 +118,8 @@ describe("theme auto-discovery", () => {
   });
 
   test("discovers a future Phase 11 theme when designEngineering is present", async () => {
-    const upcoming = UPCOMING_CATALOG_THEMES.find((theme) => theme.id === "59");
-    if (!upcoming) throw new Error("upcoming theme 59 is required");
+    const upcoming = curriculum.themes.find((theme) => theme.id === "59");
+    if (!upcoming) throw new Error("catalog theme 59 is required");
     const root = await mkdtemp(join(tmpdir(), "mimic-phase11-"));
     try {
       await writeThemeFixture(root, upcoming, { designEngineering: true });

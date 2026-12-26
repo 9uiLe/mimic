@@ -6,13 +6,14 @@ import {
   LANE_ROLES,
   PHASE_COUNT,
   PLATFORM_IDS,
+  THEME_COUNT,
   THEME_SLUG_PATTERN,
 } from "./ids";
 
 const nonEmpty = z.string().trim().min(1);
 
 export const themeIdSchema = z.string().refine(isThemeId, {
-  message: "Theme id must be a two-digit id between 01 and 62.",
+  message: `Theme id must be a two-digit id between 01 and ${String(THEME_COUNT).padStart(2, "0")}.`,
 });
 export const platformIdSchema = z.enum(PLATFORM_IDS);
 export const detectabilitySchema = z.enum(DETECTABILITY);

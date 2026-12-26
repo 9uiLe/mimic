@@ -7,12 +7,7 @@ import { rules as defaultRules } from "../content/guardrails/rules";
 import { sources as defaultSources } from "../content/sources/sources";
 import { platforms } from "../content/taxonomy";
 import type { Curriculum, CurriculumCatalog } from "../schema/curriculum";
-import {
-  curriculumCatalogSchema,
-  curriculumSchema,
-  expandCurriculumCatalog,
-  expandedCurriculumCatalogSchema,
-} from "../schema/curriculum";
+import { curriculumCatalogSchema, curriculumSchema } from "../schema/curriculum";
 import type { GlossaryTerm } from "../schema/glossary";
 import { glossarySchema, glossaryTermSchema } from "../schema/glossary";
 import type { GuardrailRule } from "../schema/guardrail";
@@ -57,7 +52,7 @@ export type ResolvedContent = {
 
 export type DiscoverOptions = {
   contentRoot?: string;
-  catalog?: CurriculumCatalog;
+  catalog?: unknown;
   coreTerms?: GlossaryTerm[];
   coreSources?: Source[];
   coreRules?: GuardrailRule[];
@@ -119,14 +114,9 @@ async function discoverUncached(
   const incomingCatalogResult = curriculumCatalogSchema.safeParse(incomingCatalog);
   if (!incomingCatalogResult.success) {
     issues.push({ code: "schema.catalog", message: incomingCatalogResult.error.message });
+    return { issues, content: emptyResolvedContent() };
   }
-  const catalog = expandCurriculumCatalog(
-    incomingCatalogResult.success ? incomingCatalogResult.data : incomingCatalog,
-  );
-  const catalogResult = expandedCurriculumCatalogSchema.safeParse(catalog);
-  if (!catalogResult.success) {
-    issues.push({ code: "schema.catalog", message: catalogResult.error.message });
-  }
+  const catalog = incomingCatalogResult.data;
 
   const catalogBySlug = new Map(catalog.themes.map((theme) => [theme.slug, theme]));
   const catalogIds = catalog.themes.map((theme) => theme.id);
@@ -377,6 +367,26 @@ async function discoverUncached(
       demos,
       discovered,
     },
+  };
+}
+
+function emptyResolvedContent(): ResolvedContent {
+  const hub = {
+    title: "",
+    summary: "",
+    audience: "",
+    pillars: ["", "", "", ""] as [string, string, string, string],
+  };
+  return {
+    catalog: { hub, phases: [], themes: [] },
+    curriculum: { hub, phases: [], themes: [] },
+    themes: [],
+    terms: [],
+    sources: [],
+    rules: [],
+    platforms,
+    demos: [],
+    discovered: [],
   };
 }
 
