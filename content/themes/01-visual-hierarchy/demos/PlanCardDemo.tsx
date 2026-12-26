@@ -47,7 +47,7 @@ export default function PlanCardDemo() {
       <article
         className="plan-card"
         style={{
-          padding: spacingOn ? "1.25rem" : "0.875rem",
+          padding: spacingOn ? "var(--space-24)" : "var(--space-16)",
           filter: squint ? "blur(4px)" : "none",
         }}
       >
@@ -56,7 +56,7 @@ export default function PlanCardDemo() {
             fontSize: sizeOn ? "0.75rem" : "0.875rem",
             fontWeight: weightOn ? 550 : 400,
             color: contrastOn ? "var(--color-ink-tertiary)" : "var(--color-ink)",
-            marginBottom: spacingOn ? "0.375rem" : "0.25rem",
+            marginBottom: spacingOn ? "var(--space-4)" : "var(--space-8)",
           }}
         >
           Pro プラン（月額）
@@ -66,7 +66,7 @@ export default function PlanCardDemo() {
             fontSize: sizeOn ? "1.75rem" : "0.875rem",
             fontWeight: weightOn ? 650 : 400,
             lineHeight: 1.25,
-            marginBottom: spacingOn ? "0.625rem" : "0.25rem",
+            marginBottom: "var(--space-8)",
           }}
         >
           ¥1,200 / 月
@@ -74,12 +74,12 @@ export default function PlanCardDemo() {
         <p
           style={{
             color: contrastOn ? "var(--color-ink-secondary)" : "var(--color-ink)",
-            marginBottom: spacingOn ? "1rem" : "0.375rem",
+            marginBottom: spacingOn ? "var(--space-16)" : "var(--space-8)",
           }}
         >
           クラウド同期・無制限プロジェクト・チーム共有が使えます。いつでも解約できます。
         </p>
-        <div style={{ display: "grid", gap: spacingOn ? "0.625rem" : "0.375rem" }}>
+        <div style={{ display: "grid", gap: "var(--space-8)" }}>
           <button
             type="button"
             className={contrastOn ? "cta-primary" : "cta-flat"}
@@ -97,7 +97,7 @@ export default function PlanCardDemo() {
         </div>
         <p
           style={{
-            marginTop: spacingOn ? "0.75rem" : "0.375rem",
+            marginTop: spacingOn ? "var(--space-16)" : "var(--space-8)",
             fontSize: sizeOn ? "0.7rem" : "0.875rem",
             color: contrastOn ? "var(--color-ink-tertiary)" : "var(--color-ink)",
           }}

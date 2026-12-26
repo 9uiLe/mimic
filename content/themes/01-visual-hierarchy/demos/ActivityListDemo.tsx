@@ -46,7 +46,10 @@ export default function ActivityListDemo() {
       </div>
       <ul className="activity-list">
         {ITEMS.map((item) => (
-          <li key={item.title} style={{ padding: isAfter ? "1rem 1.1rem" : "0.65rem 0.85rem" }}>
+          <li
+            key={item.title}
+            style={{ padding: isAfter ? "var(--space-16)" : "var(--space-8) var(--space-16)" }}
+          >
             <div className="activity-head">
               <strong
                 style={{

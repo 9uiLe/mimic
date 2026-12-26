@@ -31,6 +31,14 @@ describe("generated outputs", () => {
     const css = await generateTokens();
     expect(css).toContain("--color-bg:");
     expect(css).toContain("oklch(");
+    expect(css).toContain("--space-4: 4px;");
+    expect(css).toContain("--space-8: 8px;");
+    expect(css).toContain("--space-16: 16px;");
+    expect(css).toContain("--space-24: 24px;");
+    expect(css).toContain("--space-32: 32px;");
+    expect(css).not.toContain("--space-1:");
+    expect(css).not.toContain("--space-3:");
+    expect(css).not.toContain("--space-7:");
   });
 
   test("agent outputs are deterministic", async () => {
@@ -41,6 +49,8 @@ describe("generated outputs", () => {
     expect(a).toEqual(b);
     expect(a["rules.json"]).toContain("contrast-aa-text");
     expect(a["llms.txt"]).toContain("01-visual-hierarchy");
+    expect(a["llms.txt"]).toContain("spacing-scale");
+    expect(a["rules.json"]).toContain("spacing-scale");
     expect(a["web-desktop.md"]).toContain("対象外");
   });
 });

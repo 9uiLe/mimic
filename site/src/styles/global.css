@@ -10,12 +10,98 @@ html {
   color-scheme: light;
 }
 
-body {
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+dt,
+figure,
+blockquote,
+pre,
+fieldset {
   margin: 0;
+}
+
+body {
   font-family: var(--font-sans);
   background: var(--color-bg);
   color: var(--color-ink);
   line-height: 1.7;
+}
+
+button,
+input,
+select,
+textarea {
+  margin: 0;
+}
+
+button {
+  padding: var(--space-8) var(--space-16);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.3;
+}
+
+h1 {
+  margin-bottom: var(--space-16);
+}
+
+h2 {
+  margin-top: var(--space-32);
+  margin-bottom: var(--space-16);
+}
+
+h3 {
+  margin-top: var(--space-24);
+  margin-bottom: var(--space-8);
+}
+
+p,
+ul,
+ol,
+dl {
+  margin-bottom: var(--space-16);
+}
+
+ul,
+ol {
+  padding-inline-start: var(--space-24);
+}
+
+li + li {
+  margin-top: var(--space-8);
+}
+
+dt {
+  margin-top: var(--space-16);
+}
+
+dd {
+  margin-bottom: var(--space-8);
+}
+
+.preview-card > * + *,
+.a11y-panel > * + * {
+  margin-top: var(--space-8);
+}
+
+main.wrap > * + * {
+  margin-top: var(--space-24);
+}
+
+main.wrap > section + section,
+main.wrap > h2 {
+  margin-top: var(--space-32);
 }
 
 a {
@@ -32,32 +118,35 @@ input:focus-visible,
 
 .skip-link {
   position: absolute;
-  left: 0.75rem;
-  top: -3rem;
+  left: var(--space-16);
+  top: 0;
+  transform: translateY(-100%);
   background: var(--color-accent);
   color: var(--color-on-accent);
-  padding: 0.5rem 0.75rem;
+  padding: var(--space-8) var(--space-16);
   z-index: 10;
 }
 
 .skip-link:focus {
-  top: 0.75rem;
+  top: var(--space-8);
+  transform: none;
 }
 
 .site-header,
 .site-footer,
 .wrap {
-  width: min(72rem, calc(100% - 2rem));
+  width: min(72rem, 100%);
   margin-inline: auto;
+  padding-inline: var(--space-16);
 }
 
 .site-header {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1.25rem;
+  gap: var(--space-8) var(--space-16);
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 0;
+  padding-block: var(--space-16);
 }
 
 .brand {
@@ -69,7 +158,7 @@ input:focus-visible,
 .nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1rem;
+  gap: var(--space-8) var(--space-16);
 }
 
 .nav a {
@@ -89,20 +178,42 @@ input:focus-visible,
 .hero,
 .card,
 .callout,
-.lane {
-  padding: 1.25rem;
+.lane,
+.demo {
+  padding: var(--space-24);
+}
+
+.hero > :first-child,
+.card > :first-child,
+.callout > :first-child,
+.lane > :first-child,
+.demo > :first-child,
+.metric > :first-child,
+.theme-card > :first-child {
+  margin-top: 0;
+}
+
+.hero > :last-child,
+.card > :last-child,
+.callout > :last-child,
+.lane > :last-child,
+.demo > :last-child,
+.metric > :last-child,
+.theme-card > :last-child {
+  margin-bottom: 0;
 }
 
 .metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: 0.75rem;
+  gap: var(--space-16);
+  margin-bottom: var(--space-16);
 }
 
 .metric {
   background: var(--color-bg-subtle);
   border-radius: var(--radius-md);
-  padding: 0.9rem;
+  padding: var(--space-16);
 }
 
 .metric strong {
@@ -114,7 +225,7 @@ input:focus-visible,
 .platform-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 0.85rem;
+  gap: var(--space-16);
 }
 
 .theme-card {
@@ -123,8 +234,13 @@ input:focus-visible,
   color: inherit;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
-  padding: 1rem;
+  padding: var(--space-16);
   background: var(--color-bg-elevated);
+}
+
+.theme-card h3 {
+  margin-top: var(--space-8);
+  margin-bottom: var(--space-8);
 }
 
 .theme-card[data-status="queued"] {
@@ -135,7 +251,7 @@ input:focus-visible,
 .status-pill {
   display: inline-block;
   border-radius: 999px;
-  padding: 0.1rem 0.55rem;
+  padding: var(--space-4) var(--space-8);
   font-size: 0.75rem;
   background: var(--color-accent-soft);
   color: var(--color-accent);
@@ -144,8 +260,8 @@ input:focus-visible,
 .segmented {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0.75rem 0;
+  gap: var(--space-8);
+  margin: var(--space-16) 0;
 }
 
 .segmented button,
@@ -161,7 +277,7 @@ input:focus-visible,
   border: 1px solid var(--color-line);
   background: var(--color-bg-elevated);
   color: var(--color-ink);
-  padding: 0.45rem 0.8rem;
+  padding: var(--space-8) var(--space-16);
   font: inherit;
   cursor: pointer;
 }
@@ -194,7 +310,18 @@ input:focus-visible,
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--color-bg-elevated);
-  padding: 1rem;
+  padding: var(--space-16);
+}
+
+.plan-card p,
+.activity-list p,
+.preview-card p,
+.a11y-panel p {
+  margin-bottom: 0;
+}
+
+.activity-list li {
+  padding: var(--space-16);
 }
 
 .activity-list {
@@ -204,6 +331,7 @@ input:focus-visible,
 }
 
 .activity-list li + li {
+  margin-top: 0;
   border-top: 1px solid var(--color-line);
 }
 
@@ -215,7 +343,7 @@ input:focus-visible,
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--space-8);
   align-items: center;
 }
 
@@ -231,16 +359,20 @@ input:focus-visible,
 .phone-nav,
 .phone-bottom,
 .phone-body {
-  padding: 0.75rem;
+  padding: var(--space-16);
 }
 
 .phone-body {
   flex: 1;
 }
 
+.phone-body p {
+  margin-bottom: var(--space-8);
+}
+
 .phone-bottom {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-8);
   border-top: 1px solid var(--color-line);
 }
 
@@ -255,9 +387,9 @@ input:focus-visible,
   bottom: 0;
   background: var(--color-bg-elevated);
   border-top: 1px solid var(--color-line-strong);
-  padding: 0.75rem;
+  padding: var(--space-16);
   display: grid;
-  gap: 0.5rem;
+  gap: var(--space-8);
 }
 
 .phone-map {
@@ -269,10 +401,14 @@ input:focus-visible,
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--space-16);
   justify-content: center;
   list-style: none;
   padding: 0;
+}
+
+.legend li + li {
+  margin-top: 0;
 }
 
 .swatch {
@@ -280,18 +416,18 @@ input:focus-visible,
   width: 0.75rem;
   height: 0.75rem;
   border-radius: 0.2rem;
-  margin-right: 0.35rem;
+  margin-right: var(--space-8);
 }
 
 .plan-row {
   min-height: 48px;
   display: flex;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--space-8);
   align-items: center;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
-  padding: 0.6rem 0.75rem;
+  padding: var(--space-8) var(--space-16);
 }
 
 .plan-row.clipped {
@@ -313,20 +449,20 @@ input:focus-visible,
 .logical-frame {
   border: 2px solid var(--color-line-strong);
   border-radius: var(--radius-lg);
-  padding: 0.75rem;
+  padding: var(--space-16);
   overflow: hidden;
   margin-inline: auto;
 }
 
 .plan-actions {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-8);
 }
 
 .fab {
   display: inline-flex;
-  margin-top: 0.75rem;
-  padding: 0.7rem 1rem;
+  margin-top: var(--space-16);
+  padding: var(--space-8) var(--space-16);
   border-radius: 1rem;
   background: var(--color-accent);
   color: var(--color-on-accent);
@@ -336,10 +472,41 @@ input:focus-visible,
   text-align: center;
 }
 
+.dialog-preview p {
+  margin-top: var(--space-8);
+}
+
 .muted,
 .demo-note,
 .demo-kicker {
   color: var(--color-ink-secondary);
+}
+
+.demo-note,
+.demo-kicker {
+  margin-top: var(--space-16);
+}
+
+.demo-vars {
+  margin-top: var(--space-16);
+  padding: var(--space-16);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+.demo-vars legend {
+  padding-inline: var(--space-8);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.demo-vars .toggle {
+  display: flex;
+  margin-top: var(--space-8);
 }
 
 .text-danger {
@@ -358,7 +525,7 @@ input:focus-visible,
 
 .status {
   background: var(--color-accent-soft);
-  padding: 0.75rem;
+  padding: var(--space-16);
   border-radius: var(--radius-md);
 }
 
@@ -366,37 +533,50 @@ table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.92rem;
+  margin-bottom: var(--space-16);
 }
 
 th,
 td {
   border-bottom: 1px solid var(--color-line);
   text-align: left;
-  padding: 0.55rem 0.4rem;
+  padding: var(--space-8);
   vertical-align: top;
 }
 
 pre {
   overflow: auto;
   background: var(--color-bg-subtle);
-  padding: 0.85rem;
+  padding: var(--space-16);
   border-radius: var(--radius-md);
 }
 
 .lane-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--space-8);
 }
 
 .site-footer {
-  padding: 2rem 0 3rem;
+  padding-block: var(--space-32);
   color: var(--color-ink-secondary);
+}
+
+.site-footer p {
+  margin-bottom: 0;
 }
 
 @media (max-width: 640px) {
   .site-header {
     align-items: flex-start;
+  }
+
+  .hero,
+  .card,
+  .callout,
+  .lane,
+  .demo {
+    padding: var(--space-16);
   }
 }
 

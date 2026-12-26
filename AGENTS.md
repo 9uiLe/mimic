@@ -27,3 +27,9 @@ nix develop path:.#verification --command bun run design:gate
 ```
 
 実装済みテーマは、4本柱（デモ、用語、課題とメカニズム、機械検知）と4レーン（Web PC / Web モバイル / iOS / Android）が欠けているとビルドが失敗します。対象外レーンは理由を明示します。
+
+## 余白スケール
+
+`padding` / `margin` / `gap` / `row-gap` / `column-gap` とコンポーネント間の余白は、0 または **4, 8, 16, 24, 32 px** だけを使います。トークンは `--space-4` から `--space-32` です。`auto` は `margin-inline: auto` のような水平中央揃えに限ります。`rem` やスケール外の px は使いません。
+
+静的検査は `bun run quality:check`、描画後の計測は `bun run design:gate` が落とします。Before デモが崩れた余白を意図して見せる場合だけ `data-spacing-exempt="before-demo"` を使えます。アプリシェル、ページ、After デモでは使えません。

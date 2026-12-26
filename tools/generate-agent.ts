@@ -62,6 +62,12 @@ export async function generateAgentOutputs(
     "## Glossary",
     `- /mimic/glossary/ (${terms.length} terms)`,
     "",
+    "## Spacing scale",
+    "- Non-zero padding, margin, gap, row-gap, column-gap, and inter-component whitespace must be 4, 8, 16, 24, or 32 px.",
+    "- 0 is allowed for resets. auto is allowed only for horizontal centering such as margin-inline: auto.",
+    "- Use tokens --space-4, --space-8, --space-16, --space-24, --space-32.",
+    "- Guardrail id: spacing-scale. See /mimic/agent/rules.json and /mimic/guardrails/.",
+    "",
   ].join("\n");
 
   const files: Record<string, string> = {
