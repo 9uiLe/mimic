@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 type DemoMode = "before" | "after";
-type Leading = "tight" | "comfortable";
+type Leading = "tight" | "comfortable" | "loose";
 type BodySize = "sm" | "md" | "lg";
 type Tracking = "tight" | "normal" | "wide";
 
@@ -64,7 +64,15 @@ export default function RecipeArticleDemo() {
               aria-selected={leading === "comfortable"}
               onClick={() => setLeading("comfortable")}
             >
-              行間 1.75
+              行間 標準
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={leading === "loose"}
+              onClick={() => setLeading("loose")}
+            >
+              行間 ゆったり
             </button>
           </div>
           <div
@@ -134,28 +142,8 @@ export default function RecipeArticleDemo() {
   );
 }
 
-type BodySalience = "primary" | "secondary" | "supporting" | "metadata";
-
-function bodySalience(size: BodySize, leading: Leading, tracking: Tracking): BodySalience {
-  let tier: BodySalience = size === "lg" ? "primary" : size === "md" ? "secondary" : "supporting";
-
-  if (leading === "tight") {
-    tier = size === "lg" ? "secondary" : size === "md" ? "supporting" : "metadata";
-  }
-
-  if (tracking === "tight") {
-    if (tier === "primary") tier = "secondary";
-    else if (tier === "secondary") tier = "supporting";
-    else tier = "metadata";
-  } else if (tracking === "wide" && (tier === "supporting" || tier === "metadata")) {
-    tier = "metadata";
-  }
-
-  return tier;
-}
-
-function titleSalience(bodyTier: BodySalience): "focal" | "primary" {
-  return bodyTier === "primary" ? "focal" : "primary";
+function titleSalience(bodySize: BodySize): "focal" | "primary" {
+  return bodySize === "lg" ? "focal" : "primary";
 }
 
 function ArticlePanel({
@@ -172,7 +160,6 @@ function ArticlePanel({
   tracking: Tracking;
 }) {
   const before = panel === "before";
-  const bodyTier = bodySalience(bodySize, leading, tracking);
 
   const bodyCopy = before ? (
     <div
@@ -192,7 +179,14 @@ function ArticlePanel({
       </p>
     </div>
   ) : (
-    <p data-salience={bodyTier}>{body}</p>
+    <p
+      data-recipe-body
+      data-body-size={bodySize}
+      data-body-leading={leading}
+      data-body-tracking={tracking}
+    >
+      {body}
+    </p>
   );
 
   return (
@@ -206,15 +200,19 @@ function ArticlePanel({
       data-inset="group"
     >
       <p data-salience="metadata">基本のレシピ · 15分</p>
-      <p data-salience={before ? "primary" : titleSalience(bodyTier)}>
+      <p data-salience={before ? "primary" : titleSalience(bodySize)}>
         にんにくとオリーブオイルのパスタ
       </p>
       {bodyCopy}
       {!before ? (
         <p className="muted" data-salience="metadata">
           プレビュー：
-          {leading === "comfortable" ? "ゆったり行間" : "詰め行間"}／
-          {bodySize === "sm" ? "小さめ本文" : bodySize === "md" ? "標準本文" : "やや大きめ本文"}／
+          {leading === "loose"
+            ? "ゆったり行間"
+            : leading === "comfortable"
+              ? "標準行間"
+              : "詰め行間"}
+          ／{bodySize === "sm" ? "小さめ本文" : bodySize === "md" ? "標準本文" : "やや大きめ本文"}／
           {tracking === "tight" ? "字間詰め" : tracking === "wide" ? "字間広げ" : "字間標準"}
           （コンパイラの役割トークンのみ）
         </p>
