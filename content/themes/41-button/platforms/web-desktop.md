@@ -1,0 +1,1 @@
+Web PC ではポインタとキーボードの両方でボタンを操作する。Primary は `type="button"` または `submit` を明示し、フォームでは Enter 送信とボタンクリックの二重経路を整理する。`:hover` は fine pointer のみ、`:focus-visible` でキーボード位置を示し、`:active` で押下を返す。Loading 中は `aria-busy="true"` と `disabled` で二重クリックを防ぐ。axe でコントラストと focus-visible を検査し、Primary の filled スタイルが同じグループに複数ないか DOM を走査する。

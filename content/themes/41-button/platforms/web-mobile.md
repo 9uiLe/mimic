@@ -1,0 +1,1 @@
+モバイル Web ではタップが主で、hover は使わない。主要ボタンは `min-height: 44px` と十分な横パディングを持ち、`touch-action: manipulation` で二度押しのズーム遅延を避ける。フッターに置くときはブラウザの下端 UI と重ならないよう `safe-area-inset-bottom` を足す。Loading 中は見た目だけでなく `pointer-events: none` も検討し、スピナーと文言で処理中を伝える。390px 幅の Playwright で bounding box と axe target-size を確認する。
