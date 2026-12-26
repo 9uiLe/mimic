@@ -84,8 +84,8 @@ function OrderList({ degraded }: { degraded?: boolean }) {
   return (
     <div data-coupling="pair">
       {ORDERS.map((order) => (
-        <article key={order.shop} className="plan-row" data-coupling="atom">
-          <div data-layout="row" data-coupling="pair">
+        <article key={order.shop} className="plan-row" data-coupling="group">
+          <div data-layout="row" data-coupling="atom">
             <strong data-salience="primary">{order.shop}</strong>
             <span
               className={degraded && order.status === "配達中" ? undefined : "text-accent"}
@@ -150,7 +150,7 @@ function StatePanel({
         <p data-salience="secondary">
           通信が不安定なようです。接続を確認して、もう一度お試しください。
         </p>
-        <div data-layout="row" data-coupling="pair">
+        <div data-layout="row" data-coupling="atom">
           <button
             type="button"
             className="cta-primary"

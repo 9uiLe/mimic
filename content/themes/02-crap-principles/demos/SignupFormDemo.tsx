@@ -158,11 +158,7 @@ function SignupPanel({
   const allOn = f.proximity && f.alignment && f.repetition && f.contrast;
 
   const brokenForm = (
-    <div
-      data-demo-panel="before"
-      data-spacing-exempt="before-demo"
-      data-typography-exempt="before-demo"
-    >
+    <div data-spacing-exempt="before-demo" data-typography-exempt="before-demo">
       <p
         data-salience="supporting"
         style={{
@@ -449,7 +445,6 @@ function FormFieldBroken({
 }) {
   return (
     <div
-      data-demo-panel="before"
       data-spacing-exempt="before-demo"
       data-typography-exempt="before-demo"
       style={{ marginBottom: fieldGap, paddingLeft: offset }}

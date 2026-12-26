@@ -126,7 +126,7 @@ function FeedbackDemo({
           ))}
         </ul>
       ) : (
-        <div data-coupling="section">
+        <div>
           {TASK_GROUPS.map((group) => (
             <section key={group.title} data-coupling="group" data-inset="pair">
               <p className="muted" data-salience="metadata">

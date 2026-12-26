@@ -204,7 +204,7 @@ function AfterPanel({
                 「開始10分前にリマインドしますか？」—
                 ユーザーが通知のメリットを理解した瞬間に初めてプリパーミッションを提示します。
               </p>
-              <div data-layout="row" data-coupling="atom">
+              <div data-layout="row">
                 <button type="button" className="cta-primary" onClick={onEnableReminder}>
                   リマインドをONにする
                 </button>
@@ -214,7 +214,7 @@ function AfterPanel({
               </div>
             </div>
           ) : (
-            <div data-coupling="atom">
+            <div>
               <p data-salience="secondary">
                 ここで初めて OS
                 の通知許可ダイアログを表示。起動直後に出す場合と比べて許可率が大幅に上がります。
