@@ -25,7 +25,7 @@ export const theme = {
     "probabilistic-interface",
     "hallucination",
     "source-attribution",
-    "trust-calibration",
+    "ai-trust-calibration",
     "human-in-the-loop",
     "ai-streaming-state",
     "correctability",
@@ -167,7 +167,7 @@ async function onSave(phase: Phase, text: string) {
       status: "applies",
       detect: "partial",
       autofix: "partial",
-      tools: ["Compose UI Test", "状態ホイスのスナップショット"],
+      tools: ["Compose UI Test", "状態ホイスティングのスナップショット"],
       impossibleReason: "参照元が内容を支えているかは人が読んで判断する。",
       guardrails: [
         "UiState で生成・提案・編集・失敗を表現する。",

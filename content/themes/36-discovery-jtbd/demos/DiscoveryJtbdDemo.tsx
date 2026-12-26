@@ -82,7 +82,7 @@ export default function DiscoveryJtbdDemo() {
         </div>
       ) : null}
 
-      <article className="plan-card" data-coupling="group" data-inset="group">
+      <article className="plan-card" data-coupling="cluster" data-inset="group">
         {before ? (
           <>
             <h3 data-salience="primary">要件：レシピ一覧にフィルターボタンを追加する</h3>
@@ -95,13 +95,13 @@ export default function DiscoveryJtbdDemo() {
               className="preview-card"
               data-inset="group"
               data-layout="stack"
-              data-coupling="pair"
+              data-coupling="group"
               data-spacing-exempt="before-demo"
               data-typography-exempt="before-demo"
             >
               <div
                 data-layout="row"
-                data-coupling="pair"
+                data-coupling="atom"
                 style={{ justifyContent: "space-between" }}
               >
                 <span className="muted" data-salience="metadata">
@@ -140,7 +140,9 @@ export default function DiscoveryJtbdDemo() {
               </li>
               <li data-inset="pair">
                 <strong data-salience="primary">今回の実験：</strong>
-                紙のスケッチで候補3件提示（{fidelity === "lofi" ? "Lo-fi" : "Hi-fi"}）
+                {fidelity === "lofi"
+                  ? "紙のスケッチで候補3件提示（Lo-fi）"
+                  : "作り込んだ試作で候補3件提示（Hi-fi）"}
               </li>
             </ul>
 
@@ -149,16 +151,17 @@ export default function DiscoveryJtbdDemo() {
                 className="preview-card"
                 data-inset="group"
                 data-layout="stack"
-                data-coupling="pair"
+                data-coupling="group"
               >
                 <p className="muted" data-salience="metadata">
                   紙のスケッチ（Lo-fi）：今夜の候補
                 </p>
-                <div data-layout="row" data-coupling="pair">
+                <div data-layout="row" data-coupling="atom">
                   {CANDIDATES.map((item) => (
                     <button
                       key={item.name}
                       type="button"
+                      aria-pressed={picked === item.name}
                       className={picked === item.name ? "cta-primary" : "cta-secondary"}
                       onClick={() => setPicked(item.name)}
                     >
@@ -182,15 +185,16 @@ export default function DiscoveryJtbdDemo() {
                 className="preview-card"
                 data-inset="group"
                 data-layout="stack"
-                data-coupling="pair"
+                data-coupling="group"
               >
                 <h4 data-salience="primary">今夜の候補（15分以内）</h4>
                 {CANDIDATES.map((item) => (
                   <button
                     key={item.name}
                     type="button"
+                    aria-pressed={picked === item.name}
                     data-layout="row"
-                    data-coupling="pair"
+                    data-coupling="atom"
                     className={picked === item.name ? "cta-primary" : "cta-secondary"}
                     style={{ width: "100%", justifyContent: "space-between", textAlign: "left" }}
                     onClick={() => setPicked(item.name)}

@@ -7,7 +7,7 @@ export const terms: GlossaryTerm[] = [
     en: "Probabilistic Interface",
     definition:
       "同じ操作でも結果が毎回同じとは限らないUI。生成AIの出力のように、正しさが保証されない候補を扱う。",
-    relatedIds: ["trust-calibration", "correctability", "human-in-the-loop"],
+    relatedIds: ["ai-trust-calibration", "correctability", "human-in-the-loop"],
     themeIds: ["35"],
   },
   {
@@ -16,7 +16,7 @@ export const terms: GlossaryTerm[] = [
     en: "Hallucination",
     definition:
       "AIが事実ではない内容をもっともらしく生成すること。文体が自然なほど見抜きにくくなる。",
-    relatedIds: ["source-attribution", "trust-calibration"],
+    relatedIds: ["source-attribution", "ai-trust-calibration"],
     themeIds: ["35"],
   },
   {
@@ -24,11 +24,11 @@ export const terms: GlossaryTerm[] = [
     ja: "出典の提示",
     en: "Source Attribution / Grounding",
     definition: "出力の根拠となった文書やデータを示し、利用者が自分で確かめられるようにすること。",
-    relatedIds: ["hallucination", "trust-calibration"],
+    relatedIds: ["hallucination", "ai-trust-calibration"],
     themeIds: ["35"],
   },
   {
-    id: "trust-calibration",
+    id: "ai-trust-calibration",
     ja: "信頼のキャリブレーション",
     en: "Trust Calibration",
     definition: "利用者の信頼をAIの実際の精度に合わせること。過信と不信の両方を避ける。",
