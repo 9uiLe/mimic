@@ -94,7 +94,8 @@ export default function ControlSelectionDemo() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const resetScenarioState = () => {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scenario/version change must reset demo state
+  useEffect(() => {
     setApplied(true);
     setDraft(true);
     setSort(SORTS[0]);
@@ -102,7 +103,7 @@ export default function ControlSelectionDemo() {
     setPref(null);
     setSheetOpen(false);
     setQuery("");
-  };
+  }, [scenario, version]);
 
   useEffect(() => {
     if (!sheetOpen) return;
@@ -162,10 +163,7 @@ export default function ControlSelectionDemo() {
             type="button"
             role="tab"
             aria-selected={scenario === value}
-            onClick={() => {
-              setScenario(value);
-              resetScenarioState();
-            }}
+            onClick={() => setScenario(value)}
           >
             {label}
           </button>
@@ -182,10 +180,7 @@ export default function ControlSelectionDemo() {
           type="button"
           role="tab"
           aria-selected={before}
-          onClick={() => {
-            setVersion("before");
-            resetScenarioState();
-          }}
+          onClick={() => setVersion("before")}
         >
           Before（合わないコントロール）
         </button>
@@ -193,10 +188,7 @@ export default function ControlSelectionDemo() {
           type="button"
           role="tab"
           aria-selected={!before}
-          onClick={() => {
-            setVersion("after");
-            resetScenarioState();
-          }}
+          onClick={() => setVersion("after")}
         >
           After（合うコントロール）
         </button>
@@ -210,10 +202,10 @@ export default function ControlSelectionDemo() {
         <p className="demo-kicker" data-salience="metadata" data-inset="group">
           {title}
         </p>
-        <div className="phone-body" data-coupling="pair" data-inset="group">
+        <div className="phone-body" data-coupling="group" data-inset="group">
           {scenario === "notify" ? (
             <>
-              <div className="settings-row" data-layout="row" data-coupling="pair">
+              <div className="settings-row" data-layout="row" data-coupling="atom">
                 <span data-salience="secondary">新着レシピの通知</span>
                 <SwitchControl
                   label="新着レシピの通知"
@@ -260,7 +252,12 @@ export default function ControlSelectionDemo() {
                     </span>
                   </button>
                   {menuOpen ? (
-                    <div className="dropdown-panel" data-coupling="atom">
+                    <div
+                      className="dropdown-panel"
+                      data-coupling="atom"
+                      role="listbox"
+                      aria-label="並び順"
+                    >
                       {SORTS.map((s) => (
                         <button
                           key={s}
@@ -291,7 +288,7 @@ export default function ControlSelectionDemo() {
                     aria-label="並び順"
                   >
                     {SORTS.map((s) => (
-                      // biome-ignore lint/a11y/useSemanticElements: segmented demo uses styled buttons
+                      // biome-ignore lint/a11y/useSemanticElements: segmented sort control uses radio pattern
                       <button
                         key={s}
                         type="button"
@@ -323,7 +320,7 @@ export default function ControlSelectionDemo() {
                 data-spacing-exempt="before-demo"
               >
                 {PREFS.map((p) => (
-                  // biome-ignore lint/a11y/useSemanticElements: long list demo uses row buttons
+                  // biome-ignore lint/a11y/useSemanticElements: long radio list in before demo
                   <button
                     key={p}
                     type="button"
@@ -365,13 +362,12 @@ export default function ControlSelectionDemo() {
                 <div
                   ref={dialogRef}
                   className="sheet pref-sheet"
-                  data-coupling="pair"
+                  data-coupling="group"
                   data-inset="group"
                   role="dialog"
-                  aria-modal="true"
                   aria-label="都道府県を選択"
                 >
-                  <div data-layout="row" data-coupling="pair">
+                  <div data-layout="row" data-coupling="atom">
                     <strong data-salience="primary">都道府県を選択</strong>
                     <button
                       type="button"
