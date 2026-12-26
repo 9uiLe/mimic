@@ -1,0 +1,1 @@
+Android Compose では `animateDpAsState` の duration をトークン化し、`MotionDurationScale` とユーザー設定の減衰を反映する。ModalBottomSheet は `sheetState` とフォーカス順を揃え、非表示時は semantics で子を隠す。毎回 500ms の `linear` 遷移はリスト操作に使わず、Ripple で受理感を足す。

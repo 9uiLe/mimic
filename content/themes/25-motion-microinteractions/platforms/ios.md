@@ -1,0 +1,1 @@
+iOS では `accessibilityReduceMotion` を参照し、Spring をデフォルトにしつつ Reduce Motion 時は cross-fade または即時切替にする。sheet とボタンは `sensoryFeedback` で同期し、閉じたシートの VoiceOver フォーカスが背面に残らないよう `@FocusState` で戻す。0.4s 超の演出はオンボーディング限定にする。
