@@ -1,0 +1,1 @@
+Web PC では in-page Tabs を画面上部に置き、`role="tablist"` / `role="tab"` / `role="tabpanel"` と `aria-selected` で選択状態を公開する。キーボードでは Roving Tabindex で左右矢印移動し、URL ハッシュやクエリと同期させると共有・戻る操作に強い。アコーディオンは `<details>` / `<summary>` または `aria-expanded` と `aria-controls` で実装し、ページ内検索の対象に残す。
