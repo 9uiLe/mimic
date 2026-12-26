@@ -1,6 +1,7 @@
 import { readdir, readFile, realpath } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
 import ts from "typescript";
+import { ROOT } from "./paths";
 
 export type GuardrailAnalyzer = {
   program: ts.Program;
@@ -19,10 +20,17 @@ type FileAnalyzerEntry = {
   analyzer: GuardrailAnalyzer;
 };
 
+type ExternalSourceEntry = {
+  text: string;
+  sourceFile: ts.SourceFile;
+};
+
 let cached: CacheEntry | undefined;
+let sharedAnalyzerPromise: Promise<GuardrailAnalyzer> | undefined;
 const sourceCache = new Map<string, ts.SourceFile>();
 const fileAnalyzers = new Map<string, FileAnalyzerEntry>();
 const textCache = new Map<string, string>();
+const externalSourceCache = new Map<string, ExternalSourceEntry>();
 
 export function parseCached(fileName: string, source: string, kind?: ts.ScriptKind): ts.SourceFile {
   const cacheKey = `${fileName}\0${source}`;
@@ -46,8 +54,13 @@ export function parseCached(fileName: string, source: string, kind?: ts.ScriptKi
   return sourceFile;
 }
 
-export function resetAstProgramCache(): void {
+export function resetSharedAnalyzerCache(): void {
   cached = undefined;
+  sharedAnalyzerPromise = undefined;
+}
+
+export function resetAstProgramCache(): void {
+  resetSharedAnalyzerCache();
   sourceCache.clear();
   fileAnalyzers.clear();
   textCache.clear();
@@ -113,7 +126,16 @@ function createHost(options: ts.CompilerOptions, virtual: Map<string, string>): 
           : ts.ScriptKind.TS;
       return ts.createSourceFile(resolvedName, text, languageVersion, true, kind);
     }
-    return originalGet(fileName, languageVersion, onError, shouldCreateNewSourceFile);
+    const diskText = originalRead(fileName);
+    if (diskText !== undefined && !shouldCreateNewSourceFile) {
+      const hit = externalSourceCache.get(fileName);
+      if (hit && hit.text === diskText) return hit.sourceFile;
+    }
+    const sourceFile = originalGet(fileName, languageVersion, onError, shouldCreateNewSourceFile);
+    if (sourceFile && diskText !== undefined) {
+      externalSourceCache.set(fileName, { text: diskText, sourceFile });
+    }
+    return sourceFile;
   };
   host.resolveModuleNameLiterals = (moduleLiterals, containingFile) =>
     moduleLiterals.map((moduleLiteral) =>
@@ -123,6 +145,7 @@ function createHost(options: ts.CompilerOptions, virtual: Map<string, string>): 
 }
 
 export function getFileAnalyzer(fileName: string, source: string): GuardrailAnalyzer {
+  warmExternalSources();
   const hit = fileAnalyzers.get(fileName);
   if (hit && hit.source === source) return hit.analyzer;
   const options = compilerOptions();
@@ -143,6 +166,7 @@ export function createVirtualAnalyzer(
   files: Record<string, string>,
   root = "/virtual",
 ): GuardrailAnalyzer {
+  warmExternalSources();
   const virtual = new Map(
     Object.entries(files).map(([file, text]) => [resolve(root, file), text] as const),
   );
@@ -151,6 +175,17 @@ export function createVirtualAnalyzer(
   const rootNames = [...virtual.keys()];
   const program = ts.createProgram({ rootNames, options, host });
   return { program, checker: program.getTypeChecker(), root, files: rootNames };
+}
+
+let externalSourcesWarmed = false;
+
+function warmExternalSources(): void {
+  if (externalSourcesWarmed) return;
+  externalSourcesWarmed = true;
+  const options = compilerOptions();
+  const virtual = new Map([["/guardrail-warmup/warmup.ts", "export {};"]]);
+  const host = createHost(options, virtual);
+  ts.createProgram({ rootNames: [...virtual.keys()], options, host });
 }
 
 export async function safeWalk(
@@ -202,7 +237,10 @@ export async function listGuardrailSources(root: string): Promise<string[]> {
   return files.sort();
 }
 
-export async function getSharedAnalyzer(root: string): Promise<GuardrailAnalyzer> {
+async function snapshotSharedSources(root: string): Promise<{
+  key: string;
+  virtual: Map<string, string>;
+}> {
   const files = await listGuardrailSources(root);
   const virtual = new Map<string, string>();
   const fingerprints: string[] = [];
@@ -212,19 +250,48 @@ export async function getSharedAnalyzer(root: string): Promise<GuardrailAnalyzer
     virtual.set(absolute, text);
     fingerprints.push(`${absolute}\0${text}`);
   }
-  const key = `${resolve(root)}\0${fingerprints.join("|")}`;
-  if (cached?.key === key) return cached.analyzer;
+  return { key: `${resolve(root)}\0${fingerprints.join("|")}`, virtual };
+}
+
+function buildSharedAnalyzer(root: string, virtual: Map<string, string>): GuardrailAnalyzer {
+  warmExternalSources();
   const options = compilerOptions();
   const host = createHost(options, virtual);
   const program = ts.createProgram({ rootNames: [...virtual.keys()], options, host });
-  const analyzer = {
+  return {
     program,
     checker: program.getTypeChecker(),
     root: resolve(root),
     files: [...virtual.keys()],
   };
-  cached = { key, analyzer };
-  return analyzer;
+}
+
+export async function getSharedAnalyzer(root: string): Promise<GuardrailAnalyzer> {
+  const isDefaultRoot = resolve(root) === resolve(ROOT);
+  const snapshot = await snapshotSharedSources(root);
+  if (isDefaultRoot && cached?.key === snapshot.key) return cached.analyzer;
+  if (isDefaultRoot && sharedAnalyzerPromise) {
+    try {
+      const pending = await sharedAnalyzerPromise;
+      if (cached?.key === snapshot.key) return pending;
+    } catch {
+      resetSharedAnalyzerCache();
+    }
+  }
+  const create = async () => buildSharedAnalyzer(root, snapshot.virtual);
+  if (!isDefaultRoot) return create();
+  const pending = create();
+  sharedAnalyzerPromise = pending;
+  try {
+    const analyzer = await pending;
+    cached = { key: snapshot.key, analyzer };
+    return analyzer;
+  } catch (error) {
+    resetSharedAnalyzerCache();
+    throw error;
+  } finally {
+    if (sharedAnalyzerPromise === pending) sharedAnalyzerPromise = undefined;
+  }
 }
 
 export function sourceFileFromAnalyzer(
@@ -251,3 +318,5 @@ export function unwrapAlias(
 export function relativeToRoot(root: string, file: string): string {
   return relative(root, file);
 }
+
+warmExternalSources();

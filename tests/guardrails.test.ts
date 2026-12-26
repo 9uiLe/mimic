@@ -1,7 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import tokens from "../content/tokens/tokens.json";
 import { parseTokens } from "../schema/tokens";
-import { createVirtualAnalyzer, getFileAnalyzer, resetAstProgramCache } from "../tools/ast-program";
+import {
+  createVirtualAnalyzer,
+  getFileAnalyzer,
+  getSharedAnalyzer,
+  resetAstProgramCache,
+  resetSharedAnalyzerCache,
+} from "../tools/ast-program";
 import { checkCanonicalPairs, checkCssContrast } from "../tools/contrast-check";
 import { scanAstroCoupling, scanTsxCoupling } from "../tools/coupling-check";
 import {
@@ -403,6 +409,28 @@ describe("GR-005 static resolve soundness", () => {
     const second = getFileAnalyzer("cache.tsx", `export const value = "after";`);
     expect(first).not.toBe(second);
     expect(second.program.getSourceFile("cache.tsx")?.text).toContain("after");
+  });
+
+  test("does not leak virtual files across isolated analyzers", () => {
+    const first = createVirtualAnalyzer({ "one.tsx": "export const one = 1;" });
+    const second = createVirtualAnalyzer({ "two.tsx": "export const two = 2;" });
+    expect(first.program.getSourceFile("/virtual/one.tsx")?.text).toContain("one");
+    expect(second.program.getSourceFile("/virtual/two.tsx")?.text).toContain("two");
+    expect(second.program.getSourceFile("/virtual/one.tsx")).toBeUndefined();
+    expect(first.program.getSourceFile("/virtual/two.tsx")).toBeUndefined();
+  });
+
+  test("reuses the default ROOT shared analyzer and skips caching other roots", async () => {
+    resetSharedAnalyzerCache();
+    const first = await getSharedAnalyzer(ROOT);
+    const second = await getSharedAnalyzer(ROOT);
+    expect(second).toBe(first);
+    const otherA = await getSharedAnalyzer("/tmp/mimic-guardrail-root-a");
+    const otherB = await getSharedAnalyzer("/tmp/mimic-guardrail-root-a");
+    expect(otherB).not.toBe(otherA);
+    resetSharedAnalyzerCache();
+    const third = await getSharedAnalyzer(ROOT);
+    expect(third).not.toBe(first);
   });
 });
 
