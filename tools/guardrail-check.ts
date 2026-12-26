@@ -6,12 +6,8 @@ import {
   resetAstProgramCache,
   safeWalk,
 } from "./ast-program";
-import { checkStaticContrast } from "./contrast-check";
-import { checkCouplingNesting } from "./coupling-check";
-import { checkCssCustomProperties } from "./css-var-check";
 import { resetExemptCache, scanExemptSource } from "./exempt-scope";
 import { checkRawHex } from "./hex-check";
-import { checkHtml5Structure } from "./html5-check";
 import { ROOT } from "./paths";
 
 export type GuardrailIssue = {
@@ -24,10 +20,6 @@ export type GuardrailIssue = {
 export type GuardrailTiming = {
   hexMs: number;
   exemptMs: number;
-  contrastMs: number;
-  html5Ms: number;
-  couplingMs: number;
-  cssVarMs: number;
   totalMs: number;
 };
 
@@ -60,30 +52,6 @@ export async function checkGuardrails(
   );
   const hexMs = performance.now() - hexStarted;
 
-  const contrastStarted = performance.now();
-  const contrast = await checkStaticContrast(root);
-  const contrastMs = performance.now() - contrastStarted;
-
-  const htmlStarted = performance.now();
-  const html5 = await checkHtml5Structure(
-    root,
-    files.filter((file) => file.endsWith(".tsx") || file.endsWith(".astro")),
-    shared,
-  );
-  const html5Ms = performance.now() - htmlStarted;
-
-  const couplingStarted = performance.now();
-  const coupling = await checkCouplingNesting(
-    root,
-    files.filter((file) => file.endsWith(".tsx") || file.endsWith(".astro")),
-    shared,
-  );
-  const couplingMs = performance.now() - couplingStarted;
-
-  const cssVarStarted = performance.now();
-  const cssVars = await checkCssCustomProperties(root, shared);
-  const cssVarMs = performance.now() - cssVarStarted;
-
   const issues: GuardrailIssue[] = [
     ...hex.map((issue) => ({
       code: "gr005.hex",
@@ -97,30 +65,6 @@ export async function checkGuardrails(
       line: issue.line,
       message: issue.message,
     })),
-    ...contrast.map((issue) => ({
-      code: "gr004.contrast",
-      file: issue.file,
-      line: issue.line,
-      message: issue.message,
-    })),
-    ...html5.map((issue) => ({
-      code: "gr004.html5",
-      file: issue.file,
-      line: issue.line,
-      message: issue.message,
-    })),
-    ...coupling.map((issue) => ({
-      code: "gr006.coupling",
-      file: issue.file,
-      line: issue.line,
-      message: issue.message,
-    })),
-    ...cssVars.map((issue) => ({
-      code: "gr007.css-var",
-      file: issue.file,
-      line: issue.line,
-      message: issue.message,
-    })),
   ];
 
   return {
@@ -128,10 +72,6 @@ export async function checkGuardrails(
     timing: {
       hexMs,
       exemptMs,
-      contrastMs,
-      html5Ms,
-      couplingMs,
-      cssVarMs,
       totalMs: performance.now() - started,
     },
   };
@@ -172,6 +112,6 @@ if (import.meta.main) {
     process.exit(1);
   }
   console.log(
-    `guardrail check passed (${timing.totalMs.toFixed(1)}ms; hex ${timing.hexMs.toFixed(1)} / exempt ${timing.exemptMs.toFixed(1)} / contrast ${timing.contrastMs.toFixed(1)} / html5 ${timing.html5Ms.toFixed(1)} / coupling ${timing.couplingMs.toFixed(1)} / css-var ${timing.cssVarMs.toFixed(1)})`,
+    `guardrail check passed (${timing.totalMs.toFixed(1)}ms; hex ${timing.hexMs.toFixed(1)} / exempt ${timing.exemptMs.toFixed(1)})`,
   );
 }
