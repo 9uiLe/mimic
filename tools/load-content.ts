@@ -1,13 +1,19 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { CompleteTheme } from "../schema/theme";
-import { discoverContent, listThemeDirs, type ResolvedContent } from "./discover";
+import {
+  discoverContent,
+  listThemeDirs,
+  type ResolvedContent,
+  resetDiscoverCache,
+} from "./discover";
 import { CONTENT } from "./paths";
 
 let cached: Promise<ResolvedContent> | undefined;
 
 export function resetResolvedContentCache(): void {
   cached = undefined;
+  resetDiscoverCache();
 }
 
 export async function loadResolvedContent(

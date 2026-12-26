@@ -20,6 +20,7 @@
     "test:e2e": "bunx playwright test",
     "quality:check": "bun tools/quality-check.ts",
     "quality:test": "bun test ./tests --path-ignore-patterns 'tests/e2e/**'",
+    "ci:verify": "bun tools/ci-verify.ts",
     "design:gate": "bun tools/playwright-gate.ts",
     "design:compare": "bun tools/playwright-compare.ts",
     "format": "bunx biome check --write ."

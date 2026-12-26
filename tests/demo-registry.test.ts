@@ -38,6 +38,7 @@ describe("demo registry bidirectionality", () => {
     expect(host).toContain("themeSlug");
     expect(host).toContain("demoFile");
     expect(host).toContain("loadDemo");
+    expect(host).toContain("demoComponents.delete(key)");
     expect(host).not.toContain("theme.ts");
     expect(registry).toContain("import.meta.glob");
     expect(registry).toContain("eager: false");

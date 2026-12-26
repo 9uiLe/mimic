@@ -19,6 +19,7 @@ async function defaultSpawn(cmd: readonly string[]): Promise<number> {
     stdout: "inherit",
     stderr: "inherit",
     stdin: "inherit",
+    env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" },
   });
   return proc.exited;
 }

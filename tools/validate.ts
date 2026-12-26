@@ -264,25 +264,32 @@ export async function validateAll(): Promise<Issue[]> {
     });
   }
 
-  for (const issue of await checkSpacing()) {
+  const [spacingIssues, typographyIssues, crapIssues, motionIssues] = await Promise.all([
+    checkSpacing(),
+    checkTypography(),
+    checkCrap(),
+    checkMotion(),
+  ]);
+
+  for (const issue of spacingIssues) {
     issues.push({
       code: "spacing.scale",
       message: `${issue.file}:${issue.line} ${issue.message}`,
     });
   }
 
-  for (const issue of await checkTypography()) {
+  for (const issue of typographyIssues) {
     issues.push({
       code: "typography.roles",
       message: `${issue.file}:${issue.line} ${issue.message}`,
     });
   }
 
-  for (const issue of await checkCrap()) {
+  for (const issue of crapIssues) {
     issues.push(issue);
   }
 
-  for (const issue of await checkMotion()) {
+  for (const issue of motionIssues) {
     issues.push({
       code: "motion.duration",
       message: `${issue.file}:${issue.line} ${issue.message}`,

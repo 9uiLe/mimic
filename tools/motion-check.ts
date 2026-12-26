@@ -1,8 +1,6 @@
-import { readFile } from "node:fs/promises";
-import { relative } from "node:path";
 import {
   lineAt,
-  listScanFiles,
+  loadScanCorpus,
   scanAstroMotion,
   scanScriptMotion,
   stripCssCommentsPreservingLines,
@@ -18,11 +16,9 @@ const TOKEN_DURATION = /var\(--duration-(?:fast|slow)\)/g;
 
 export async function checkMotion(root = ROOT): Promise<MotionIssue[]> {
   const issues: MotionIssue[] = [];
-  const files = await listScanFiles(root);
-  for (const file of files) {
-    const rel = relative(root, file);
+  const files = await loadScanCorpus(root);
+  for (const { file, rel, source } of files) {
     if (rel === "site/src/styles/tokens.css" || rel === "site/src/styles/crap.css") continue;
-    const source = await readFile(file, "utf8");
     if (file.endsWith(".css")) {
       issues.push(...scanMotionCss(rel, stripCssCommentsPreservingLines(source)));
       continue;

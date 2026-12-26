@@ -52,7 +52,7 @@ export const PackageJsonSchema = z.object({
 export type ExpandedCommand =
   | { kind: "tool"; file: string }
   | { kind: "astro-build" }
-  | { kind: "astro-check" }
+  | { kind: "astro-check"; writesDotAstro: boolean }
   | { kind: "test" }
   | { kind: "install" }
   | { kind: "tsc" }
@@ -64,9 +64,12 @@ type Analyzer = {
   program: ts.Program;
   checker: ts.TypeChecker;
   root: string;
+  calleeCache: WeakMap<ts.CallExpression, ResolvedCallee | null>;
+  moduleWriteCache: Map<string, WriteHit[]>;
 };
 
 let cachedAnalyzer: Analyzer | undefined;
+let cachedAnalyzerPromise: Promise<Analyzer> | null = null;
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -206,7 +209,9 @@ function classify(argv: readonly string[]): ExpandedCommand {
   if ((argv[0] === "bunx" || argv[0] === "bun") && argv.includes("tsc")) return { kind: "tsc" };
   if ((argv[0] === "bunx" || argv[0] === "bun") && argv.includes("biome")) return { kind: "biome" };
   if (argv.includes("astro") && argv.includes("build")) return { kind: "astro-build" };
-  if (argv.includes("astro") && argv.includes("check")) return { kind: "astro-check" };
+  if (argv.includes("astro") && argv.includes("check")) {
+    return { kind: "astro-check", writesDotAstro: !argv.includes("--noSync") };
+  }
   if (argv[0] === "bun" && argv[1] === "test") return { kind: "test" };
   const tool = argv.find((part) => part.startsWith("tools/") && part.endsWith(".ts"));
   if (tool) return { kind: "tool", file: tool };
@@ -254,13 +259,17 @@ function compilerOptions(): ts.CompilerOptions {
     target: ts.ScriptTarget.ES2022,
     module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
-    noLib: false,
+    noLib: true,
     skipLibCheck: true,
     noEmit: true,
     types: [],
-    lib: ["lib.es5.d.ts"],
     allowImportingTsExtensions: true,
   };
+}
+
+function isExternalModule(fileName: string): boolean {
+  const normalized = fileName.replace(/\\/g, "/");
+  return normalized.includes("/node_modules/") || normalized.includes("/typescript/lib/");
 }
 
 function createAnalyzerHost(
@@ -278,8 +287,22 @@ function createAnalyzerHost(
     if (text !== undefined) {
       return ts.createSourceFile(fileName, text, languageVersion, true, ts.ScriptKind.TS);
     }
+    if (isExternalModule(fileName)) return undefined;
     return originalGet(fileName, languageVersion, onError, shouldCreateNewSourceFile);
   };
+  host.resolveModuleNameLiterals = (moduleLiterals, containingFile) =>
+    moduleLiterals.map((moduleLiteral) => {
+      const resolved = ts.resolveModuleName(
+        moduleLiteral.text,
+        containingFile,
+        options,
+        host,
+      ).resolvedModule;
+      if (!resolved) return { resolvedModule: undefined };
+      if (virtual.has(resolved.resolvedFileName)) return { resolvedModule: resolved };
+      if (isExternalModule(resolved.resolvedFileName)) return { resolvedModule: undefined };
+      return { resolvedModule: resolved };
+    });
   return host;
 }
 
@@ -289,13 +312,15 @@ function createAnalyzer(
   virtual = new Map<string, string>(),
 ): Analyzer {
   const options = compilerOptions();
-  if (virtual.size === 0) {
-    const program = ts.createProgram({ rootNames, options });
-    return { program, checker: program.getTypeChecker(), root };
-  }
   const host = createAnalyzerHost(options, virtual);
   const program = ts.createProgram({ rootNames, options, host });
-  return { program, checker: program.getTypeChecker(), root };
+  return {
+    program,
+    checker: program.getTypeChecker(),
+    root,
+    calleeCache: new WeakMap(),
+    moduleWriteCache: new Map(),
+  };
 }
 
 async function listTsFiles(dir: string): Promise<string[]> {
@@ -309,8 +334,12 @@ async function listTsFiles(dir: string): Promise<string[]> {
   return files.sort();
 }
 
-async function repoAnalyzer(root = ROOT): Promise<Analyzer> {
-  if (cachedAnalyzer && cachedAnalyzer.root === root) return cachedAnalyzer;
+export function resetRepoAnalyzerCache(): void {
+  cachedAnalyzer = undefined;
+  cachedAnalyzerPromise = null;
+}
+
+async function createRepoAnalyzer(root: string): Promise<Analyzer> {
   const rootNames = [
     ...(await listTsFiles(join(root, "tests"))),
     join(root, "tools/generate-tokens.ts"),
@@ -318,8 +347,23 @@ async function repoAnalyzer(root = ROOT): Promise<Analyzer> {
     join(root, "tools/validate.ts"),
     join(root, "tools/generate-agent.ts"),
   ];
-  cachedAnalyzer = createAnalyzer(root, rootNames);
-  return cachedAnalyzer;
+  return createAnalyzer(root, rootNames);
+}
+
+export async function repoAnalyzer(root = ROOT): Promise<Analyzer> {
+  const resolvedRoot = resolve(root);
+  if (resolvedRoot !== resolve(ROOT)) return createRepoAnalyzer(resolvedRoot);
+  if (cachedAnalyzer && resolve(cachedAnalyzer.root) === resolvedRoot) return cachedAnalyzer;
+  cachedAnalyzerPromise ??= createRepoAnalyzer(resolvedRoot)
+    .then((analyzer) => {
+      cachedAnalyzer = analyzer;
+      return analyzer;
+    })
+    .catch((err: unknown) => {
+      cachedAnalyzerPromise = null;
+      throw err;
+    });
+  return cachedAnalyzerPromise;
 }
 
 function sourceFileOf(analyzer: Analyzer, file: string): ts.SourceFile {
@@ -431,7 +475,14 @@ function importedExportName(symbol: ts.Symbol | undefined): string | null {
 
 type ResolvedCallee = { name: string; module: string | null; symbol: ts.Symbol | undefined };
 
+const importBindingCache = new WeakMap<
+  ts.SourceFile,
+  Map<string, { module: string; exported: string }>
+>();
+
 function importBindings(source: ts.SourceFile): Map<string, { module: string; exported: string }> {
+  const cached = importBindingCache.get(source);
+  if (cached) return cached;
   const bindings = new Map<string, { module: string; exported: string }>();
   for (const statement of source.statements) {
     if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier))
@@ -453,6 +504,7 @@ function importBindings(source: ts.SourceFile): Map<string, { module: string; ex
       }
     }
   }
+  importBindingCache.set(source, bindings);
   return bindings;
 }
 
@@ -511,26 +563,48 @@ function syntacticFsWriteName(
   return false;
 }
 
-function followLocalInitializer(source: ts.SourceFile, name: string): ts.Expression | null {
-  let found: ts.Expression | null = null;
+const localInitializerCache = new WeakMap<ts.SourceFile, Map<string, ts.Expression>>();
+
+function localInitializers(source: ts.SourceFile): Map<string, ts.Expression> {
+  const cached = localInitializerCache.get(source);
+  if (cached) return cached;
+  const initializers = new Map<string, ts.Expression>();
   const visit = (node: ts.Node) => {
-    if (found) return;
     if (
       ts.isVariableDeclaration(node) &&
       ts.isIdentifier(node.name) &&
-      node.name.text === name &&
-      node.initializer
+      node.initializer &&
+      !initializers.has(node.name.text)
     ) {
-      found = node.initializer;
-      return;
+      initializers.set(node.name.text, node.initializer);
     }
     ts.forEachChild(node, visit);
   };
   visit(source);
-  return found;
+  localInitializerCache.set(source, initializers);
+  return initializers;
 }
 
-function resolveCallee(checker: ts.TypeChecker, call: ts.CallExpression): ResolvedCallee | null {
+function followLocalInitializer(source: ts.SourceFile, name: string): ts.Expression | null {
+  return localInitializers(source).get(name) ?? null;
+}
+
+function resolveCallee(
+  checker: ts.TypeChecker,
+  call: ts.CallExpression,
+  cache?: WeakMap<ts.CallExpression, ResolvedCallee | null>,
+): ResolvedCallee | null {
+  const cached = cache?.get(call);
+  if (cached !== undefined) return cached;
+  const resolved = resolveCalleeUncached(checker, call);
+  cache?.set(call, resolved);
+  return resolved;
+}
+
+function resolveCalleeUncached(
+  checker: ts.TypeChecker,
+  call: ts.CallExpression,
+): ResolvedCallee | null {
   const expr = call.expression;
   if (
     ts.isPropertyAccessExpression(expr) &&
@@ -675,7 +749,7 @@ function writeHitsInSource(
   const hits: WriteHit[] = [];
   const visit = (node: ts.Node) => {
     if (ts.isCallExpression(node)) {
-      const callee = resolveCallee(analyzer.checker, node);
+      const callee = resolveCallee(analyzer.checker, node, analyzer.calleeCache);
       if (callee && (FS_WRITE_APIS.has(callee.name) || callee.name === "Bun.write")) {
         const argIndex = DEST_ARG_APIS.has(callee.name) ? 1 : 0;
         const arg = node.arguments[argIndex] ?? node.arguments[0];
@@ -764,6 +838,8 @@ async function collectModuleWrites(
   const absolute = resolve(analyzer.root, file);
   if (seen.has(absolute)) return [];
   seen.add(absolute);
+  const cached = analyzer.moduleWriteCache.get(absolute);
+  if (cached) return cached;
   let source: ts.SourceFile;
   try {
     source = sourceFileOf(analyzer, absolute);
@@ -787,6 +863,7 @@ async function collectModuleWrites(
       ts.forEachChild(node, visit);
     };
     visit(source);
+    analyzer.moduleWriteCache.set(absolute, hits);
     return hits;
   }
   const hits = writeHitsInSource(analyzer, source, relative(analyzer.root, absolute) || absolute);
@@ -822,6 +899,7 @@ async function collectModuleWrites(
     ts.forEachChild(node, visit);
   };
   visit(source);
+  analyzer.moduleWriteCache.set(absolute, hits);
   return hits;
 }
 
@@ -835,7 +913,7 @@ function writeHitsInNode(
   const hits: WriteHit[] = [];
   const visit = (node: ts.Node) => {
     if (ts.isCallExpression(node)) {
-      const callee = resolveCallee(analyzer.checker, node);
+      const callee = resolveCallee(analyzer.checker, node, analyzer.calleeCache);
       if (callee && (FS_WRITE_APIS.has(callee.name) || callee.name === "Bun.write")) {
         const argIndex = DEST_ARG_APIS.has(callee.name) ? 1 : 0;
         const arg = node.arguments[argIndex] ?? node.arguments[0];
@@ -866,7 +944,7 @@ export async function detectedWritesForTask(
       artifacts.add("site/.astro");
       artifacts.add("site/dist");
     } else if (command.kind === "astro-check") {
-      artifacts.add("site/.astro");
+      if (command.writesDotAstro) artifacts.add("site/.astro");
     } else if (command.kind === "tool") {
       for (const artifact of writesFromHits(await collectModuleWrites(analyzer, command.file))) {
         artifacts.add(artifact);
@@ -964,7 +1042,7 @@ function collectTestViolations(analyzer: Analyzer, files: string[]): string[] {
       if (ts.isCallExpression(node)) {
         const writer = forbiddenWriterName(analyzer.checker, node.expression);
         if (writer) issues.push(`${rel} calls ${writer}`);
-        const callee = resolveCallee(analyzer.checker, node);
+        const callee = resolveCallee(analyzer.checker, node, analyzer.calleeCache);
         if (callee?.name === "generateAgentOutputs") {
           const arg = node.arguments[0];
           const target = arg ? resolveExpr(arg, collectBindings(source)) : null;

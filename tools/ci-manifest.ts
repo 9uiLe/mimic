@@ -4,12 +4,12 @@ export type SharedArtifact = (typeof SHARED_ARTIFACTS)[number];
 export const CI_TASK_NAMES = [
   "install",
   "tokens",
+  "astro-check",
   "validate",
   "tsc",
   "biome",
   "quality-test",
   "build-site",
-  "astro-check",
 ] as const;
 export type CiTaskName = (typeof CI_TASK_NAMES)[number];
 
@@ -74,11 +74,10 @@ export const CI_TASKS: Record<CiTaskName, CiTask> = {
   },
   "astro-check": {
     name: "astro-check",
-    cmd: ["bunx", "astro", "check", "--root", "site"],
+    cmd: ["bunx", "astro", "check", "--root", "site", "--noSync"],
     reads: ["tokens.css", "crap.css"],
-    writes: ["site/.astro"],
-    dependsOn: ["build-site"],
-    requireSuccess: [],
+    writes: [],
+    dependsOn: ["tokens"],
   },
 };
 
