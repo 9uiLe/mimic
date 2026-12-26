@@ -41,15 +41,21 @@ import {
   MountScrollIntoViewDemo,
   NamedAlertDialogDemo,
   NamedNativeDialogDemo,
+  NestedModeDeadDemo,
   NonTabModeDeadButtonDemo,
   PressedSwitcherDeadAfterDemo,
   RafFocusDemo,
+  SameAriaLabelDemo,
   SameDataChipDeadSiblingDemo,
+  SameLabelChipsDemo,
+  SameLabelNoDataDemo,
+  SameLabelOtherModeDeadDemo,
   SelectedRadioDemo,
   SelfRemovingThenDeadButtonDemo,
   SelfRemovingThenDeadButtonWithDataDemo,
   StateToggleDeadButtonDemo,
   SwitcherNoPanelAttrDeadAfterDemo,
+  ThreeModesDeadThirdDemo,
   UnnamedAlertDialogDemo,
 } from "./fixtures/guardrail-demos";
 
@@ -181,6 +187,28 @@ describe("guardrail review fixes", () => {
     }
   });
 
+  test("GR-008 cross-clearTimeout and clearInterval decrement pending", () => {
+    resetMountScroll();
+    const installed = installMountGuard(
+      { ...MOUNT_GUARD_CONFIG, captureTimers: false },
+      window as unknown as Parameters<typeof installMountGuard>[1],
+    );
+    try {
+      const started = Date.now();
+      const intervalId = window.setInterval(() => {}, 700);
+      expect(installed.state.pending).toBe(1);
+      window.clearTimeout(intervalId);
+      expect(installed.state.pending).toBe(0);
+      const timeoutId = window.setTimeout(() => {}, 700);
+      expect(installed.state.pending).toBe(1);
+      window.clearInterval(timeoutId);
+      expect(installed.state.pending).toBe(0);
+      expect(Date.now() - started).toBeLessThan(200);
+    } finally {
+      installed.restore();
+    }
+  });
+
   test("GR-008 page-load helper fail-closes unrequested focus and scroll records", () => {
     expect(
       pageLoadGuardError({
@@ -203,7 +231,7 @@ describe("guardrail review fixes", () => {
   test("GR-009 treats a control as live when any reachable mode changes the DOM", async () => {
     const { host, root, demo } = await renderDemo(ModeNoopThenLiveDemo);
     try {
-      await assertLiveControls("mode-noop-then-live", demo);
+      await expect(assertLiveControls("mode-noop-then-live", demo)).rejects.toThrow(/dead control/);
     } finally {
       await unmount(root, host);
     }
@@ -391,6 +419,43 @@ describe("guardrail review fixes", () => {
         await expect(assertLiveControls(demo.dataset.demoId ?? "reuse", demo)).rejects.toThrow(
           /dead control/,
         );
+      } finally {
+        await unmount(root, host);
+      }
+    }
+  });
+
+  test("GR-009 fail-closes same-label and same-aria-label dead siblings", async () => {
+    for (const Demo of [SameLabelChipsDemo, SameLabelNoDataDemo, SameAriaLabelDemo]) {
+      const { host, root, demo } = await renderDemo(Demo);
+      try {
+        await expect(assertLiveControls(demo.dataset.demoId ?? "same-label", demo)).rejects.toThrow(
+          /dead control/,
+        );
+      } finally {
+        await unmount(root, host);
+      }
+    }
+  });
+
+  test("GR-009 fail-closes a dead same-label control that appears in another mode", async () => {
+    const { host, root, demo } = await renderDemo(SameLabelOtherModeDeadDemo);
+    try {
+      await expect(assertLiveControls("same-label-other-mode-dead", demo)).rejects.toThrow(
+        /dead control/,
+      );
+    } finally {
+      await unmount(root, host);
+    }
+  });
+
+  test("GR-009 fail-closes a dead control in a third or nested mode", async () => {
+    for (const Demo of [ThreeModesDeadThirdDemo, NestedModeDeadDemo]) {
+      const { host, root, demo } = await renderDemo(Demo);
+      try {
+        await expect(
+          assertLiveControls(demo.dataset.demoId ?? "nested-mode", demo),
+        ).rejects.toThrow(/dead control/);
       } finally {
         await unmount(root, host);
       }

@@ -126,9 +126,12 @@ describe("demo interactivity", () => {
       expect(Demo).toBeTruthy();
 
       resetMountScroll();
-      const probe = beginMountProbe();
-      const { host, root, demo: node } = await renderDemo(Demo);
+      let probe: ReturnType<typeof beginMountProbe> | undefined;
+      let rendered: Awaited<ReturnType<typeof renderDemo>> | undefined;
       try {
+        probe = beginMountProbe();
+        rendered = await renderDemo(Demo);
+        const node = rendered.demo;
         assertIntentionalMarks(demo.id, node);
         await assertInitialMountGuards(demo.id, node, probe.state);
         await assertLiveControls(demo.id, node);
@@ -140,8 +143,8 @@ describe("demo interactivity", () => {
         const message = error instanceof Error ? error.message : String(error);
         failures.push(`${demo.slug}/${demo.file} (${demo.id}): ${message}`);
       } finally {
-        probe.restore();
-        await unmount(root, host);
+        probe?.restore();
+        if (rendered) await unmount(rendered.root, rendered.host);
       }
     }
 

@@ -216,15 +216,29 @@ export function installMountGuard(
     return originalTimeout(run, ms);
   }) as typeof win.setTimeout;
 
-  win.clearTimeout = ((id?: number) => {
-    if (typeof id === "number") {
-      const index = captures.findIndex((task) => task.id === id);
-      if (index >= 0) captures.splice(index, 1);
-    }
-    if (id !== undefined && pendingTimeouts.delete(id)) {
+  const forgetCaptured = (id: unknown) => {
+    if (typeof id !== "number") return;
+    const index = captures.findIndex((task) => task.id === id);
+    if (index >= 0) captures.splice(index, 1);
+  };
+
+  const forgetPending = (id: unknown) => {
+    if (id === undefined) return;
+    if (pendingTimeouts.delete(id)) {
       state.pending = Math.max(0, state.pending - 1);
     }
+    if (pendingIntervals.get(id) === true) {
+      pendingIntervals.set(id, false);
+      state.pending = Math.max(0, state.pending - 1);
+    }
+    pendingIntervals.delete(id);
+  };
+
+  win.clearTimeout = ((id?: number) => {
+    forgetCaptured(id);
+    forgetPending(id);
     originalClearTimeout(id);
+    originalClearInterval(id);
   }) as typeof win.clearTimeout;
 
   win.setInterval = ((handler: TimerHandler, delay?: number, ...args: unknown[]) => {
@@ -259,16 +273,10 @@ export function installMountGuard(
   }) as typeof win.setInterval;
 
   win.clearInterval = ((id?: number) => {
-    if (typeof id === "number") {
-      const index = captures.findIndex((task) => task.id === id);
-      if (index >= 0) captures.splice(index, 1);
-    }
-    if (id !== undefined && pendingIntervals.get(id) === true) {
-      pendingIntervals.set(id, false);
-      state.pending = Math.max(0, state.pending - 1);
-    }
-    if (id !== undefined) pendingIntervals.delete(id);
+    forgetCaptured(id);
+    forgetPending(id);
     originalClearInterval(id);
+    originalClearTimeout(id);
   }) as typeof win.clearInterval;
 
   win.requestAnimationFrame = ((callback: FrameRequestCallback) => {

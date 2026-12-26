@@ -91,10 +91,28 @@ export function openDialogNameErrors(root: ParentNode, doc: Document): string[] 
     .filter((error): error is string => error !== null);
 }
 
+const MODE_SWITCH_LABEL = /^(改善前|改善後)$|^(Before|After)(?:$|[（(])/;
+
+function controlSwitchLabel(control: Element): string {
+  return (control.getAttribute("aria-label") || control.textContent || "").trim();
+}
+
+function isAriaCurrentNavButton(control: Element): boolean {
+  if (control.tagName !== "BUTTON") return false;
+  if (control.hasAttribute("aria-current")) return true;
+  const parent = control.parentElement;
+  if (!parent) return false;
+  return [...parent.children].some(
+    (sibling) => sibling.tagName === "BUTTON" && sibling.hasAttribute("aria-current"),
+  );
+}
+
 export function isModeSwitchControl(control: Element): boolean {
   if (control.hasAttribute("data-demo-mode")) return true;
   if (control.getAttribute("role") === "tab") return true;
-  return Boolean(control.closest("[role='tablist']") && control.tagName === "BUTTON");
+  if (control.closest("[role='tablist']") && control.tagName === "BUTTON") return true;
+  if (isAriaCurrentNavButton(control)) return true;
+  return MODE_SWITCH_LABEL.test(controlSwitchLabel(control));
 }
 
 export function isPreviewControl(control: Element): boolean {
@@ -107,6 +125,9 @@ export function isSelectedTab(control: Element): boolean {
 
 export function isActiveModeSwitch(control: Element): boolean {
   if (isSelectedTab(control)) return true;
+  const current = control.getAttribute("aria-current");
+  if (current !== null && current !== "false") return true;
+  if (isModeSwitchControl(control) && control.getAttribute("aria-pressed") === "true") return true;
   const mode = control.getAttribute("data-demo-mode");
   if (mode === null) return false;
   const root = control.closest("[data-demo-state]");

@@ -289,6 +289,7 @@ export function AlwaysDeadAllModesDemo() {
 export function BeforeResetActionDemo() {
   const [mode, setMode] = useState<"before" | "after">("after");
   const [count, setCount] = useState(1);
+  const [note, setNote] = useState("ready");
   return (
     <div data-demo-id="before-reset" data-demo-state={mode}>
       <div role="tablist" aria-label="mode">
@@ -309,10 +310,17 @@ export function BeforeResetActionDemo() {
           After
         </button>
       </div>
-      <button type="button" onClick={() => setCount(0)}>
+      <button
+        type="button"
+        onClick={() => {
+          setCount(0);
+          setNote(`reset-${mode}`);
+        }}
+      >
         Before をリセット
       </button>
       <p>Count {count}</p>
+      <p>{note}</p>
     </div>
   );
 }
@@ -692,8 +700,11 @@ export function JpToggleDeadAfterDemo() {
   const [count, setCount] = useState(0);
   return (
     <div data-demo-id="jp-toggle-dead-after">
-      <button type="button" onClick={() => setAfter((value) => !value)}>
-        切り替え
+      <button type="button" onClick={() => setAfter(false)}>
+        改善前
+      </button>
+      <button type="button" onClick={() => setAfter(true)}>
+        改善後
       </button>
       {after ? (
         <button type="button">保存</button>
@@ -711,8 +722,11 @@ export function PressedSwitcherDeadAfterDemo() {
   const [count, setCount] = useState(0);
   return (
     <div data-demo-id="pressed-switcher-dead-after">
-      <button type="button" aria-pressed={after} onClick={() => setAfter((value) => !value)}>
-        After
+      <button type="button" aria-pressed={!after} onClick={() => setAfter(false)}>
+        改善前
+      </button>
+      <button type="button" aria-pressed={after} onClick={() => setAfter(true)}>
+        改善後
       </button>
       {after ? (
         <button type="button">Save</button>
@@ -730,14 +744,158 @@ export function SwitcherNoPanelAttrDeadAfterDemo() {
   const [count, setCount] = useState(0);
   return (
     <div data-demo-id="switcher-no-panel-dead-after">
+      <button type="button" onClick={() => setAfter(false)}>
+        改善前
+      </button>
       <button type="button" onClick={() => setAfter(true)}>
-        Show After
+        改善後
       </button>
       {after ? (
         <button type="button">Save</button>
       ) : (
         <button type="button" onClick={() => setCount((value) => value + 1)}>
           Increment {count}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function SameLabelChipsDemo() {
+  const [count, setCount] = useState(0);
+  return (
+    <div data-demo-id="same-label-chips" data-demo-state="idle">
+      <button type="button" data-kind="chip" onClick={() => setCount((value) => value + 1)}>
+        チップ
+      </button>
+      <button type="button" data-kind="chip">
+        チップ
+      </button>
+      <p>Count {count}</p>
+    </div>
+  );
+}
+
+export function SameLabelNoDataDemo() {
+  const [count, setCount] = useState(0);
+  return (
+    <div data-demo-id="same-label-no-data" data-demo-state="idle">
+      <button type="button" onClick={() => setCount((value) => value + 1)}>
+        削除
+      </button>
+      <button type="button">削除</button>
+      <p>Count {count}</p>
+    </div>
+  );
+}
+
+export function SameAriaLabelDemo() {
+  const [open, setOpen] = useState(true);
+  return (
+    <div data-demo-id="same-aria-label" data-demo-state={open ? "open" : "closed"}>
+      <button type="button" aria-label="閉じる" onClick={() => setOpen(false)}>
+        Live close
+      </button>
+      <button type="button" aria-label="閉じる">
+        Dead close
+      </button>
+    </div>
+  );
+}
+
+export function SameLabelOtherModeDeadDemo() {
+  const [mode, setMode] = useState<"a" | "b">("a");
+  const [saved, setSaved] = useState(false);
+  return (
+    <div data-demo-id="same-label-other-mode-dead" data-demo-state={mode}>
+      <button type="button" onClick={() => setMode("a")}>
+        改善前
+      </button>
+      <button type="button" onClick={() => setMode("b")}>
+        改善後
+      </button>
+      {mode === "a" ? (
+        <button type="button" onClick={() => setSaved(true)}>
+          保存
+        </button>
+      ) : (
+        <button type="button">保存</button>
+      )}
+      <p>{saved ? "saved" : "idle"}</p>
+    </div>
+  );
+}
+
+export function ThreeModesDeadThirdDemo() {
+  const [mode, setMode] = useState<"a" | "b" | "c">("a");
+  const [count, setCount] = useState(0);
+  return (
+    <div data-demo-id="three-modes-dead-third" data-demo-state={mode}>
+      <div role="tablist" aria-label="modes">
+        <button type="button" role="tab" aria-selected={mode === "a"} onClick={() => setMode("a")}>
+          Mode A
+        </button>
+        <button type="button" role="tab" aria-selected={mode === "b"} onClick={() => setMode("b")}>
+          Mode B
+        </button>
+        <button type="button" role="tab" aria-selected={mode === "c"} onClick={() => setMode("c")}>
+          Mode C
+        </button>
+      </div>
+      {mode === "c" ? (
+        <button type="button">Dead C</button>
+      ) : (
+        <button type="button" onClick={() => setCount((value) => value + 1)}>
+          Live {mode} {count}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function NestedModeDeadDemo() {
+  const [outer, setOuter] = useState<"before" | "after">("before");
+  const [inner, setInner] = useState<"one" | "two">("one");
+  const [count, setCount] = useState(0);
+  return (
+    <div data-demo-id="nested-mode-dead" data-demo-state={outer}>
+      <button type="button" onClick={() => setOuter("before")}>
+        改善前
+      </button>
+      <button type="button" onClick={() => setOuter("after")}>
+        改善後
+      </button>
+      {outer === "after" ? (
+        <>
+          <div role="tablist" aria-label="inner">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={inner === "one"}
+              onClick={() => setInner("one")}
+            >
+              Inner A
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={inner === "two"}
+              onClick={() => setInner("two")}
+            >
+              Inner B
+            </button>
+          </div>
+          {inner === "two" ? (
+            <button type="button">Nested dead</button>
+          ) : (
+            <button type="button" onClick={() => setCount((value) => value + 1)}>
+              Nested live {count}
+            </button>
+          )}
+        </>
+      ) : (
+        <button type="button" onClick={() => setCount((value) => value + 1)}>
+          Outer live {count}
         </button>
       )}
     </div>
