@@ -14,7 +14,7 @@ export const AUTOFIX = ["possible", "partial", "impossible"] as const;
 export type Autofix = (typeof AUTOFIX)[number];
 
 export const PHASE_COUNT = 11;
-export const THEME_COUNT = 51;
+export const THEME_COUNT = 52;
 
 export const THEME_ID_PATTERN = /^\d{2}$/;
 export const THEME_SLUG_PATTERN = /^\d{2}-[a-z0-9-]+$/;
