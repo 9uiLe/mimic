@@ -134,15 +134,28 @@ export default function RecipeArticleDemo() {
   );
 }
 
-function bodySalience(
-  leading: Leading,
-  bodySize: BodySize,
-  tracking: Tracking,
-): "supporting" | "secondary" | "metadata" {
-  if (bodySize === "lg") return "secondary";
-  if (bodySize === "sm" || leading === "tight") return "supporting";
-  if (tracking === "tight") return "metadata";
-  return "secondary";
+type BodySalience = "primary" | "secondary" | "supporting" | "metadata";
+
+function bodySalience(size: BodySize, leading: Leading, tracking: Tracking): BodySalience {
+  let tier: BodySalience = size === "lg" ? "primary" : size === "md" ? "secondary" : "supporting";
+
+  if (leading === "tight") {
+    tier = size === "lg" ? "secondary" : size === "md" ? "supporting" : "metadata";
+  }
+
+  if (tracking === "tight") {
+    if (tier === "primary") tier = "secondary";
+    else if (tier === "secondary") tier = "supporting";
+    else tier = "metadata";
+  } else if (tracking === "wide" && (tier === "supporting" || tier === "metadata")) {
+    tier = "metadata";
+  }
+
+  return tier;
+}
+
+function titleSalience(bodyTier: BodySalience): "focal" | "primary" {
+  return bodyTier === "primary" ? "focal" : "primary";
 }
 
 function ArticlePanel({
@@ -159,6 +172,7 @@ function ArticlePanel({
   tracking: Tracking;
 }) {
   const before = panel === "before";
+  const bodyTier = bodySalience(bodySize, leading, tracking);
 
   const bodyCopy = before ? (
     <div
@@ -178,7 +192,7 @@ function ArticlePanel({
       </p>
     </div>
   ) : (
-    <p data-salience={bodySalience(leading, bodySize, tracking)}>{body}</p>
+    <p data-salience={bodyTier}>{body}</p>
   );
 
   return (
@@ -192,7 +206,9 @@ function ArticlePanel({
       data-inset="group"
     >
       <p data-salience="metadata">基本のレシピ · 15分</p>
-      <p data-salience="primary">にんにくとオリーブオイルのパスタ</p>
+      <p data-salience={before ? "primary" : titleSalience(bodyTier)}>
+        にんにくとオリーブオイルのパスタ
+      </p>
       {bodyCopy}
       {!before ? (
         <p className="muted" data-salience="metadata">

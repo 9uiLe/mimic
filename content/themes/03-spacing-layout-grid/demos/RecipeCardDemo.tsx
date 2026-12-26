@@ -8,6 +8,38 @@ const RECIPES = [
   { title: "きのこと鮭のホイル焼き", meta: "25分 · オーブン", kcal: "280 kcal" },
 ];
 
+type AfterLayout = {
+  outer: "cluster" | "group" | "section";
+  list: "pair" | "atom" | "group";
+  cardInset: "group" | "pair" | "cluster";
+  cardInner: "atom" | "pair";
+  note: string;
+};
+
+const AFTER_LAYOUTS: Record<ScaleMode, AfterLayout> = {
+  scale8: {
+    outer: "cluster",
+    list: "pair",
+    cardInset: "group",
+    cardInner: "atom",
+    note: "8ptスケール：見出し24px／カード間8px／カード内16px／行間4px（内外が整列）",
+  },
+  scale4: {
+    outer: "group",
+    list: "pair",
+    cardInset: "pair",
+    cardInner: "atom",
+    note: "4pt補助：見出し16px／カード間8px／カード内8px／行間4px（全体的に詰まる）",
+  },
+  arbitrary: {
+    outer: "section",
+    list: "group",
+    cardInset: "cluster",
+    cardInner: "pair",
+    note: "段階の混在：見出し32px／カード間16px／カード内24px（リズムが不均一で浮く）",
+  },
+};
+
 export default function RecipeCardDemo() {
   const [mode, setMode] = useState<DemoMode>("after");
   const [scale, setScale] = useState<ScaleMode>("scale8");
@@ -149,46 +181,7 @@ function RecipeStack({ panel, scale, grid }: { panel: DemoMode; scale: ScaleMode
     );
   }
 
-  if (scale === "scale8") {
-    return (
-      <div
-        className="preview-card"
-        data-demo-panel={panel}
-        data-crap-scope=""
-        data-inset="group"
-        style={{ position: "relative", overflow: "hidden" }}
-      >
-        {gridOverlay}
-        <div data-coupling="cluster" data-inset="pair" style={{ position: "relative" }}>
-          <p data-salience="primary">今日のおすすめ</p>
-          <div data-coupling="pair">
-            {RECIPES.map((recipe) => (
-              <article
-                key={recipe.title}
-                data-coupling="atom"
-                data-inset="group"
-                style={{ border: "1px solid var(--color-line)", borderRadius: "var(--radius-lg)" }}
-              >
-                <p data-salience="primary">{recipe.title}</p>
-                <div data-layout="row">
-                  <span data-salience="secondary">{recipe.meta}</span>
-                  <span data-salience="metadata">{recipe.kcal}</span>
-                </div>
-              </article>
-            ))}
-          </div>
-          <p className="muted" data-salience="metadata">
-            カード内 16px ／ カード間 8px ／ タイトルと補足 4px ／ 見出しとリスト
-            24px（スケール段階）
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  const outerCoupling = scale === "scale4" ? "group" : "cluster";
-  const cardInset = scale === "scale4" ? "pair" : "group";
-  const listCoupling = scale === "scale4" ? "atom" : "pair";
+  const layout = AFTER_LAYOUTS[scale];
 
   return (
     <div
@@ -199,14 +192,14 @@ function RecipeStack({ panel, scale, grid }: { panel: DemoMode; scale: ScaleMode
       style={{ position: "relative", overflow: "hidden" }}
     >
       {gridOverlay}
-      <div data-coupling={outerCoupling} data-inset="pair" style={{ position: "relative" }}>
+      <div data-coupling={layout.outer} data-inset="pair" style={{ position: "relative" }}>
         <p data-salience="primary">今日のおすすめ</p>
-        <div data-coupling={listCoupling}>
+        <div data-coupling={layout.list}>
           {RECIPES.map((recipe) => (
             <article
               key={recipe.title}
-              data-coupling="atom"
-              data-inset={cardInset}
+              data-coupling={layout.cardInner}
+              data-inset={layout.cardInset}
               style={{ border: "1px solid var(--color-line)", borderRadius: "var(--radius-lg)" }}
             >
               <p data-salience="primary">{recipe.title}</p>
@@ -218,9 +211,7 @@ function RecipeStack({ panel, scale, grid }: { panel: DemoMode; scale: ScaleMode
           ))}
         </div>
         <p className="muted" data-salience="metadata">
-          {scale === "scale4"
-            ? "4pt 補助：カード内 8px ／ 見出しとリスト 16px（段階をまたぐ組み合わせ）"
-            : "段階の混在例：見出しとリスト 24px、カード間 8px、カード内 16px（内外の関係を崩しやすい）"}
+          {layout.note}
         </p>
       </div>
     </div>

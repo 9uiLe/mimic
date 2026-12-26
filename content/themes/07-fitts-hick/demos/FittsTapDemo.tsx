@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type MouseEvent, useState } from "react";
 
 type DemoMode = "before" | "after";
 
@@ -92,21 +92,29 @@ function FittsPanel({
   const after = panel === "after";
   const outline = showArea ? "2px dashed var(--color-accent)" : undefined;
 
+  const missUnlessButton = (event: MouseEvent) => {
+    const target = event.target;
+    if (target instanceof Element && target.closest("button")) return;
+    onMiss();
+  };
+
   return (
-    <fieldset
+    // biome-ignore lint/a11y/useSemanticElements: nested buttons; div keeps .phone-frame chrome without fieldset keyboard capture
+    <div
       className="phone-frame"
       data-demo-panel={panel}
       data-spacing-exempt={!after ? "before-demo" : undefined}
       data-typography-exempt={!after ? "before-demo" : undefined}
+      role="group"
       aria-label="タップ練習。ボタン以外を押すとミスになります。"
-      onClick={onMiss}
+      onClick={missUnlessButton}
       onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           onMiss();
         }
       }}
-      style={{ border: "none", margin: 0, padding: 0 }}
     >
       <div data-layout="row" data-coupling="pair" data-inset="group">
         <span data-salience="primary">注文内容の確認</span>
@@ -197,6 +205,6 @@ function FittsPanel({
           </button>
         </div>
       )}
-    </fieldset>
+    </div>
   );
 }

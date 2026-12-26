@@ -166,13 +166,13 @@ function SettingsNavRow({
 }) {
   return (
     <button type="button" onClick={onPress} style={{ width: "100%", textAlign: "left" }}>
-      <div data-layout="row" data-coupling="pair">
+      <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
         <span data-salience="secondary">{label}</span>
         <span data-salience="metadata">
           {meta}
           {after ? " ›" : ""}
         </span>
-      </div>
+      </span>
       <RowMeta after={after} showHints={showHints} hint="押せる・遷移" />
     </button>
   );
@@ -196,20 +196,20 @@ function SettingsReadRow({
   if (before) {
     return (
       <button type="button" onClick={onMispress} style={{ width: "100%", textAlign: "left" }}>
-        <div data-layout="row" data-coupling="pair">
+        <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
           <span data-salience="secondary">{label}</span>
           <span data-salience="metadata">{value}</span>
-        </div>
+        </span>
       </button>
     );
   }
 
   return (
     <div data-inset="pair">
-      <div data-layout="row" data-coupling="pair">
+      <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
         <span data-salience="secondary">{label}</span>
         <span data-salience="metadata">{value}</span>
-      </div>
+      </span>
       <RowMeta after={after} showHints={showHints} hint="押せない" />
     </div>
   );
@@ -234,10 +234,10 @@ function SettingsToggleRow({
   if (before) {
     return (
       <button type="button" onClick={onToggle} style={{ width: "100%", textAlign: "left" }}>
-        <div data-layout="row" data-coupling="pair">
+        <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
           <span data-salience="secondary">{label}</span>
           <span data-salience="metadata">{stateLabel}</span>
-        </div>
+        </span>
       </button>
     );
   }
@@ -250,10 +250,10 @@ function SettingsToggleRow({
       onClick={onToggle}
       style={{ width: "100%", textAlign: "left" }}
     >
-      <div data-layout="row" data-coupling="pair">
+      <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
         <span data-salience="secondary">{label}</span>
         <span data-salience="metadata">{stateLabel}</span>
-      </div>
+      </span>
       <RowMeta after={after} showHints={showHints} hint="押せる・切替" />
     </button>
   );
@@ -277,9 +277,9 @@ function SettingsDestructiveRow({
       style={{ width: "100%", textAlign: "left" }}
       onClick={onPress}
     >
-      <div data-layout="row" data-coupling="pair">
+      <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
         <span data-salience="secondary">{label}</span>
-      </div>
+      </span>
       <RowMeta after={after} showHints={showHints} hint="押せる・破壊的" />
     </button>
   );
