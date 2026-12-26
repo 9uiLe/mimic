@@ -1,16 +1,58 @@
 import { describe, expect, test } from "bun:test";
 import {
+  analyzeVirtualWrites,
+  assertSafePackageScript,
+  expandPackageScript,
   expandTaskCommand,
   findTestWriteViolations,
+  findTestWriteViolationsInSources,
   loadPackageScripts,
   readVerifyRun,
   reconcileDeclaredWrites,
+  validateWorkflow,
 } from "../tools/ci-ground-truth";
 import { CI_TASKS } from "../tools/ci-manifest";
+
+const workflow = {
+  jobs: {
+    check: {
+      steps: [{ uses: "actions/checkout@v7" }, { name: "Verify", run: "bun tools/ci-verify.ts" }],
+    },
+    deploy: { needs: "check", steps: [{ uses: "actions/deploy-pages@v5" }] },
+  },
+};
 
 describe("CI manifest ground truth", () => {
   test("workflow Verify step is exactly the typed orchestrator", async () => {
     expect((await readVerifyRun()).trim()).toBe("bun tools/ci-verify.ts");
+    expect(validateWorkflow(workflow)).toEqual([]);
+  });
+
+  test("workflow rejects extra run steps and continue-on-error", () => {
+    expect(
+      validateWorkflow({
+        jobs: {
+          check: {
+            steps: [
+              { name: "Verify", run: "bun tools/ci-verify.ts" },
+              { name: "sneak", run: "bun test" },
+            ],
+          },
+          deploy: { steps: [] },
+        },
+      }).some((issue) => issue.includes("exactly one run step")),
+    ).toBe(true);
+    expect(
+      validateWorkflow({
+        jobs: {
+          check: {
+            "continue-on-error": true,
+            steps: [{ name: "Verify", run: "bun tools/ci-verify.ts" }],
+          },
+          deploy: { steps: [] },
+        },
+      }).some((issue) => issue.includes("continue-on-error")),
+    ).toBe(true);
   });
 
   test("package.json expansion keeps build:site independent of tokens", async () => {
@@ -25,11 +67,90 @@ describe("CI manifest ground truth", () => {
     ]);
   });
 
+  test("rejects unmodeled shell operators and unclassified commands", () => {
+    expect(() => assertSafePackageScript("bad", "bun test; rm -rf site")).toThrow();
+    expect(() => assertSafePackageScript("bad", "bun test || true")).toThrow();
+    expect(() => assertSafePackageScript("bad", "bun test | cat")).toThrow();
+    expect(() => assertSafePackageScript("bad", "bun test &")).toThrow();
+    expect(() => expandPackageScript("mystery", { mystery: "python tools/write.py" })).toThrow(
+      /unclassified command/,
+    );
+  });
+
   test("declared writes match AST and Astro write targets", async () => {
     expect(await reconcileDeclaredWrites()).toEqual([]);
   });
 
   test("tests do not import writers or write shared generated paths", async () => {
     expect(await findTestWriteViolations()).toEqual([]);
+  });
+
+  test("catches aliased, namespaced, and dynamic writer access", () => {
+    const hits = analyzeVirtualWrites({
+      "alias.ts": `
+        import { writeFile as wf } from "node:fs/promises";
+        await wf("site/dist/alias.txt", "x");
+      `,
+      "variable.ts": `
+        import * as fs from "node:fs/promises";
+        const w = fs.writeFile;
+        await w("site/dist/variable.txt", "x");
+      `,
+      "element.ts": `
+        import * as fs from "node:fs/promises";
+        await fs["writeFile"]("site/dist/element.txt", "x");
+      `,
+      "rename.ts": `
+        import { rename, copyFile, cp, createWriteStream } from "node:fs";
+        await rename("tmp.txt", "site/dist/renamed.txt");
+        await copyFile("tmp.txt", "tokens.css");
+        await cp("tmp.txt", "crap.css");
+        createWriteStream("site/.astro/types.d.ts");
+      `,
+    });
+    expect(hits.some((hit) => hit.file.endsWith("alias.ts") && hit.callee === "writeFile")).toBe(
+      true,
+    );
+    expect(hits.some((hit) => hit.file.endsWith("variable.ts") && hit.callee === "writeFile")).toBe(
+      true,
+    );
+    expect(hits.some((hit) => hit.file.endsWith("element.ts") && hit.callee === "writeFile")).toBe(
+      true,
+    );
+    expect(hits.some((hit) => hit.callee === "rename")).toBe(true);
+    expect(hits.some((hit) => hit.callee === "copyFile")).toBe(true);
+    expect(hits.some((hit) => hit.callee === "cp")).toBe(true);
+    expect(hits.some((hit) => hit.callee === "createWriteStream")).toBe(true);
+
+    const violations = findTestWriteViolationsInSources({
+      "alias-writer.ts": `
+        import { writeTokens as wt } from "../tools/generate-tokens";
+        await wt();
+      `,
+      "namespace-writer.ts": `
+        import * as gen from "../tools/generate-tokens";
+        await gen.writeTokens();
+      `,
+      "dynamic-writer.ts": `
+        const gen = await import("../tools/generate-tokens");
+        await gen.writeTokens();
+      `,
+      "shared-write.ts": `
+        import { writeFile } from "node:fs/promises";
+        await writeFile("site/src/styles/tokens.css", "x");
+      `,
+    });
+    expect(
+      violations.some(
+        (issue) => issue.includes("alias-writer.ts") && issue.includes("writeTokens"),
+      ),
+    ).toBe(true);
+    expect(
+      violations.some(
+        (issue) => issue.includes("namespace-writer.ts") && issue.includes("writeTokens"),
+      ),
+    ).toBe(true);
+    expect(violations.some((issue) => issue.includes("dynamic-writer.ts"))).toBe(true);
+    expect(violations.some((issue) => issue.includes("shared-write.ts"))).toBe(true);
   });
 });
