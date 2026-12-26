@@ -30,7 +30,7 @@ const WATCHED_FNS = new Set<string>(["focus", "scrollIntoView", "scrollTo", "scr
 const scanCache = new WeakMap<ts.SourceFile, FocusPreventScrollHit[]>();
 
 export function scanFocusPreventScroll(fileName: string, source: string): FocusPreventScrollHit[] {
-  const sourceFile = parseSource(fileName, source);
+  const sourceFile = parseSource(fileName, source, false, ts.JSDocParsingMode.ParseNone);
   const cached = scanCache.get(sourceFile);
   if (cached) return cached;
   const hits: FocusPreventScrollHit[] = [];
@@ -62,19 +62,23 @@ export function scanFocusPreventScroll(fileName: string, source: string): FocusP
   const visit = (node: ts.Node) => {
     if (createsScope(node)) {
       scopes.push(new Map());
-      bindParameters(node, currentScope());
+      bindParameters(node, currentScope(), sourceFile);
       hoistFunctionDeclarations(node, currentScope());
     } else if (ts.isSourceFile(node)) {
       hoistFunctionDeclarations(node, currentScope());
     }
-    collectBinding(node, currentScope(), lookup);
+    collectBinding(node, currentScope(), lookup, sourceFile);
     bindLocalNames(node, currentScope());
 
     if (ts.isCallExpression(node)) {
       inspectTimerCall(node, lookup, hit);
       inspectCall(node, lookup, hit);
     }
-    if (ts.isJsxAttribute(node) && jsxAttrName(node) === "autoFocus" && !isExplicitFalseJsx(node)) {
+    if (
+      ts.isJsxAttribute(node) &&
+      jsxAttrName(node, sourceFile) === "autoFocus" &&
+      !isExplicitFalseJsx(node)
+    ) {
       hit(node, "autoFocus must be omitted or set to autoFocus={false}");
     }
     if (ts.isJsxSpreadAttribute(node)) {
@@ -91,6 +95,15 @@ export function scanFocusPreventScroll(fileName: string, source: string): FocusP
 }
 
 const THEME_DEMO_FILE = /^content\/themes\/[^/]+\/demos\/[^/]+\.(?:ts|tsx)$/;
+const FOCUS_SCAN_RISK =
+  /(?:\??\.focus\b|\bfocus\s*\(|\bfocus\s*=|[{,]\s*focus\b|autoFocus|scrollIntoView|scrollTo|scrollBy|\.scroll\b|\bscroll\s*\(|setTimeout|setInterval|scrollTop|scrollLeft)/;
+const QUOTED_WATCHED_NAME = /['"](?:focus|scrollIntoView|scrollTo|scroll|scrollBy)['"]/;
+const COMPUTED_OR_INDIRECT_CALL = /\]\s*\??\.?\s*\(|\.(?:call|apply|bind)\s*\(|Reflect\.apply/;
+
+function needsFocusScan(source: string): boolean {
+  if (FOCUS_SCAN_RISK.test(source)) return true;
+  return QUOTED_WATCHED_NAME.test(source) && COMPUTED_OR_INDIRECT_CALL.test(source);
+}
 
 export async function checkThemeDemoFocusPreventScroll(
   root: string = ROOT,
@@ -100,13 +113,7 @@ export async function checkThemeDemoFocusPreventScroll(
   for (const file of corpus) {
     const rel = file.rel.replaceAll("\\", "/");
     if (!THEME_DEMO_FILE.test(rel)) continue;
-    if (
-      !/focus|scrollIntoView|autoFocus|scrollTo|scrollBy|\.scroll\b|\bscroll\s*\(|setTimeout|setInterval|scrollTop|scrollLeft/.test(
-        file.source,
-      )
-    ) {
-      continue;
-    }
+    if (!needsFocusScan(file.source)) continue;
     hits.push(...scanFocusPreventScroll(rel, file.source));
   }
   return hits;
@@ -151,12 +158,12 @@ function createsScope(node: ts.Node): boolean {
   );
 }
 
-function bindParameters(node: ts.Node, scope: Scope): void {
+function bindParameters(node: ts.Node, scope: Scope, sourceFile: ts.SourceFile): void {
   if (!ts.isFunctionLike(node)) return;
   for (const parameter of node.parameters) {
     bindParameterName(parameter.name, scope);
     if (!ts.isIdentifier(parameter.name)) continue;
-    const origin = originFromType(parameter.type);
+    const origin = originFromType(parameter.type, sourceFile);
     if (origin !== "unknown") scope.set(parameter.name.text, { kind: "dom", origin });
   }
 }
@@ -175,9 +182,10 @@ function collectBinding(
   node: ts.Node,
   scope: Scope,
   lookup: (name: string) => Binding | undefined,
+  sourceFile: ts.SourceFile,
 ): void {
   if (ts.isVariableDeclaration(node) && node.initializer) {
-    bindName(node.name, node.initializer, scope, lookup, originFromType(node.type));
+    bindName(node.name, node.initializer, scope, lookup, originFromType(node.type, sourceFile));
   } else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) {
     scope.set(node.name.text, { kind: "local" });
   }
@@ -590,9 +598,9 @@ function originOf(expr: ts.Expression, lookup: (name: string) => Binding | undef
   return "unknown";
 }
 
-function originFromType(type: ts.TypeNode | undefined): Origin {
+function originFromType(type: ts.TypeNode | undefined, sourceFile: ts.SourceFile): Origin {
   if (!type) return "unknown";
-  const text = type.getText();
+  const text = type.getText(sourceFile);
   if (/\bWindow\b/.test(text)) return "window";
   if (
     /\b(HTMLElement|Element|SVGElement|Document|HTML\w*Element|SVG\w*Element|RefObject|MutableRefObject)\b/.test(
@@ -689,8 +697,8 @@ function isBareScrollName(name: string): boolean {
   return name === "scrollTo" || name === "scroll" || name === "scrollBy";
 }
 
-function jsxAttrName(node: ts.JsxAttribute): string {
-  return ts.isIdentifier(node.name) ? node.name.text : node.name.getText();
+function jsxAttrName(node: ts.JsxAttribute, sourceFile: ts.SourceFile): string {
+  return ts.isIdentifier(node.name) ? node.name.text : node.name.getText(sourceFile);
 }
 
 function isExplicitFalseJsx(node: ts.JsxAttribute): boolean {
