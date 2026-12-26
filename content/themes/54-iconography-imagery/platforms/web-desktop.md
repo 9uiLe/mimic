@@ -1,0 +1,1 @@
+Web PC では Lucide / Heroicons / Material Symbols など1セットに統一し、24×24 の viewBox と stroke-width をトークン化する。汎用記号（検索・閉じる・戻る）以外はアイコン単体にせず、ツールチップ（hover）に加えて可視ラベルか説明文を近接配置する。画像は `width`/`height` と `aspect-ratio` を先に宣言して CLS を防ぎ、`object-fit: cover` と `object-position` で焦点を制御する。白背景写真には `box-shadow: inset 0 0 0 1px` 相当のヘアラインを入れる。`srcset` と AVIF/WebP で配信し、壊れた URL ではイニシャルプレースホルダーへフォールバックする。
