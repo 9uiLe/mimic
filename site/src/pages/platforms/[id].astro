@@ -1,5 +1,5 @@
 ---
-import { platforms } from "../../../../content/taxonomy";
+import { platformOrder, platforms } from "../../../../content/taxonomy";
 import type { PlatformId } from "../../../../schema/ids";
 import {
   loadCompleteThemes,
@@ -8,6 +8,7 @@ import {
 } from "../../../../tools/load-content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { withBase } from "../../lib/paths";
+import { roleLabel, roleTone } from "../../lib/status-labels";
 
 export function getStaticPaths() {
   return (Object.keys(platforms) as PlatformId[]).map((id) => ({ params: { id } }));
@@ -18,45 +19,188 @@ const platform = platforms[id];
 const overview = await loadPlatformOverview(id);
 const themes = await loadCompleteThemes();
 const { curriculum } = await loadStaticContent();
+
+const rawOverviewLines = overview
+  .split("\n")
+  .map((line) => line.trim())
+  .filter((line) => line.length > 0 && !line.startsWith("# "));
+const overviewParagraphs = rawOverviewLines
+  .map((line, index) => (index === 0 ? line.replace(/^[^。]+が前提です。\s*/, "") : line))
+  .filter(Boolean);
+
+const themeById = new Map(themes.map((theme) => [theme.id, theme]));
+const groupedCategories = curriculum.categories
+  .map((category) => ({
+    category,
+    items: category.themeIds
+      .map((themeId) => themeById.get(themeId))
+      .filter((theme): theme is (typeof themes)[number] => Boolean(theme)),
+  }))
+  .filter((group) => group.items.length > 0);
+
+let coreCount = 0;
+let appliesCount = 0;
+let notApplicableCount = 0;
+for (const theme of themes) {
+  const lane = theme.lanes[id];
+  if (lane.status === "not-applicable") {
+    notApplicableCount += 1;
+  } else if (lane.role === "core") {
+    coreCount += 1;
+  } else {
+    appliesCount += 1;
+  }
+}
+
+const plannedThemes = curriculum.themes.filter((theme) => theme.status === "planned");
 ---
-<BaseLayout title={`${platform.title} の入口`} description={platform.summary}>
+<BaseLayout title={`${platform.title} の入口`} description={platform.summary} width="hub">
+  <nav class="theme-breadcrumb" data-layout="row" data-coupling="pair" aria-label="パンくず">
+    <a href={withBase("/")} data-salience="metadata">学習ハブ</a>
+    <span class="breadcrumb-sep" aria-hidden="true" data-salience="metadata">/</span>
+    <span data-salience="metadata">プラットフォーム</span>
+    <span class="breadcrumb-sep" aria-hidden="true" data-salience="metadata">/</span>
+    <span aria-current="page" data-salience="metadata">{platform.title}</span>
+  </nav>
+
+  <nav class="platform-switcher" data-layout="row" data-coupling="pair" aria-label="プラットフォーム切替">
+    {platformOrder.map((platformId) => {
+      const target = platforms[platformId];
+      const current = platformId === id;
+      return (
+        <a
+          href={withBase(target.href)}
+          class="platform-pill"
+          aria-current={current ? "page" : undefined}
+          data-salience="metadata"
+        >
+          {target.title}
+        </a>
+      );
+    })}
+  </nav>
+
   <header data-archetype="ThemeHeader" data-coupling="pair">
     <h1 data-slot="title" data-salience="focal">{platform.title}</h1>
     <p data-slot="summary" data-salience="secondary">{platform.summary}</p>
   </header>
-  <div class="card" data-coupling="pair" data-inset="group">
-    {overview.split("\n").filter(Boolean).map((line) => (
-      <p data-salience="secondary">{line.replace(/^# /, "")}</p>
-    ))}
-  </div>
-  <section data-coupling="cluster" data-crap-scope>
-    <h2 data-salience="primary">このレーンで読める公開テーマ</h2>
-    <div data-layout="card-grid" data-coupling="group">
-      {themes.map((theme) => {
-        const lane = theme.lanes[id];
-        return (
-          <a
-            class="theme-card"
-            data-archetype="LearningHubCard"
-            data-coupling="pair"
-            data-inset="group"
-            href={withBase(`/themes/${theme.slug}/`)}
-          >
-            <h3 data-slot="title" data-salience="primary">{theme.title.ja}</h3>
-            <p data-slot="summary" data-salience="secondary">
-              {lane.status === "not-applicable" ? `対象外: ${lane.reason}` : `${lane.role} — ${theme.summary}`}
-            </p>
-          </a>
-        );
-      })}
-    </div>
-  </section>
-  <section data-coupling="cluster" data-crap-scope>
-    <h2 data-salience="primary">準備中のテーマ</h2>
-    <ul data-coupling="atom">
-      {curriculum.themes.filter((theme) => theme.status === "planned").map((theme) => (
-        <li data-salience="secondary">{theme.title.ja}</li>
+
+  {overviewParagraphs.length > 0 ? (
+    <div class="platform-overview" data-coupling="pair" data-inset="group">
+      {overviewParagraphs.map((para) => (
+        <p data-salience="secondary">{para}</p>
       ))}
-    </ul>
+    </div>
+  ) : null}
+
+  <section class="platform-themes" data-crap-scope>
+    <h2 data-salience="primary">このレーンで読める公開テーマ</h2>
+
+    <div class="ref-toolbar" data-coupling="group">
+      <div class="ref-controls" data-layout="row" data-coupling="pair">
+        <input
+          type="search"
+          class="ref-search"
+          data-ref-search
+          placeholder="テーマ名・要約で絞り込み"
+          aria-label="テーマを絞り込む"
+        />
+        <button type="button" class="ref-action" data-ref-expand data-salience="metadata">すべて展開</button>
+        <button type="button" class="ref-action" data-ref-collapse data-salience="metadata">すべて閉じる</button>
+        <span class="ref-count" data-ref-count data-ref-unit="件" data-salience="metadata" aria-live="polite">
+          {themes.length}件
+        </span>
+      </div>
+
+      <div class="role-filter" data-layout="row" data-coupling="pair" role="group" aria-label="役割で絞り込み">
+        <button type="button" class="role-filter-btn" data-ref-role-filter="all" aria-pressed="true" data-salience="metadata">
+          すべて（{themes.length}）
+        </button>
+        <button type="button" class="role-filter-btn" data-ref-role-filter="core" aria-pressed="false" data-salience="metadata">
+          中核（{coreCount}）
+        </button>
+        <button type="button" class="role-filter-btn" data-ref-role-filter="applies" aria-pressed="false" data-salience="metadata">
+          適用（{appliesCount}）
+        </button>
+        {notApplicableCount > 0 ? (
+          <button
+            type="button"
+            class="role-filter-btn"
+            data-ref-role-filter="not-applicable"
+            aria-pressed="false"
+            data-salience="metadata"
+          >
+            対象外（{notApplicableCount}）
+          </button>
+        ) : null}
+      </div>
+
+      <nav class="ref-index" data-layout="row" data-coupling="pair" aria-label="カテゴリ索引">
+        {groupedCategories.map(({ category, items }) => (
+          <a href={`#group-${category.id}`} data-ref-jump={`group-${category.id}`} data-salience="metadata">
+            {category.title}（{items.length}）
+          </a>
+        ))}
+      </nav>
+    </div>
+
+    <div class="ref-groups" data-coupling="cluster">
+      {groupedCategories.map(({ category, items }, idx) => (
+        <details id={`group-${category.id}`} class="ref-group" data-ref-group open={idx === 0}>
+          <summary class="ref-group-summary" data-salience="primary">
+            <span>{category.title}</span>
+            <span class="ref-group-count" data-salience="metadata">{items.length}件</span>
+          </summary>
+          <div class="ref-group-cards" data-layout="card-grid" data-coupling="group">
+            {items.map((theme) => {
+              const lane = theme.lanes[id];
+              const effectiveRole = lane.status === "not-applicable" ? "not-applicable" : lane.role;
+              return (
+                <a
+                  class="theme-card"
+                  data-archetype="LearningHubCard"
+                  data-coupling="pair"
+                  data-inset="group"
+                  data-ref-item
+                  data-ref-role={effectiveRole}
+                  href={withBase(`/themes/${theme.slug}/`) }
+                >
+                  <div class="theme-card-head" data-layout="row" data-coupling="atom">
+                    <h3 data-slot="title" data-salience="primary">{theme.title.ja}</h3>
+                    <span
+                      class:list={["role-badge", `role-badge-${roleTone(effectiveRole)}`]}
+                      data-salience="metadata"
+                    >
+                      {roleLabel(effectiveRole)}
+                    </span>
+                  </div>
+                  <p data-slot="summary" data-salience="secondary">
+                    {lane.status === "not-applicable" ? lane.reason : theme.summary}
+                  </p>
+                </a>
+              );
+            })}
+          </div>
+        </details>
+      ))}
+    </div>
+
+    <p class="ref-empty" data-ref-empty data-salience="secondary" hidden>一致するテーマはありません。</p>
   </section>
+
+  {plannedThemes.length > 0 ? (
+    <section data-coupling="cluster" data-crap-scope>
+      <h2 data-salience="primary">準備中のテーマ</h2>
+      <ul data-coupling="atom">
+        {plannedThemes.map((theme) => (
+          <li data-salience="secondary">{theme.title.ja}</li>
+        ))}
+      </ul>
+    </section>
+  ) : null}
+
+  <script>
+    import { bindReferenceFilter } from "../../lib/reference-filter";
+    bindReferenceFilter();
+  </script>
 </BaseLayout>
