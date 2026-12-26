@@ -12,7 +12,11 @@ export default function ButtonCraftLabDemo() {
   const before = version === "before";
 
   const handlePrimary = () => {
-    setLog(before ? "平板なボタンを押しました（押下フィードバック弱）。" : "保存しました。押下スケールと表面ハイライトを確認。");
+    setLog(
+      before
+        ? "平板なボタンを押しました（押下フィードバック弱）。"
+        : "保存しました。押下スケールと表面ハイライトを確認。",
+    );
   };
 
   const handleDestruct = () => {
@@ -76,7 +80,13 @@ export default function ButtonCraftLabDemo() {
           {before ? "光学・表面なし" : "padX≈1.75×padY · 表面ハイライト · :focus-visible 二重"}
         </span>
         {before ? (
-          <button type="button" className="btn-craft-before" onClick={handlePrimary}>
+          <button
+            type="button"
+            className="btn-craft-before"
+            data-typography-exempt="before-demo"
+            data-spacing-exempt="before-demo"
+            onClick={handlePrimary}
+          >
             変更を保存
           </button>
         ) : (
@@ -94,7 +104,13 @@ export default function ButtonCraftLabDemo() {
         )}
         <p data-salience="secondary">破壊的操作</p>
         {before ? (
-          <button type="button" className="btn-destruct-before" onClick={handleDestruct}>
+          <button
+            type="button"
+            className="btn-destruct-before"
+            data-typography-exempt="before-demo"
+            data-spacing-exempt="before-demo"
+            onClick={handleDestruct}
+          >
             削除
           </button>
         ) : destructPhase === "armed" ? (

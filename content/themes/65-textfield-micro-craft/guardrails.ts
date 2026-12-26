@@ -42,6 +42,8 @@ export const rules: GuardrailRule[] = [
     tools: {
       "web-desktop": ["操作再現テスト"],
       "web-mobile": ["操作再現テスト"],
+      ios: ["XCTest 操作再現", "レビュー"],
+      android: ["Compose UI Test", "レビュー"],
     },
     rationale: "途中値を即エラーにすると入力中断と離脱を招く。",
     sourceIds: ["wcag-error-suggestion", "wcag-error-identification"],

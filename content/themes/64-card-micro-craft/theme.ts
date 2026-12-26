@@ -106,10 +106,7 @@ export const theme = {
         notes: "比率はデザイン選択。",
       },
     ],
-    rootCauses: [
-      "メタデータの取捨選択は画面目的による。",
-      "lift 量はブランドモーションに依存。",
-    ],
+    rootCauses: ["メタデータの取捨選択は画面目的による。", "lift 量はブランドモーションに依存。"],
     realisticApproach: "寸法・リンク・比率を CI、情報設計はレビュー。",
   },
   platformEngineering: {
@@ -229,7 +226,8 @@ AsyncImage(...).clipShape(RoundedRectangle(cornerRadius: inner))`,
   ],
   designEngineering: {
     verdict: "角丸・影層・比率・clamp 行数・lift px は計算できる。メタの選択は人が決める。",
-    summary: "R_inner = max(0,R−p)；lift=2px；aspect 固定；clamp lines=2；grid stretch + footer auto margin。",
+    summary:
+      "R_inner = max(0,R−p)；lift=2px；aspect 固定；clamp lines=2；grid stretch + footer auto margin。",
     formalizableShare: 0.72,
     definitions: [
       { term: "R_inner", meaning: "メディア角丸。max(0, R_outer − padding_card)。" },

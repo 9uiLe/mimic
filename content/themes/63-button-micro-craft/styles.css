@@ -35,7 +35,7 @@
     inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 18%, transparent),
     0 1px 2px color-mix(in srgb, var(--color-ink-primary) 12%, transparent);
   color: var(--color-on-accent);
-  font-size: var(--type-body-size);
+  font-size: var(--type-body-1-size);
   transition:
     transform var(--duration-fast) ease,
     box-shadow var(--duration-fast) ease;
@@ -95,7 +95,7 @@
   justify-content: center;
   gap: var(--space-8);
   min-height: 36px;
-  padding: var(--space-4) var(--space-12);
+  padding: var(--space-4) var(--space-16);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-line);
   background: var(--color-accent);
@@ -164,7 +164,7 @@
   justify-content: center;
   min-height: 44px;
   min-width: 44px;
-  padding: var(--space-8) var(--space-12);
+  padding: var(--space-8) var(--space-16);
   border-radius: var(--radius-md);
   border: none;
   background: linear-gradient(

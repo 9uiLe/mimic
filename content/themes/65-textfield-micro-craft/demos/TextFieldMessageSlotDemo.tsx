@@ -9,7 +9,8 @@ export default function TextFieldMessageSlotDemo() {
   const before = version === "before";
 
   const hint = "確認メールをお送りします。";
-  const error = "このメールアドレスは既に登録されています。ログインするか別のアドレスを使ってください。";
+  const error =
+    "このメールアドレスは既に登録されています。ログインするか別のアドレスを使ってください。";
 
   return (
     <div

@@ -77,6 +77,8 @@ export default function TextFieldValidationDemo() {
             <input
               id={inputId}
               className="tf-mc-before-input"
+              data-typography-exempt="before-demo"
+              data-spacing-exempt="before-demo"
               type="email"
               value={text}
               aria-invalid={showError}
@@ -112,7 +114,9 @@ export default function TextFieldValidationDemo() {
                 </p>
               ) : (
                 <p className="tf-mc-hint" data-salience="supporting">
-                  {touched ? "入力でエラーを解除（reward early）。" : "blur まで検証しません（punish late）。"}
+                  {touched
+                    ? "入力でエラーを解除（reward early）。"
+                    : "blur まで検証しません（punish late）。"}
                 </p>
               )}
             </div>

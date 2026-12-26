@@ -76,6 +76,8 @@ export default function ButtonLoadingStableDemo() {
           <button
             type="button"
             className="btn-load-before"
+            data-typography-exempt="before-demo"
+            data-spacing-exempt="before-demo"
             aria-busy={scene === "loading"}
             disabled={scene === "loading"}
           >

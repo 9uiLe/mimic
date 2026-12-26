@@ -39,10 +39,16 @@ export default function CardCraftLabDemo() {
       </div>
       <div className="card-mc-stage" data-inset="group" data-coupling="cluster">
         {before ? (
-          <article className="card-mc-before">
+          <article
+            className="card-mc-before"
+            data-spacing-exempt="before-demo"
+            data-typography-exempt="before-demo"
+          >
             <div className="card-mc-before-media" aria-hidden="true" />
             <p data-salience="primary">夏野菜の置き土産セット</p>
-            <p data-salience="secondary">角丸 16px のまま内側メディアも 16px — 四隅が膨らんで見えます。</p>
+            <p data-salience="secondary">
+              角丸 16px のまま内側メディアも 16px — 四隅が膨らんで見えます。
+            </p>
           </article>
         ) : (
           <article className="card-mc-after">

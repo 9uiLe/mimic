@@ -92,8 +92,7 @@ export const theme = {
       "Field コンポーネントがスロット高・検証状態機械・clear handler を API に含める。",
   },
   engineering: {
-    conclusion:
-      "スロット高・16px・blur 前エラーは検知可能。エラー文の質は言語判断。",
+    conclusion: "スロット高・16px・blur 前エラーは検知可能。エラー文の質は言語判断。",
     detectability: "partial",
     autofix: "partial",
     checks: [
@@ -119,10 +118,7 @@ export const theme = {
         notes: "仕様と一致するか。",
       },
     ],
-    rootCauses: [
-      "キャレット復元はマスク仕様に依存。",
-      "readonly の見た目はブランド次第。",
-    ],
+    rootCauses: ["キャレット復元はマスク仕様に依存。", "readonly の見た目はブランド次第。"],
     realisticApproach: "寸法・検証タイミングを自動化、コピーはレビュー。",
   },
   platformEngineering: {
@@ -132,10 +128,7 @@ export const theme = {
       autofix: "partial",
       tools: ["axe", "Playwright"],
       impossibleReason: "エラー文案。",
-      guardrails: [
-        ":focus-within on wrapper",
-        "message slot min-height",
-      ],
+      guardrails: [":focus-within on wrapper", "message slot min-height"],
       codeExample: {
         language: "css",
         title: "focus-within リング",
@@ -243,7 +236,8 @@ field.selectedRange = range`,
   ],
   designEngineering: {
     verdict: "スロット高・16px 下限・検証フェーズ・tabular nums は式化できる。エラー文は人が書く。",
-    summary: "H_msg ≥ 2.5rem；font ≥ 16px；pristine→touched on blur；error 後 input 再検証；caret' = min(caret, |v|)。",
+    summary:
+      "H_msg ≥ 2.5rem；font ≥ 16px；pristine→touched on blur；error 後 input 再検証；caret' = min(caret, |v|)。",
     formalizableShare: 0.71,
     definitions: [
       { term: "H_msg", meaning: "メッセージスロットの最小高さ。helper と error で共有。" },
@@ -255,7 +249,13 @@ field.selectedRange = range`,
       source: FIELD_CRAFT_TS,
     },
     boundary: {
-      computable: ["message min-height", "font-size 16", "blur-first 状態", "tabular-nums", "readonly vs disabled 属性"],
+      computable: [
+        "message min-height",
+        "font-size 16",
+        "blur-first 状態",
+        "tabular-nums",
+        "readonly vs disabled 属性",
+      ],
       tunable: ["H_msg 2.5 vs 3rem", "クリアボタン配置"],
       humanJudgment: ["エラー文", "マスク仕様", "readonly の見た目"],
     },

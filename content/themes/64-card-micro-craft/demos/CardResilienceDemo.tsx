@@ -63,7 +63,13 @@ export default function CardResilienceDemo() {
       <div className="card-mc-grid" data-inset="group" data-coupling="cluster">
         {ITEMS.map((item) =>
           before ? (
-            <article key={item.title} className="card-mc-before" data-layout="stack">
+            <article
+              key={item.title}
+              className="card-mc-before"
+              data-layout="stack"
+              data-spacing-exempt="before-demo"
+              data-typography-exempt="before-demo"
+            >
               <div
                 className={`card-mc-before-wild-media ${item.mediaClass}`.trim()}
                 aria-hidden="true"

@@ -61,7 +61,13 @@ export default function ButtonHitSlopDemo() {
       </div>
       <div className="btn-craft-stage" data-inset="group" data-coupling="cluster">
         {before ? (
-          <button type="button" className="btn-hit-visual" onClick={registerTap}>
+          <button
+            type="button"
+            className="btn-hit-visual"
+            data-typography-exempt="before-demo"
+            data-spacing-exempt="before-demo"
+            onClick={registerTap}
+          >
             続ける
           </button>
         ) : (

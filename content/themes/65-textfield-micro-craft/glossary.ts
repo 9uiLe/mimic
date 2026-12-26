@@ -39,7 +39,8 @@ export const terms: GlossaryTerm[] = [
     id: "input-font-16px",
     ja: "入力 16px 下限",
     en: "16px input font floor",
-    definition: "iOS Safari がフォーカス時にズームしないよう font-size を 16px 以上にする実務ルール。",
+    definition:
+      "iOS Safari がフォーカス時にズームしないよう font-size を 16px 以上にする実務ルール。",
     relatedIds: ["text-field"],
     themeIds: ["65", "43"],
   },
@@ -47,7 +48,8 @@ export const terms: GlossaryTerm[] = [
     id: "focus-within-ring",
     ja: "focus-within リング",
     en: "Focus-within ring",
-    definition: "ラッパーに :focus-within で外側リングを描き、内側 input の outline を無効化するパターン。",
+    definition:
+      "ラッパーに :focus-within で外側リングを描き、内側 input の outline を無効化するパターン。",
     relatedIds: ["text-field"],
     themeIds: ["65"],
   },

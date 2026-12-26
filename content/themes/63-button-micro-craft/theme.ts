@@ -178,10 +178,7 @@ export const theme = {
       autofix: "partial",
       tools: ["SwiftUI Preview", "Accessibility Inspector"],
       impossibleReason: "押下 scale の有無は HIG とブランドの折衷。",
-      guardrails: [
-        "contentShape でヒットを拡張。",
-        "GeometryReader で idle 幅を保持。",
-      ],
+      guardrails: ["contentShape でヒットを拡張。", "GeometryReader で idle 幅を保持。"],
       codeExample: {
         language: "swift",
         title: "幅固定 Loading",
@@ -197,10 +194,7 @@ Button(action: save) { label }
       autofix: "partial",
       tools: ["Compose UI Test", "Accessibility Scanner"],
       impossibleReason: "表面 elevation の強さはテーマ依存。",
-      guardrails: [
-        "minimumInteractiveComponentSize()。",
-        "破壊的は確認ダイアログか二段階ラベル。",
-      ],
+      guardrails: ["minimumInteractiveComponentSize()。", "破壊的は確認ダイアログか二段階ラベル。"],
       codeExample: {
         language: "kotlin",
         title: "押下スケール",
@@ -225,7 +219,10 @@ Button(modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale }) { T
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: ["ヒットスロップで小さく見せても 44px。", "幅固定 loading で隣 UI を動かさない。"],
+      principles: [
+        "ヒットスロップで小さく見せても 44px。",
+        "幅固定 loading で隣 UI を動かさない。",
+      ],
       constraints: ["safe-area とブラウザ UI。"],
       interactions: ["active で即時フィードバック。"],
       detectionNotes: "390px で target-size とオーバーレイ。",
@@ -264,13 +261,18 @@ Button(modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale }) { T
     "wcag-focus-visible",
   ],
   designEngineering: {
-    verdict: "余白比・ヒット・幅固定・押下係数・二段階状態は式化できる。ハイライト色は調整可能領域。",
-    summary: "padX = k·padY；H_hit = max(44, H_vis)；W_load = W_idle；scale_active ∈ [0.97,0.98]；destructive: idle→armed→confirm。",
+    verdict:
+      "余白比・ヒット・幅固定・押下係数・二段階状態は式化できる。ハイライト色は調整可能領域。",
+    summary:
+      "padX = k·padY；H_hit = max(44, H_vis)；W_load = W_idle；scale_active ∈ [0.97,0.98]；destructive: idle→armed→confirm。",
     formalizableShare: 0.7,
     definitions: [
       { term: "k", meaning: "光学パディング比。padX / padY、通常 1.5〜2.0。" },
       { term: "W_idle", meaning: "Default 表示時のボタン outerWidth。" },
-      { term: "armed", meaning: "破壊的ボタンが確認待ちのフェーズ。ラベルが「完全に削除」へ変わる。" },
+      {
+        term: "armed",
+        meaning: "破壊的ボタンが確認待ちのフェーズ。ラベルが「完全に削除」へ変わる。",
+      },
     ],
     codeExample: {
       language: "typescript",

@@ -114,6 +114,8 @@ export default function TextFieldFormatDemo() {
             <input
               id={inputId}
               className="tf-mc-before-input"
+              data-typography-exempt="before-demo"
+              data-spacing-exempt="before-demo"
               inputMode="numeric"
               value={displayValue}
               aria-labelledby={labelId}
@@ -123,7 +125,7 @@ export default function TextFieldFormatDemo() {
             <div
               className={`tf-mc-row${mode === "disabled" ? " is-disabled" : ""}${mode === "readonly" ? " is-readonly" : ""}`}
             >
-              <span className="tf-mc-hint" aria-hidden="true">
+              <span className="tf-mc-prefix" aria-hidden="true">
                 ¥
               </span>
               <input

@@ -46,7 +46,8 @@ export const terms: GlossaryTerm[] = [
     id: "card-hover-lift",
     ja: "ホバー lift 2px",
     en: "Card hover lift",
-    definition: "fine pointer 時に translateY(-2px) と影を一段強め、クリック可能なカードのシグナルにする。",
+    definition:
+      "fine pointer 時に translateY(-2px) と影を一段強め、クリック可能なカードのシグナルにする。",
     relatedIds: ["layered-card-shadow"],
     themeIds: ["64"],
   },
@@ -54,7 +55,8 @@ export const terms: GlossaryTerm[] = [
     id: "card-grid-equal-height",
     ja: "グリッド等高",
     en: "Equal-height card grid",
-    definition: "CSS grid の align-stretch と flex 内側でフッターを下揃えし、行内カード高を揃える。",
+    definition:
+      "CSS grid の align-stretch と flex 内側でフッターを下揃えし、行内カード高を揃える。",
     relatedIds: ["card-media-aspect", "card-line-clamp"],
     themeIds: ["64"],
   },

@@ -46,8 +46,13 @@ export default function CardStretchedLinkDemo() {
       </div>
       <div className="card-mc-stage" data-inset="group" data-coupling="cluster">
         {before ? (
-          <article className="card-mc-before" data-inset="group">
-            <span className="card-mc-badge">新着</span>
+          <article
+            className="card-mc-before"
+            data-inset="group"
+            data-spacing-exempt="before-demo"
+            data-typography-exempt="before-demo"
+          >
+            <span className="badge card-mc-badge">新着</span>
             <p data-salience="primary">木挽きプランター</p>
             <button
               type="button"
@@ -58,18 +63,15 @@ export default function CardStretchedLinkDemo() {
             </button>
           </article>
         ) : (
-          <a
-            href="#card-stretched-demo"
+          <button
+            type="button"
             className="card-mc-stretched"
-            onClick={(event) => {
-              event.preventDefault();
-              setLog("カード全面がリンク。バッジは z-index で上に残ります。");
-            }}
+            onClick={() => setLog("カード全面がリンク相当。バッジは z-index で上に残ります。")}
           >
-            <span className="card-mc-badge">新着</span>
+            <span className="badge card-mc-badge">新着</span>
             <p data-salience="primary">木挽きプランター</p>
             <p data-salience="secondary">::after で全面ヒット、Tab で外周フォーカス。</p>
-          </a>
+          </button>
         )}
       </div>
       {log ? (
