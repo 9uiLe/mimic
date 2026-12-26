@@ -72,19 +72,27 @@ export default function TrustDestructiveDemo() {
 function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
   const [notes, setNotes] = useState(INITIAL_NOTES);
   const [confirming, setConfirming] = useState("");
-  const [undoNote, setUndoNote] = useState("");
+  const [undoTarget, setUndoTarget] = useState<{ title: string; index: number } | null>(null);
   const [message, setMessage] = useState("");
 
+  const removeAt = (title: string) => {
+    setNotes((current) => {
+      const index = current.indexOf(title);
+      if (index === -1) return current;
+      setUndoTarget({ title, index });
+      return current.filter((note) => note !== title);
+    });
+  };
+
   const archive = (title: string) => {
-    setNotes((current) => current.filter((note) => note !== title));
-    setUndoNote(title);
+    removeAt(title);
     setMessage("取り消しました。確認なしで実行し、直後に戻せるほうが速く、安心できます。");
   };
 
   const reset = () => {
     setNotes(INITIAL_NOTES);
     setConfirming("");
-    setUndoNote("");
+    setUndoTarget(null);
     setMessage("");
   };
 
@@ -103,22 +111,20 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
           <li
             key={note}
             data-layout="row"
-            data-coupling="pair"
             data-inset="group"
             style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}
           >
             <span data-salience="secondary">{note}</span>
             {!isAfter && confirming === note ? (
-              <span data-layout="row" data-coupling="pair" style={{ flexWrap: "wrap" }}>
+              <span data-layout="row" style={{ flexWrap: "wrap", gap: "var(--space-4)" }}>
                 <span className="muted" data-salience="supporting">
                   アーカイブしますか？
                 </span>
                 <button
                   type="button"
                   onClick={() => {
-                    setNotes((current) => current.filter((item) => item !== note));
+                    removeAt(note);
                     setConfirming("");
-                    setUndoNote(note);
                     setMessage("");
                   }}
                 >
@@ -151,7 +157,7 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
           <li data-salience="supporting">メモはすべてアーカイブされました。</li>
         ) : null}
       </ul>
-      {undoNote ? (
+      {undoTarget ? (
         <div
           data-layout="row"
           data-coupling="pair"
@@ -159,13 +165,18 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
           role="status"
           style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}
         >
-          <span data-salience="secondary">「{undoNote}」をアーカイブしました</span>
+          <span data-salience="secondary">「{undoTarget.title}」をアーカイブしました</span>
           <button
             type="button"
             className="cta-primary"
             onClick={() => {
-              setNotes((current) => [...current, undoNote]);
-              setUndoNote("");
+              const { title, index } = undoTarget;
+              setNotes((current) => {
+                const next = [...current];
+                next.splice(index, 0, title);
+                return next;
+              });
+              setUndoTarget(null);
               if (isAfter) {
                 setMessage(
                   "取り消しました。確認なしで実行し、直後に戻せるほうが速く、安心できます。",
@@ -213,16 +224,19 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
       if (event.key !== "Escape") return;
       setStage("idle");
       setTyped("");
-      triggerRef.current?.focus();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [dialogOpen]);
 
+  useEffect(() => {
+    if (dialogOpen || stage === "deleted") return;
+    triggerRef.current?.focus();
+  }, [dialogOpen, stage]);
+
   const closeDialog = () => {
     setStage("idle");
     setTyped("");
-    triggerRef.current?.focus();
   };
 
   return (
@@ -230,111 +244,115 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
       <p className="text-danger" data-salience="primary">
         元に戻せない操作：アカウント削除
       </p>
-      {stage === "idle" || stage === "confirm" ? (
-        <div aria-hidden={dialogOpen ? true : undefined}>
-          <h3 data-salience="primary">アカウント設定</h3>
-          <p className="muted" data-salience="secondary">
-            メール：user@example.com　保存したメモ：3件　プレミアム：有効
-          </p>
-          <button
-            ref={triggerRef}
-            type="button"
-            className="text-danger"
-            tabIndex={dialogOpen ? -1 : undefined}
-            onClick={() => {
-              setStage("confirm");
-              setTyped("");
-              setWeakMessage("");
-            }}
+      <div className="phone-frame" data-inset="group">
+        {stage === "idle" || stage === "confirm" ? (
+          <div
+            className="phone-body"
+            {...(dialogOpen ? { inert: true } : {})}
+            aria-hidden={dialogOpen}
           >
-            アカウントを削除
-          </button>
-        </div>
-      ) : null}
-      {stage === "deleted" ? (
-        <>
-          <p data-salience="secondary">アカウントを削除しました。</p>
-          <button
-            type="button"
-            onClick={() => {
-              setStage("idle");
-              setWeakMessage("");
-            }}
-          >
-            最初に戻る
-          </button>
-        </>
-      ) : null}
-      {dialogOpen ? (
-        <div
-          ref={dialogRef}
-          className="sheet"
-          data-coupling="pair"
-          data-inset="group"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={`${inputId}-title`}
-          data-spacing-exempt={isAfter ? undefined : "before-demo"}
-          data-typography-exempt={isAfter ? undefined : "before-demo"}
-        >
-          <h3 id={`${inputId}-title`} data-salience="primary">
-            {isAfter ? "アカウントを削除しますか？" : "本当に削除しますか？"}
-          </h3>
-          {isAfter ? (
-            <>
-              <ul className="plain-list" data-coupling="atom" data-salience="secondary">
-                <li>保存したメモ3件と購入履歴が完全に削除され、元に戻せません。</li>
-                <li>
-                  有効なプレミアムは自動では解約されません。App Store
-                  の設定から別途解約してください。
-                </li>
-                <li>同じメールアドレスで再登録しても、データは戻りません。</li>
-              </ul>
-              <label data-coupling="atom" htmlFor={inputId}>
-                <span data-salience="supporting">確認のため「削除」と入力</span>
-                <input
-                  id={inputId}
-                  type="text"
-                  value={typed}
-                  onChange={(event) => setTyped(event.target.value)}
-                  autoComplete="off"
-                />
-              </label>
-            </>
-          ) : (
+            <h3 data-salience="primary">アカウント設定</h3>
             <p className="muted" data-salience="secondary">
-              この操作は取り消せません。よろしいですか？
+              メール：user@example.com　保存したメモ：3件　プレミアム：有効
             </p>
-          )}
-          <div data-layout="row" data-coupling="pair" style={{ flexWrap: "wrap" }}>
-            <button type="button" onClick={closeDialog}>
-              キャンセル
+            <button
+              ref={triggerRef}
+              type="button"
+              className="text-danger"
+              onClick={() => {
+                setStage("confirm");
+                setTyped("");
+                setWeakMessage("");
+              }}
+            >
+              アカウントを削除
             </button>
+          </div>
+        ) : null}
+        {stage === "deleted" ? (
+          <div className="phone-body" data-inset="group">
+            <p data-salience="secondary">アカウントを削除しました。</p>
             <button
               type="button"
-              className="danger-soft"
-              disabled={isAfter && typed !== "削除"}
               onClick={() => {
-                setStage("deleted");
-                setTyped("");
+                setStage("idle");
+                setWeakMessage("");
+              }}
+            >
+              最初に戻る
+            </button>
+          </div>
+        ) : null}
+        {dialogOpen ? (
+          <div
+            ref={dialogRef}
+            className="sheet"
+            data-coupling="pair"
+            data-inset="group"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`${inputId}-title`}
+            data-spacing-exempt={isAfter ? undefined : "before-demo"}
+            data-typography-exempt={isAfter ? undefined : "before-demo"}
+          >
+            <h3 id={`${inputId}-title`} data-salience="primary">
+              {isAfter ? "アカウントを削除しますか？" : "本当に削除しますか？"}
+            </h3>
+            {isAfter ? (
+              <>
+                <ul className="plain-list" data-coupling="atom" data-salience="secondary">
+                  <li>保存したメモ3件と購入履歴が完全に削除され、元に戻せません。</li>
+                  <li>
+                    有効なプレミアムは自動では解約されません。App Store
+                    の設定から別途解約してください。
+                  </li>
+                  <li>同じメールアドレスで再登録しても、データは戻りません。</li>
+                </ul>
+                <label data-coupling="atom" htmlFor={inputId}>
+                  <span data-salience="supporting">確認のため「削除」と入力</span>
+                  <input
+                    id={inputId}
+                    type="text"
+                    value={typed}
+                    onChange={(event) => setTyped(event.target.value)}
+                    autoComplete="off"
+                  />
+                </label>
+              </>
+            ) : (
+              <p className="muted" data-salience="secondary">
+                この操作は取り消せません。よろしいですか？
+              </p>
+            )}
+            <div data-layout="row" data-coupling="pair" style={{ flexWrap: "wrap" }}>
+              <button type="button" onClick={closeDialog}>
+                キャンセル
+              </button>
+              <button
+                type="button"
+                className="danger-soft"
+                disabled={isAfter && typed !== "削除"}
+                onClick={() => {
+                  setStage("deleted");
+                  setTyped("");
                 if (!isAfter) {
                   setWeakMessage(
                     "Before は短い確認だけで削除できてしまいます。何が失われるかが十分に伝わっていません。",
                   );
                 }
-                triggerRef.current?.focus();
               }}
-            >
-              {isAfter ? "完全に削除" : "削除"}
-            </button>
+              >
+                {isAfter ? "完全に削除" : "削除"}
+              </button>
+            </div>
+            {isAfter ? (
+              <p className="demo-note" data-salience="supporting">
+                入力による確認は、元に戻せない操作にだけ使います。軽い操作にまで求めると、ただの邪魔になります。
+              </p>
+            ) : null}
           </div>
-          {isAfter ? (
-            <p className="demo-note" data-salience="supporting">
-              入力による確認は、元に戻せない操作にだけ使います。軽い操作にまで求めると、ただの邪魔になります。
-            </p>
-          ) : null}
-        </div>
-      ) : null}
+        ) : null}
+      </div>
       {weakMessage ? (
         <p className="status" data-salience="secondary" role="status">
           {weakMessage}

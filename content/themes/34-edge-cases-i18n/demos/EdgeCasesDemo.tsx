@@ -38,6 +38,8 @@ const CASES: Record<
   },
 };
 
+const CASE_KEYS = ["normal", "long", "empty", "rtl"] as const satisfies readonly DataCase[];
+
 export default function EdgeCasesDemo() {
   const [mode, setMode] = useState<DemoMode>("before");
   const [dataCase, setDataCase] = useState<DataCase>("long");
@@ -52,7 +54,7 @@ export default function EdgeCasesDemo() {
         role="tablist"
         aria-label="データの極端な例"
       >
-        {(Object.keys(CASES) as DataCase[]).map((key) => (
+        {CASE_KEYS.map((key) => (
           <button
             key={key}
             type="button"
@@ -106,7 +108,7 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
     ? dataCase === "normal"
       ? "通常データでは問題なく見えます。固定レイアウトの弱点は、データが変わったときに初めて現れます。"
       : dataCase === "long"
-        ? "長い単語が折り返されず、タイトルと投稿者名が途中で切れています。ボタンも押し出されています。"
+        ? "長い単語が折り返されず、タイトルと投稿者名が途中で切れます。横並びの「詳細」「保存」も幅に収まらず欠けることがあります。"
         : dataCase === "empty"
           ? "タイトルと投稿者が空欄のまま残り、「0件保存」という不自然な表示になっています。"
           : "右から左に読む言語でも左から右の並びのままで、矢印の向きも進む方向と逆になっています。"
@@ -149,7 +151,7 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
               height: 48,
               flex: "0 0 48px",
               borderRadius: 8,
-              background: "var(--fill-secondary, #e8e8ec)",
+              background: "var(--color-bg-subtle)",
             }}
           />
           <div
@@ -215,8 +217,18 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
           </button>
         </div>
       </div>
+      {tapNote ? (
+        <p
+          className="status"
+          data-salience="secondary"
+          data-demo-intentional="preview"
+          role="status"
+        >
+          {tapNote}
+        </p>
+      ) : null}
       <p className="status" data-salience="secondary" role="status">
-        {tapNote || note}
+        {note}
       </p>
       <p className="demo-note" data-salience="supporting">
         最長の訳文・空データ・RTL・大きな数値を標準のプレビュー条件にすると、固定寸法の弱点を早い段階で見つけられます。

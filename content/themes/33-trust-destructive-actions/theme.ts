@@ -160,9 +160,7 @@ if (severity === "reversible") {
         language: "swift",
         title: "SwiftUI の重大度に応じた UI",
         source: `Button("アーカイブ") { archive() }
-  .confirmationDialog("削除しますか？", isPresented: $show, titleVisibility: .visible) {
-    // reversible なら使わない
-  }
+  // 元に戻せる操作には confirmationDialog を使わない
 Button("アカウントを削除", role: .destructive) { showImpactSheet = true }`,
       },
     },
