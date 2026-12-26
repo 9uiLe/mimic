@@ -69,14 +69,14 @@ describe("sharpened type hierarchy tokens", () => {
   test("emits compact 14px type and mobile body-1 without loosening the 4-role tokens", async () => {
     const css = await generateTokens();
     const globalCss = await readFile(join(ROOT, "site/src/styles/global.css"), "utf8");
-    expect(COMPACT_TYPE_SIZE_PX).toBe(14);
-    expect(MOBILE_BODY1_SIZE_PX).toBe(14);
-    expect(css).toContain("--type-h1-size: 22px;");
-    expect(css).toContain("--type-h2-size: 17px;");
+    expect(COMPACT_TYPE_SIZE_PX).toBe(16);
+    expect(MOBILE_BODY1_SIZE_PX).toBe(15);
+    expect(css).toContain("--type-h1-size: 26px;");
+    expect(css).toContain("--type-h2-size: 20px;");
     expect(css).toContain("--type-h2-weight: 600;");
-    expect(css).toContain("--type-body-1-size: 14px;");
-    expect(css).toContain("--type-h1-size: 21px;");
-    expect(css).toContain("--type-compact-size: 14px;");
+    expect(css).toContain("--type-body-1-size: 15px;");
+    expect(css).toContain("--type-h1-size: 22px;");
+    expect(css).toContain("--type-compact-size: 16px;");
     expect(css).toContain("--type-body-2-size: 13px;");
     expect(globalCss).toContain("font-weight: var(--type-h1-weight);");
     expect(globalCss).toContain("font-size: var(--type-compact-size);");

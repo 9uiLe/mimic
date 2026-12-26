@@ -277,9 +277,22 @@ h3[data-salience="primary"],
 dt[data-salience="primary"] {
   font-size: var(--type-compact-size);
   font-weight: var(--type-h2-weight);
-  line-height: var(--type-body-1-leading);
+  line-height: var(--type-h2-leading);
   letter-spacing: var(--type-body-1-tracking);
   color: var(--color-ink);
+}
+
+/* PR-05: Strict demo-stage typography isolation so page upgrades never drift demos */
+[data-demo-id] {
+  font-size: var(--type-body-1-size);
+  font-weight: var(--type-body-1-weight);
+  line-height: var(--type-body-1-leading);
+  letter-spacing: var(--type-body-1-tracking);
+}
+
+:where([data-demo-id]) h3[data-salience="primary"],
+:where([data-demo-id]) dt[data-salience="primary"] {
+  line-height: var(--type-body-1-leading);
 }
 
 .toc li,
@@ -1128,7 +1141,7 @@ html:not(.js) .ref-controls {
 .platform-themes {
   display: flex;
   flex-direction: column;
-  gap: var(--space-24);
+  gap: var(--space-16);
 }
 
 .platform-themes .ref-toolbar {
@@ -1447,6 +1460,52 @@ html:not(.js) .ref-role-group {
 
   .eng-table tbody td.eng-cell-target::before {
     display: none;
+  }
+}
+
+/* Round 3 (PR-01..PR-03, PR-05): Systemic Proximity Rhythm & Typography Hierarchy */
+
+/* PR-02: Tier 3 inter-section rhythm (PC 48px, Mobile 40px) */
+main[data-coupling="section"],
+.theme-article {
+  gap: var(--space-48);
+}
+
+/* PR-01: Asymmetric heading margins (top >= bottom * 2.5-3) strictly scoped outside demos */
+:is(.theme-article, main)
+  > section[data-coupling="cluster"]:not([data-layout="row"]):not([data-layout="card-grid"])
+  > h2
+  + * {
+  margin-block-start: var(--space-8);
+}
+
+:is(.theme-article, main)
+  > section[data-coupling="cluster"]:not([data-layout="row"]):not([data-layout="card-grid"])
+  > :is(p, ul, ol, dl)
+  + h3 {
+  margin-block-start: var(--space-24);
+}
+
+/* PR-02: Tier 2 inter-item breathing room inside terminology list (24px vs 4px dt->dd) */
+#terms > dl[data-coupling="group"] {
+  gap: var(--space-24);
+}
+
+/* PR-03: Separate kickers & micro-labels from primary headings (>= 13px, secondary ink, semibold) */
+.tldr-callout > h2,
+.ref-toolbar-label,
+.lane-block-title {
+  font-size: var(--type-body-2-size);
+  font-weight: var(--type-h2-weight);
+  line-height: var(--type-body-2-leading);
+  letter-spacing: var(--type-body-2-tracking);
+  color: var(--color-ink-secondary);
+}
+
+@media (max-width: 640px) {
+  main[data-coupling="section"],
+  .theme-article {
+    gap: var(--space-40);
   }
 }
 
