@@ -7,6 +7,14 @@ import { PHASE_COUNT, THEME_COUNT } from "../schema/ids";
 import { completeThemeSchema, themeIdSchema } from "../schema/theme";
 import { themeMatchesHubFilter } from "../site/src/lib/hub-filter";
 import { discoverContent, tryDiscoverContent } from "../tools/discover";
+import {
+  assertCatalogShape,
+  assertImplementedBaseline,
+  assertThemePartition,
+  derivePlannedThemeIdsInCatalogOrder,
+  readImplementedThemeIdsFromDisk,
+  resolveCurriculumStatusesFromImplemented,
+} from "./curriculum-helpers";
 
 describe("curriculum catalog", () => {
   test("content/curriculum.ts is the 12-phase, 62-theme SSOT", () => {
@@ -130,31 +138,56 @@ describe("curriculum catalog", () => {
 });
 
 describe("resolved curriculum", () => {
-  test("current content resolves to 12 phases and 62 catalog themes", async () => {
+  test("on-disk themes partition the 62-theme catalog against discovery", async () => {
+    assertCatalogShape();
+    const implementedIds = await readImplementedThemeIdsFromDisk();
+    assertImplementedBaseline(implementedIds);
+    const plannedIds = derivePlannedThemeIdsInCatalogOrder(implementedIds);
+    assertThemePartition(implementedIds, plannedIds);
+
     const content = await discoverContent();
     expect(content.curriculum.phases).toHaveLength(PHASE_COUNT);
     expect(content.curriculum.themes).toHaveLength(THEME_COUNT);
     expect(content.curriculum.phases.find((phase) => phase.id === 12)?.title).toBe(
       "Phase 12：視覚クラフト・構造・運用ガバナンス",
     );
-    expect(content.themes).toHaveLength(52);
+    expect(content.themes.map((theme) => theme.id).sort()).toEqual([...implementedIds].sort());
+    expect(content.themes).toHaveLength(implementedIds.length);
+    expect(
+      content.curriculum.themes
+        .filter((theme) => theme.status === "complete")
+        .map((theme) => theme.id)
+        .sort(),
+    ).toEqual([...implementedIds].sort());
     expect(
       content.curriculum.themes
         .filter((theme) => theme.status === "planned")
         .map((theme) => theme.id),
-    ).toEqual(["59", "60", "61", "62", "53", "54", "55", "56", "57", "58"]);
+    ).toEqual(plannedIds);
     expect(content.curriculum.themes.find((theme) => theme.id === "52")?.phase).toBe(9);
   });
 
-  test("Phase 12 with no implemented themes stays planned on the hub filter", async () => {
-    const content = await discoverContent();
-    const phaseTwelve = content.curriculum.themes.filter((theme) => theme.phase === 12);
-    expect(phaseTwelve).toHaveLength(6);
+  test("Phase 12 stays planned on the hub filter when excluded from an implemented fixture", () => {
+    const phaseTwelveCatalog = curriculum.themes.filter((theme) => theme.phase === 12);
+    expect(phaseTwelveCatalog).toHaveLength(6);
+    expect(phaseTwelveCatalog.map((theme) => theme.id)).toEqual([
+      "53",
+      "54",
+      "55",
+      "56",
+      "57",
+      "58",
+    ]);
+
+    const fixtureImplemented = new Set(
+      curriculum.themes.filter((theme) => theme.phase !== 12).map((theme) => theme.id),
+    );
+    const resolved = resolveCurriculumStatusesFromImplemented(fixtureImplemented);
+    const phaseTwelve = resolved.filter((theme) => theme.phase === 12);
     expect(phaseTwelve.every((theme) => theme.status === "planned")).toBe(true);
-    expect(content.themes.filter((theme) => theme.phase === 12)).toHaveLength(0);
-    expect(content.curriculum.phases.some((phase) => phase.id === 12)).toBe(true);
+    expect(curriculum.phases.some((phase) => phase.id === 12)).toBe(true);
     const visible = phaseTwelve.filter((theme) => themeMatchesHubFilter(theme.phase, "p10-12"));
-    expect(visible.map((theme) => theme.id)).toEqual(["53", "54", "55", "56", "57", "58"]);
+    expect(visible.map((theme) => theme.id)).toEqual(phaseTwelveCatalog.map((theme) => theme.id));
     expect(visible.filter((theme) => themeMatchesHubFilter(theme.phase, "p7-9"))).toEqual([]);
   });
 });
