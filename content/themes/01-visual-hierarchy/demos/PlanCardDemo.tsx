@@ -129,6 +129,7 @@ function PlanCardPanel({
       className="plan-card"
       data-demo-panel={panel}
       data-spacing-exempt={before ? "before-demo" : undefined}
+      data-typography-exempt={before ? "before-demo" : undefined}
       data-crap-exempt={before ? "before-demo" : undefined}
       data-crap-scope={before ? undefined : ""}
       data-coupling="atom"
@@ -137,13 +138,14 @@ function PlanCardPanel({
     >
       <p data-salience={sizeOn ? "metadata" : "supporting"}>Pro プラン（月額）</p>
       <p
-        data-salience={sizeOn ? "focal" : "supporting"}
+        data-salience={
+          before ? "supporting" : sizeOn ? "focal" : weightOn ? "primary" : "secondary"
+        }
         data-polarity={contrastOn ? "neutral" : undefined}
-        style={{ fontWeight: weightOn ? 700 : 400 }}
       >
         ¥1,200 / 月
       </p>
-      <p data-salience="supporting">
+      <p data-salience="secondary">
         クラウド同期・無制限プロジェクト・チーム共有が使えます。いつでも解約できます。
       </p>
       <div>

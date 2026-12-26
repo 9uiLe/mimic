@@ -81,6 +81,13 @@ export async function generateAgentOutputs(
     "- Use tokens --space-4, --space-8, --space-16, --space-24, --space-32.",
     "- Guardrail id: spacing-scale. See /mimic/agent/rules.json and /mimic/guardrails/.",
     "",
+    "## Compact typography",
+    "- UI text uses exactly 4 roles: heading-1 24px/1.25/700/-0.02em, heading-2 18px/1.35/600/-0.01em, body-1 15px/1.65/400/0em, body-2 12px/1.5/400/0.01em.",
+    "- Inline code and code blocks use --font-mono at the body-2 size.",
+    "- body-1 prose measure is --measure-body: 40em (600px).",
+    "- SalienceTier maps as focal->heading-1, primary->heading-2, secondary->body-1, supporting/metadata->body-2.",
+    "- Guardrail id: typography-roles. Static check: tools/typography-check.ts. Runtime check: design:gate.",
+    "",
   ].join("\n");
 
   const files: Record<string, string> = {

@@ -18,11 +18,11 @@ const themes = await loadCompleteThemes();
 <BaseLayout title={`${platform.title} の入口`} description={platform.summary}>
   <header data-archetype="ThemeHeader" data-coupling="pair">
     <h1 data-slot="title" data-salience="focal">{platform.title}</h1>
-    <p data-slot="summary" data-salience="supporting">{platform.summary}</p>
+    <p data-slot="summary" data-salience="secondary">{platform.summary}</p>
   </header>
   <div class="card" data-coupling="pair" data-inset="group">
     {overview.split("\n").filter(Boolean).map((line) => (
-      <p data-salience="supporting">{line.replace(/^# /, "")}</p>
+      <p data-salience="secondary">{line.replace(/^# /, "")}</p>
     ))}
   </div>
   <section data-coupling="cluster" data-crap-scope>
@@ -38,8 +38,8 @@ const themes = await loadCompleteThemes();
             data-inset="group"
             href={withBase(`/themes/${theme.slug}/`)}
           >
-            <h3 data-slot="title" data-salience="secondary">{theme.id}. {theme.title.ja}</h3>
-            <p data-slot="summary" data-salience="supporting">
+            <h3 data-slot="title" data-salience="primary">{theme.id}. {theme.title.ja}</h3>
+            <p data-slot="summary" data-salience="secondary">
               {lane.status === "not-applicable" ? `対象外: ${lane.reason}` : `${lane.role} — ${theme.summary}`}
             </p>
           </a>
@@ -51,7 +51,7 @@ const themes = await loadCompleteThemes();
     <h2 data-salience="primary">準備中のテーマ</h2>
     <ul data-coupling="atom">
       {curriculum.themes.filter((theme) => theme.status === "planned").map((theme) => (
-        <li data-salience="supporting">{theme.id}. {theme.title.ja}</li>
+        <li data-salience="secondary">{theme.id}. {theme.title.ja}</li>
       ))}
     </ul>
   </section>

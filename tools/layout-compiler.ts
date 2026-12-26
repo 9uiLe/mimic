@@ -8,26 +8,14 @@ import {
   SALIENCE_TIERS,
 } from "../schema/crap";
 import { ROOT } from "./paths";
+import { SALIENCE_TYPE_ROLE, typeToken } from "./typography";
 
-const SALIENCE_TYPE: Record<
-  (typeof SALIENCE_TIERS)[number],
-  { size: string; weight: number; color: string; lineHeight: string }
-> = {
-  focal: { size: "2rem", weight: 700, color: "var(--color-ink)", lineHeight: "1.25" },
-  primary: { size: "1.5rem", weight: 700, color: "var(--color-ink)", lineHeight: "1.3" },
-  secondary: { size: "1.125rem", weight: 600, color: "var(--color-ink)", lineHeight: "1.4" },
-  supporting: {
-    size: "1rem",
-    weight: 400,
-    color: "var(--color-ink-secondary)",
-    lineHeight: "1.7",
-  },
-  metadata: {
-    size: "0.875rem",
-    weight: 400,
-    color: "var(--color-ink-tertiary)",
-    lineHeight: "1.5",
-  },
+const SALIENCE_INK: Record<(typeof SALIENCE_TIERS)[number], string> = {
+  focal: "var(--color-ink)",
+  primary: "var(--color-ink)",
+  secondary: "var(--color-ink)",
+  supporting: "var(--color-ink-secondary)",
+  metadata: "var(--color-ink-tertiary)",
 };
 
 export function compileCrapCss(): string {
@@ -74,15 +62,32 @@ export function compileCrapCss(): string {
   lines.push("");
 
   for (const tier of SALIENCE_TIERS) {
-    const type = SALIENCE_TYPE[tier];
+    const role = SALIENCE_TYPE_ROLE[tier];
     lines.push(`[data-salience="${tier}"] {`);
-    lines.push(`  font-size: ${type.size};`);
-    lines.push(`  font-weight: ${type.weight};`);
-    lines.push(`  color: ${type.color};`);
-    lines.push(`  line-height: ${type.lineHeight};`);
+    lines.push(`  font-size: ${typeToken(role, "size")};`);
+    lines.push(`  font-weight: ${typeToken(role, "weight")};`);
+    lines.push(`  line-height: ${typeToken(role, "leading")};`);
+    lines.push(`  letter-spacing: ${typeToken(role, "tracking")};`);
+    lines.push(`  color: ${SALIENCE_INK[tier]};`);
     lines.push("}");
     lines.push("");
   }
+
+  lines.push("p[data-salience='secondary'],");
+  lines.push("li[data-salience='secondary'],");
+  lines.push("dd[data-salience='secondary'] {");
+  lines.push("  max-width: var(--measure-body);");
+  lines.push("}");
+  lines.push("");
+
+  lines.push('[data-axis="formula-table"] th,');
+  lines.push('[data-axis="formula-table"] td {');
+  lines.push(`  font-size: ${typeToken("body-2", "size")};`);
+  lines.push(`  font-weight: ${typeToken("body-2", "weight")};`);
+  lines.push(`  line-height: ${typeToken("body-2", "leading")};`);
+  lines.push(`  letter-spacing: ${typeToken("body-2", "tracking")};`);
+  lines.push("}");
+  lines.push("");
 
   lines.push('[data-polarity="good"] {');
   lines.push("  color: var(--color-success);");

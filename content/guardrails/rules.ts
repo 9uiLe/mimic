@@ -170,6 +170,32 @@ export const rules: GuardrailRule[] = [
     sourceIds: ["material-3-layout", "apple-hig-layout"],
   },
   {
+    id: "typography-roles",
+    themeId: "01",
+    title: "UI の字組みは heading-1 / heading-2 / body-1 / body-2 の4役割に限定する",
+    platforms: ["web-desktop", "web-mobile", "ios", "android"],
+    detect: "possible",
+    autofix: "partial",
+    threshold: {
+      "web-desktop": "24/18/15/12 px。body-1 行長は 40em（600px）まで。ウェイトは 400/600/700",
+      "web-mobile": "24/18/15/12 px。body-1 行長は 40em（600px）まで。ウェイトは 400/600/700",
+      ios: "同じ4役割。Dynamic Type でも役割の序列を保つ",
+      android: "同じ4役割。fontScale でも役割の序列を保つ",
+    },
+    tools: {
+      "web-desktop": [
+        "静的検査 tools/typography-check.ts",
+        "Playwright getComputedStyle の font-size / line-height / font-weight",
+      ],
+      "web-mobile": ["静的検査 tools/typography-check.ts", "Playwright 390px の getComputedStyle"],
+      ios: ["SwiftLint カスタムルール", "Dynamic Type 検査"],
+      android: ["Android Lint / detekt", "Compose UI Test"],
+    },
+    rationale:
+      "役割ごとのサイズ・行送り・ウェイトはトークンと描画結果から機械判定できる。スケール外の値は CI で落とす。どの役割を割り当てるかは階層の設計判断として残す。",
+    sourceIds: ["nng-visual-hierarchy", "apple-hig-typography"],
+  },
+  {
     id: "crap-proximity-nesting",
     themeId: "01",
     title: "入れ子のグループでは内側の gap を外側より小さくする",

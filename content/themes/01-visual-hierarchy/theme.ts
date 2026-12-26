@@ -150,9 +150,9 @@ export const theme = {
       codeExample: {
         language: "css",
         title: "モバイル幅でも主 CTA を一段強くする",
-        source: `.text-primary { font-size: 1.75rem; font-weight: 650; color: var(--color-ink); }
-.text-secondary { font-size: 1rem; color: var(--color-ink-secondary); }
-.text-tertiary { font-size: 0.75rem; color: var(--color-ink-tertiary); }
+        source: `.text-primary { font-size: var(--type-h1-size); font-weight: var(--type-h1-weight); line-height: var(--type-h1-leading); letter-spacing: var(--type-h1-tracking); color: var(--color-ink); }
+.text-secondary { font-size: var(--type-body-1-size); font-weight: var(--type-body-1-weight); line-height: var(--type-body-1-leading); letter-spacing: var(--type-body-1-tracking); color: var(--color-ink); }
+.text-tertiary { font-size: var(--type-body-2-size); font-weight: var(--type-body-2-weight); line-height: var(--type-body-2-leading); letter-spacing: var(--type-body-2-tracking); color: var(--color-ink-tertiary); }
 .cta-primary { background: var(--color-accent); color: var(--color-on-accent); min-height: 44px; }
 .cta-secondary { background: transparent; color: var(--color-ink-secondary); }`,
       },

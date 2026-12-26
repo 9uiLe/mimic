@@ -11,14 +11,14 @@
       "children": [
         { "slot": "kicker", "salience": "metadata" },
         { "slot": "title", "salience": "focal" },
-        { "slot": "summary", "salience": "supporting" }
+        { "slot": "summary", "salience": "secondary" }
       ]
     },
     {
       "id": "toc",
       "coupling": "pair",
       "inset": "group",
-      "children": [{ "salience": "secondary" }, { "salience": "supporting" }]
+      "children": [{ "salience": "primary" }, { "salience": "secondary" }]
     },
     {
       "id": "tldr",
@@ -28,7 +28,7 @@
       "children": [
         { "salience": "primary" },
         { "salience": "secondary" },
-        { "salience": "supporting" }
+        { "salience": "secondary" }
       ]
     },
     {
@@ -41,8 +41,8 @@
           "archetype": "TerminologyEntry",
           "coupling": "atom",
           "children": [
-            { "slot": "term", "salience": "secondary" },
-            { "slot": "definition", "salience": "supporting" }
+            { "slot": "term", "salience": "primary" },
+            { "slot": "definition", "salience": "secondary" }
           ]
         }
       ]
@@ -57,7 +57,7 @@
           "archetype": "BeforeAfterSpec",
           "coupling": "group",
           "children": [
-            { "slot": "title", "salience": "secondary" },
+            { "slot": "title", "salience": "primary" },
             { "slot": "caption", "salience": "supporting" },
             { "slot": "demo", "axis": "twin-comparison", "coupling": "pair" }
           ]
@@ -79,8 +79,8 @@
               "coupling": "pair",
               "inset": "group",
               "children": [
-                { "slot": "title", "salience": "secondary" },
-                { "slot": "body", "salience": "supporting" }
+                { "slot": "title", "salience": "primary" },
+                { "slot": "body", "salience": "secondary" }
               ]
             }
           ]
@@ -97,10 +97,10 @@
           "archetype": "DesignEngineeringSpec",
           "coupling": "group",
           "children": [
-            { "slot": "conclusion", "salience": "supporting" },
+            { "slot": "conclusion", "salience": "secondary" },
             { "slot": "checks", "axis": "formula-table" },
-            { "slot": "causes", "salience": "supporting" },
-            { "slot": "approach", "salience": "supporting" }
+            { "slot": "causes", "salience": "secondary" },
+            { "slot": "approach", "salience": "secondary" }
           ]
         }
       ]

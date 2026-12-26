@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { assertCrapInvariants } from "./crap";
 import { expect, test } from "./fixtures";
 import { assertSpacingScale } from "./spacing";
+import { assertTypographyRoles } from "./typography";
 
 const pages = [
   "./",
@@ -43,6 +44,7 @@ for (const viewport of [
         );
         expect(serious).toEqual([]);
         await assertSpacingScale(page);
+        await assertTypographyRoles(page, viewport.name as "desktop" | "mobile");
         await assertCrapInvariants(page, viewport.name as "desktop" | "mobile");
       });
     }
@@ -56,6 +58,7 @@ test("theme demos toggle before and after", async ({ page }) => {
   await demo.getByRole("tab", { name: "Before（全部同じ強さ）" }).click();
   await expect(demo).toHaveAttribute("data-demo-state", "before");
   await assertSpacingScale(page);
+  await assertTypographyRoles(page, "desktop");
 });
 
 for (const path of [
@@ -76,12 +79,14 @@ for (const path of [
         await before.click();
         await expect(demo).toHaveAttribute("data-demo-state", "before");
         await assertSpacingScale(page);
+        await assertTypographyRoles(page, "desktop");
       }
       const after = demo.getByRole("tab", { name: /After/ }).first();
       if (await after.count()) {
         await after.click();
         await expect(demo).toHaveAttribute("data-demo-state", "after");
         await assertSpacingScale(page);
+        await assertTypographyRoles(page, "desktop");
       }
     }
   });

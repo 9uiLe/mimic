@@ -5,6 +5,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Browser, chromium, expect, type Page } from "@playwright/test";
 import { assertCrapInvariants } from "../tests/e2e/crap";
 import { assertSpacingScale } from "../tests/e2e/spacing";
+import { assertTypographyRoles } from "../tests/e2e/typography";
 
 const BASE_URL = "http://127.0.0.1:4321/mimic/";
 const pages = [
@@ -85,6 +86,7 @@ async function checkRenderedPage(
   );
   expect(serious).toEqual([]);
   await assertSpacingScale(page);
+  await assertTypographyRoles(page, viewport);
   await assertCrapInvariants(page, viewport);
 }
 
@@ -99,12 +101,14 @@ async function checkDemoSpacing(page: Page, path: string): Promise<void> {
       await before.click();
       await expect(demo).toHaveAttribute("data-demo-state", "before");
       await assertSpacingScale(page);
+      await assertTypographyRoles(page, "desktop");
     }
     const after = demo.getByRole("tab", { name: /After/ }).first();
     if (await after.count()) {
       await after.click();
       await expect(demo).toHaveAttribute("data-demo-state", "after");
       await assertSpacingScale(page);
+      await assertTypographyRoles(page, "desktop");
     }
   }
 }
@@ -180,6 +184,7 @@ try {
   await demo.getByRole("tab", { name: "Before（全部同じ強さ）" }).click();
   await expect(demo).toHaveAttribute("data-demo-state", "before");
   await assertSpacingScale(page);
+  await assertTypographyRoles(page, "desktop");
 
   await page.goto(new URL("./themes/09-mobile-touch-thumb-zone/", BASE_URL).href, {
     waitUntil: "domcontentloaded",

@@ -5,13 +5,13 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 <BaseLayout title="用語集" description="日本語と英語のデザイン用語">
   <header data-archetype="ThemeHeader" data-coupling="pair">
     <h1 data-slot="title" data-salience="focal">用語集</h1>
-    <p data-slot="summary" data-salience="supporting">テーマ本文の用語は、この一覧の ID を参照します。</p>
+    <p data-slot="summary" data-salience="secondary">テーマ本文の用語は、この一覧の ID を参照します。</p>
   </header>
   <dl data-coupling="cluster">
     {terms.map((term) => (
       <div data-archetype="TerminologyEntry" data-coupling="atom">
-        <dt id={term.id} data-slot="term" data-salience="secondary">{term.ja}（{term.en}）</dt>
-        <dd data-slot="definition" data-salience="supporting">{term.definition}</dd>
+        <dt id={term.id} data-slot="term" data-salience="primary">{term.ja}（{term.en}）</dt>
+        <dd data-slot="definition" data-salience="secondary">{term.definition}</dd>
       </div>
     ))}
   </dl>

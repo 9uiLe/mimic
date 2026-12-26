@@ -30,9 +30,12 @@ fieldset {
 
 body {
   font-family: var(--font-sans);
+  font-size: var(--type-body-1-size);
+  font-weight: var(--type-body-1-weight);
+  line-height: var(--type-body-1-leading);
+  letter-spacing: var(--type-body-1-tracking);
   background: var(--color-bg);
   color: var(--color-ink);
-  line-height: 1.7;
   overflow-wrap: anywhere;
 }
 
@@ -41,6 +44,11 @@ input,
 select,
 textarea {
   margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
 }
 
 button {
@@ -62,11 +70,37 @@ label,
 legend,
 th,
 td {
-  font: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-size: var(--type-body-2-size);
+  font-weight: var(--type-body-2-weight);
+  line-height: var(--type-body-2-leading);
+  letter-spacing: var(--type-body-2-tracking);
 }
 
 a {
   color: var(--color-accent);
+}
+
+.nav a,
+.status-pill,
+.badge,
+.demo-kicker,
+.demo-note {
+  font-size: var(--type-body-2-size);
+  font-weight: var(--type-body-2-weight);
+  line-height: var(--type-body-2-leading);
+  letter-spacing: var(--type-body-2-tracking);
 }
 
 a:focus-visible,

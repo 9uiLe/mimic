@@ -79,12 +79,15 @@ export default function ConstraintCardDemo() {
           data-inset="group"
           style={{ width: `min(100%, ${vp.width}px)` }}
         >
-          <p className="muted">{vp.label}</p>
+          <p className="muted" data-salience="metadata">
+            {vp.label}
+          </p>
           <article
             className="plan-card"
             data-coupling="pair"
             data-inset="group"
             data-spacing-exempt={before ? "before-demo" : undefined}
+            data-typography-exempt={before ? "before-demo" : undefined}
             data-crap-exempt={before ? "before-demo" : undefined}
             style={{
               width: before ? 360 : "100%",
@@ -98,6 +101,7 @@ export default function ConstraintCardDemo() {
               style={{ flexWrap: before ? "nowrap" : "wrap" }}
             >
               <strong
+                data-salience="primary"
                 style={{
                   width: before ? 220 : "auto",
                   flex: before ? "0 0 220px" : "1 1 auto",
@@ -108,9 +112,13 @@ export default function ConstraintCardDemo() {
               >
                 週末の作り置きプラン
               </strong>
-              <span className="badge">人気</span>
+              <span className="badge" data-salience="metadata">
+                人気
+              </span>
             </div>
-            <p className="muted">毎週の献立を自動で提案します。買い物リストもまとめて作れます。</p>
+            <p className="muted" data-salience="secondary">
+              毎週の献立を自動で提案します。買い物リストもまとめて作れます。
+            </p>
             <div
               className="plan-actions"
               data-layout={stacked ? "stack" : "row"}
@@ -136,7 +144,7 @@ export default function ConstraintCardDemo() {
           </article>
         </div>
       </div>
-      <p className="demo-note">
+      <p className="demo-note" data-salience="supporting">
         <strong>
           {before ? "Before：固定幅・絶対座標の発想" : "After：Auto Layout・Hug / Fill / Reflow"}
         </strong>

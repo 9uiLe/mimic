@@ -86,8 +86,14 @@ export default function PlatformCompareDemo() {
           </button>
         ))}
       </div>
-      <div className="platform-demo" data-coupling="pair" data-inset="group">
-        <p className="demo-kicker">
+      <div
+        className="platform-demo"
+        data-coupling="pair"
+        data-inset="group"
+        data-typography-exempt={isAfter ? undefined : "before-demo"}
+        data-spacing-exempt={isAfter ? undefined : "before-demo"}
+      >
+        <p className="demo-kicker" data-salience="metadata">
           実行環境:{" "}
           {platform === "web" ? "Web" : platform === "ios" ? "iOS (iPhone)" : "Android (Pixel)"} ／{" "}
           {isAfter ? "慣習に適応" : "他環境の流儀を移植"}
@@ -105,11 +111,11 @@ function NavPreview({ platform, after }: { platform: PlatformKind; after: boolea
     return (
       <div className="preview-card" data-coupling="atom" data-inset="group">
         <div className="preview-nav ios-like">
-          <span>‹ 設定</span>
-          <strong>通知設定</strong>
-          <span>保存</span>
+          <span data-salience="metadata">‹ 設定</span>
+          <strong data-salience="primary">通知設定</strong>
+          <span data-salience="metadata">保存</span>
         </div>
-        <p>
+        <p data-salience="secondary">
           どの環境でも iOS 風の「‹ 設定」と中央タイトルを移植しています。Web の戻る、Android
           のシステムバックと食い違います。
         </p>
@@ -120,10 +126,12 @@ function NavPreview({ platform, after }: { platform: PlatformKind; after: boolea
     return (
       <div className="preview-card" data-coupling="atom" data-inset="group">
         <div className="preview-nav web-like">
-          <a href="#settings">設定へ戻る</a>
-          <strong>通知設定</strong>
+          <a href="#settings" data-salience="secondary">
+            設定へ戻る
+          </a>
+          <strong data-salience="primary">通知設定</strong>
         </div>
-        <p>
+        <p data-salience="secondary">
           Web では本物のリンクとブラウザの戻るを使います。アプリの「‹ 設定」を無理に再現しません。
         </p>
       </div>
@@ -133,21 +141,25 @@ function NavPreview({ platform, after }: { platform: PlatformKind; after: boolea
     return (
       <div className="preview-card" data-coupling="atom" data-inset="group">
         <div className="preview-nav ios-like">
-          <span>‹ 設定</span>
-          <strong>通知設定</strong>
-          <span>保存</span>
+          <span data-salience="metadata">‹ 設定</span>
+          <strong data-salience="primary">通知設定</strong>
+          <span data-salience="metadata">保存</span>
         </div>
-        <p>iOS ユーザーは左端スワイプと前画面名ラベルを無意識に期待します。</p>
+        <p data-salience="secondary">
+          iOS ユーザーは左端スワイプと前画面名ラベルを無意識に期待します。
+        </p>
       </div>
     );
   }
   return (
     <div className="preview-card" data-coupling="atom" data-inset="group">
       <div className="preview-nav android-like">
-        <span>←</span>
-        <strong>通知設定</strong>
+        <span data-salience="metadata">←</span>
+        <strong data-salience="primary">通知設定</strong>
       </div>
-      <p>Android では左寄せタイトルとシステムバックに慣れているため、この配置が自然です。</p>
+      <p data-salience="secondary">
+        Android では左寄せタイトルとシステムバックに慣れているため、この配置が自然です。
+      </p>
     </div>
   );
 }
@@ -157,11 +169,11 @@ function ActionPreview({ platform, after }: { platform: PlatformKind; after: boo
     return (
       <div className="preview-card" data-coupling="atom" data-inset="group">
         <div className="preview-nav">
-          <strong>メモ一覧</strong>
-          <span>＋ 新規</span>
+          <strong data-salience="primary">メモ一覧</strong>
+          <span data-salience="metadata">＋ 新規</span>
         </div>
-        <p>・デザインレビューのメモ</p>
-        <p>
+        <p data-salience="secondary">・デザインレビューのメモ</p>
+        <p data-salience="secondary">
           どの環境でも右上の「＋ 新規」に揃えています。Android の大画面では親指が届きにくく、Web
           ではリンクではない操作に見えます。
         </p>
@@ -171,11 +183,15 @@ function ActionPreview({ platform, after }: { platform: PlatformKind; after: boo
   if (platform === "android") {
     return (
       <div className="preview-card" data-coupling="atom" data-inset="group">
-        <strong>メモ一覧</strong>
-        <p>・デザインレビューのメモ</p>
-        <p>・リリース前チェックリスト</p>
-        <div className="fab">＋ 新規作成（FAB）</div>
-        <p>Material 3 では画面右下の FAB で主要作成アクションを親指で押せるようにします。</p>
+        <strong data-salience="primary">メモ一覧</strong>
+        <p data-salience="secondary">・デザインレビューのメモ</p>
+        <p data-salience="secondary">・リリース前チェックリスト</p>
+        <div className="fab" data-salience="secondary">
+          ＋ 新規作成（FAB）
+        </div>
+        <p data-salience="secondary">
+          Material 3 では画面右下の FAB で主要作成アクションを親指で押せるようにします。
+        </p>
       </div>
     );
   }
@@ -183,24 +199,28 @@ function ActionPreview({ platform, after }: { platform: PlatformKind; after: boo
     return (
       <div className="preview-card" data-coupling="atom" data-inset="group">
         <div className="preview-nav">
-          <strong>メモ一覧</strong>
-          <span>＋ 新規</span>
+          <strong data-salience="primary">メモ一覧</strong>
+          <span data-salience="metadata">＋ 新規</span>
         </div>
-        <p>・デザインレビューのメモ</p>
-        <p>iOS はナビゲーションバー右上に作成操作を置き、コンテンツを覆いません。</p>
+        <p data-salience="secondary">・デザインレビューのメモ</p>
+        <p data-salience="secondary">
+          iOS はナビゲーションバー右上に作成操作を置き、コンテンツを覆いません。
+        </p>
       </div>
     );
   }
   return (
     <div className="preview-card" data-coupling="atom" data-inset="group">
       <div className="preview-nav">
-        <strong>メモ一覧</strong>
+        <strong data-salience="primary">メモ一覧</strong>
         <button type="button" className="cta-primary">
           新規メモ
         </button>
       </div>
-      <p>・デザインレビューのメモ</p>
-      <p>Web ではラベル付きボタンかリンクにし、hover やアイコンだけに頼らない。</p>
+      <p data-salience="secondary">・デザインレビューのメモ</p>
+      <p data-salience="secondary">
+        Web ではラベル付きボタンかリンクにし、hover やアイコンだけに頼らない。
+      </p>
     </div>
   );
 }
@@ -210,8 +230,8 @@ function DialogPreview({ platform, after }: { platform: PlatformKind; after: boo
   return (
     <div className="preview-card" data-coupling="atom" data-inset="group">
       <div className={`dialog-preview ${iosLike && after ? "center" : "start"}`}>
-        <strong>下書きを削除しますか？</strong>
-        <p>この操作は取り消せません。</p>
+        <strong data-salience="primary">下書きを削除しますか？</strong>
+        <p data-salience="secondary">この操作は取り消せません。</p>
         <div className="dialog-actions">
           <button type="button">キャンセル</button>
           <button type="button" className="danger-soft">
@@ -219,7 +239,7 @@ function DialogPreview({ platform, after }: { platform: PlatformKind; after: boo
           </button>
         </div>
       </div>
-      <p>
+      <p data-salience="secondary">
         {!after
           ? "OS やブラウザの標準ダイアログ規約を無視した配置は、筋肉記憶と衝突して誤削除の原因になります。"
           : platform === "ios"

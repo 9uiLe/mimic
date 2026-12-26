@@ -10,6 +10,7 @@ import { checkCrap } from "./crap-check";
 import { listThemeDirs, loadCompleteThemes, loadStaticContent } from "./load-content";
 import { CONTENT, ROOT } from "./paths";
 import { checkSpacing } from "./spacing-check";
+import { checkTypography } from "./typography-check";
 
 export type Issue = { code: string; message: string };
 
@@ -214,6 +215,13 @@ export async function validateAll(): Promise<Issue[]> {
   for (const issue of await checkSpacing()) {
     issues.push({
       code: "spacing.scale",
+      message: `${issue.file}:${issue.line} ${issue.message}`,
+    });
+  }
+
+  for (const issue of await checkTypography()) {
+    issues.push({
+      code: "typography.roles",
       message: `${issue.file}:${issue.line} ${issue.message}`,
     });
   }

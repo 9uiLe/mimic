@@ -67,10 +67,10 @@ export default function HubFilter({ themes }: { themes: ThemeCard[] }) {
               data-inset="group"
               href={theme.href}
             >
-              <span className="status-pill" data-slot="status">
+              <span className="status-pill" data-slot="status" data-salience="metadata">
                 公開中
               </span>
-              <h3 data-slot="title" data-salience="secondary">
+              <h3 data-slot="title" data-salience="primary">
                 {theme.id}. {theme.title}
               </h3>
               <p data-slot="summary" data-salience="supporting">
@@ -86,10 +86,10 @@ export default function HubFilter({ themes }: { themes: ThemeCard[] }) {
               data-coupling="pair"
               data-inset="group"
             >
-              <span className="status-pill" data-slot="status">
+              <span className="status-pill" data-slot="status" data-salience="metadata">
                 準備中
               </span>
-              <h3 data-slot="title" data-salience="secondary">
+              <h3 data-slot="title" data-salience="primary">
                 {theme.id}. {theme.title}
               </h3>
               <p data-slot="summary" data-salience="supporting">

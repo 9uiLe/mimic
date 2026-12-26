@@ -24,7 +24,7 @@
 
 残り45テーマは準備中（planned）です。実装済みテーマはスキーマと検査で100%の完全性を要求します。
 
-CRAP（近接・整列・反復・対比）はドメインモデルから Layout Compiler が CSS と data 属性へ射影します。静的検査と Playwright の幾何検査が不変条件を落とします。
+CRAP（近接・整列・反復・対比）はドメインモデルから Layout Compiler が CSS と data 属性へ射影します。静的検査と Playwright の幾何検査が不変条件を落とします。字組みは heading-1 / heading-2 / body-1 / body-2 の4役割に限定し、余白は 4/8/16/24/32 px です。
 
 ## 開発
 

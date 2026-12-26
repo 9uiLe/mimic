@@ -9,7 +9,7 @@
       "coupling": "pair",
       "children": [
         { "slot": "title", "salience": "focal" },
-        { "slot": "summary", "salience": "supporting" }
+        { "slot": "summary", "salience": "secondary" }
       ]
     },
     {
@@ -17,10 +17,10 @@
       "coupling": "pair",
       "inset": "group",
       "children": [
-        { "slot": "id", "salience": "secondary" },
-        { "slot": "title", "salience": "supporting" },
+        { "slot": "id", "salience": "primary" },
+        { "slot": "title", "salience": "secondary" },
         { "slot": "meta", "salience": "metadata" },
-        { "slot": "rationale", "salience": "supporting" }
+        { "slot": "rationale", "salience": "secondary" }
       ]
     }
   ]

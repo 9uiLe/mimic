@@ -7,20 +7,20 @@ import { withBase } from "../../lib/paths";
 <BaseLayout title="ガードレール台帳" description="機械検知ルールの一覧">
   <header data-archetype="ThemeHeader" data-coupling="pair">
     <h1 data-slot="title" data-salience="focal">ガードレール台帳</h1>
-    <p data-slot="summary" data-salience="supporting">
+    <p data-slot="summary" data-salience="secondary">
       正本の content/guardrails/rules.ts から生成しています。AI 向けの機械可読版は
       <a href={withBase("/agent/rules.json")}>/agent/rules.json</a> です。
     </p>
   </header>
   {rules.map((rule) => (
     <article class="card" data-archetype="GuardrailSpec" data-coupling="pair" data-inset="group">
-      <h2 data-slot="id" data-salience="secondary">{rule.id}</h2>
-      <p data-slot="title" data-salience="supporting">{rule.title}</p>
+      <h2 data-slot="id" data-salience="primary">{rule.id}</h2>
+      <p data-slot="title" data-salience="secondary">{rule.title}</p>
       <p data-slot="meta" data-salience="metadata">
         テーマ {rule.themeId} ／ 検知 {rule.detect} ／ 自動修正 {rule.autofix} ／ 対象:
         {rule.platforms.map((id) => platforms[id].title).join("、")}
       </p>
-      <p data-slot="rationale" data-salience="supporting">{rule.rationale}</p>
+      <p data-slot="rationale" data-salience="secondary">{rule.rationale}</p>
     </article>
   ))}
 </BaseLayout>

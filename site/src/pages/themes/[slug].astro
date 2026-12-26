@@ -28,26 +28,26 @@ const laneMarkdown = Object.fromEntries(
   <header data-archetype="ThemeHeader" data-coupling="pair">
     <p data-slot="kicker" data-salience="metadata">Phase {theme.phase}</p>
     <h1 data-slot="title" data-salience="focal">{theme.id}. {theme.title.ja}（{theme.title.en}）</h1>
-    <p data-slot="summary" data-salience="supporting">{theme.summary}</p>
+    <p data-slot="summary" data-salience="secondary">{theme.summary}</p>
   </header>
 
   <nav class="card" data-coupling="pair" data-inset="group" aria-label="このページの目次">
-    <strong data-salience="secondary">このページの目次</strong>
+    <strong data-salience="primary">このページの目次</strong>
     <ol data-coupling="atom">
-      <li><a href="#tldr">要点</a></li>
-      <li><a href="#terms">専門用語</a></li>
-      <li><a href="#demos">具体例</a></li>
-      <li><a href="#why">課題とメカニズム</a></li>
-      <li><a href="#lanes">プラットフォーム別</a></li>
-      <li><a href="#engineering">機械検知とガードレール</a></li>
-      <li><a href="#checklist">チェックリスト</a></li>
+      <li data-salience="secondary"><a href="#tldr">要点</a></li>
+      <li data-salience="secondary"><a href="#terms">専門用語</a></li>
+      <li data-salience="secondary"><a href="#demos">具体例</a></li>
+      <li data-salience="secondary"><a href="#why">課題とメカニズム</a></li>
+      <li data-salience="secondary"><a href="#lanes">プラットフォーム別</a></li>
+      <li data-salience="secondary"><a href="#engineering">機械検知とガードレール</a></li>
+      <li data-salience="secondary"><a href="#checklist">チェックリスト</a></li>
     </ol>
   </nav>
 
   <section id="tldr" class="callout" data-coupling="pair" data-inset="group" data-crap-scope>
     <h2 data-salience="primary">要点（TL;DR）</h2>
     <p data-salience="secondary">{theme.tldr.lead}</p>
-    <p data-salience="supporting">{theme.tldr.body}</p>
+    <p data-salience="secondary">{theme.tldr.body}</p>
   </section>
 
   <section id="terms" data-coupling="cluster" data-crap-scope>
@@ -57,10 +57,10 @@ const laneMarkdown = Object.fromEntries(
         const term = termMap[id];
         return term ? (
           <div data-archetype="TerminologyEntry" data-coupling="atom">
-            <dt data-slot="term" data-salience="secondary">
+            <dt data-slot="term" data-salience="primary">
               <a href={withBase(`/glossary/#${term.id}`)}>{term.ja}（{term.en}）</a>
             </dt>
-            <dd data-slot="definition" data-salience="supporting">{term.definition}</dd>
+            <dd data-slot="definition" data-salience="secondary">{term.definition}</dd>
           </div>
         ) : null;
       })}
@@ -71,7 +71,7 @@ const laneMarkdown = Object.fromEntries(
     <h2 data-salience="primary">具体例（触って比較）</h2>
     {theme.demos.map((demo) => (
       <article data-archetype="BeforeAfterSpec" data-coupling="group" data-inset="group" class="demo">
-        <h3 data-slot="title" data-salience="secondary">{demo.title}</h3>
+        <h3 data-slot="title" data-salience="primary">{demo.title}</h3>
         <p data-slot="caption" data-salience="supporting">{demo.caption}</p>
         <div data-slot="demo">
           <DemoHost client:load demoId={demo.id as "plan-card"} />
@@ -82,16 +82,16 @@ const laneMarkdown = Object.fromEntries(
 
   <section id="why" data-coupling="cluster" data-crap-scope>
     <h2 data-salience="primary">何を課題に感じて使い、なぜ解決できるのか</h2>
-    <h3 data-salience="secondary">課題</h3>
-    <p data-salience="supporting">{theme.mechanism.problem}</p>
-    <h3 data-salience="secondary">認知・構造のメカニズム</h3>
-    <p data-salience="supporting">{theme.mechanism.cognitiveOrStructural}</p>
-    <h3 data-salience="secondary">解決する理由</h3>
-    <p data-salience="supporting">{theme.mechanism.whyItSolves}</p>
-    <h3 data-salience="secondary">実務原則</h3>
-    <p data-salience="supporting">{theme.mechanism.practicalPrinciples}</p>
+    <h3 data-salience="primary">課題</h3>
+    <p data-salience="secondary">{theme.mechanism.problem}</p>
+    <h3 data-salience="primary">認知・構造のメカニズム</h3>
+    <p data-salience="secondary">{theme.mechanism.cognitiveOrStructural}</p>
+    <h3 data-salience="primary">解決する理由</h3>
+    <p data-salience="secondary">{theme.mechanism.whyItSolves}</p>
+    <h3 data-salience="primary">実務原則</h3>
+    <p data-salience="secondary">{theme.mechanism.practicalPrinciples}</p>
     <ul data-coupling="atom">
-      {theme.sharedPrinciples.map((item) => <li data-salience="supporting">{item}</li>)}
+      {theme.sharedPrinciples.map((item) => <li data-salience="secondary">{item}</li>)}
     </ul>
   </section>
 
@@ -128,7 +128,7 @@ const laneMarkdown = Object.fromEntries(
     <h2 data-salience="primary">エンジニアリングで機械的に検知・修正できるか</h2>
     <div data-archetype="DesignEngineeringSpec" data-coupling="group">
       <div class="callout" data-slot="conclusion" data-inset="group">
-        <p data-salience="supporting">{theme.engineering.conclusion}</p>
+        <p data-salience="secondary">{theme.engineering.conclusion}</p>
       </div>
       <div data-slot="checks" data-axis="formula-table">
         <table>
@@ -148,26 +148,26 @@ const laneMarkdown = Object.fromEntries(
         </table>
       </div>
       <div data-slot="causes" data-coupling="atom">
-        <h3 data-salience="secondary">完全自動化できない根本原因</h3>
+        <h3 data-salience="primary">完全自動化できない根本原因</h3>
         <ul>
-          {theme.engineering.rootCauses.map((item) => <li data-salience="supporting">{item}</li>)}
+          {theme.engineering.rootCauses.map((item) => <li data-salience="secondary">{item}</li>)}
         </ul>
       </div>
-      <p data-slot="approach" data-salience="supporting">{theme.engineering.realisticApproach}</p>
+      <p data-slot="approach" data-salience="secondary">{theme.engineering.realisticApproach}</p>
     </div>
     {platformOrder.map((id) => {
       const engineering = theme.platformEngineering[id];
       return (
         <article class="card" data-coupling="pair" data-inset="group">
-          <h3 data-salience="secondary">{platforms[id].title}</h3>
+          <h3 data-salience="primary">{platforms[id].title}</h3>
           {engineering.status === "not-applicable" ? (
-            <p data-salience="supporting" data-polarity="notApplicable"><strong>対象外。</strong>{engineering.reason}</p>
+            <p data-salience="secondary" data-polarity="notApplicable"><strong>対象外。</strong>{engineering.reason}</p>
           ) : (
             <>
               <p data-salience="metadata">検知: {engineering.detect} ／ 自動修正: {engineering.autofix}</p>
-              <p data-salience="supporting">手段: {engineering.tools.join(" / ")}</p>
-              <p data-salience="supporting">{engineering.impossibleReason}</p>
-              <ul data-coupling="atom">{engineering.guardrails.map((item) => <li>{item}</li>)}</ul>
+              <p data-salience="secondary">手段: {engineering.tools.join(" / ")}</p>
+              <p data-salience="secondary">{engineering.impossibleReason}</p>
+              <ul data-coupling="atom">{engineering.guardrails.map((item) => <li data-salience="secondary">{item}</li>)}</ul>
               <pre tabindex="0" data-inset="group"><code>{engineering.codeExample.source}</code></pre>
             </>
           )}
@@ -178,7 +178,7 @@ const laneMarkdown = Object.fromEntries(
 
   <section id="checklist" data-coupling="cluster" data-crap-scope>
     <h2 data-salience="primary">明日からのUI・PRレビュー用チェックリスト</h2>
-    <ul data-coupling="atom">{theme.checklist.map((item) => <li data-salience="supporting">{item}</li>)}</ul>
+    <ul data-coupling="atom">{theme.checklist.map((item) => <li data-salience="secondary">{item}</li>)}</ul>
   </section>
 
   <section data-coupling="cluster" data-crap-scope>
@@ -186,7 +186,7 @@ const laneMarkdown = Object.fromEntries(
     <ul data-coupling="atom">
       {theme.sourceIds.map((id) => {
         const source = sourceMap[id];
-        return source ? <li data-salience="supporting"><a href={source.url}>{source.title}</a>（{source.publisher}）</li> : null;
+        return source ? <li data-salience="secondary"><a href={source.url}>{source.title}</a>（{source.publisher}）</li> : null;
       })}
     </ul>
   </section>
@@ -195,7 +195,7 @@ const laneMarkdown = Object.fromEntries(
     <h2 data-salience="primary">関連テーマ</h2>
     <ul data-coupling="atom">
       {related.map((item) => (
-        <li data-salience="supporting">
+        <li data-salience="secondary">
           {item.status === "complete" ? (
             <a href={withBase(`/themes/${item.slug}/`)}>{item.id}. {item.title.ja}</a>
           ) : (
