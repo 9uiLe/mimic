@@ -1,4 +1,4 @@
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import {
   COLOR_MODES,
@@ -13,6 +13,8 @@ import {
   WCAG_AA_NON_TEXT,
   WCAG_AA_NORMAL,
 } from "../schema/tokens";
+import { safeWalk } from "./ast-program";
+import { stripCssCommentsPreservingLines } from "./ast-scan";
 
 export type ContrastIssue = {
   file: string;
@@ -21,10 +23,11 @@ export type ContrastIssue = {
 };
 
 type TokenMap = Record<ColorTokenName, string>;
-type Remap = { from: ColorTokenName; to: ColorTokenName; line: number };
+type Remap = { from: string; to: string; line: number; mode: ColorMode | "both" };
 
 const COLOR_VAR = /var\(--color-([a-z0-9-]+)\)/g;
-const REMAP = /--color-([a-z0-9-]+)\s*:\s*var\(--color-([a-z0-9-]+)\)/g;
+const REMAP = /--color-([a-z0-9-]+)\s*:\s*([^;]+)/g;
+const RAW_COLOR = /#(?:[0-9a-fA-F]{3,8})\b|rgba?\(|hsla?\(/i;
 
 export async function checkStaticContrast(root: string): Promise<ContrastIssue[]> {
   const issues: ContrastIssue[] = [];
@@ -106,22 +109,24 @@ export function checkCssContrast(
   tokens: DesignTokens,
 ): ContrastIssue[] {
   const issues: ContrastIssue[] = [];
-  const remaps = collectRemaps(source);
-  const pairs = collectPairs(source);
+  const css = stripCssCommentsPreservingLines(source);
+  const remaps = collectRemaps(css, issues, file);
+  const pairs = collectPairs(css, issues, file);
   for (const mode of COLOR_MODES) {
+    const modeRemaps = remaps.filter((remap) => remap.mode === "both" || remap.mode === mode);
     const base = modeMap(tokens, mode);
-    const remapped = applyRemaps(base, remaps);
+    const remapped = applyRemaps(base, modeRemaps);
     if (!remapped) {
       issues.push({
         file,
-        line: remaps[0]?.line ?? 1,
+        line: modeRemaps[0]?.line ?? 1,
         message: `${mode} token remap could not be resolved`,
       });
       continue;
     }
     for (const pair of pairs) {
-      const fgName = resolveTokenName(pair.fg, remaps);
-      const bgName = resolveTokenName(pair.bg, remaps);
+      const fgName = resolveTokenName(pair.fg, modeRemaps);
+      const bgName = resolveTokenName(pair.bg, modeRemaps);
       if (!fgName || !bgName) {
         issues.push({
           file,
@@ -143,8 +148,8 @@ export function checkCssContrast(
         minimum,
       );
     }
-    if (remaps.length) {
-      issues.push(...checkCanonicalPairsWithMap(file, remaps[0]?.line ?? 1, mode, remapped));
+    if (modeRemaps.length) {
+      issues.push(...checkCanonicalPairsWithMap(file, modeRemaps[0]?.line ?? 1, mode, remapped));
     }
   }
   return issues;
@@ -193,38 +198,83 @@ function checkCanonicalPairsWithMap(
   return issues;
 }
 
-function collectRemaps(source: string): Remap[] {
+function collectRemaps(source: string, issues: ContrastIssue[], file: string): Remap[] {
   const remaps: Remap[] = [];
   for (const match of source.matchAll(REMAP)) {
     const from = match[1];
-    const to = match[2];
-    if (!isColorToken(from) || !isColorToken(to)) continue;
+    const rawTo = match[2]?.trim() ?? "";
+    const line = source.slice(0, match.index ?? 0).split("\n").length;
+    const to = [...rawTo.matchAll(COLOR_VAR)][0]?.[1];
+    if (!from || !isColorToken(from) || !to || !isColorToken(to)) {
+      issues.push({
+        file,
+        line,
+        message: `--color-${from ?? "?"} remap target could not be resolved`,
+      });
+      continue;
+    }
     remaps.push({
       from,
       to,
-      line: source.slice(0, match.index ?? 0).split("\n").length,
+      line,
+      mode: remapMode(source, match.index ?? 0),
     });
   }
   return remaps;
 }
 
+function remapMode(source: string, index: number): ColorMode | "both" {
+  const prefix = source.slice(0, index);
+  const dark = Math.max(
+    prefix.lastIndexOf("prefers-color-scheme: dark"),
+    prefix.lastIndexOf('data-color-mode="dark"'),
+  );
+  const light = prefix.lastIndexOf('data-color-mode="light"');
+  if (dark > light && dark >= 0) return "dark";
+  if (light > dark && light >= 0) return "light";
+  return "both";
+}
+
 function collectPairs(
   source: string,
+  issues: ContrastIssue[],
+  file: string,
 ): Array<{ fg: string; bg: string; line: number; nonText: boolean }> {
   const pairs: Array<{ fg: string; bg: string; line: number; nonText: boolean }> = [];
   const rulePattern = /\{([^{}]+)\}/g;
   for (const match of source.matchAll(rulePattern)) {
     const body = match[1] ?? "";
     const line = source.slice(0, match.index ?? 0).split("\n").length;
-    const fg = firstColor(body, /(?:^|;)\s*color\s*:\s*([^;]+)/i);
-    const bg = firstColor(body, /(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/i);
-    if (fg && bg) pairs.push({ fg, bg, line, nonText: false });
+    const fgDecl = firstDecl(body, /(?:^|;)\s*color\s*:\s*([^;]+)/i);
+    const bgDecl = firstDecl(body, /(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/i);
+    if (fgDecl && bgDecl) {
+      const fg = tokenFromDecl(fgDecl);
+      const bg = tokenFromDecl(bgDecl);
+      if (!fg || !bg || RAW_COLOR.test(fgDecl) || RAW_COLOR.test(bgDecl)) {
+        issues.push({
+          file,
+          line,
+          message: `contrast pair ${fgDecl} / ${bgDecl} is not a token color pair`,
+        });
+      } else {
+        pairs.push({ fg, bg, line, nonText: false });
+      }
+    }
     const outline = firstColor(body, /(?:^|;)\s*outline(?:-color)?\s*:\s*([^;]+)/i);
+    const bg = bgDecl ? tokenFromDecl(bgDecl) : null;
     if (outline && bg && outline !== "line") pairs.push({ fg: outline, bg, line, nonText: true });
     const border = firstColor(body, /(?:^|;)\s*border(?:-color)?\s*:\s*([^;]+)/i);
     if (border === "line-strong" && bg) pairs.push({ fg: border, bg, line, nonText: true });
   }
   return pairs;
+}
+
+function firstDecl(body: string, pattern: RegExp): string | null {
+  return pattern.exec(body)?.[1]?.trim() ?? null;
+}
+
+function tokenFromDecl(value: string): string | null {
+  return [...value.matchAll(COLOR_VAR)][0]?.[1] ?? null;
 }
 
 function firstColor(body: string, pattern: RegExp): string | null {
@@ -243,6 +293,7 @@ function resolveTokenName(name: string, remaps: Remap[]): ColorTokenName | null 
     seen.add(current);
     const remap = remaps.find((item) => item.from === current);
     if (!remap) return current;
+    if (!isColorToken(remap.to)) return null;
     current = remap.to;
   }
 }
@@ -250,6 +301,7 @@ function resolveTokenName(name: string, remaps: Remap[]): ColorTokenName | null 
 function applyRemaps(base: TokenMap, remaps: Remap[]): TokenMap | null {
   const next = { ...base };
   for (const remap of remaps) {
+    if (!isColorToken(remap.from)) return null;
     const resolved = resolveTokenName(remap.from, remaps);
     if (!resolved) return null;
     next[remap.from] = base[resolved];
@@ -302,23 +354,14 @@ function isColorToken(name: string | undefined): name is ColorTokenName {
 async function listCssFiles(root: string): Promise<string[]> {
   const files: string[] = [];
   for (const scanRoot of ["site/src", "content"]) {
-    await walkCss(join(root, scanRoot), files);
+    await walkCss(join(root, scanRoot), files, root);
   }
   return files.sort();
 }
 
-async function walkCss(dir: string, files: string[]): Promise<void> {
+async function walkCss(dir: string, files: string[], root: string): Promise<void> {
   try {
-    const entries = await readdir(dir, { withFileTypes: true });
-    for (const entry of entries) {
-      const path = join(dir, entry.name);
-      if (entry.isDirectory()) {
-        if (entry.name === "dist" || entry.name === "node_modules") continue;
-        await walkCss(path, files);
-        continue;
-      }
-      if (entry.name.endsWith(".css")) files.push(path);
-    }
+    await safeWalk(root, dir, files, (name) => name.endsWith(".css"));
   } catch {
     return;
   }

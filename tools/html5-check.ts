@@ -1,7 +1,11 @@
-import { readFile } from "node:fs/promises";
 import { relative } from "node:path";
 import ts from "typescript";
-import { parseCached } from "./ast-program";
+import {
+  type GuardrailAnalyzer,
+  parseCached,
+  readSourceCached,
+  sourceFileFromAnalyzer,
+} from "./ast-program";
 
 export type Html5Issue = {
   file: string;
@@ -10,6 +14,7 @@ export type Html5Issue = {
 };
 
 const DL_CHILDREN = new Set(["dt", "dd", "div", "script", "template"]);
+const DL_DIV_CHILDREN = new Set(["dt", "dd", "script", "template"]);
 const VOID_TAGS = new Set([
   "area",
   "base",
@@ -27,21 +32,30 @@ const VOID_TAGS = new Set([
   "wbr",
 ]);
 
-export async function checkHtml5Structure(root: string, files: string[]): Promise<Html5Issue[]> {
+export async function checkHtml5Structure(
+  root: string,
+  files: string[],
+  analyzer?: GuardrailAnalyzer,
+): Promise<Html5Issue[]> {
   const issues: Html5Issue[] = [];
   for (const file of files) {
     const rel = relative(root, file);
-    const source = await readFile(file, "utf8");
+    const source = await readSourceCached(file);
     if (!source.includes("<dl") && !source.includes("<dt") && !source.includes("<dd")) continue;
     if (file.endsWith(".astro")) issues.push(...scanAstroHtml5(rel, source));
     else if (file.endsWith(".tsx") || file.endsWith(".jsx"))
-      issues.push(...scanTsxHtml5(rel, source));
+      issues.push(...scanTsxHtml5(rel, source, analyzer));
   }
   return issues;
 }
 
-export function scanTsxHtml5(file: string, source: string): Html5Issue[] {
-  const sourceFile = parseCached(file, source);
+export function scanTsxHtml5(
+  file: string,
+  source: string,
+  analyzer?: GuardrailAnalyzer,
+): Html5Issue[] {
+  const sourceFile =
+    (analyzer ? sourceFileFromAnalyzer(analyzer, file) : undefined) ?? parseCached(file, source);
   const issues: Html5Issue[] = [];
   const visit = (node: ts.Node, ancestors: string[]) => {
     const tag = jsxTagName(node, sourceFile);
@@ -53,6 +67,17 @@ export function scanTsxHtml5(file: string, source: string): Html5Issue[] {
           file,
           line,
           message: `<${tag}> is not allowed as a direct child of <dl>`,
+        });
+      }
+      if (
+        parent === "div" &&
+        ancestors[ancestors.length - 2] === "dl" &&
+        !DL_DIV_CHILDREN.has(tag)
+      ) {
+        issues.push({
+          file,
+          line,
+          message: `<${tag}> is not allowed inside a <div> grouping of <dl>`,
         });
       }
       if ((tag === "dt" || tag === "dd") && parent && parent !== "dl" && parent !== "div") {
@@ -81,7 +106,7 @@ export function scanTsxHtml5(file: string, source: string): Html5Issue[] {
 
 export function scanAstroHtml5(file: string, source: string): Html5Issue[] {
   const issues: Html5Issue[] = [];
-  const template = stripAstroFrontmatter(source);
+  const template = stripAstroFrontmatter(stripHtmlComments(source));
   const stack: Array<{ tag: string; line: number }> = [];
   const tagPattern = /<\/?([A-Za-z][\w:-]*)\b[^>]*\/?>/g;
   for (const match of template.text.matchAll(tagPattern)) {
@@ -99,11 +124,19 @@ export function scanAstroHtml5(file: string, source: string): Html5Issue[] {
       continue;
     }
     const parent = stack[stack.length - 1]?.tag;
+    const grandparent = stack[stack.length - 2]?.tag;
     if (parent === "dl" && !DL_CHILDREN.has(tag)) {
       issues.push({
         file,
         line,
         message: `<${tag}> is not allowed as a direct child of <dl>`,
+      });
+    }
+    if (parent === "div" && grandparent === "dl" && !DL_DIV_CHILDREN.has(tag)) {
+      issues.push({
+        file,
+        line,
+        message: `<${tag}> is not allowed inside a <div> grouping of <dl>`,
       });
     }
     if ((tag === "dt" || tag === "dd") && parent && parent !== "dl" && parent !== "div") {
@@ -113,18 +146,34 @@ export function scanAstroHtml5(file: string, source: string): Html5Issue[] {
         message: `<${tag}> must be nested in <dl> or a <div> grouping inside <dl>`,
       });
     }
+    if (
+      tag === "dl" &&
+      stack.some((item) => item.tag === "dl") &&
+      parent !== "dd" &&
+      parent !== "div"
+    ) {
+      issues.push({
+        file,
+        line,
+        message: "<dl> cannot be nested except inside <dd> or a <div> grouping",
+      });
+    }
     if (!selfClosing) stack.push({ tag, line });
   }
   return issues;
 }
 
+function stripHtmlComments(source: string): string {
+  return source.replace(/<!--[\s\S]*?-->/g, (block) => block.replace(/[^\n]/g, " "));
+}
+
 function jsxTagName(node: ts.Node, sourceFile: ts.SourceFile): string | null {
-  if (ts.isJsxElement(node)) return intrinsicName(node.openingElement.tagName, sourceFile);
-  if (ts.isJsxSelfClosingElement(node)) return intrinsicName(node.tagName, sourceFile);
+  if (ts.isJsxElement(node)) return htmlTagName(node.openingElement.tagName, sourceFile);
+  if (ts.isJsxSelfClosingElement(node)) return htmlTagName(node.tagName, sourceFile);
   return null;
 }
 
-function intrinsicName(name: ts.JsxTagNameExpression, sourceFile: ts.SourceFile): string | null {
+function htmlTagName(name: ts.JsxTagNameExpression, sourceFile: ts.SourceFile): string | null {
   if (!ts.isIdentifier(name)) return null;
   const text = name.getText(sourceFile);
   if (!text || text[0] !== text[0]?.toLowerCase()) return null;

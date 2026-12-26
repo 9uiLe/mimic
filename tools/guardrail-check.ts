@@ -1,8 +1,15 @@
-import { readdir } from "node:fs/promises";
 import { join, relative } from "node:path";
-import { resetAstProgramCache } from "./ast-program";
+import {
+  type GuardrailAnalyzer,
+  getSharedAnalyzer,
+  readSourceCached,
+  resetAstProgramCache,
+  safeWalk,
+} from "./ast-program";
 import { checkStaticContrast } from "./contrast-check";
-import { scanExemptSource } from "./exempt-scope";
+import { checkCouplingNesting } from "./coupling-check";
+import { checkCssCustomProperties } from "./css-var-check";
+import { resetExemptCache, scanExemptSource } from "./exempt-scope";
 import { checkRawHex } from "./hex-check";
 import { checkHtml5Structure } from "./html5-check";
 import { ROOT } from "./paths";
@@ -19,15 +26,21 @@ export type GuardrailTiming = {
   exemptMs: number;
   contrastMs: number;
   html5Ms: number;
+  couplingMs: number;
+  cssVarMs: number;
   totalMs: number;
 };
 
-export async function checkGuardrails(root = ROOT): Promise<{
+export async function checkGuardrails(
+  root = ROOT,
+  analyzer?: GuardrailAnalyzer,
+): Promise<{
   issues: GuardrailIssue[];
   timing: GuardrailTiming;
 }> {
   const started = performance.now();
   const files = await listTemplateFiles(root);
+  const shared = analyzer ?? (await getSharedAnalyzer(root));
 
   const exemptStarted = performance.now();
   const exemptIssues = [];
@@ -35,7 +48,7 @@ export async function checkGuardrails(root = ROOT): Promise<{
     if (!file.endsWith(".tsx") && !file.endsWith(".astro") && !file.endsWith(".ts")) continue;
     const text = await readIfPresent(file);
     if (text === null) continue;
-    exemptIssues.push(...scanExemptSource(relative(root, file), text));
+    exemptIssues.push(...scanExemptSource(relative(root, file), text, shared));
   }
   const exemptMs = performance.now() - exemptStarted;
 
@@ -43,6 +56,7 @@ export async function checkGuardrails(root = ROOT): Promise<{
   const hex = await checkRawHex(
     root,
     files.filter((file) => file.endsWith(".tsx")),
+    shared,
   );
   const hexMs = performance.now() - hexStarted;
 
@@ -54,8 +68,21 @@ export async function checkGuardrails(root = ROOT): Promise<{
   const html5 = await checkHtml5Structure(
     root,
     files.filter((file) => file.endsWith(".tsx") || file.endsWith(".astro")),
+    shared,
   );
   const html5Ms = performance.now() - htmlStarted;
+
+  const couplingStarted = performance.now();
+  const coupling = await checkCouplingNesting(
+    root,
+    files.filter((file) => file.endsWith(".tsx") || file.endsWith(".astro")),
+    shared,
+  );
+  const couplingMs = performance.now() - couplingStarted;
+
+  const cssVarStarted = performance.now();
+  const cssVars = await checkCssCustomProperties(root);
+  const cssVarMs = performance.now() - cssVarStarted;
 
   const issues: GuardrailIssue[] = [
     ...hex.map((issue) => ({
@@ -82,6 +109,18 @@ export async function checkGuardrails(root = ROOT): Promise<{
       line: issue.line,
       message: issue.message,
     })),
+    ...coupling.map((issue) => ({
+      code: "gr006.coupling",
+      file: issue.file,
+      line: issue.line,
+      message: issue.message,
+    })),
+    ...cssVars.map((issue) => ({
+      code: "gr007.css-var",
+      file: issue.file,
+      line: issue.line,
+      message: issue.message,
+    })),
   ];
 
   return {
@@ -91,6 +130,8 @@ export async function checkGuardrails(root = ROOT): Promise<{
       exemptMs,
       contrastMs,
       html5Ms,
+      couplingMs,
+      cssVarMs,
       totalMs: performance.now() - started,
     },
   };
@@ -98,8 +139,7 @@ export async function checkGuardrails(root = ROOT): Promise<{
 
 async function readIfPresent(file: string): Promise<string | null> {
   try {
-    const { readFile } = await import("node:fs/promises");
-    return await readFile(file, "utf8");
+    return await readSourceCached(file);
   } catch {
     return null;
   }
@@ -108,23 +148,14 @@ async function readIfPresent(file: string): Promise<string | null> {
 async function listTemplateFiles(root: string): Promise<string[]> {
   const files: string[] = [];
   for (const scanRoot of ["site/src", "content"]) {
-    await walk(join(root, scanRoot), files);
+    await walk(join(root, scanRoot), files, root);
   }
   return files.sort();
 }
 
-async function walk(dir: string, files: string[]): Promise<void> {
+async function walk(dir: string, files: string[], root: string): Promise<void> {
   try {
-    const entries = await readdir(dir, { withFileTypes: true });
-    for (const entry of entries) {
-      const path = join(dir, entry.name);
-      if (entry.isDirectory()) {
-        if (entry.name === "dist" || entry.name === "node_modules") continue;
-        await walk(path, files);
-        continue;
-      }
-      if (/\.(?:tsx|ts|astro)$/.test(entry.name)) files.push(path);
-    }
+    await safeWalk(root, dir, files, (name) => /\.(?:tsx|ts|astro)$/.test(name));
   } catch {
     return;
   }
@@ -132,6 +163,7 @@ async function walk(dir: string, files: string[]): Promise<void> {
 
 if (import.meta.main) {
   resetAstProgramCache();
+  resetExemptCache();
   const { issues, timing } = await checkGuardrails();
   if (issues.length) {
     for (const issue of issues) {
@@ -140,6 +172,6 @@ if (import.meta.main) {
     process.exit(1);
   }
   console.log(
-    `guardrail check passed (${timing.totalMs.toFixed(1)}ms; hex ${timing.hexMs.toFixed(1)} / exempt ${timing.exemptMs.toFixed(1)} / contrast ${timing.contrastMs.toFixed(1)} / html5 ${timing.html5Ms.toFixed(1)})`,
+    `guardrail check passed (${timing.totalMs.toFixed(1)}ms; hex ${timing.hexMs.toFixed(1)} / exempt ${timing.exemptMs.toFixed(1)} / contrast ${timing.contrastMs.toFixed(1)} / html5 ${timing.html5Ms.toFixed(1)} / coupling ${timing.couplingMs.toFixed(1)} / css-var ${timing.cssVarMs.toFixed(1)})`,
   );
 }

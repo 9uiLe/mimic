@@ -1,12 +1,12 @@
-import { readFile } from "node:fs/promises";
-import { relative } from "node:path";
+import { relative, resolve } from "node:path";
 import ts from "typescript";
 import {
   type GuardrailAnalyzer,
-  getFileAnalyzer,
   parseCached,
+  readSourceCached,
   sourceFileFromAnalyzer,
 } from "./ast-program";
+import { ROOT } from "./paths";
 import {
   type ResolveContext,
   resolveObjectStringValues,
@@ -32,22 +32,25 @@ export async function checkRawHex(
   for (const file of files) {
     if (!file.endsWith(".tsx") && !file.endsWith(".jsx")) continue;
     const rel = relative(root, file);
-    if (isTokensFile(rel)) continue;
-    const source = await readFile(file, "utf8");
-    issues.push(...scanRawHex(rel, source, analyzer));
+    if (isTokensFile(rel, root)) continue;
+    const source = await readSourceCached(file);
+    issues.push(...scanRawHex(rel, source, analyzer, root));
   }
   return issues;
 }
 
-export function scanRawHex(file: string, source: string, analyzer?: GuardrailAnalyzer): HexIssue[] {
-  if (isTokensFile(file)) return [];
-  if (!needsHexScan(source)) return [];
+export function scanRawHex(
+  file: string,
+  source: string,
+  analyzer?: GuardrailAnalyzer,
+  root = ROOT,
+): HexIssue[] {
+  if (isTokensFile(file, root)) return [];
   const sourceFile =
     (analyzer ? sourceFileFromAnalyzer(analyzer, file) : undefined) ?? parseCached(file, source);
   const ctx: ResolveContext = {
     sourceFile,
     checker: analyzer?.checker,
-    ensureChecker: () => analyzer?.checker ?? getFileAnalyzer(file, source).checker,
   };
   const issues: HexIssue[] = [];
   const visit = (node: ts.Node) => {
@@ -79,14 +82,6 @@ export function scanRawHex(file: string, source: string, analyzer?: GuardrailAna
     ts.forEachChild(node, visit);
   };
   visit(sourceFile);
-  const unresolved = issues.some((issue) =>
-    issue.message.includes("could not be statically resolved"),
-  );
-  if (!analyzer && unresolved) {
-    const lazy = getFileAnalyzer(file, source);
-    const programFile = lazy.program.getSourceFile(file) ?? sourceFileFromAnalyzer(lazy, file);
-    if (programFile) return scanRawHex(file, source, lazy);
-  }
   return dedupe(issues);
 }
 
@@ -119,12 +114,7 @@ function collectAttrHex(
     collectStyleObject(file, sourceFile, expression, ctx, issues);
     return;
   }
-  let resolved =
-    resolveStaticStrings(expression, ctx) ?? resolveObjectStringValues(expression, ctx);
-  if (!resolved && (isColorAttr(name) || name === "style")) {
-    ctx.checker = ctx.checker ?? ctx.ensureChecker?.();
-    resolved = resolveStaticStrings(expression, ctx) ?? resolveObjectStringValues(expression, ctx);
-  }
+  const resolved = resolveColorCandidates(expression, ctx);
   if (resolved) {
     for (const value of resolved) {
       collectHexInText(
@@ -138,7 +128,7 @@ function collectAttrHex(
     }
     return;
   }
-  if (isColorAttr(name)) {
+  if (isColorAttr(name) || name === "style") {
     issues.push({
       file,
       line: lineOf(sourceFile, attr),
@@ -156,10 +146,29 @@ function collectStyleObject(
   issues: HexIssue[],
 ): void {
   for (const property of object.properties) {
+    if (ts.isSpreadAssignment(property) || ts.isShorthandPropertyAssignment(property)) {
+      const resolved =
+        ts.isShorthandPropertyAssignment(property) && ts.isIdentifier(property.name)
+          ? resolveColorCandidates(property.name, ctx)
+          : ts.isSpreadAssignment(property)
+            ? resolveColorCandidates(property.expression, ctx)
+            : null;
+      if (resolved) {
+        for (const value of resolved) {
+          collectHexInText(file, sourceFile, value, property.getStart(sourceFile), issues, "style");
+        }
+        continue;
+      }
+      issues.push({
+        file,
+        line: lineOf(sourceFile, property),
+        value: property.getText(sourceFile),
+        message: "raw hex color could not be statically resolved",
+      });
+      continue;
+    }
     if (!ts.isPropertyAssignment(property)) continue;
-    const resolved =
-      resolveStaticStrings(property.initializer, ctx) ??
-      resolveObjectStringValues(property.initializer, ctx);
+    const resolved = resolveColorCandidates(property.initializer, ctx);
     if (resolved) {
       for (const value of resolved) {
         collectHexInText(file, sourceFile, value, property.getStart(sourceFile), issues, "style");
@@ -194,6 +203,179 @@ function collectStyleObject(
       );
     }
   }
+}
+
+function resolveColorCandidates(expression: ts.Expression, ctx: ResolveContext): string[] | null {
+  return (
+    resolveStaticStrings(expression, ctx) ??
+    resolveObjectStringValues(expression, ctx) ??
+    resolveClosedColorValues(expression, ctx, new Set())
+  );
+}
+
+function resolveClosedColorValues(
+  expression: ts.Expression,
+  ctx: ResolveContext,
+  seen: Set<ts.Node>,
+): string[] | null {
+  if (seen.has(expression)) return null;
+  seen.add(expression);
+  if (
+    ts.isParenthesizedExpression(expression) ||
+    ts.isAsExpression(expression) ||
+    ts.isSatisfiesExpression(expression) ||
+    ts.isNonNullExpression(expression)
+  ) {
+    return resolveClosedColorValues(expression.expression, ctx, seen);
+  }
+  if (ts.isConditionalExpression(expression)) {
+    const whenTrue = resolveColorCandidates(expression.whenTrue, ctx);
+    const whenFalse = resolveColorCandidates(expression.whenFalse, ctx);
+    if (!whenTrue || !whenFalse) return null;
+    return [...whenTrue, ...whenFalse];
+  }
+  if (ts.isIdentifier(expression)) {
+    const binding = lookupConstBinding(expression);
+    if (binding?.initializer) return resolveClosedColorValues(binding.initializer, ctx, seen);
+    return null;
+  }
+  if (ts.isPropertyAccessExpression(expression) || ts.isElementAccessExpression(expression)) {
+    return resolveObjectPropertyColors(expression, ctx, seen);
+  }
+  if (ts.isCallExpression(expression) && ts.isIdentifier(expression.expression)) {
+    return resolveFunctionReturnColors(expression.expression, ctx, seen);
+  }
+  if (ts.isObjectLiteralExpression(expression)) {
+    return resolveObjectStringValues(expression, ctx);
+  }
+  return null;
+}
+
+function resolveObjectPropertyColors(
+  expression: ts.PropertyAccessExpression | ts.ElementAccessExpression,
+  ctx: ResolveContext,
+  seen: Set<ts.Node>,
+): string[] | null {
+  const object = resolveObjectLiteral(expression.expression, ctx, seen);
+  if (!object) return null;
+  const keys = ts.isPropertyAccessExpression(expression)
+    ? [expression.name.text]
+    : resolveStaticStrings(expression.argumentExpression, ctx);
+  const values: string[] = [];
+  for (const property of object.properties) {
+    if (!ts.isPropertyAssignment(property)) return null;
+    const name = propertyName(property.name);
+    if (!name) return null;
+    if (keys && !keys.includes(name)) continue;
+    const resolved = resolveColorCandidates(property.initializer, ctx);
+    if (!resolved) return null;
+    values.push(...resolved);
+  }
+  return values.length ? values : null;
+}
+
+function resolveFunctionReturnColors(
+  identifier: ts.Identifier,
+  ctx: ResolveContext,
+  seen: Set<ts.Node>,
+): string[] | null {
+  const fn = findFunction(identifier);
+  if (!fn) return null;
+  const returns: ts.Expression[] = [];
+  const visit = (node: ts.Node) => {
+    if (ts.isReturnStatement(node) && node.expression) returns.push(node.expression);
+    if (node !== fn && ts.isFunctionLike(node)) return;
+    ts.forEachChild(node, visit);
+  };
+  if (fn.body && ts.isBlock(fn.body)) visit(fn.body);
+  else if (fn.body) returns.push(fn.body as ts.Expression);
+  if (!returns.length) return null;
+  const values: string[] = [];
+  for (const expression of returns) {
+    const resolved =
+      resolveStaticStrings(expression, ctx) ?? resolveClosedColorValues(expression, ctx, seen);
+    if (!resolved) return null;
+    values.push(...resolved);
+  }
+  return values;
+}
+
+function resolveObjectLiteral(
+  expression: ts.Expression,
+  ctx: ResolveContext,
+  seen: Set<ts.Node>,
+): ts.ObjectLiteralExpression | null {
+  if (
+    ts.isParenthesizedExpression(expression) ||
+    ts.isAsExpression(expression) ||
+    ts.isSatisfiesExpression(expression)
+  ) {
+    return resolveObjectLiteral(expression.expression, ctx, seen);
+  }
+  if (ts.isObjectLiteralExpression(expression)) return expression;
+  if (ts.isIdentifier(expression)) {
+    const binding = lookupConstBinding(expression);
+    if (binding?.initializer) return resolveObjectLiteral(binding.initializer, ctx, seen);
+  }
+  void ctx;
+  return null;
+}
+
+function lookupConstBinding(identifier: ts.Identifier): ts.VariableDeclaration | null {
+  let current: ts.Node | undefined = identifier;
+  while (current) {
+    const statements =
+      ts.isSourceFile(current) || ts.isBlock(current)
+        ? current.statements
+        : ts.isFunctionLike(current) &&
+            "body" in current &&
+            current.body &&
+            ts.isBlock(current.body)
+          ? current.body.statements
+          : [];
+    for (const statement of statements) {
+      if (!ts.isVariableStatement(statement)) continue;
+      if (!(statement.declarationList.flags & ts.NodeFlags.Const)) continue;
+      for (const declaration of statement.declarationList.declarations) {
+        if (ts.isIdentifier(declaration.name) && declaration.name.text === identifier.text) {
+          return declaration;
+        }
+      }
+    }
+    current = current.parent;
+  }
+  return null;
+}
+
+function findFunction(identifier: ts.Identifier): ts.FunctionLikeDeclaration | null {
+  const current: ts.Node | undefined = identifier.getSourceFile();
+  let found: ts.FunctionLikeDeclaration | null = null;
+  const visit = (node: ts.Node) => {
+    if (found) return;
+    if (ts.isFunctionDeclaration(node) && node.name?.text === identifier.text) {
+      found = node;
+      return;
+    }
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.name.text === identifier.text &&
+      node.initializer &&
+      (ts.isFunctionExpression(node.initializer) || ts.isArrowFunction(node.initializer))
+    ) {
+      found = node.initializer;
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+  if (current) visit(current);
+  return found;
+}
+
+function propertyName(name: ts.PropertyName): string | null {
+  if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name))
+    return name.text;
+  return null;
 }
 
 function collectHexInText(
@@ -240,12 +422,9 @@ function isUrlFragment(text: string): boolean {
   return false;
 }
 
-function needsHexScan(source: string): boolean {
-  return source.includes("#");
-}
-
-function isTokensFile(file: string): boolean {
-  return file.replace(/\\/g, "/").endsWith("tokens.ts");
+export function isTokensFile(file: string, root = ROOT): boolean {
+  const normalized = resolve(root, file);
+  return normalized === resolve(root, "schema/tokens.ts");
 }
 
 function isColorAttr(name: string): boolean {

@@ -7,6 +7,7 @@ import { PLATFORM_IDS, THEME_COUNT } from "../schema/ids";
 import { sourceCatalogSchema } from "../schema/source";
 import { completeThemeSchema } from "../schema/theme";
 import { parseTokens } from "../schema/tokens";
+import { getSharedAnalyzer } from "./ast-program";
 import { checkCrap } from "./crap-check";
 import { checkDemoContract } from "./demo-contract";
 import { tryDiscoverContent } from "./discover";
@@ -265,14 +266,16 @@ export async function validateAll(): Promise<Issue[]> {
     });
   }
 
-  for (const issue of await checkSpacing()) {
+  const analyzer = await getSharedAnalyzer(ROOT);
+
+  for (const issue of await checkSpacing(ROOT, analyzer)) {
     issues.push({
       code: "spacing.scale",
       message: `${issue.file}:${issue.line} ${issue.message}`,
     });
   }
 
-  for (const issue of await checkTypography()) {
+  for (const issue of await checkTypography(ROOT, analyzer)) {
     issues.push({
       code: "typography.roles",
       message: `${issue.file}:${issue.line} ${issue.message}`,
@@ -290,7 +293,7 @@ export async function validateAll(): Promise<Issue[]> {
     });
   }
 
-  for (const issue of (await checkGuardrails()).issues) {
+  for (const issue of (await checkGuardrails(ROOT, analyzer)).issues) {
     issues.push({
       code: issue.code,
       message: `${issue.file}:${issue.line} ${issue.message}`,

@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { parseTokens } from "../schema/tokens";
+import { type GuardrailAnalyzer, getSharedAnalyzer, readSourceCached } from "./ast-program";
 import {
   lineAt,
   listScanFiles,
@@ -25,26 +26,30 @@ const SKIP_FILES = new Set([
   "schema/tokens.ts",
 ]);
 
-export async function checkSpacing(root = ROOT): Promise<SpacingIssue[]> {
+export async function checkSpacing(
+  root = ROOT,
+  analyzer?: GuardrailAnalyzer,
+): Promise<SpacingIssue[]> {
+  const shared = analyzer ?? (await getSharedAnalyzer(root));
   const issues: SpacingIssue[] = [];
   issues.push(...(await checkSpacingTokens(root)));
   const files = await listScanFiles(root);
   for (const file of files) {
-    const source = await readFile(file, "utf8");
+    const source = await readSourceCached(file);
     const rel = relative(root, file);
     if (SKIP_FILES.has(rel)) continue;
     if (file.endsWith(".css")) {
       issues.push(...scanCss(rel, source));
     } else if (file.endsWith(".astro")) {
-      issues.push(...scanAstro(rel, source));
+      issues.push(...scanAstro(rel, source, shared));
     } else {
-      issues.push(...scanScript(rel, source));
+      issues.push(...scanScript(rel, source, false, shared));
     }
     if (
       (file.endsWith(".tsx") || file.endsWith(".astro") || file.endsWith(".ts")) &&
       source.includes("data-spacing-exempt")
     ) {
-      for (const issue of scanExemptSource(rel, source)) {
+      for (const issue of scanExemptSource(rel, source, shared)) {
         if (issue.property !== "data-spacing-exempt") continue;
         issues.push({
           file: issue.file,
@@ -100,9 +105,13 @@ export function scanCss(file: string, source: string): SpacingIssue[] {
   return issues;
 }
 
-export function scanAstro(file: string, source: string): SpacingIssue[] {
+export function scanAstro(
+  file: string,
+  source: string,
+  analyzer?: GuardrailAnalyzer,
+): SpacingIssue[] {
   const issues: SpacingIssue[] = [];
-  const scanned = scanAstroStyles(file, source, "spacing");
+  const scanned = scanAstroStyles(file, source, "spacing", analyzer);
   for (const block of scanned.css) {
     for (const issue of scanCss(file, block.css)) {
       issues.push({ ...issue, line: lineAt(source, block.offset) + issue.line - 1 });
@@ -112,8 +121,13 @@ export function scanAstro(file: string, source: string): SpacingIssue[] {
   return issues;
 }
 
-export function scanScript(file: string, source: string, _tsx = false): SpacingIssue[] {
-  return hitsToIssues(file, scanScriptStyles(file, source, "spacing"));
+export function scanScript(
+  file: string,
+  source: string,
+  _tsx = false,
+  analyzer?: GuardrailAnalyzer,
+): SpacingIssue[] {
+  return hitsToIssues(file, scanScriptStyles(file, source, "spacing", analyzer));
 }
 
 function hitsToIssues(file: string, hits: ReturnType<typeof scanScriptStyles>): SpacingIssue[] {

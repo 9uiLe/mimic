@@ -1,5 +1,5 @@
-import { readdir, readFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { readdir, readFile, realpath } from "node:fs/promises";
+import { join, relative, resolve, sep } from "node:path";
 import ts from "typescript";
 
 export type GuardrailAnalyzer = {
@@ -14,12 +14,18 @@ type CacheEntry = {
   analyzer: GuardrailAnalyzer;
 };
 
+type FileAnalyzerEntry = {
+  source: string;
+  analyzer: GuardrailAnalyzer;
+};
+
 let cached: CacheEntry | undefined;
 const sourceCache = new Map<string, ts.SourceFile>();
-const fileAnalyzers = new Map<string, GuardrailAnalyzer>();
+const fileAnalyzers = new Map<string, FileAnalyzerEntry>();
+const textCache = new Map<string, string>();
 
 export function parseCached(fileName: string, source: string, kind?: ts.ScriptKind): ts.SourceFile {
-  const cacheKey = `${fileName}\0${source.length}\0${source.slice(0, 64)}`;
+  const cacheKey = `${fileName}\0${source}`;
   const hit = sourceCache.get(cacheKey);
   if (hit && hit.text === source) return hit;
   const scriptKind =
@@ -44,6 +50,15 @@ export function resetAstProgramCache(): void {
   cached = undefined;
   sourceCache.clear();
   fileAnalyzers.clear();
+  textCache.clear();
+}
+
+export async function readSourceCached(file: string): Promise<string> {
+  const hit = textCache.get(file);
+  if (hit !== undefined) return hit;
+  const text = await readFile(file, "utf8");
+  textCache.set(file, text);
+  return text;
 }
 
 function compilerOptions(): ts.CompilerOptions {
@@ -55,11 +70,11 @@ function compilerOptions(): ts.CompilerOptions {
     skipLibCheck: true,
     noEmit: true,
     noLib: false,
-    noResolve: true,
+    noResolve: false,
     types: [],
     jsxImportSource: "react",
     allowImportingTsExtensions: true,
-    strict: false,
+    strict: true,
   };
 }
 
@@ -108,10 +123,9 @@ function createHost(options: ts.CompilerOptions, virtual: Map<string, string>): 
 }
 
 export function getFileAnalyzer(fileName: string, source: string): GuardrailAnalyzer {
-  const key = `${fileName}\0${source.length}\0${source.slice(0, 64)}`;
-  const hit = fileAnalyzers.get(key);
-  if (hit) return hit;
-  const options = { ...compilerOptions(), noResolve: false };
+  const hit = fileAnalyzers.get(fileName);
+  if (hit && hit.source === source) return hit.analyzer;
+  const options = compilerOptions();
   const virtual = new Map([[fileName, source]]);
   const host = createHost(options, virtual);
   const program = ts.createProgram({ rootNames: [fileName], options, host });
@@ -121,7 +135,7 @@ export function getFileAnalyzer(fileName: string, source: string): GuardrailAnal
     root: fileName,
     files: [fileName],
   };
-  fileAnalyzers.set(key, analyzer);
+  fileAnalyzers.set(fileName, { source, analyzer });
   return analyzer;
 }
 
@@ -132,31 +146,55 @@ export function createVirtualAnalyzer(
   const virtual = new Map(
     Object.entries(files).map(([file, text]) => [resolve(root, file), text] as const),
   );
-  const options = { ...compilerOptions(), noResolve: false };
+  const options = compilerOptions();
   const host = createHost(options, virtual);
   const rootNames = [...virtual.keys()];
   const program = ts.createProgram({ rootNames, options, host });
   return { program, checker: program.getTypeChecker(), root, files: rootNames };
 }
 
-async function walkTsx(dir: string, files: string[]): Promise<void> {
+export async function safeWalk(
+  root: string,
+  dir: string,
+  files: string[],
+  accept: (name: string) => boolean,
+): Promise<void> {
+  let rootReal = resolve(root);
+  try {
+    rootReal = await realpath(root);
+  } catch {
+    rootReal = resolve(root);
+  }
   const entries = await readdir(dir, { withFileTypes: true });
   for (const entry of entries) {
+    if (entry.isSymbolicLink()) continue;
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (entry.name === "dist" || entry.name === "node_modules") continue;
-      await walkTsx(path, files);
+    const resolved = resolve(path);
+    if (
+      resolved !== rootReal &&
+      !resolved.startsWith(rootReal + sep) &&
+      !resolved.startsWith(resolve(root) + sep)
+    ) {
       continue;
     }
-    if (entry.name.endsWith(".tsx") || entry.name.endsWith(".ts")) files.push(path);
+    if (entry.isDirectory()) {
+      if (entry.name === "dist" || entry.name === "node_modules") continue;
+      await safeWalk(root, path, files, accept);
+      continue;
+    }
+    if (entry.isFile() && accept(entry.name)) files.push(path);
   }
+}
+
+async function walkTsx(root: string, dir: string, files: string[]): Promise<void> {
+  await safeWalk(root, dir, files, (name) => name.endsWith(".tsx") || name.endsWith(".ts"));
 }
 
 export async function listGuardrailSources(root: string): Promise<string[]> {
   const files: string[] = [];
   for (const scanRoot of ["site/src", "content"]) {
     try {
-      await walkTsx(join(root, scanRoot), files);
+      await walkTsx(root, join(root, scanRoot), files);
     } catch {
       // Missing optional roots are ignored; callers decide whether that is fatal.
     }
@@ -166,19 +204,23 @@ export async function listGuardrailSources(root: string): Promise<string[]> {
 
 export async function getSharedAnalyzer(root: string): Promise<GuardrailAnalyzer> {
   const files = await listGuardrailSources(root);
-  const key = `${root}\0${files.join("|")}`;
-  if (cached?.key === key) return cached.analyzer;
   const virtual = new Map<string, string>();
+  const fingerprints: string[] = [];
   for (const file of files) {
-    virtual.set(resolve(file), await readFile(file, "utf8"));
+    const text = await readSourceCached(file);
+    const absolute = resolve(file);
+    virtual.set(absolute, text);
+    fingerprints.push(`${absolute}\0${text}`);
   }
+  const key = `${resolve(root)}\0${fingerprints.join("|")}`;
+  if (cached?.key === key) return cached.analyzer;
   const options = compilerOptions();
   const host = createHost(options, virtual);
   const program = ts.createProgram({ rootNames: [...virtual.keys()], options, host });
   const analyzer = {
     program,
     checker: program.getTypeChecker(),
-    root,
+    root: resolve(root),
     files: [...virtual.keys()],
   };
   cached = { key, analyzer };
@@ -204,4 +246,8 @@ export function unwrapAlias(
   if (!symbol) return undefined;
   if (symbol.flags & ts.SymbolFlags.Alias) return checker.getAliasedSymbol(symbol);
   return symbol;
+}
+
+export function relativeToRoot(root: string, file: string): string {
+  return relative(root, file);
 }

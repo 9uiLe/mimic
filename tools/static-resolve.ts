@@ -33,7 +33,7 @@ export function resolveStaticValues(
   if (expression.kind === ts.SyntaxKind.FalseKeyword) return [false];
   if (expression.kind === ts.SyntaxKind.NullKeyword) return [null];
   if (expression.kind === ts.SyntaxKind.UndefinedKeyword) return [undefined];
-  if (ts.isIdentifier(expression) && expression.text === "undefined" && !lookupLocal(expression)) {
+  if (ts.isIdentifier(expression) && expression.text === "undefined" && !lookupConst(expression)) {
     return [undefined];
   }
 
@@ -47,40 +47,39 @@ export function resolveStaticValues(
   }
 
   if (ts.isConditionalExpression(expression)) {
+    const narrowed = resolveFromChecker(expression, ctx);
+    if (narrowed) return narrowed;
     const cond = resolveStaticValues(expression.condition, ctx, seen);
-    if (!cond) return resolveFromChecker(expression, ctx);
+    if (!cond) return null;
     const values: StaticAtom[] = [];
     if (cond.some((value) => Boolean(value))) {
       const whenTrue = resolveStaticValues(expression.whenTrue, ctx, new Set(seen));
-      if (!whenTrue) return resolveFromChecker(expression, ctx);
+      if (!whenTrue) return null;
       values.push(...whenTrue);
     }
     if (cond.some((value) => !value)) {
       const whenFalse = resolveStaticValues(expression.whenFalse, ctx, new Set(seen));
-      if (!whenFalse) return resolveFromChecker(expression, ctx);
+      if (!whenFalse) return null;
       values.push(...whenFalse);
     }
     return unique(values);
   }
 
   if (ts.isBinaryExpression(expression)) {
+    const fromChecker = resolveFromChecker(expression, ctx);
+    if (fromChecker) return fromChecker;
     const resolved = resolveBinary(expression, ctx, seen);
     if (resolved) return resolved;
   }
 
-  if (ts.isIdentifier(expression) || ts.isPropertyAccessExpression(expression)) {
-    const local = resolveLocalSymbol(expression, ctx, seen);
-    if (local) return local;
-  }
-
-  if (ts.isElementAccessExpression(expression)) {
-    const fromElement = resolveElementAccess(expression, ctx, seen);
-    if (fromElement) return fromElement;
-  }
-
-  if (ts.isArrayLiteralExpression(expression) === false && ts.isCallExpression(expression)) {
-    const fromCall = resolveCall(expression, ctx, seen);
-    if (fromCall) return fromCall;
+  if (ts.isIdentifier(expression)) {
+    const fromChecker = resolveFromChecker(expression, ctx);
+    if (fromChecker) return fromChecker;
+    const binding = lookupConst(expression);
+    if (binding?.initializer) {
+      return resolveStaticValues(binding.initializer, ctx, seen);
+    }
+    return null;
   }
 
   return resolveFromChecker(expression, ctx);
@@ -129,201 +128,37 @@ function resolveBinary(
   return unique(results);
 }
 
-function resolveLocalSymbol(
-  expression: ts.Identifier | ts.PropertyAccessExpression,
-  ctx: ResolveContext,
-  seen: Set<ts.Node>,
-): StaticAtom[] | null {
-  const declaration = lookupLocal(expression);
-  if (!declaration) return null;
-  if (ts.isVariableDeclaration(declaration) && declaration.initializer) {
-    return resolveStaticValues(declaration.initializer, ctx, seen);
-  }
-  if (ts.isBindingElement(declaration)) {
-    const fromState = valuesFromUseStateBinding(declaration, ctx, seen);
-    if (fromState) return fromState;
-    const fromParam = valuesFromDestructuredParam(declaration, ctx, seen);
-    if (fromParam) return fromParam;
-    return valuesFromTypeNode(declaration, ctx, seen);
-  }
-  if (ts.isParameter(declaration)) {
-    return valuesFromTypeNode(declaration, ctx, seen);
-  }
-  if (ts.isTypeAliasDeclaration(declaration)) {
-    return valuesFromTypeNode(declaration, ctx, seen);
-  }
-  return null;
-}
-
-function lookupLocal(
-  expression: ts.Identifier | ts.PropertyAccessExpression,
-): ts.Declaration | null {
-  const name = ts.isIdentifier(expression) ? expression.text : expression.name.text;
-  let current: ts.Node | undefined = expression;
+function lookupConst(identifier: ts.Identifier): ts.VariableDeclaration | null {
+  let current: ts.Node | undefined = identifier;
   while (current) {
-    const found = findDeclInScope(current, name);
+    const found = findConstInScope(current, identifier.text);
     if (found) return found;
     current = current.parent;
   }
-  return findDeclInScope(expression.getSourceFile(), name);
+  return findConstInScope(identifier.getSourceFile(), identifier.text);
 }
 
-function findDeclInScope(scope: ts.Node, name: string): ts.Declaration | null {
+function findConstInScope(scope: ts.Node, name: string): ts.VariableDeclaration | null {
   const statements = scopeStatements(scope);
   for (const statement of statements) {
-    const found = findDeclInNode(statement, name);
-    if (found) return found;
-  }
-  if (ts.isFunctionLike(scope)) {
-    for (const param of scope.parameters) {
-      if (ts.isIdentifier(param.name) && param.name.text === name) return param;
-      const bound = bindingName(param.name, name);
-      if (bound) return bound;
-    }
-  }
-  return null;
-}
-
-function bindingName(name: ts.BindingName, target: string): ts.BindingElement | null {
-  if (!ts.isObjectBindingPattern(name) && !ts.isArrayBindingPattern(name)) return null;
-  for (const element of name.elements) {
-    if (
-      ts.isBindingElement(element) &&
-      ts.isIdentifier(element.name) &&
-      element.name.text === target
-    ) {
-      return element;
+    if (!ts.isVariableStatement(statement)) continue;
+    if (!(statement.declarationList.flags & ts.NodeFlags.Const)) continue;
+    for (const declaration of statement.declarationList.declarations) {
+      if (ts.isIdentifier(declaration.name) && declaration.name.text === name) return declaration;
     }
   }
   return null;
 }
 
 function scopeStatements(scope: ts.Node): readonly ts.Node[] {
-  if (ts.isSourceFile(scope) || ts.isBlock(scope) || ts.isModuleBlock(scope))
+  if (ts.isSourceFile(scope) || ts.isBlock(scope) || ts.isModuleBlock(scope)) {
     return scope.statements;
-  if (ts.isFunctionLike(scope) && "body" in scope && scope.body && ts.isBlock(scope.body)) {
-    return scope.body.statements;
+  }
+  if (ts.isFunctionLike(scope)) {
+    const body = "body" in scope ? scope.body : undefined;
+    if (body && ts.isBlock(body)) return body.statements;
   }
   return [];
-}
-
-function findDeclInNode(node: ts.Node, name: string): ts.Declaration | null {
-  if (ts.isVariableStatement(node)) {
-    for (const declaration of node.declarationList.declarations) {
-      if (ts.isIdentifier(declaration.name) && declaration.name.text === name) return declaration;
-      if (
-        ts.isArrayBindingPattern(declaration.name) ||
-        ts.isObjectBindingPattern(declaration.name)
-      ) {
-        for (const element of declaration.name.elements) {
-          if (
-            ts.isBindingElement(element) &&
-            ts.isIdentifier(element.name) &&
-            element.name.text === name
-          ) {
-            return element;
-          }
-        }
-      }
-    }
-  }
-  if (ts.isTypeAliasDeclaration(node) && node.name.text === name) return node;
-  if (ts.isFunctionDeclaration(node) && node.name?.text === name) return node;
-  return null;
-}
-
-function valuesFromTypeNode(
-  declaration: ts.ParameterDeclaration | ts.BindingElement | ts.TypeAliasDeclaration,
-  ctx: ResolveContext,
-  seen: Set<ts.Node>,
-): StaticAtom[] | null {
-  const typeNode = ts.isBindingElement(declaration) ? undefined : declaration.type;
-  if (!typeNode) return resolveFromCheckerName(declaration, ctx);
-  return literalUnionValues(typeNode, ctx, seen);
-}
-
-function literalUnionValues(
-  typeNode: ts.TypeNode,
-  ctx: ResolveContext,
-  seen: Set<ts.Node>,
-): StaticAtom[] | null {
-  if (ts.isLiteralTypeNode(typeNode)) {
-    if (typeNode.literal.kind === ts.SyntaxKind.NullKeyword) return [null];
-    if (ts.isStringLiteral(typeNode.literal) || ts.isNumericLiteral(typeNode.literal)) {
-      return [
-        ts.isStringLiteral(typeNode.literal)
-          ? typeNode.literal.text
-          : Number(typeNode.literal.text),
-      ];
-    }
-    if (typeNode.literal.kind === ts.SyntaxKind.TrueKeyword) return [true];
-    if (typeNode.literal.kind === ts.SyntaxKind.FalseKeyword) return [false];
-  }
-  if (ts.isUnionTypeNode(typeNode)) {
-    const values: StaticAtom[] = [];
-    for (const child of typeNode.types) {
-      const part = literalUnionValues(child, ctx, seen);
-      if (!part) return null;
-      values.push(...part);
-    }
-    return unique(values);
-  }
-  if (ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName)) {
-    const alias = lookupLocal(typeNode.typeName);
-    if (alias && ts.isTypeAliasDeclaration(alias)) {
-      return literalUnionValues(alias.type, ctx, seen);
-    }
-  }
-  if (typeNode.kind === ts.SyntaxKind.BooleanKeyword) return [true, false];
-  if (typeNode.kind === ts.SyntaxKind.UndefinedKeyword) return [undefined];
-  return null;
-}
-
-function valuesFromDestructuredParam(
-  declaration: ts.BindingElement,
-  ctx: ResolveContext,
-  seen: Set<ts.Node>,
-): StaticAtom[] | null {
-  const pattern = declaration.parent;
-  if (!ts.isObjectBindingPattern(pattern)) return null;
-  const param = pattern.parent;
-  if (!ts.isParameter(param) || !param.type || !ts.isTypeLiteralNode(param.type)) return null;
-  const propName = (declaration.propertyName ?? declaration.name).getText();
-  for (const member of param.type.members) {
-    if (!ts.isPropertySignature(member) || !member.type) continue;
-    if (member.name.getText() !== propName) continue;
-    return literalUnionValues(member.type, ctx, seen);
-  }
-  return null;
-}
-
-function valuesFromUseStateBinding(
-  declaration: ts.BindingElement,
-  ctx: ResolveContext,
-  seen: Set<ts.Node>,
-): StaticAtom[] | null {
-  const pattern = declaration.parent;
-  if (!ts.isArrayBindingPattern(pattern)) return null;
-  const variable = pattern.parent;
-  if (!ts.isVariableDeclaration(variable) || !variable.initializer) return null;
-  const init = variable.initializer;
-  if (!ts.isCallExpression(init)) return null;
-  const callee = init.expression;
-  const calleeName = ts.isIdentifier(callee)
-    ? callee.text
-    : ts.isPropertyAccessExpression(callee)
-      ? callee.name.text
-      : "";
-  if (calleeName !== "useState") return null;
-  if (pattern.elements[0] !== declaration) return null;
-  const typeArg = init.typeArguments?.[0];
-  if (typeArg) return literalUnionValues(typeArg, ctx, seen);
-  const first = init.arguments[0];
-  if (!first) return null;
-  const initial = resolveStaticValues(first, ctx, seen);
-  if (!initial) return [true, false];
-  if (initial.every((value) => typeof value === "boolean")) return [true, false];
-  return initial;
 }
 
 export function resolveObjectStringValues(
@@ -335,37 +170,13 @@ export function resolveObjectStringValues(
   if (!object) return null;
   const values: string[] = [];
   for (const property of object.properties) {
+    if (ts.isShorthandPropertyAssignment(property) || ts.isSpreadAssignment(property)) return null;
     if (!ts.isPropertyAssignment(property)) return null;
     const resolved = resolveStaticStrings(property.initializer, ctx);
     if (!resolved) return null;
     values.push(...resolved);
   }
   return unique(values);
-}
-
-function resolveElementAccess(
-  expression: ts.ElementAccessExpression,
-  ctx: ResolveContext,
-  seen: Set<ts.Node>,
-): StaticAtom[] | null {
-  const object = resolveObjectLiteral(expression.expression, ctx, seen);
-  if (!object) return null;
-  const keys = expression.argumentExpression
-    ? resolveStaticValues(expression.argumentExpression, ctx, new Set(seen))
-    : null;
-  const values: StaticAtom[] = [];
-  for (const property of object.properties) {
-    if (!ts.isPropertyAssignment(property)) return null;
-    const name = propertyName(property.name);
-    if (name === null) return null;
-    if (keys && !keys.some((key) => String(key) === name)) continue;
-    const resolved = resolveStaticValues(property.initializer, ctx, new Set(seen));
-    if (!resolved) return null;
-    values.push(...resolved);
-  }
-  return values.length
-    ? unique(values)
-    : resolveObjectStringValues(expression.expression, ctx, seen);
 }
 
 function resolveObjectLiteral(
@@ -380,74 +191,25 @@ function resolveObjectLiteral(
   }
   if (ts.isObjectLiteralExpression(expression)) return expression;
   if (ts.isIdentifier(expression)) {
-    const declaration = lookupLocal(expression);
-    if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer) {
-      return resolveObjectLiteral(declaration.initializer, ctx, seen);
-    }
+    const binding = lookupConst(expression);
+    if (binding?.initializer) return resolveObjectLiteral(binding.initializer, ctx, seen);
   }
-  return null;
-}
-
-function propertyName(name: ts.PropertyName): string | null {
-  if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name))
-    return name.text;
-  return null;
-}
-
-function resolveCall(
-  expression: ts.CallExpression,
-  ctx: ResolveContext,
-  seen: Set<ts.Node>,
-): StaticAtom[] | null {
-  void expression;
   void ctx;
-  void seen;
   return null;
 }
 
 function resolveFromChecker(expression: ts.Expression, ctx: ResolveContext): StaticAtom[] | null {
-  const checker = ctx.checker;
+  const checker = ctx.checker ?? ctx.ensureChecker?.();
   if (!checker) return null;
-  if (ts.isIdentifier(expression) || ts.isPropertyAccessExpression(expression)) {
-    const symbol = unwrapAlias(
-      checker,
-      checker.getSymbolAtLocation(ts.isIdentifier(expression) ? expression : expression.name),
-    );
-    if (!symbol) return typeValues(checker, expression);
-    const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0];
-    if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer) {
-      const nested = resolveStaticValues(declaration.initializer, ctx);
-      if (nested) return nested;
-    }
-    if (declaration && (ts.isParameter(declaration) || ts.isBindingElement(declaration))) {
-      const fromType = valuesFromTypeNode(declaration, ctx, new Set());
-      if (fromType) return fromType;
-    }
-    if (symbol.flags & ts.SymbolFlags.Alias) {
-      const aliased = checker.getAliasedSymbol(symbol);
-      const aliasedDecl = aliased.valueDeclaration ?? aliased.declarations?.[0];
-      if (aliasedDecl && ts.isVariableDeclaration(aliasedDecl) && aliasedDecl.initializer) {
-        return resolveStaticValues(aliasedDecl.initializer, {
-          sourceFile: aliasedDecl.getSourceFile(),
-          checker,
-        });
-      }
-    }
-  }
+  ctx.checker = checker;
   try {
+    if (ts.isIdentifier(expression) || ts.isPropertyAccessExpression(expression)) {
+      unwrapAlias(
+        checker,
+        checker.getSymbolAtLocation(ts.isIdentifier(expression) ? expression : expression.name),
+      );
+    }
     return typeValues(checker, expression);
-  } catch {
-    return null;
-  }
-}
-
-function resolveFromCheckerName(
-  declaration: ts.Declaration,
-  ctx: ResolveContext,
-): StaticAtom[] | null {
-  if (!ctx.checker) return null;
-  try {
-    return typeValues(ctx.checker, declaration);
   } catch {
     return null;
   }
@@ -455,14 +217,14 @@ function resolveFromCheckerName(
 
 function typeValues(checker: ts.TypeChecker, node: ts.Node): StaticAtom[] | null {
   const type = checker.getTypeAtLocation(node);
-  return valuesFromType(type);
+  return valuesFromType(checker, type);
 }
 
-function valuesFromType(type: ts.Type): StaticAtom[] | null {
+function valuesFromType(checker: ts.TypeChecker, type: ts.Type): StaticAtom[] | null {
   if (type.isUnion()) {
     const values: StaticAtom[] = [];
     for (const child of type.types) {
-      const part = valuesFromType(child);
+      const part = valuesFromType(checker, child);
       if (!part) return null;
       values.push(...part);
     }
@@ -475,16 +237,12 @@ function valuesFromType(type: ts.Type): StaticAtom[] | null {
     return [(type as ts.NumberLiteralType).value];
   }
   if (type.flags & ts.TypeFlags.BooleanLiteral) {
-    return [checkerBoolean(type)];
+    return [checker.typeToString(type) === "true"];
   }
   if (type.flags & ts.TypeFlags.Undefined) return [undefined];
   if (type.flags & ts.TypeFlags.Null) return [null];
   if (type.flags & ts.TypeFlags.Boolean) return [true, false];
   return null;
-}
-
-function checkerBoolean(type: ts.Type): boolean {
-  return (type as ts.Type & { intrinsicName?: string }).intrinsicName === "true";
 }
 
 function unique<T>(values: T[]): T[] {

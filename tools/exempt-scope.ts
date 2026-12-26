@@ -1,7 +1,7 @@
 import ts from "typescript";
 import {
+  createVirtualAnalyzer,
   type GuardrailAnalyzer,
-  getFileAnalyzer,
   parseCached,
   sourceFileFromAnalyzer,
 } from "./ast-program";
@@ -17,6 +17,7 @@ export type ExemptIssue = {
 
 const EXEMPT_ATTRS = ["data-spacing-exempt", "data-typography-exempt", "data-crap-exempt"] as const;
 const BEFORE_DEMO = "before-demo";
+const exemptCache = new Map<string, ExemptIssue[]>();
 
 export function scanExemptSource(
   file: string,
@@ -30,32 +31,34 @@ export function scanExemptSource(
   ) {
     return [];
   }
-  if (file.endsWith(".astro")) return scanAstroExempt(file, source, analyzer);
-  if (!file.endsWith(".tsx") && !file.endsWith(".ts") && !file.endsWith(".jsx")) return [];
-  const sourceFile =
-    (analyzer ? sourceFileFromAnalyzer(analyzer, file) : undefined) ?? parseCached(file, source);
-  const issues = scanSourceFileExempt(file, sourceFile, analyzer, source);
-  if (
-    !analyzer &&
-    issues.some((issue) => issue.message.includes("could not be statically resolved"))
-  ) {
-    const lazy = getFileAnalyzer(file, source);
-    const programFile = lazy.program.getSourceFile(file) ?? sourceFileFromAnalyzer(lazy, file);
-    if (programFile) return scanSourceFileExempt(file, programFile, lazy, source);
-  }
+  const cacheKey = `${file}\0${source}\0${analyzer ? "shared" : "local"}`;
+  const cached = exemptCache.get(cacheKey);
+  if (cached) return cached;
+  const issues = scanExemptSourceUncached(file, source, analyzer);
+  exemptCache.set(cacheKey, issues);
   return issues;
+}
+
+function scanExemptSourceUncached(
+  file: string,
+  source: string,
+  analyzer?: GuardrailAnalyzer,
+): ExemptIssue[] {
+  if (file.endsWith(".astro")) return scanAstroExempt(file, source);
+  if (!file.endsWith(".tsx") && !file.endsWith(".ts") && !file.endsWith(".jsx")) return [];
+  const local = analyzer ?? createVirtualAnalyzer({ [file]: source }, "/guardrail-local");
+  const sourceFile = sourceFileFromAnalyzer(local, file) ?? parseCached(file, source);
+  return scanSourceFileExempt(file, sourceFile, local);
 }
 
 export function scanSourceFileExempt(
   file: string,
   sourceFile: ts.SourceFile,
   analyzer?: GuardrailAnalyzer,
-  source = sourceFile.text,
 ): ExemptIssue[] {
   const ctx: ResolveContext = {
     sourceFile,
     checker: analyzer?.checker,
-    ensureChecker: () => analyzer?.checker ?? getFileAnalyzer(file, source).checker,
   };
   const issues: ExemptIssue[] = [];
   const visit = (node: ts.Node) => {
@@ -64,6 +67,9 @@ export function scanSourceFileExempt(
       if ((EXEMPT_ATTRS as readonly string[]).includes(name)) {
         issues.push(...checkExemptAttribute(file, sourceFile, node, name, ctx));
       }
+    }
+    if (ts.isJsxSpreadAttribute(node)) {
+      issues.push(...checkSpreadExempt(file, sourceFile, node, ctx));
     }
     ts.forEachChild(node, visit);
   };
@@ -102,16 +108,109 @@ function checkExemptAttribute(
   return issues;
 }
 
-function resolveAttrStrings(attr: ts.JsxAttribute, ctx: ResolveContext): string[] | "unresolved" {
+function checkSpreadExempt(
+  file: string,
+  sourceFile: ts.SourceFile,
+  spread: ts.JsxSpreadAttribute,
+  ctx: ResolveContext,
+): ExemptIssue[] {
+  const line = sourceFile.getLineAndCharacterOfPosition(spread.getStart(sourceFile)).line + 1;
+  const objects = resolveSpreadObjects(spread.expression, ctx, new Set());
+  if (!objects) {
+    return [
+      {
+        file,
+        line,
+        property: "spread",
+        value: spread.expression.getText(sourceFile),
+        message: "JSX spread attribute could not be statically resolved",
+      },
+    ];
+  }
+  const issues: ExemptIssue[] = [];
+  for (const object of objects) {
+    for (const property of object.properties) {
+      if (ts.isSpreadAssignment(property) || ts.isShorthandPropertyAssignment(property)) {
+        issues.push({
+          file,
+          line,
+          property: "spread",
+          value: property.getText(sourceFile),
+          message: "JSX spread attribute could not be statically resolved",
+        });
+        continue;
+      }
+      if (!ts.isPropertyAssignment(property)) continue;
+      const name = propertyName(property.name);
+      if (!name || !(EXEMPT_ATTRS as readonly string[]).includes(name)) continue;
+      const values = resolveStaticStrings(property.initializer, ctx);
+      if (!values) {
+        issues.push({
+          file,
+          line,
+          property: name,
+          value: property.initializer.getText(sourceFile),
+          message: `${name} value could not be statically resolved`,
+        });
+        continue;
+      }
+      if (values.includes(BEFORE_DEMO)) {
+        const placement = beforeDemoPlacement(spread, ctx);
+        issues.push({
+          file,
+          line,
+          property: name,
+          value: BEFORE_DEMO,
+          message:
+            placement ??
+            'data-*-exempt="before-demo" cannot be supplied through a JSX spread attribute',
+        });
+      }
+    }
+  }
+  return issues;
+}
+
+function resolveSpreadObjects(
+  expression: ts.Expression,
+  ctx: ResolveContext,
+  seen: Set<ts.Node>,
+): ts.ObjectLiteralExpression[] | null {
+  if (seen.has(expression)) return null;
+  seen.add(expression);
+  if (
+    ts.isParenthesizedExpression(expression) ||
+    ts.isAsExpression(expression) ||
+    ts.isSatisfiesExpression(expression) ||
+    ts.isNonNullExpression(expression)
+  ) {
+    return resolveSpreadObjects(expression.expression, ctx, seen);
+  }
+  if (ts.isObjectLiteralExpression(expression)) return [expression];
+  if (ts.isConditionalExpression(expression)) {
+    const whenTrue = resolveSpreadObjects(expression.whenTrue, ctx, new Set(seen));
+    const whenFalse = resolveSpreadObjects(expression.whenFalse, ctx, new Set(seen));
+    if (!whenTrue || !whenFalse) return null;
+    return [...whenTrue, ...whenFalse];
+  }
+  if (ts.isIdentifier(expression)) {
+    const declaration = findConstDecl(expression);
+    if (declaration?.initializer) return resolveSpreadObjects(declaration.initializer, ctx, seen);
+  }
+  void ctx;
+  return null;
+}
+
+function resolveAttrStrings(
+  attr: ts.JsxAttribute | ts.JsxSpreadAttribute,
+  ctx: ResolveContext,
+): string[] | "unresolved" {
+  if (ts.isJsxSpreadAttribute(attr)) return "unresolved";
   if (!attr.initializer) return [""];
   if (ts.isStringLiteral(attr.initializer)) return [attr.initializer.text];
   if (ts.isJsxExpression(attr.initializer)) {
     if (!attr.initializer.expression) return [];
-    let values = resolveStaticValues(attr.initializer.expression, ctx);
-    if (!values) {
-      ctx.checker = ctx.checker ?? ctx.ensureChecker?.();
-      values = resolveStaticValues(attr.initializer.expression, ctx);
-    }
+    const values = resolveStaticValues(attr.initializer.expression, ctx);
     if (!values) return "unresolved";
     const strings: string[] = [];
     for (const value of values) {
@@ -124,8 +223,8 @@ function resolveAttrStrings(attr: ts.JsxAttribute, ctx: ResolveContext): string[
   return "unresolved";
 }
 
-function beforeDemoPlacement(attr: ts.JsxAttribute, ctx: ResolveContext): string | null {
-  const panels = collectPanelAncestors(attr, ctx);
+function beforeDemoPlacement(node: ts.Node, ctx: ResolveContext): string | null {
+  const panels = collectPanelAncestors(node, ctx);
   if (panels.some((panel) => panel.values === null)) {
     return 'data-*-exempt="before-demo" panel ancestor could not be statically resolved';
   }
@@ -135,21 +234,18 @@ function beforeDemoPlacement(attr: ts.JsxAttribute, ctx: ResolveContext): string
   if (panels.length === 1) {
     const panel = panels[0];
     if (!panel) return 'data-*-exempt="before-demo" requires data-demo-panel="before"';
-    if (panel.values?.includes("after") && !correlatesWithBeforePanel(attr, panel.node, ctx)) {
+    const values = narrowedPanelValues(panel, node, ctx);
+    if (values?.length === 1 && values[0] === "before") return null;
+    if (correlatesWithBeforePanel(node, panel.node, ctx)) return null;
+    if (values?.includes("after")) {
       return 'data-*-exempt="before-demo" is forbidden inside data-demo-panel="after"';
     }
-    if (!panel.values?.includes("before")) {
-      return 'data-*-exempt="before-demo" is allowed only under a top-level data-demo-panel="before"';
-    }
-    if (panel.values.some((value) => value !== "before" && value !== "after")) {
-      return 'data-*-exempt="before-demo" panel ancestor could not be statically resolved';
-    }
-    return null;
+    return 'data-*-exempt="before-demo" is allowed only under a top-level data-demo-panel="before"';
   }
-  if (isAfterBranch(attr, ctx)) {
+  if (isAfterBranch(node, ctx)) {
     return 'data-*-exempt="before-demo" is forbidden inside an After branch';
   }
-  if (isBeforeGated(attr, ctx) || isConditionallyGated(attr, ctx)) return null;
+  if (isBeforeGated(node, ctx)) return null;
   return 'data-*-exempt="before-demo" is allowed only under a top-level data-demo-panel="before"';
 }
 
@@ -177,58 +273,111 @@ function collectPanelAncestors(node: ts.Node, ctx: ResolveContext): PanelHit[] {
   return panels;
 }
 
-function correlatesWithBeforePanel(
-  exempt: ts.JsxAttribute,
-  panel: ts.JsxAttribute,
-  ctx: ResolveContext,
-): boolean {
-  const exemptExpr = expressionOf(exempt);
-  const panelExpr = expressionOf(panel);
-  if (!exemptExpr || !panelExpr) return false;
-  if (!ts.isConditionalExpression(exemptExpr)) return false;
-  const panelValues = resolveStaticStrings(panelExpr, ctx);
-  if (!panelValues?.includes("before")) return false;
-  const whenTrue = resolveStaticValues(exemptExpr.whenTrue, ctx);
-  const whenFalse = resolveStaticValues(exemptExpr.whenFalse, ctx);
-  const cond = resolveStaticValues(exemptExpr.condition, ctx);
-  if (!whenTrue || !whenFalse || !cond) return false;
-  const trueHasExempt = whenTrue.includes(BEFORE_DEMO);
-  const falseHasExempt = whenFalse.includes(BEFORE_DEMO);
-  if (trueHasExempt === falseHasExempt) return false;
-  return conditionTracksBefore(exemptExpr.condition, panelExpr, ctx);
+function narrowedPanelValues(panel: PanelHit, node: ts.Node, ctx: ResolveContext): string[] | null {
+  const panelExpr = expressionOf(panel.node);
+  if (panelExpr && ctx.checker) {
+    const narrowed = resolveStaticStrings(panelExpr, ctx);
+    if (narrowed?.length) return narrowed;
+  }
+  if (!panel.values) return null;
+  if (panel.values.length === 1) return panel.values;
+  if (panelExpr && isBeforeOnlyBranch(node, panelExpr, ctx)) return ["before"];
+  if (panelExpr && isAfterOnlyBranch(node, panelExpr, ctx)) return ["after"];
+  return panel.values;
 }
 
-function conditionTracksBefore(
+function isBeforeOnlyBranch(node: ts.Node, panelExpr: ts.Expression, ctx: ResolveContext): boolean {
+  return branchPolarityForPanel(node, panelExpr, ctx) === "before";
+}
+
+function isAfterOnlyBranch(node: ts.Node, panelExpr: ts.Expression, ctx: ResolveContext): boolean {
+  return branchPolarityForPanel(node, panelExpr, ctx) === "after";
+}
+
+function branchPolarityForPanel(
+  node: ts.Node,
+  panelExpr: ts.Expression,
+  ctx: ResolveContext,
+): "before" | "after" | null {
+  let current: ts.Node | undefined = node;
+  while (current?.parent) {
+    const parent: ts.Node = current.parent;
+    if (ts.isIfStatement(parent)) {
+      const polarity = panelConditionPolarity(parent.expression, panelExpr, ctx);
+      if (current === parent.thenStatement && polarity) return polarity;
+      if (current === parent.elseStatement && polarity) {
+        return polarity === "before" ? "after" : "before";
+      }
+    }
+    if (ts.isConditionalExpression(parent)) {
+      const polarity = panelConditionPolarity(parent.condition, panelExpr, ctx);
+      if (current === parent.whenTrue && polarity) return polarity;
+      if (current === parent.whenFalse && polarity) {
+        return polarity === "before" ? "after" : "before";
+      }
+    }
+    current = parent;
+  }
+  return null;
+}
+
+function panelConditionPolarity(
   condition: ts.Expression,
   panelExpr: ts.Expression,
   ctx: ResolveContext,
-): boolean {
-  if (ts.isIdentifier(condition)) {
-    const values = resolveStaticValues(condition, ctx);
-    return Boolean(values?.includes(true) && values.includes(false));
+): "before" | "after" | null {
+  if (ts.isParenthesizedExpression(condition)) {
+    return panelConditionPolarity(condition.expression, panelExpr, ctx);
   }
   if (
     ts.isPrefixUnaryExpression(condition) &&
     condition.operator === ts.SyntaxKind.ExclamationToken
   ) {
-    return conditionTracksBefore(condition.operand, panelExpr, ctx);
+    const inner = panelConditionPolarity(condition.operand, panelExpr, ctx);
+    if (inner === "before") return "after";
+    if (inner === "after") return "before";
   }
   if (ts.isBinaryExpression(condition)) {
     const left = condition.left;
     const right = condition.right;
-    if (sameExpr(left, panelExpr) || sameExpr(right, panelExpr)) return true;
-    if (ts.isIdentifier(left) || ts.isIdentifier(right)) {
-      const other = ts.isIdentifier(left) ? right : left;
-      const ident = ts.isIdentifier(left) ? left : ts.isIdentifier(right) ? right : null;
-      if (
-        ident &&
-        ts.isStringLiteral(other) &&
-        (other.text === "before" || other.text === "after")
-      ) {
-        return true;
-      }
+    const mentionsPanel = sameBinding(left, panelExpr, ctx) || sameBinding(right, panelExpr, ctx);
+    const texts = [left, right]
+      .map((part) => (ts.isStringLiteral(part) ? part.text : null))
+      .filter((part): part is string => Boolean(part));
+    const negated =
+      condition.operatorToken.kind === ts.SyntaxKind.ExclamationEqualsEqualsToken ||
+      condition.operatorToken.kind === ts.SyntaxKind.ExclamationEqualsToken;
+    if (mentionsPanel && texts.includes("before")) return negated ? "after" : "before";
+    if (mentionsPanel && texts.includes("after")) return negated ? "before" : "after";
+  }
+  if (ts.isIdentifier(condition)) {
+    const declaration = findConstDecl(condition);
+    if (declaration?.initializer) {
+      return panelConditionPolarity(declaration.initializer, panelExpr, ctx);
     }
   }
+  return null;
+}
+
+function correlatesWithBeforePanel(
+  exempt: ts.Node,
+  panel: ts.JsxAttribute,
+  ctx: ResolveContext,
+): boolean {
+  const attr = ts.isJsxAttribute(exempt) ? exempt : null;
+  const exemptExpr = attr ? expressionOf(attr) : null;
+  const panelExpr = expressionOf(panel);
+  if (!exemptExpr || !panelExpr) return false;
+  if (!ts.isConditionalExpression(exemptExpr)) return false;
+  const whenTrue = resolveStaticValues(exemptExpr.whenTrue, ctx);
+  const whenFalse = resolveStaticValues(exemptExpr.whenFalse, ctx);
+  if (!whenTrue || !whenFalse) return false;
+  const trueHasExempt = whenTrue.includes(BEFORE_DEMO);
+  const falseHasExempt = whenFalse.includes(BEFORE_DEMO);
+  if (trueHasExempt === falseHasExempt) return false;
+  const polarity = panelConditionPolarity(exemptExpr.condition, panelExpr, ctx);
+  if (polarity === "before" && trueHasExempt && !falseHasExempt) return true;
+  if (polarity === "after" && falseHasExempt && !trueHasExempt) return true;
   return false;
 }
 
@@ -241,15 +390,6 @@ function isAfterBranch(node: ts.Node, ctx: ResolveContext): boolean {
       const polarity = branchPolarity(parent.condition, ctx);
       if (polarity === "after" && inTrue) return true;
       if (polarity === "before" && !inTrue) return true;
-    }
-    if (
-      ts.isBinaryExpression(parent) &&
-      parent.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
-    ) {
-      if (current === parent.right) {
-        const polarity = branchPolarity(parent.left, ctx);
-        if (polarity === "after") return true;
-      }
     }
     current = parent;
   }
@@ -289,26 +429,9 @@ function isBeforeGated(node: ts.Node, ctx: ResolveContext): boolean {
       if (polarity === "before" && inTrue) return true;
       if (polarity === "after" && !inTrue) return true;
     }
-    if (
-      ts.isBinaryExpression(parent) &&
-      parent.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
-    ) {
-      if (current === parent.right && branchPolarity(parent.left, ctx) === "before") return true;
-    }
     current = parent;
   }
   return false;
-}
-
-function isConditionallyGated(attr: ts.JsxAttribute, ctx: ResolveContext): boolean {
-  const expr = expressionOf(attr);
-  if (!expr || !ts.isConditionalExpression(expr)) return false;
-  const whenTrue = resolveStaticValues(expr.whenTrue, ctx);
-  const whenFalse = resolveStaticValues(expr.whenFalse, ctx);
-  if (!whenTrue || !whenFalse) return false;
-  const trueExempt = whenTrue.includes(BEFORE_DEMO);
-  const falseExempt = whenFalse.includes(BEFORE_DEMO);
-  return trueExempt !== falseExempt;
 }
 
 function branchPolarity(condition: ts.Expression, ctx: ResolveContext): "before" | "after" | null {
@@ -320,22 +443,18 @@ function branchPolarity(condition: ts.Expression, ctx: ResolveContext): "before"
     const inner = branchPolarity(condition.operand, ctx);
     if (inner === "before") return "after";
     if (inner === "after") return "before";
-    if (ts.isIdentifier(condition.operand) && /after/i.test(condition.operand.text))
-      return "before";
-    if (ts.isIdentifier(condition.operand) && /before/i.test(condition.operand.text))
-      return "after";
   }
   if (ts.isIdentifier(condition)) {
-    if (/before/i.test(condition.text) || condition.text === "showBefore") return "before";
-    if (/after/i.test(condition.text) || /semantic|structured|showZones/i.test(condition.text)) {
-      return "after";
+    if (
+      condition.text === "before" ||
+      condition.text === "isBefore" ||
+      condition.text === "showBefore"
+    ) {
+      return "before";
     }
-    const declaration = findIdentifierDecl(condition);
-    if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer) {
-      return branchPolarity(declaration.initializer, ctx);
-    }
-    const values = resolveStaticValues(condition, ctx);
-    if (values?.every((value) => typeof value === "boolean")) return null;
+    if (condition.text === "after" || condition.text === "isAfter") return "after";
+    const declaration = findConstDecl(condition);
+    if (declaration?.initializer) return branchPolarity(declaration.initializer, ctx);
   }
   if (ts.isBinaryExpression(condition)) {
     const texts = [condition.left, condition.right]
@@ -350,7 +469,7 @@ function branchPolarity(condition: ts.Expression, ctx: ResolveContext): "before"
   return null;
 }
 
-function findIdentifierDecl(identifier: ts.Identifier): ts.VariableDeclaration | null {
+function findConstDecl(identifier: ts.Identifier): ts.VariableDeclaration | null {
   let current: ts.Node | undefined = identifier;
   while (current) {
     const statements =
@@ -364,6 +483,7 @@ function findIdentifierDecl(identifier: ts.Identifier): ts.VariableDeclaration |
           : [];
     for (const statement of statements) {
       if (!ts.isVariableStatement(statement)) continue;
+      if (!(statement.declarationList.flags & ts.NodeFlags.Const)) continue;
       for (const declaration of statement.declarationList.declarations) {
         if (ts.isIdentifier(declaration.name) && declaration.name.text === identifier.text) {
           return declaration;
@@ -373,6 +493,16 @@ function findIdentifierDecl(identifier: ts.Identifier): ts.VariableDeclaration |
     current = current.parent;
   }
   return null;
+}
+
+function sameBinding(left: ts.Expression, right: ts.Expression, ctx: ResolveContext): boolean {
+  if (left.getText(ctx.sourceFile) === right.getText(ctx.sourceFile)) return true;
+  if (ts.isIdentifier(left) && ts.isIdentifier(right) && ctx.checker) {
+    const a = ctx.checker.getSymbolAtLocation(left);
+    const b = ctx.checker.getSymbolAtLocation(right);
+    return Boolean(a && b && a === b);
+  }
+  return false;
 }
 
 function openingOf(node: ts.Node): ts.JsxOpeningElement | ts.JsxSelfClosingElement | null {
@@ -398,15 +528,13 @@ function expressionOf(attr: ts.JsxAttribute): ts.Expression | null {
   return attr.initializer;
 }
 
-function sameExpr(left: ts.Expression, right: ts.Expression): boolean {
-  return left.getText() === right.getText();
+function propertyName(name: ts.PropertyName): string | null {
+  if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name))
+    return name.text;
+  return null;
 }
 
-function scanAstroExempt(
-  file: string,
-  source: string,
-  analyzer?: GuardrailAnalyzer,
-): ExemptIssue[] {
+function scanAstroExempt(file: string, source: string): ExemptIssue[] {
   const issues: ExemptIssue[] = [];
   const attr = /\s(data-(?:spacing|typography|crap)-exempt)\s*=\s*(?:(["'])(.*?)\2|\{([^}]+)\})/gi;
   for (const match of source.matchAll(attr)) {
@@ -428,35 +556,30 @@ function scanAstroExempt(
       continue;
     }
     if (expression !== undefined) {
-      const wrapped = `const x = (${expression});`;
-      const sourceFile = parseCached(`${file}.ts`, wrapped, ts.ScriptKind.TS);
-      const stmt = sourceFile.statements[0];
-      if (!stmt || !ts.isVariableStatement(stmt)) {
-        issues.push({
-          file,
-          line,
-          property: name,
-          value: expression,
-          message: `${name} value could not be statically resolved`,
-        });
-        continue;
-      }
-      const init = stmt.declarationList.declarations[0]?.initializer;
-      const values = init
-        ? resolveStaticValues(init, { sourceFile, checker: analyzer?.checker })
-        : null;
-      if (!values) {
-        issues.push({
-          file,
-          line,
-          property: name,
-          value: expression,
-          message: `${name} value could not be statically resolved`,
-        });
-      }
+      issues.push({
+        file,
+        line,
+        property: name,
+        value: expression,
+        message: `${name} value could not be statically resolved`,
+      });
     }
   }
   return issues;
+}
+
+export function isInsideTopLevelBeforePanel(
+  node: ts.Node,
+  sourceFile: ts.SourceFile,
+  analyzer?: GuardrailAnalyzer,
+): boolean {
+  const ctx: ResolveContext = { sourceFile, checker: analyzer?.checker };
+  const panels = collectPanelAncestors(node, ctx);
+  if (panels.length !== 1) return false;
+  const panel = panels[0];
+  if (!panel) return false;
+  const values = narrowedPanelValues(panel, node, ctx);
+  return Boolean(values?.length && values.every((value) => value === "before"));
 }
 
 export function enclosingBeforeDemoExempt(
@@ -483,4 +606,8 @@ export function enclosingBeforeDemoExempt(
     current = current.parent;
   }
   return null;
+}
+
+export function resetExemptCache(): void {
+  exemptCache.clear();
 }

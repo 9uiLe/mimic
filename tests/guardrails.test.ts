@@ -1,12 +1,21 @@
 import { describe, expect, test } from "bun:test";
 import tokens from "../content/tokens/tokens.json";
 import { parseTokens } from "../schema/tokens";
-import { createVirtualAnalyzer } from "../tools/ast-program";
+import { createVirtualAnalyzer, getFileAnalyzer, resetAstProgramCache } from "../tools/ast-program";
 import { checkCanonicalPairs, checkCssContrast } from "../tools/contrast-check";
+import { scanAstroCoupling, scanTsxCoupling } from "../tools/coupling-check";
+import {
+  definedPropertiesForFile,
+  loadDefinedProperties,
+  scanCssVars,
+  scanTsxVars,
+} from "../tools/css-var-check";
 import { scanExemptSource } from "../tools/exempt-scope";
 import { checkGuardrails } from "../tools/guardrail-check";
 import { scanRawHex } from "../tools/hex-check";
 import { scanAstroHtml5, scanTsxHtml5 } from "../tools/html5-check";
+import { ROOT } from "../tools/paths";
+import { resolveStaticValues } from "../tools/static-resolve";
 
 const parsedTokens = parseTokens(tokens);
 
@@ -25,6 +34,38 @@ describe("GR-005 before-demo exemption scope", () => {
       `,
     );
     expect(issues).toEqual([]);
+  });
+
+  test("narrows if (before) so panel is before under CFA", () => {
+    const issues = scanExemptSource(
+      "cfa-before.tsx",
+      `
+        function Panel({ panel }: { panel: "before" | "after" }) {
+          const before = panel === "before";
+          if (before) {
+            return <div data-demo-panel={panel} data-spacing-exempt="before-demo" />;
+          }
+          return <div data-demo-panel={panel} />;
+        }
+      `,
+    );
+    expect(issues).toEqual([]);
+  });
+
+  test("forbids before-demo in the else branch of if (before)", () => {
+    const issues = scanExemptSource(
+      "cfa-after.tsx",
+      `
+        function Panel({ panel }: { panel: "before" | "after" }) {
+          const before = panel === "before";
+          if (before) {
+            return <div data-demo-panel={panel} />;
+          }
+          return <div data-demo-panel={panel} data-spacing-exempt="before-demo" />;
+        }
+      `,
+    );
+    expect(issues.length).toBeGreaterThan(0);
   });
 
   test("allows a before-gated exemption that tracks the panel union", () => {
@@ -55,6 +96,35 @@ describe("GR-005 before-demo exemption scope", () => {
       `,
     );
     expect(issues.some((issue) => issue.message.includes("after"))).toBe(true);
+  });
+
+  test("forbids a ternary that smuggles before-demo into an After panel", () => {
+    const issues = scanExemptSource(
+      "after-ternary.tsx",
+      `
+        export function Demo({ isAfter }: { isAfter: boolean }) {
+          return (
+            <div
+              data-demo-panel="after"
+              data-spacing-exempt={isAfter ? "before-demo" : undefined}
+            />
+          );
+        }
+      `,
+    );
+    expect(issues.some((issue) => issue.message.includes("after"))).toBe(true);
+  });
+
+  test("forbids a ternary that places before-demo on the After condition", () => {
+    const issues = scanExemptSource(
+      "after-condition.tsx",
+      `
+        export function Demo({ isAfter }: { isAfter: boolean }) {
+          return <div data-spacing-exempt={isAfter ? "before-demo" : undefined} />;
+        }
+      `,
+    );
+    expect(issues.length).toBeGreaterThan(0);
   });
 
   test("forbids before-demo inside an After branch", () => {
@@ -93,6 +163,62 @@ describe("GR-005 before-demo exemption scope", () => {
           return <div data-demo-panel="before" data-spacing-exempt={flag} />;
         }
       `,
+    );
+    expect(issues.some((issue) => issue.message.includes("could not be statically resolved"))).toBe(
+      true,
+    );
+  });
+
+  test("rejects after-polarity ternary exemptions", () => {
+    const issues = scanExemptSource(
+      "after-polarity.tsx",
+      `
+        export function Demo({ mode }: { mode: "before" | "after" }) {
+          return <div data-spacing-exempt={mode === "after" ? "before-demo" : undefined} />;
+        }
+      `,
+    );
+    expect(issues.length).toBeGreaterThan(0);
+  });
+
+  test("rejects unconditional ternary exemptions", () => {
+    const issues = scanExemptSource(
+      "true-ternary.tsx",
+      `export function Demo() { return <div data-spacing-exempt={true ? "before-demo" : undefined} />; }`,
+    );
+    expect(issues.length).toBeGreaterThan(0);
+  });
+
+  test("rejects before-demo supplied through a JSX spread", () => {
+    const issues = scanExemptSource(
+      "spread-exempt.tsx",
+      `export function Demo() { return <div {...{ "data-spacing-exempt": "before-demo" }} />; }`,
+    );
+    expect(issues.length).toBeGreaterThan(0);
+  });
+
+  test("allows a resolved JSX spread that cannot supply an exemption", () => {
+    const issues = scanExemptSource(
+      "spread-safe.tsx",
+      `
+        export function Demo({ before }: { before: boolean }) {
+          return (
+            <div
+              data-demo-panel="before"
+              data-spacing-exempt="before-demo"
+              {...(before ? { "data-coupling": "atom" } : {})}
+            />
+          );
+        }
+      `,
+    );
+    expect(issues).toEqual([]);
+  });
+
+  test("rejects Astro exemption expressions", () => {
+    const issues = scanExemptSource(
+      "exempt.astro",
+      `<div data-spacing-exempt={"before-demo"}></div>`,
     );
     expect(issues.some((issue) => issue.message.includes("could not be statically resolved"))).toBe(
       true,
@@ -156,8 +282,9 @@ describe("GR-005 raw hex ban", () => {
     expect(issues).toEqual([]);
   });
 
-  test("allows hex literals in tokens.ts", () => {
-    expect(scanRawHex("tokens.ts", `export const accent = "#1a2b3c";`)).toEqual([]);
+  test("allows hex literals in schema/tokens.ts", () => {
+    expect(scanRawHex("schema/tokens.ts", `export const accent = "#1a2b3c";`)).toEqual([]);
+    expect(scanRawHex("tokens.ts", `export const accent = "#1a2b3c";`).length).toBeGreaterThan(0);
   });
 
   test("fails closed when a color attribute cannot be resolved", () => {
@@ -165,10 +292,19 @@ describe("GR-005 raw hex ban", () => {
       "dynamic-color.tsx",
       `
         export function Demo({ paint }: { paint: string }) {
-          return <a href="#swatch" style={{ color: paint }}>Swatch</a>;
+          return <div style={{ color: paint }}>Swatch</div>;
         }
       `,
     );
+    expect(issues.some((issue) => issue.message.includes("could not be statically resolved"))).toBe(
+      true,
+    );
+    expect(
+      scanRawHex(
+        "no-hash-dynamic.tsx",
+        `export function Demo({ paint }: { paint: string }) { return <div style={{ background: paint }} />; }`,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
     expect(
       issues.some(
         (issue) =>
@@ -176,11 +312,130 @@ describe("GR-005 raw hex ban", () => {
       ),
     ).toBe(true);
   });
+
+  test("fails closed on shorthand, spread, and unresolved style expressions", () => {
+    expect(
+      scanRawHex(
+        "shorthand.tsx",
+        `export function Demo({ color }: { color: string }) { return <div style={{ color }} />; }`,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
+    expect(
+      scanRawHex(
+        "spread-style.tsx",
+        `export function Demo({ extra }: { extra: object }) { return <div style={{ ...extra }} />; }`,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
+    expect(
+      scanRawHex(
+        "style-expr.tsx",
+        `export function Demo({ style }: { style: object }) { return <div style={style} />; }`,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
+  });
+
+  test("allows const maps and helper returns that cannot produce hex", () => {
+    expect(
+      scanRawHex(
+        "oklch-map.tsx",
+        `
+          const FILL = { natural: "oklch(0.55 0.12 250)", hard: "oklch(0.9 0.03 250)" } as const;
+          export function Demo({ zone }: { zone: "natural" | "hard" }) {
+            return <span style={{ background: FILL[zone] }} />;
+          }
+        `,
+      ),
+    ).toEqual([]);
+    expect(
+      scanRawHex(
+        "helper-color.tsx",
+        `
+          function statusColor(before: boolean): string {
+            return before ? "var(--color-accent)" : "var(--color-success)";
+          }
+          export function Demo({ before }: { before: boolean }) {
+            return <div style={{ color: statusColor(before) }} />;
+          }
+        `,
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe("GR-005 static resolve soundness", () => {
+  test("does not pin untyped useState, reassigned let, or other.mode", () => {
+    const analyzer = createVirtualAnalyzer({
+      "soundness.tsx": `
+        import { useState } from "react";
+        export function Demo(other: { mode: string }) {
+          const [mode] = useState("before");
+          let current = "before";
+          current = other.mode;
+          return mode + current + other.mode;
+        }
+      `,
+    });
+    const source = analyzer.program.getSourceFile("/virtual/soundness.tsx");
+    expect(source).toBeDefined();
+    if (!source) return;
+    const seen = new Set<string>();
+    const visit = (node: import("typescript").Node) => {
+      const text = node.getText(source);
+      if (text === "mode" || text === "current" || text === "other.mode") {
+        seen.add(text);
+        const values = resolveStaticValues(node as import("typescript").Expression, {
+          sourceFile: source,
+          checker: analyzer.checker,
+        });
+        expect(values).toBeNull();
+      }
+      node.forEachChild(visit);
+    };
+    visit(source);
+    expect(seen.has("mode")).toBe(true);
+    expect(seen.has("current")).toBe(true);
+    expect(seen.has("other.mode")).toBe(true);
+  });
+
+  test("invalidates per-file analyzer cache when source changes", () => {
+    resetAstProgramCache();
+    const first = getFileAnalyzer("cache.tsx", `export const value = "before";`);
+    const second = getFileAnalyzer("cache.tsx", `export const value = "after";`);
+    expect(first).not.toBe(second);
+    expect(second.program.getSourceFile("cache.tsx")?.text).toContain("after");
+  });
 });
 
 describe("GR-004 static contrast and HTML5", () => {
   test("canonical token pairs meet WCAG AA in light and dark", () => {
     expect(checkCanonicalPairs(parsedTokens)).toEqual([]);
+  });
+
+  test("strips comments and fails closed on raw or unknown remaps", () => {
+    expect(
+      checkCssContrast(
+        "commented.css",
+        `
+          /* color: #111111; background: #111111; */
+          .ok { color: var(--color-ink); background: var(--color-bg); }
+        `,
+        parsedTokens,
+      ),
+    ).toEqual([]);
+    expect(
+      checkCssContrast(
+        "raw-pair.css",
+        `.bad { color: var(--color-ink); background: #111111; }`,
+        parsedTokens,
+      ).some((issue) => issue.message.includes("not a token color pair")),
+    ).toBe(true);
+    expect(
+      checkCssContrast(
+        "unknown-remap.css",
+        `:root { --color-accent: var(--color-missing); }`,
+        parsedTokens,
+      ).some((issue) => issue.message.includes("could not be resolved")),
+    ).toBe(true);
   });
 
   test("flags a remapped pair that falls below WCAG AA", () => {
@@ -234,11 +489,197 @@ describe("GR-004 static contrast and HTML5", () => {
         issue.message.includes("<span>"),
       ),
     ).toBe(true);
+    expect(
+      scanTsxHtml5(
+        "dl-div-p.tsx",
+        `export function Demo() { return <dl><div><p>bad</p></div></dl>; }`,
+      ).some((issue) => issue.message.includes("<p>")),
+    ).toBe(true);
+    expect(
+      scanAstroHtml5(
+        "comment-dl.astro",
+        `<!-- <dl><p>bad</p></dl> --><dl><div><dt>A</dt><dd>B</dd></div></dl>`,
+      ),
+    ).toEqual([]);
+    expect(
+      scanAstroHtml5("nested-dl.astro", `<dl><dt>A</dt><dl><dt>B</dt><dd>C</dd></dl></dl>`).some(
+        (issue) => issue.message.includes("nested"),
+      ),
+    ).toBe(true);
+  });
+});
+
+describe("GR-006 coupling nesting", () => {
+  test("allows inner coupling strictly smaller than the outer coupling", () => {
+    expect(
+      scanTsxCoupling(
+        "ok-nesting.tsx",
+        `
+          export function Demo() {
+            return (
+              <div data-coupling="cluster">
+                <div data-coupling="group">
+                  <div data-coupling="pair" />
+                </div>
+              </div>
+            );
+          }
+        `,
+      ),
+    ).toEqual([]);
+  });
+
+  test("flags pair nested inside pair and group nested inside pair", () => {
+    const pairInPair = scanTsxCoupling(
+      "pair-pair.tsx",
+      `export function Demo() { return <div data-coupling="pair"><div data-coupling="pair" /></div>; }`,
+    );
+    const groupInPair = scanTsxCoupling(
+      "group-pair.tsx",
+      `export function Demo() { return <div data-coupling="pair"><div data-coupling="group" /></div>; }`,
+    );
+    expect(pairInPair.some((issue) => issue.message.includes("nested inside"))).toBe(true);
+    expect(groupInPair.some((issue) => issue.message.includes("nested inside"))).toBe(true);
+    expect(
+      scanTsxCoupling(
+        "cluster-group.tsx",
+        `export function Demo() { return <div data-coupling="group"><div data-coupling="cluster" /></div>; }`,
+      ).some((issue) => issue.message.includes("nested inside")),
+    ).toBe(true);
+  });
+
+  test("fails closed on unknown or unresolvable coupling values", () => {
+    expect(
+      scanTsxCoupling(
+        "unknown.tsx",
+        `export function Demo() { return <div data-coupling="wide" />; }`,
+      ).some((issue) => issue.message.includes("not one of")),
+    ).toBe(true);
+    expect(
+      scanTsxCoupling(
+        "dynamic.tsx",
+        `export function Demo({ level }: { level: string }) { return <div data-coupling={level} />; }`,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
+  });
+
+  test("exempts nested coupling only inside a top-level before panel", () => {
+    expect(
+      scanTsxCoupling(
+        "before-panel.tsx",
+        `
+          export function Demo() {
+            return (
+              <div data-demo-panel="before">
+                <div data-coupling="pair"><div data-coupling="pair" /></div>
+              </div>
+            );
+          }
+        `,
+      ),
+    ).toEqual([]);
+    expect(
+      scanTsxCoupling(
+        "after-panel.tsx",
+        `
+          export function Demo() {
+            return (
+              <div data-demo-panel="after">
+                <div data-coupling="pair"><div data-coupling="pair" /></div>
+              </div>
+            );
+          }
+        `,
+      ).some((issue) => issue.message.includes("nested inside")),
+    ).toBe(true);
+  });
+
+  test("flags nested astro coupling outside a before panel", () => {
+    expect(
+      scanAstroCoupling(
+        "bad.astro",
+        `<div data-coupling="pair"><div data-coupling="pair"></div></div>`,
+      ).some((issue) => issue.message.includes("nested inside")),
+    ).toBe(true);
+  });
+});
+
+describe("GR-007 CSS custom properties", () => {
+  test("accepts token names and same-file declarations", async () => {
+    const defined = await loadDefinedProperties(ROOT);
+    expect(defined.has("--color-ink")).toBe(true);
+    expect(defined.has("--space-8")).toBe(true);
+    expect(defined.has("--duration-fast")).toBe(true);
+    const themeDefined = await definedPropertiesForFile(
+      ROOT,
+      "content/themes/15-design-tokens/demos/TokenLayersDemo.tsx",
+      defined,
+    );
+    expect(themeDefined.has("--color-accent")).toBe(true);
+    expect(
+      scanCssVars(
+        "ok.css",
+        `.ok { color: var(--color-ink); --local-gap: 8px; gap: var(--local-gap); }`,
+        defined,
+      ),
+    ).toEqual([]);
+  });
+
+  test("fails closed on undefined custom properties", async () => {
+    const defined = await loadDefinedProperties(ROOT);
+    expect(
+      scanCssVars("missing.css", `.bad { color: var(--color-missing); }`, defined).some((issue) =>
+        issue.message.includes("--color-missing"),
+      ),
+    ).toBe(true);
+    expect(
+      scanCssVars("unknown.css", `.bad { color: var(--unknown); }`, defined).some((issue) =>
+        issue.message.includes("--unknown"),
+      ),
+    ).toBe(true);
+    expect(
+      scanTsxVars(
+        "missing.tsx",
+        `export function Demo() { return <div style={{ color: "var(--no-such-token)" }} />; }`,
+        defined,
+      ).some((issue) => issue.message.includes("--no-such-token")),
+    ).toBe(true);
+  });
+
+  test("bans raw color fallbacks outside a before panel", async () => {
+    const defined = await loadDefinedProperties(ROOT);
+    expect(
+      scanTsxVars(
+        "fallback.tsx",
+        `export function Demo() { return <div style={{ color: "var(--color-ink, #111)" }} />; }`,
+        defined,
+      ).some((issue) => issue.message.includes("raw color")),
+    ).toBe(true);
+    expect(
+      scanTsxVars(
+        "accent-fallback.tsx",
+        `export function Demo() { return <div style={{ color: "var(--color-accent, #123456)" }} />; }`,
+        defined,
+      ).some((issue) => issue.message.includes("raw color")),
+    ).toBe(true);
+    expect(
+      scanTsxVars(
+        "before-fallback.tsx",
+        `
+          export function Demo() {
+            return (
+              <div data-demo-panel="before" style={{ color: "var(--color-ink, #111)" }} />
+            );
+          }
+        `,
+        defined,
+      ),
+    ).toEqual([]);
   });
 });
 
 describe("repository guardrails", () => {
-  test("GR-004 and GR-005 static checks pass on the current tree", async () => {
+  test("GR-004 through GR-007 static checks pass on the current tree", async () => {
     const { issues, timing } = await checkGuardrails();
     expect(issues).toEqual([]);
     expect(timing.totalMs).toBeGreaterThan(0);
