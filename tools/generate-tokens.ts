@@ -88,7 +88,11 @@ export async function generateTokens(): Promise<string> {
   const parsed = parseTokens(
     JSON.parse(await readFile(join(ROOT, "content/tokens/tokens.json"), "utf8")) as unknown,
   );
-  const css = renderTokensCss(parsed);
+  return renderTokensCss(parsed);
+}
+
+export async function writeTokens(): Promise<string> {
+  const css = await generateTokens();
   const out = join(ROOT, "site/src/styles/tokens.css");
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, css);
@@ -96,5 +100,5 @@ export async function generateTokens(): Promise<string> {
 }
 
 if (import.meta.main) {
-  await generateTokens();
+  await writeTokens();
 }

@@ -18,7 +18,7 @@
     "typecheck": "bunx tsc --noEmit",
     "test": "bun test ./tests --path-ignore-patterns 'tests/e2e/**'",
     "test:e2e": "bunx playwright test",
-    "quality:check": "bun run validate && tsc --noEmit && bunx astro check --root site && biome check .",
+    "quality:check": "bun tools/quality-check.ts",
     "quality:test": "bun test ./tests --path-ignore-patterns 'tests/e2e/**'",
     "design:gate": "bun tools/playwright-gate.ts",
     "design:compare": "bun tools/playwright-compare.ts",
