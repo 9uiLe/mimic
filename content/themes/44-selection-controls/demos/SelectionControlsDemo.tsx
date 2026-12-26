@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 type Version = "before" | "after";
 type Meal = "breakfast" | "lunch" | "dinner";
 
+const MEAL_OPTIONS = ["breakfast", "lunch", "dinner"] as const satisfies readonly Meal[];
+
 const MEAL_LABEL: Record<Meal, string> = {
   breakfast: "朝食のリマインド",
   lunch: "昼食のリマインド",
@@ -56,6 +58,41 @@ export default function SelectionControlsDemo() {
   );
 }
 
+type ParentMealState = "unchecked" | "checked" | "indeterminate";
+
+function ParentMealCheckbox({
+  parentState,
+  onToggle,
+}: {
+  parentState: ParentMealState;
+  onToggle: () => void;
+}) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (el) el.indeterminate = parentState === "indeterminate";
+  }, [parentState]);
+
+  return (
+    <label className="sel-check-row">
+      <input
+        type="checkbox"
+        className="sel-checkbox-sr-only"
+        checked={parentState === "checked"}
+        ref={(el) => {
+          inputRef.current = el;
+          if (el) el.indeterminate = parentState === "indeterminate";
+        }}
+        onChange={onToggle}
+      />
+      <span className={`sel-box ${parentState}`} aria-hidden="true" />
+      <span>すべて</span>
+      <span data-salience="metadata">{parentState === "indeterminate" ? "一部選択" : ""}</span>
+    </label>
+  );
+}
+
 function SettingsPanel({ version }: { version: Version }) {
   const before = version === "before";
   const [log, setLog] = useState("");
@@ -78,14 +115,6 @@ function SettingsPanel({ version }: { version: Version }) {
 
   const [delivery, setDelivery] = useState<"push" | "email">("push");
   const [period, setPeriod] = useState<Period>("week");
-
-  const parentCheckboxRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (parentCheckboxRef.current) {
-      parentCheckboxRef.current.indeterminate = parentState === "indeterminate";
-    }
-  }, [parentState]);
 
   const toggleParent = () => {
     const allOn = parentState === "checked";
@@ -163,23 +192,12 @@ function SettingsPanel({ version }: { version: Version }) {
             </div>
 
             <p data-salience="primary">リマインドする食事（保留する複数選択）</p>
-            <label className="sel-check-row">
-              <input
-                ref={parentCheckboxRef}
-                type="checkbox"
-                checked={parentState === "checked"}
-                onChange={toggleParent}
-              />
-              <span className={`sel-box ${parentState}`} aria-hidden="true" />
-              <span>すべて</span>
-              <span data-salience="metadata">
-                {parentState === "indeterminate" ? "一部選択" : ""}
-              </span>
-            </label>
-            {(Object.keys(meals) as Meal[]).map((key) => (
+            <ParentMealCheckbox parentState={parentState} onToggle={toggleParent} />
+            {MEAL_OPTIONS.map((key) => (
               <label key={key} className="sel-check-row">
                 <input
                   type="checkbox"
+                  className="sel-checkbox-sr-only"
                   checked={meals[key]}
                   onChange={() => {
                     setMeals((m) => ({ ...m, [key]: !m[key] }));
