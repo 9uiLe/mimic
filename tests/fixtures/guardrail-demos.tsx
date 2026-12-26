@@ -536,6 +536,131 @@ export function StateToggleDeadButtonDemo() {
   );
 }
 
+export function SelfRemovingThenDeadButtonDemo() {
+  const [gone, setGone] = useState(false);
+  return (
+    <div data-demo-id="self-removing-dead" data-demo-state="idle">
+      {gone ? null : (
+        <button type="button" onClick={() => setGone(true)}>
+          Remove
+        </button>
+      )}
+      <button type="button">Dead after shift</button>
+    </div>
+  );
+}
+
+export function SelfRemovingThenDeadButtonWithDataDemo() {
+  const [gone, setGone] = useState(false);
+  return (
+    <div data-demo-id="self-removing-dead-data" data-demo-state="idle">
+      {gone ? null : (
+        <button type="button" data-action="remove" onClick={() => setGone(true)}>
+          Remove
+        </button>
+      )}
+      <button type="button" data-action="dead">
+        Dead after shift
+      </button>
+    </div>
+  );
+}
+
+export function DeadSwitchCheckedDemo() {
+  return (
+    <div data-demo-id="dead-switch" data-demo-state="idle">
+      <button type="button" role="switch" aria-checked="true">
+        Dead switch
+      </button>
+    </div>
+  );
+}
+
+export function LiveSwitchCheckedDemo() {
+  const [on, setOn] = useState(true);
+  return (
+    <div data-demo-id="live-switch" data-demo-state={on ? "on" : "off"}>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        onClick={() => setOn((value) => !value)}
+      >
+        Live switch
+      </button>
+    </div>
+  );
+}
+
+export function SelectedRadioDemo() {
+  return (
+    <div data-demo-id="selected-radio" data-demo-state="idle">
+      {/* biome-ignore lint/a11y/useSemanticElements: fixture covers role=radio buttons */}
+      <button type="button" role="radio" aria-checked="true">
+        Selected radio
+      </button>
+    </div>
+  );
+}
+
+export function DelayedTimeoutFocus1200Demo() {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      buttonRef.current?.focus();
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <div data-demo-id="delayed-timeout-focus-1200" data-demo-state="idle">
+      <button ref={buttonRef} type="button">
+        Delayed 1200
+      </button>
+    </div>
+  );
+}
+
+export function IntervalFocus700Demo() {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      buttonRef.current?.focus();
+    }, 700);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <div data-demo-id="interval-focus-700" data-demo-state="idle">
+      <button ref={buttonRef} type="button">
+        Interval 700
+      </button>
+    </div>
+  );
+}
+
+export function MountElementScrollToDemo() {
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    panelRef.current?.scrollTo(0, 100);
+  }, []);
+  return (
+    <div data-demo-id="mount-element-scroll-to" data-demo-state="idle">
+      <div ref={panelRef}>Scroll panel</div>
+    </div>
+  );
+}
+
+export function MountElementScrollTopDemo() {
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (panelRef.current) panelRef.current.scrollTop = 100;
+  }, []);
+  return (
+    <div data-demo-id="mount-element-scroll-top" data-demo-state="idle">
+      <div ref={panelRef}>Scroll top panel</div>
+    </div>
+  );
+}
+
 export function NamedDialogDemo() {
   const [open, setOpen] = useState(false);
   return (

@@ -21,18 +21,27 @@ import {
   DeadBeforeResetActionDemo,
   DeadPressedButtonDemo,
   DeadSelectedButtonDemo,
+  DeadSwitchCheckedDemo,
   DelayedTimeoutFocus20Demo,
   DelayedTimeoutFocus300Demo,
+  DelayedTimeoutFocus1200Demo,
   DelayedTimeoutFocusDemo,
   DelayedTimeoutScroll20Demo,
+  IntervalFocus700Demo,
   LabelChangingButtonDemo,
   LivePressedToggleDemo,
+  LiveSwitchCheckedDemo,
   ModeNoopThenLiveDemo,
+  MountElementScrollToDemo,
+  MountElementScrollTopDemo,
   MountScrollIntoViewDemo,
   NamedAlertDialogDemo,
   NamedNativeDialogDemo,
   NonTabModeDeadButtonDemo,
   RafFocusDemo,
+  SelectedRadioDemo,
+  SelfRemovingThenDeadButtonDemo,
+  SelfRemovingThenDeadButtonWithDataDemo,
   StateToggleDeadButtonDemo,
   UnnamedAlertDialogDemo,
 } from "./fixtures/guardrail-demos";
@@ -109,9 +118,13 @@ describe("guardrail review fixes", () => {
       DelayedTimeoutFocusDemo,
       DelayedTimeoutFocus20Demo,
       DelayedTimeoutFocus300Demo,
+      DelayedTimeoutFocus1200Demo,
       DelayedTimeoutScroll20Demo,
+      IntervalFocus700Demo,
       RafFocusDemo,
       MountScrollIntoViewDemo,
+      MountElementScrollToDemo,
+      MountElementScrollTopDemo,
     ]) {
       const probe = beginMountProbe();
       const { host, root, demo } = await renderDemo(Demo);
@@ -260,6 +273,44 @@ describe("guardrail review fixes", () => {
     const { host, root, demo } = await renderDemo(LivePressedToggleDemo);
     try {
       await assertLiveControls("live-pressed", demo);
+    } finally {
+      await unmount(root, host);
+    }
+  });
+
+  test("GR-009 fail-closes a dead button after an earlier control removes itself", async () => {
+    for (const Demo of [SelfRemovingThenDeadButtonDemo, SelfRemovingThenDeadButtonWithDataDemo]) {
+      const { host, root, demo } = await renderDemo(Demo);
+      try {
+        await expect(assertLiveControls(demo.dataset.demoId ?? "shift-dead", demo)).rejects.toThrow(
+          /dead control/,
+        );
+      } finally {
+        await unmount(root, host);
+      }
+    }
+  });
+
+  test("GR-009 fail-closes a handler-less checked switch and accepts a live switch", async () => {
+    const dead = await renderDemo(DeadSwitchCheckedDemo);
+    try {
+      await expect(assertLiveControls("dead-switch", dead.demo)).rejects.toThrow(/dead control/);
+    } finally {
+      await unmount(dead.root, dead.host);
+    }
+
+    const live = await renderDemo(LiveSwitchCheckedDemo);
+    try {
+      await assertLiveControls("live-switch", live.demo);
+    } finally {
+      await unmount(live.root, live.host);
+    }
+  });
+
+  test("GR-009 treats a selected radio as inert", async () => {
+    const { host, root, demo } = await renderDemo(SelectedRadioDemo);
+    try {
+      await assertLiveControls("selected-radio", demo);
     } finally {
       await unmount(root, host);
     }

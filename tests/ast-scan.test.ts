@@ -151,6 +151,25 @@ describe("GR-008 focus preventScroll AST", () => {
     ).toEqual([]);
   });
 
+  test("fail-closes string timer handlers and accepts local scroll helpers", () => {
+    for (const source of [
+      'setTimeout("window.scrollTo(0,9)", 0);',
+      'setInterval("window.scrollTo(0,9)", 0);',
+      'window.setTimeout("window.scrollTo(0,9)", 0);',
+      "setTimeout(`window.scrollTo(0,9)`, 0);",
+    ]) {
+      const hits = scanFocusPreventScroll("content/themes/00-fixture/demos/BadDemo.tsx", source);
+      expect(hits.length).toBeGreaterThan(0);
+      expect(hits[0]?.message).toContain("GR-008");
+    }
+    expect(
+      scanFocusPreventScroll("ok.tsx", "function scrollTo(n: number) { return n; } scrollTo(1);"),
+    ).toEqual([]);
+    expect(
+      scanFocusPreventScroll("ok.tsx", "const scrollTo = (n: number) => n; scrollTo(1);"),
+    ).toEqual([]);
+  });
+
   test("theme demo focus scan stays under 50ms and reports remaining B1 hits", async () => {
     const started = performance.now();
     const hits = await checkThemeDemoFocusPreventScroll(ROOT);

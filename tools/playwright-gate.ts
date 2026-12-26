@@ -10,10 +10,10 @@ import { auditedPages, auditedThemePages } from "./audited-pages";
 import {
   NESTED_DEMO_PANEL_SELECTOR,
   OPEN_DIALOG_SELECTOR,
-  PAGE_LOAD_GUARD_INIT_SCRIPT,
   type PageLoadGuardState,
   pageLoadGuardError,
 } from "./demo-guardrails";
+import { installMountGuard, MOUNT_GUARD_CONFIG, type MountGuardState } from "./mount-guard";
 
 const BASE_URL = "http://127.0.0.1:4321/mimic/";
 const pages = await auditedPages();
@@ -74,7 +74,7 @@ const guardedPages = new WeakSet<Page>();
 async function ensurePageLoadHooks(page: Page): Promise<void> {
   if (guardedPages.has(page)) return;
   guardedPages.add(page);
-  await page.addInitScript(PAGE_LOAD_GUARD_INIT_SCRIPT);
+  await page.addInitScript(installMountGuard, MOUNT_GUARD_CONFIG);
 }
 
 async function waitForDemoHydration(page: Page): Promise<void> {
@@ -91,40 +91,24 @@ async function waitForDemoHydration(page: Page): Promise<void> {
   await waitForMountQuiescence(page);
 }
 
-async function waitForMountQuiescence(page: Page): Promise<void> {
-  const initial = await page.evaluate(() => {
-    const recorded = (
-      window as Window & {
-        __mimicGr008?: {
-          pendingShort: number;
-          sawShortTimer: boolean;
-          focus: number;
-          scroll: number;
-        };
-      }
-    ).__mimicGr008;
-    return recorded ?? { pendingShort: 0, sawShortTimer: false, focus: 0, scroll: 0 };
+async function readMountGuardState(page: Page): Promise<MountGuardState> {
+  return page.evaluate(() => {
+    const recorded = (window as Window & { __mimicGr008?: MountGuardState }).__mimicGr008;
+    return recorded ?? { user: false, focus: 0, scroll: 0, pending: 0, sawTimer: false };
   });
-  if (initial.pendingShort === 0) return;
+}
 
-  const deadline = Date.now() + 700;
+async function waitForMountQuiescence(page: Page): Promise<void> {
+  const initial = await readMountGuardState(page);
+  if (!initial.sawTimer || initial.pending === 0) return;
+
+  const deadline = Date.now() + MOUNT_GUARD_CONFIG.maxDelayMs;
   let lastFocus = initial.focus;
   let lastScroll = initial.scroll;
   let quietSince = Date.now();
   while (Date.now() < deadline) {
-    const snap = await page.evaluate(() => {
-      const recorded = (
-        window as Window & {
-          __mimicGr008?: {
-            pendingShort: number;
-            focus: number;
-            scroll: number;
-          };
-        }
-      ).__mimicGr008;
-      return recorded ?? { pendingShort: 0, focus: 0, scroll: 0 };
-    });
-    const quiet = snap.pendingShort === 0 && snap.focus === lastFocus && snap.scroll === lastScroll;
+    const snap = await readMountGuardState(page);
+    const quiet = snap.pending === 0 && snap.focus === lastFocus && snap.scroll === lastScroll;
     if (!quiet) {
       lastFocus = snap.focus;
       lastScroll = snap.scroll;

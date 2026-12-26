@@ -1,6 +1,5 @@
 import { act } from "react";
 import {
-  drainCapturedMountWork,
   initialMountFocusError,
   installMountProbe,
   isActiveModeSwitch,
@@ -13,8 +12,8 @@ import {
   nestedDemoPanelError,
   OPEN_DIALOG_SELECTOR,
   openDialogNameErrors,
-  releaseMountTimerCapture,
 } from "./demo-guardrails";
+import { drainCapturedMountWork, releaseMountTimerCapture } from "./mount-guard";
 
 export function fingerprint(root: HTMLElement): string {
   const fields: string[] = [];
@@ -205,24 +204,124 @@ async function clickAndRequireChange(
   assertRenderedGuards(demoId, node);
 }
 
+type ClickRecord = {
+  element: Element;
+  label: string;
+  group: string | null;
+  signature: string;
+  changed: boolean;
+};
+
+type ModeClicks = {
+  elements: WeakSet<Element>;
+  clicked: HTMLElement[];
+  signatures: Map<Element, string>;
+};
+
 type LiveScanState = {
-  seenElements: WeakMap<Element, string>;
-  seenKeys: Set<string>;
-  live: Map<string, boolean>;
+  actionClicks: Map<string, ModeClicks>;
+  switchClicks: Map<string, ModeClicks>;
+  records: ClickRecord[];
   clicks: number;
-  preferNew: boolean;
-  previousIdentities: Set<string>;
 };
 
 function createLiveScanState(): LiveScanState {
   return {
-    seenElements: new WeakMap(),
-    seenKeys: new Set(),
-    live: new Map(),
+    actionClicks: new Map(),
+    switchClicks: new Map(),
+    records: [],
     clicks: 0,
-    preferNew: false,
-    previousIdentities: new Set(),
   };
+}
+
+function modeClicks(store: Map<string, ModeClicks>, mode: string): ModeClicks {
+  const existing = store.get(mode);
+  if (existing) return existing;
+  const created: ModeClicks = {
+    elements: new WeakSet<Element>(),
+    clicked: [],
+    signatures: new Map(),
+  };
+  store.set(mode, created);
+  return created;
+}
+
+function stableControlGroup(control: HTMLElement): string | null {
+  const id = control.getAttribute("id") ?? "";
+  const ariaLabel = control.getAttribute("aria-label") ?? "";
+  const data = [...control.attributes]
+    .filter(
+      (attribute) =>
+        attribute.name.startsWith("data-") && !attribute.name.startsWith("data-selected"),
+    )
+    .map((attribute) => `${attribute.name}=${attribute.value}`)
+    .join(",");
+  if (!id && !ariaLabel && !data) return null;
+  return `stable:${control.tagName}:${control.getAttribute("role") ?? ""}:${id}:${ariaLabel}:${data}`;
+}
+
+function controlSignature(control: HTMLElement): string {
+  return `${control.tagName}:${control.getAttribute("role") ?? ""}:${controlLabel(control)}:${stableControlGroup(control) ?? ""}`;
+}
+
+function liveSignature(root: HTMLElement, control: HTMLElement): string {
+  const panel = control.closest("[data-demo-panel]")?.getAttribute("data-demo-panel") ?? "";
+  return `${panel}|${controlSignature(control)}|${structuralPath(root, control)}`;
+}
+
+function rememberClick(modeState: ModeClicks, control: HTMLElement): void {
+  modeState.elements.add(control);
+  modeState.clicked.push(control);
+  modeState.signatures.set(control, controlSignature(control));
+}
+
+function reconcileRemountedClicks(
+  node: HTMLElement,
+  modeState: ModeClicks,
+  controls: HTMLElement[],
+): void {
+  const current = new Set(controls);
+  for (const previous of modeState.clicked) {
+    if (current.has(previous) || node.contains(previous)) continue;
+    const signature = modeState.signatures.get(previous);
+    if (!signature) continue;
+    const replacement = controls.find(
+      (control) => !modeState.elements.has(control) && controlSignature(control) === signature,
+    );
+    if (!replacement) continue;
+    rememberClick(modeState, replacement);
+  }
+}
+
+function controlIsLive(state: LiveScanState, record: ClickRecord): boolean {
+  if (record.changed) return true;
+  if (
+    record.group &&
+    state.records.some((entry) => entry.group === record.group && entry.changed)
+  ) {
+    return true;
+  }
+  if (state.records.some((entry) => entry.signature === record.signature && entry.changed)) {
+    return true;
+  }
+  return state.records.some(
+    (entry) => entry.element === record.element && entry.label === record.label && entry.changed,
+  );
+}
+
+function requeueUnresolvedControls(node: HTMLElement, state: LiveScanState): void {
+  const modeState = modeClicks(state.actionClicks, panelIdentity(node));
+  for (const control of currentActionControls(node)) {
+    const live = state.records.some(
+      (record) =>
+        record.changed &&
+        (record.element === control ||
+          (record.group !== null && record.group === stableControlGroup(control)) ||
+          (record.element === control && record.label === controlLabel(control))),
+    );
+    if (live) continue;
+    modeState.elements.delete(control);
+  }
 }
 
 export async function assertPanelActionButtons(
@@ -230,79 +329,48 @@ export async function assertPanelActionButtons(
   node: HTMLElement,
   state: LiveScanState = createLiveScanState(),
 ): Promise<void> {
+  let previousControls: Set<Element> | null = null;
   while (true) {
     if (state.clicks > 240) {
       throw new Error(`${demoId} live-control scan exceeded the click budget`);
     }
-    const controls = currentControls(node);
-    const identities = identityMap(node, controls);
-    const actionControls = controls.filter(
-      (control) => !isPreviewControl(control) && !isModeSwitchControl(control),
-    );
+    const mode = panelIdentity(node);
+    const modeState = modeClicks(state.actionClicks, mode);
+    const actionControls = currentActionControls(node);
+    reconcileRemountedClicks(node, modeState, actionControls);
     const pending = actionControls.filter((control) => {
-      const mode = panelIdentity(node);
-      if (state.seenElements.get(control) === mode) return false;
-      const modeKey = `${mode}:${identities.get(control) ?? controlIdentity(node, control)}`;
-      if (state.seenKeys.has(modeKey)) return false;
+      if (modeState.elements.has(control)) return false;
       if (isInertControl(control)) return false;
       return true;
     });
     const next =
-      (state.preferNew
-        ? pending.find(
-            (control) =>
-              !state.previousIdentities.has(
-                identities.get(control) ?? controlIdentity(node, control),
-              ),
-          )
-        : undefined) ?? pending[0];
-    if (!next) {
-      state.preferNew = false;
-      return;
-    }
-    const key = identities.get(next) ?? controlIdentity(node, next);
-    const mode = panelIdentity(node);
-    const modeKey = `${mode}:${key}`;
-    const identitiesBefore = new Set(
-      actionControls.map((control) => identities.get(control) ?? controlIdentity(node, control)),
-    );
-    state.seenElements.set(next, mode);
-    state.seenKeys.add(modeKey);
+      (previousControls ? pending.find((control) => !previousControls?.has(control)) : undefined) ??
+      pending[0];
+    if (!next) return;
+    rememberClick(modeState, next);
     state.clicks += 1;
+    const label = controlLabel(next);
+    const group = stableControlGroup(next);
+    const signature = liveSignature(node, next);
+    const snapshot = new Set(actionControls);
     const before = fingerprint(node);
-    const modeBefore = modeSignature(node);
     await click(next);
     const changed = fingerprint(node) !== before;
-    state.live.set(key, (state.live.get(key) ?? false) || changed);
+    state.records.push({ element: next, label, group, signature, changed });
     assertRenderedGuards(demoId, node);
-    if (modeSignature(node) !== modeBefore) {
-      state.preferNew = true;
-      state.previousIdentities = identitiesBefore;
+    if (changed) {
+      previousControls = snapshot;
       requeueUnresolvedControls(node, state);
+    } else {
+      previousControls = null;
     }
   }
 }
 
-function requeueUnresolvedControls(node: HTMLElement, state: LiveScanState): void {
-  const mode = panelIdentity(node);
-  const identities = identityMap(node);
-  for (const control of currentActionControls(node)) {
-    const identity = identities.get(control) ?? controlIdentity(node, control);
-    if (state.live.get(identity)) continue;
-    state.seenElements.delete(control);
-    state.seenKeys.delete(`${mode}:${identity}`);
-  }
-}
-
-function deadControlError(demoId: string, node: HTMLElement, state: LiveScanState): string | null {
-  for (const [key, changed] of state.live) {
-    if (changed) continue;
-    const identities = identityMap(node);
-    const sample = currentActionControls(node).find(
-      (control) => (identities.get(control) ?? controlIdentity(node, control)) === key,
-    );
-    const label = sample ? controlLabel(sample) : key;
-    return `${demoId} control "${label}" is a dead control`;
+function deadControlError(demoId: string, state: LiveScanState): string | null {
+  for (const record of state.records) {
+    if (controlIsLive(state, record)) continue;
+    return `${demoId} control "${record.label}" is a dead control`;
   }
   return null;
 }
@@ -335,31 +403,27 @@ export async function assertLiveControls(demoId: string, node: HTMLElement): Pro
   const state = createLiveScanState();
   await assertPanelActionButtons(demoId, node, state);
 
-  const seenSwitchKeys = new Set<string>();
   while (true) {
     if (state.clicks > 240) {
       throw new Error(`${demoId} live-control scan exceeded the click budget`);
     }
+    const mode = panelIdentity(node);
+    const modeState = modeClicks(state.switchClicks, mode);
     const switches = currentModeSwitches(node);
-    const identities = identityMap(node);
+    reconcileRemountedClicks(node, modeState, switches);
     const next = switches.find((control) => {
-      const identity = identities.get(control) ?? controlIdentity(node, control);
-      if (seenSwitchKeys.has(`${panelIdentity(node)}:${identity}`)) {
-        return false;
-      }
+      if (modeState.elements.has(control)) return false;
       if (isActiveModeSwitch(control) || isInertControl(control)) return false;
       return true;
     });
     if (!next) break;
-    seenSwitchKeys.add(
-      `${panelIdentity(node)}:${identities.get(next) ?? controlIdentity(node, next)}`,
-    );
+    rememberClick(modeState, next);
     state.clicks += 1;
     await clickAndRequireChange(demoId, node, next);
     await assertPanelActionButtons(demoId, node, state);
   }
 
-  const dead = deadControlError(demoId, node, state);
+  const dead = deadControlError(demoId, state);
   if (dead) throw new Error(dead);
 }
 

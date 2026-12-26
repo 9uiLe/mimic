@@ -63,11 +63,15 @@ export function scanFocusPreventScroll(fileName: string, source: string): FocusP
     if (createsScope(node)) {
       scopes.push(new Map());
       bindParameters(node, currentScope());
+      hoistFunctionDeclarations(node, currentScope());
+    } else if (ts.isSourceFile(node)) {
+      hoistFunctionDeclarations(node, currentScope());
     }
     collectBinding(node, currentScope(), lookup);
     bindLocalNames(node, currentScope());
 
     if (ts.isCallExpression(node)) {
+      inspectTimerCall(node, lookup, hit);
       inspectCall(node, lookup, hit);
     }
     if (ts.isJsxAttribute(node) && jsxAttrName(node) === "autoFocus" && !isExplicitFalseJsx(node)) {
@@ -97,13 +101,29 @@ export async function checkThemeDemoFocusPreventScroll(
     const rel = file.rel.replaceAll("\\", "/");
     if (!THEME_DEMO_FILE.test(rel)) continue;
     if (
-      !/focus|scrollIntoView|autoFocus|scrollTo|scrollBy|\.scroll\b|\bscroll\s*\(/.test(file.source)
+      !/focus|scrollIntoView|autoFocus|scrollTo|scrollBy|\.scroll\b|\bscroll\s*\(|setTimeout|setInterval|scrollTop|scrollLeft/.test(
+        file.source,
+      )
     ) {
       continue;
     }
     hits.push(...scanFocusPreventScroll(rel, file.source));
   }
   return hits;
+}
+
+function hoistFunctionDeclarations(node: ts.Node, scope: Scope): void {
+  const statements =
+    ts.isSourceFile(node) || ts.isBlock(node) || ts.isModuleBlock(node)
+      ? node.statements
+      : ts.isFunctionLike(node) && "body" in node && node.body && ts.isBlock(node.body)
+        ? node.body.statements
+        : [];
+  for (const statement of statements) {
+    if (ts.isFunctionDeclaration(statement) && statement.name) {
+      scope.set(statement.name.text, { kind: "local" });
+    }
+  }
 }
 
 function bindLocalNames(node: ts.Node, scope: Scope): void {
@@ -134,9 +154,20 @@ function createsScope(node: ts.Node): boolean {
 function bindParameters(node: ts.Node, scope: Scope): void {
   if (!ts.isFunctionLike(node)) return;
   for (const parameter of node.parameters) {
+    bindParameterName(parameter.name, scope);
     if (!ts.isIdentifier(parameter.name)) continue;
     const origin = originFromType(parameter.type);
     if (origin !== "unknown") scope.set(parameter.name.text, { kind: "dom", origin });
+  }
+}
+
+function bindParameterName(name: ts.BindingName, scope: Scope): void {
+  if (ts.isIdentifier(name)) {
+    scope.set(name.text, { kind: "local" });
+    return;
+  }
+  for (const element of name.elements) {
+    if (ts.isBindingElement(element)) bindParameterName(element.name, scope);
   }
 }
 
@@ -147,6 +178,8 @@ function collectBinding(
 ): void {
   if (ts.isVariableDeclaration(node) && node.initializer) {
     bindName(node.name, node.initializer, scope, lookup, originFromType(node.type));
+  } else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) {
+    scope.set(node.name.text, { kind: "local" });
   }
   if (
     ts.isBinaryExpression(node) &&
@@ -225,6 +258,67 @@ function bindingFromExpr(
   const origin = originOf(resolved, lookup);
   if (origin !== "unknown") return { kind: "dom", origin };
   return { kind: "expr", expr: resolved, origin };
+}
+
+function inspectTimerCall(
+  node: ts.CallExpression,
+  lookup: (name: string) => Binding | undefined,
+  hit: (node: ts.Node, detail: string) => void,
+): void {
+  const timer = timerCalleeName(node.expression, lookup);
+  if (!timer) return;
+  const handler = node.arguments[0];
+  if (!handler) return;
+  if (isNonFunctionTimerHandler(handler, lookup)) {
+    hit(node, `${timer} must not use a string or non-function handler`);
+  }
+}
+
+function timerCalleeName(
+  expr: ts.Expression,
+  lookup: (name: string) => Binding | undefined,
+): "setTimeout" | "setInterval" | null {
+  const callee = unwrap(expr);
+  if (ts.isIdentifier(callee) && (callee.text === "setTimeout" || callee.text === "setInterval")) {
+    const binding = lookup(callee.text);
+    if (binding) return null;
+    return callee.text;
+  }
+  if (ts.isPropertyAccessExpression(callee) || ts.isElementAccessExpression(callee)) {
+    const method = accessName(callee, lookup);
+    if (method !== "setTimeout" && method !== "setInterval") return null;
+    const host = unwrap(callee.expression);
+    if (ts.isIdentifier(host) && (host.text === "window" || host.text === "globalThis")) {
+      return method;
+    }
+  }
+  return null;
+}
+
+function isNonFunctionTimerHandler(
+  expr: ts.Expression,
+  lookup: (name: string) => Binding | undefined,
+): boolean {
+  const node = unwrap(expr);
+  if (
+    ts.isStringLiteral(node) ||
+    ts.isNoSubstitutionTemplateLiteral(node) ||
+    ts.isTemplateExpression(node)
+  ) {
+    return true;
+  }
+  if (staticString(node, lookup) !== null) return true;
+  if (
+    ts.isNumericLiteral(node) ||
+    node.kind === ts.SyntaxKind.TrueKeyword ||
+    node.kind === ts.SyntaxKind.FalseKeyword ||
+    node.kind === ts.SyntaxKind.NullKeyword ||
+    ts.isObjectLiteralExpression(node) ||
+    ts.isArrayLiteralExpression(node)
+  ) {
+    return true;
+  }
+  return false;
 }
 
 function inspectCall(
