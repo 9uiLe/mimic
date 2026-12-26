@@ -28,8 +28,10 @@ export function checkScopedThemeCss(slug: string, css: string): ThemeCssIssue[] 
   }
 
   const scope = themeScopeSelector(slug);
+  const compoundSuffix =
+    "(?:\\.[A-Za-z0-9_-]+|#[A-Za-z0-9_-]+|\\[[^\\]]+\\]|::?[A-Za-z0-9_-]+(?:\\([^)]*\\))?)";
   const selectorPattern = new RegExp(
-    `^\\[data-theme="${escapeRegExp(slug)}"\\](?!\\s*[+~])(?:[\\s>.:[#]|$)`,
+    `^\\[data-theme="${escapeRegExp(slug)}"\\]${compoundSuffix}*(?!\\s*[+~])(?:\\s*>|\\s|$)`,
   );
 
   try {

@@ -78,7 +78,6 @@ export const CI_TASKS: Record<CiTaskName, CiTask> = {
     reads: ["tokens.css", "crap.css"],
     writes: [],
     dependsOn: ["tokens"],
-    requireSuccess: [],
   },
 };
 

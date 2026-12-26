@@ -64,6 +64,18 @@ describe("theme CSS scope parser", () => {
     ).toBe(true);
     expect(checkScopedThemeCss(slug, `${scope} > .card { color: inherit; }`)).toEqual([]);
     expect(checkScopedThemeCss(slug, `${scope} .card { color: inherit; }`)).toEqual([]);
+    expect(
+      checkScopedThemeCss(slug, `${scope}.foo + .card { color: red; }`).some(
+        (issue) => issue.code === "css.unscoped",
+      ),
+    ).toBe(true);
+    expect(
+      checkScopedThemeCss(slug, `${scope}:hover ~ footer { color: red; }`).some(
+        (issue) => issue.code === "css.unscoped",
+      ),
+    ).toBe(true);
+    expect(checkScopedThemeCss(slug, `${scope}.foo .card { color: inherit; }`)).toEqual([]);
+    expect(checkScopedThemeCss(slug, `${scope}:hover .card { color: inherit; }`)).toEqual([]);
   });
 
   test("keeps quoted braces and nested at-rules inside the scoped selector walk", () => {

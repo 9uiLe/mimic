@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import {
   analyzeVirtualWrites,
   assertSafePackageScript,
@@ -9,9 +12,12 @@ import {
   loadPackageScripts,
   readVerifyRun,
   reconcileDeclaredWrites,
+  repoAnalyzer,
+  resetRepoAnalyzerCache,
   validateWorkflow,
 } from "../tools/ci-ground-truth";
 import { CI_TASKS } from "../tools/ci-manifest";
+import { ROOT } from "../tools/paths";
 
 const workflow = {
   jobs: {
@@ -249,5 +255,34 @@ describe("CI manifest ground truth", () => {
     expect(violations.some((issue) => issue.includes("shared-write.ts"))).toBe(true);
     expect(violations.some((issue) => issue.includes("unresolved-agent.ts"))).toBe(true);
     expect(violations.some((issue) => issue.includes("temp-agent.ts"))).toBe(false);
+  });
+});
+
+describe("repo analyzer cache", () => {
+  test("does not reuse the default ROOT analyzer for a temporary root", async () => {
+    resetRepoAnalyzerCache();
+    const rootAnalyzer = await repoAnalyzer(ROOT);
+    const tmpRoot = await mkdtemp(join(tmpdir(), "mimic-analyzer-"));
+    try {
+      await mkdir(join(tmpRoot, "tests"));
+      await writeFile(join(tmpRoot, "tests/fixture.ts"), "export const n = 1;\n");
+      const tmpAnalyzer = await repoAnalyzer(tmpRoot);
+      expect(tmpAnalyzer).not.toBe(rootAnalyzer);
+      expect(resolve(tmpAnalyzer.root)).toBe(resolve(tmpRoot));
+      expect(resolve(rootAnalyzer.root)).toBe(resolve(ROOT));
+      expect(await repoAnalyzer(ROOT)).toBe(rootAnalyzer);
+    } finally {
+      await rm(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  test("does not poison the ROOT cache when a temporary analyzer fails", async () => {
+    resetRepoAnalyzerCache();
+    const missing = join(tmpdir(), `mimic-analyzer-missing-${Date.now()}`);
+    await expect(repoAnalyzer(missing)).rejects.toThrow();
+    const rootAnalyzer = await repoAnalyzer(ROOT);
+    expect(resolve(rootAnalyzer.root)).toBe(resolve(ROOT));
+    await expect(repoAnalyzer(missing)).rejects.toThrow();
+    expect(await repoAnalyzer(ROOT)).toBe(rootAnalyzer);
   });
 });

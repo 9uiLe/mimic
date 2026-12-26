@@ -12,6 +12,7 @@ import {
   findParallelConflicts,
   isCiTaskName,
   LOCAL_QUALITY_TASKS,
+  requiredSuccess,
   SHARED_ARTIFACTS,
   taskByName,
 } from "../tools/ci-manifest";
@@ -64,6 +65,8 @@ describe("CI DAG", () => {
     expect(canRunConcurrently("tsc", "astro-check")).toBe(true);
     expect(CI_TASKS["astro-check"].cmd).toContain("--noSync");
     expect(CI_TASKS["astro-check"].writes).toEqual([]);
+    expect(CI_TASKS["astro-check"].requireSuccess).toBeUndefined();
+    expect(requiredSuccess("astro-check")).toEqual(["tokens"]);
   });
 
   test("keeps --noSync astro check from writing site/.astro beside the build", () => {
@@ -94,6 +97,19 @@ describe("CI verify runner", () => {
     });
     expect(code).toBe(0);
     expect([...finished].sort()).toEqual([...CI_TASK_NAMES].sort());
+  });
+
+  test("skips astro check when tokens fail and still keeps it independent of the build", async () => {
+    const launched: string[] = [];
+    const { code, results } = await runCiVerify(async (cmd) => {
+      launched.push(cmd.join(" "));
+      if (commandName(cmd) === "tokens") return 1;
+      return 0;
+    });
+    expect(code).toBe(1);
+    expect(launched.some((item) => item.includes("astro check"))).toBe(false);
+    expect(results.find((item) => item.name === "astro-check")?.skipped).toBe(true);
+    expect(launched.some((item) => item.includes("build:site"))).toBe(false);
   });
 
   test("waits for every running job and still runs astro check after a failed build", async () => {

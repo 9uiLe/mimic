@@ -69,7 +69,7 @@ type Analyzer = {
 };
 
 let cachedAnalyzer: Analyzer | undefined;
-let cachedAnalyzerPromise: Promise<Analyzer> | undefined;
+let cachedAnalyzerPromise: Promise<Analyzer> | null = null;
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -334,20 +334,35 @@ async function listTsFiles(dir: string): Promise<string[]> {
   return files.sort();
 }
 
-async function repoAnalyzer(root = ROOT): Promise<Analyzer> {
-  if (cachedAnalyzer && cachedAnalyzer.root === root) return cachedAnalyzer;
-  if (cachedAnalyzerPromise) return cachedAnalyzerPromise;
-  cachedAnalyzerPromise = (async () => {
-    const rootNames = [
-      ...(await listTsFiles(join(root, "tests"))),
-      join(root, "tools/generate-tokens.ts"),
-      join(root, "tools/layout-compiler.ts"),
-      join(root, "tools/validate.ts"),
-      join(root, "tools/generate-agent.ts"),
-    ];
-    cachedAnalyzer = createAnalyzer(root, rootNames);
-    return cachedAnalyzer;
-  })();
+export function resetRepoAnalyzerCache(): void {
+  cachedAnalyzer = undefined;
+  cachedAnalyzerPromise = null;
+}
+
+async function createRepoAnalyzer(root: string): Promise<Analyzer> {
+  const rootNames = [
+    ...(await listTsFiles(join(root, "tests"))),
+    join(root, "tools/generate-tokens.ts"),
+    join(root, "tools/layout-compiler.ts"),
+    join(root, "tools/validate.ts"),
+    join(root, "tools/generate-agent.ts"),
+  ];
+  return createAnalyzer(root, rootNames);
+}
+
+export async function repoAnalyzer(root = ROOT): Promise<Analyzer> {
+  const resolvedRoot = resolve(root);
+  if (resolvedRoot !== resolve(ROOT)) return createRepoAnalyzer(resolvedRoot);
+  if (cachedAnalyzer && resolve(cachedAnalyzer.root) === resolvedRoot) return cachedAnalyzer;
+  cachedAnalyzerPromise ??= createRepoAnalyzer(resolvedRoot)
+    .then((analyzer) => {
+      cachedAnalyzer = analyzer;
+      return analyzer;
+    })
+    .catch((err: unknown) => {
+      cachedAnalyzerPromise = null;
+      throw err;
+    });
   return cachedAnalyzerPromise;
 }
 

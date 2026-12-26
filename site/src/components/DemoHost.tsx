@@ -8,8 +8,12 @@ function demoComponent(themeSlug: string, demoFile: string) {
   const cached = demoComponents.get(key);
   if (cached) return cached;
   const Demo = lazy(async () => {
-    const module = await loadDemo(themeSlug, demoFile);
+    const module = await loadDemo(themeSlug, demoFile).catch((err: unknown) => {
+      demoComponents.delete(key);
+      throw err;
+    });
     if (!module.default) {
+      demoComponents.delete(key);
       throw new Error(`${themeSlug}/${demoFile} must default-export a demo component`);
     }
     return module;

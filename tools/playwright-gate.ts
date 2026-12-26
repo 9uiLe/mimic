@@ -13,7 +13,7 @@ const pages = await auditedPages();
 const viewports = [
   { name: "desktop", width: 1280, height: 800 },
   { name: "mobile", width: 390, height: 844 },
-];
+] as const;
 const themePages = new Set(await auditedThemePages());
 
 function resolveChromiumPath(): string | undefined {
@@ -197,7 +197,7 @@ try {
               width: job.viewport.width,
               height: job.viewport.height,
             });
-            await checkRenderedPage(page, job.path, job.viewport.name as "desktop" | "mobile");
+            await checkRenderedPage(page, job.path, job.viewport.name);
             if (job.desktopTheme) {
               await applyColorMode(page, "light");
               await checkDemoSpacing(page);
