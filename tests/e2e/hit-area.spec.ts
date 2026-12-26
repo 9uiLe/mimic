@@ -75,3 +75,24 @@ test("hit-area guard passes for a healthy control on the 1280x720 bottom edge", 
   await assertNoHitEncroachment(page);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+test("hit-area guard allows a dismiss scrim under an open menu", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.setContent(`
+    <style>
+      html, body { margin: 0; }
+      .stage { position: relative; width: 304px; height: 272px; }
+      .scrim { position: absolute; inset: 0; border: 0; padding: 0; background: transparent; }
+      .menu { position: absolute; z-index: 2; top: 56px; right: 8px; width: 168px; }
+      .menu button { display: block; width: 100%; min-height: 44px; }
+    </style>
+    <div class="stage">
+      <button type="button" class="scrim" aria-label="メニューの外側をタップして閉じる"></button>
+      <div role="menu" class="menu">
+        <button type="button" role="menuitem">複製を作成</button>
+      </div>
+    </div>
+  `);
+
+  await assertNoHitEncroachment(page);
+});

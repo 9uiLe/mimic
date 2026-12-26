@@ -70,6 +70,31 @@ export async function assertNoHitEncroachment(page: Page): Promise<void> {
       return node === control || control.contains(node);
     };
 
+    const fullyContains = (outer: Element, inner: Element) => {
+      const outerRect = outer.getBoundingClientRect();
+      const innerRect = inner.getBoundingClientRect();
+      return (
+        innerRect.width > 0 &&
+        innerRect.height > 0 &&
+        innerRect.left >= outerRect.left - 0.5 &&
+        innerRect.right <= outerRect.right + 0.5 &&
+        innerRect.top >= outerRect.top - 0.5 &&
+        innerRect.bottom <= outerRect.bottom + 0.5
+      );
+    };
+
+    const overlayRoot = (node: Element | null) =>
+      node?.closest("[role='menu'], [role='dialog'], [role='alertdialog'], [aria-modal='true']") ??
+      null;
+
+    const isStackedOverlayHit = (control: Element, node: Element | null) => {
+      if (!node || ownsPoint(control, node)) return false;
+      const other = node.closest(selector);
+      if (other && other !== control && fullyContains(control, other)) return true;
+      const overlay = overlayRoot(node);
+      return Boolean(overlay && overlay !== control && fullyContains(control, overlay));
+    };
+
     const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
     const pointInControl = (rect: DOMRect, x: number, y: number) =>
@@ -160,7 +185,7 @@ export async function assertNoHitEncroachment(page: Page): Promise<void> {
               );
               if (retry) hit = document.elementFromPoint(retry[0], retry[1]);
             }
-            if (ownsPoint(control, hit)) continue;
+            if (ownsPoint(control, hit) || isStackedOverlayHit(control, hit)) continue;
             found.push(
               `${describe(control)} ${edge} point (${sx.toFixed(1)}, ${sy.toFixed(1)}) hit ${
                 hit ? describe(hit) : "nothing"
