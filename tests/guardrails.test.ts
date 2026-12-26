@@ -631,6 +631,42 @@ describe("GR-006 coupling nesting", () => {
     ).toBe(true);
   });
 
+  test("rejects Astro coupling supplied through a spread", () => {
+    expect(
+      scanAstroCoupling(
+        "spread-unresolved.astro",
+        `<div data-coupling="pair"><div {...p}></div></div>`,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
+    expect(
+      scanAstroCoupling(
+        "spread-invalid.astro",
+        `---
+const p = { "data-coupling": "pair" };
+---
+<div data-coupling="pair"><div {...p}></div></div>`,
+      ).some((issue) => issue.message.includes("nested inside")),
+    ).toBe(true);
+    expect(
+      scanAstroCoupling(
+        "spread-valid.astro",
+        `---
+const p = { "data-coupling": "atom" };
+---
+<div data-coupling="pair"><div {...p}></div></div>`,
+      ),
+    ).toEqual([]);
+    expect(
+      scanAstroCoupling(
+        "spread-safe.astro",
+        `---
+const p = { class: "card" };
+---
+<div data-coupling="pair"><div {...p}></div></div>`,
+      ),
+    ).toEqual([]);
+  });
+
   test("rejects coupling supplied through a JSX spread", () => {
     expect(
       scanTsxCoupling(
@@ -772,6 +808,24 @@ describe("GR-007 CSS custom properties", () => {
     ).toBe(true);
   });
 
+  test("does not let CSS string literals hide later custom-property uses", async () => {
+    const defined = await loadDefinedProperties(ROOT);
+    expect(
+      scanCssVars(
+        "string-comment.css",
+        `.a { content: "/*"; } .b { color: var(--hidden-missing); } /* end */`,
+        defined,
+      ).some((issue) => issue.message.includes("--hidden-missing")),
+    ).toBe(true);
+    expect(
+      scanCssVars(
+        "escaped-string-comment.css",
+        `.a { content: "\\"/*"; } .b { color: var(--hidden-missing); } /* end */`,
+        defined,
+      ).some((issue) => issue.message.includes("--hidden-missing")),
+    ).toBe(true);
+  });
+
   test("fails closed on dynamic var() template references", async () => {
     const defined = await loadDefinedProperties(ROOT);
     expect(
@@ -780,6 +834,32 @@ describe("GR-007 CSS custom properties", () => {
         `
           export function Demo({ name }: { name: string }) {
             return <div style={{ color: \`var(--\${name})\` }} />;
+          }
+        `,
+        defined,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
+  });
+
+  test("fails closed on dynamic prefixes inside var() templates", async () => {
+    const defined = await loadDefinedProperties(ROOT);
+    expect(
+      scanTsxVars(
+        "dynamic-prefix.tsx",
+        `
+          export function Demo({ prefix }: { prefix: string }) {
+            return <div style={{ color: \`\${prefix}--color-ink)\` }} />;
+          }
+        `,
+        defined,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
+    expect(
+      scanTsxVars(
+        "dynamic-var-prefix.tsx",
+        `
+          export function Demo({ prefix }: { prefix: string }) {
+            return <div style={{ color: \`var(\${prefix}--color-ink)\` }} />;
           }
         `,
         defined,

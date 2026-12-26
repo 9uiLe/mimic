@@ -267,33 +267,41 @@ export async function validateAll(): Promise<Issue[]> {
   }
 
   const analyzer = await getSharedAnalyzer(ROOT);
+  const [spacingIssues, typographyIssues, crapIssues, motionIssues, guardrailResult] =
+    await Promise.all([
+      checkSpacing(ROOT, analyzer),
+      checkTypography(ROOT, analyzer),
+      checkCrap(),
+      checkMotion(),
+      checkGuardrails(ROOT, analyzer),
+    ]);
 
-  for (const issue of await checkSpacing(ROOT, analyzer)) {
+  for (const issue of spacingIssues) {
     issues.push({
       code: "spacing.scale",
       message: `${issue.file}:${issue.line} ${issue.message}`,
     });
   }
 
-  for (const issue of await checkTypography(ROOT, analyzer)) {
+  for (const issue of typographyIssues) {
     issues.push({
       code: "typography.roles",
       message: `${issue.file}:${issue.line} ${issue.message}`,
     });
   }
 
-  for (const issue of await checkCrap()) {
+  for (const issue of crapIssues) {
     issues.push(issue);
   }
 
-  for (const issue of await checkMotion()) {
+  for (const issue of motionIssues) {
     issues.push({
       code: "motion.duration",
       message: `${issue.file}:${issue.line} ${issue.message}`,
     });
   }
 
-  for (const issue of (await checkGuardrails(ROOT, analyzer)).issues) {
+  for (const issue of guardrailResult.issues) {
     issues.push({
       code: issue.code,
       message: `${issue.file}:${issue.line} ${issue.message}`,

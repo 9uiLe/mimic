@@ -199,8 +199,14 @@ function scanTemplateVars(
 }
 
 function templateMayContainVar(node: ts.TemplateExpression): boolean {
-  if (node.head.text.includes("var(")) return true;
-  return node.templateSpans.some((span) => span.literal.text.includes("var("));
+  if (textMayContainVar(node.head.text)) return true;
+  return node.templateSpans.some(
+    (span) => textMayContainVar(span.literal.text) || textMayContainVar(span.expression.getText()),
+  );
+}
+
+function textMayContainVar(text: string): boolean {
+  return text.includes("var(") || /--[A-Za-z0-9-]+/.test(text);
 }
 
 function resolveTemplateStrings(node: ts.TemplateExpression, ctx: ResolveContext): string[] | null {

@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 import { parseTokens } from "../schema/tokens";
-import { type GuardrailAnalyzer, getSharedAnalyzer, readSourceCached } from "./ast-program";
+import { type GuardrailAnalyzer, getSharedAnalyzer } from "./ast-program";
 import {
   lineAt,
-  listScanFiles,
+  loadScanCorpus,
   scanAstroStyles,
   scanScriptStyles,
   stripCssCommentsPreservingLines,
@@ -33,10 +33,8 @@ export async function checkSpacing(
   const shared = analyzer ?? (await getSharedAnalyzer(root));
   const issues: SpacingIssue[] = [];
   issues.push(...(await checkSpacingTokens(root)));
-  const files = await listScanFiles(root);
-  for (const file of files) {
-    const source = await readSourceCached(file);
-    const rel = relative(root, file);
+  const files = await loadScanCorpus(root);
+  for (const { file, rel, source } of files) {
     if (SKIP_FILES.has(rel)) continue;
     if (file.endsWith(".css")) {
       issues.push(...scanCss(rel, source));

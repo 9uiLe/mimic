@@ -68,6 +68,22 @@ export class DiscoveryError extends Error {
   }
 }
 
+let defaultDiscovery: Promise<{ content: ResolvedContent; issues: DiscoveryIssue[] }> | undefined;
+
+function isDefaultDiscoverOptions(options: DiscoverOptions): boolean {
+  return (
+    options.contentRoot === undefined &&
+    options.catalog === undefined &&
+    options.coreTerms === undefined &&
+    options.coreSources === undefined &&
+    options.coreRules === undefined
+  );
+}
+
+export function resetDiscoverCache(): void {
+  defaultDiscovery = undefined;
+}
+
 export async function discoverContent(options: DiscoverOptions = {}): Promise<ResolvedContent> {
   const result = await tryDiscoverContent(options);
   if (result.issues.length) throw new DiscoveryError(result.issues);
@@ -75,6 +91,17 @@ export async function discoverContent(options: DiscoverOptions = {}): Promise<Re
 }
 
 export async function tryDiscoverContent(
+  options: DiscoverOptions = {},
+): Promise<{ content: ResolvedContent; issues: DiscoveryIssue[] }> {
+  if (!isDefaultDiscoverOptions(options)) return discoverUncached(options);
+  defaultDiscovery ??= discoverUncached(options).catch((error: unknown) => {
+    defaultDiscovery = undefined;
+    throw error;
+  });
+  return defaultDiscovery;
+}
+
+async function discoverUncached(
   options: DiscoverOptions = {},
 ): Promise<{ content: ResolvedContent; issues: DiscoveryIssue[] }> {
   const issues: DiscoveryIssue[] = [];

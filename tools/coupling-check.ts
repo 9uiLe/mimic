@@ -1,4 +1,5 @@
-import { relative } from "node:path";
+import { readFileSync } from "node:fs";
+import { dirname, relative, resolve } from "node:path";
 import ts from "typescript";
 import { COUPLING_LEVELS, type CouplingLevel } from "../schema/crap";
 import {
@@ -8,6 +9,7 @@ import {
   sourceFileFromAnalyzer,
 } from "./ast-program";
 import { isInsideTopLevelBeforePanel } from "./exempt-scope";
+import { ROOT } from "./paths";
 import { type ResolveContext, resolveStaticValues } from "./static-resolve";
 
 export type CouplingIssue = {
@@ -39,7 +41,7 @@ export async function checkCouplingNesting(
     const rel = relative(root, file);
     const source = await readSourceCached(file);
     if (!source.includes("data-coupling") && !source.includes("{...")) continue;
-    if (file.endsWith(".astro")) issues.push(...scanAstroCoupling(rel, source));
+    if (file.endsWith(".astro")) issues.push(...scanAstroCoupling(rel, source, root));
     else if (file.endsWith(".tsx") || file.endsWith(".jsx")) {
       issues.push(...scanTsxCoupling(rel, source, analyzer));
     }
@@ -119,53 +121,347 @@ function scanSourceFileCoupling(
   return dedupe(issues);
 }
 
-export function scanAstroCoupling(file: string, source: string): CouplingIssue[] {
+export function scanAstroCoupling(file: string, source: string, root = ROOT): CouplingIssue[] {
   const issues: CouplingIssue[] = [];
   const stack: Array<{ coupling: CouplingLevel | null; panel: string | null }> = [];
+  const context = astroResolveContext(file, source, root);
   for (const tag of iterateAstroTags(source)) {
     if (tag.closing) {
       stack.pop();
       continue;
     }
-    const coupling = readAstroAttr(tag.attrs, "data-coupling");
+    const resolved = resolveAstroTagCoupling(tag.attrs, context);
     const panel = readAstroAttr(tag.attrs, "data-demo-panel");
     const panels = [
       ...stack.map((item) => item.panel).filter((value): value is string => Boolean(value)),
       ...(typeof panel === "string" ? [panel] : []),
     ];
     const exempt = panels.length === 1 && panels[0] === "before";
-    if (coupling !== undefined) {
-      if (coupling === null) {
+    const outer = [...stack].reverse().find((item) => item.coupling)?.coupling;
+    if (resolved.status === "unresolved") {
+      issues.push({
+        file,
+        line: tag.line,
+        message: resolved.message,
+      });
+    } else if (resolved.status === "unknown") {
+      issues.push({
+        file,
+        line: tag.line,
+        message: `data-coupling="${resolved.value}" is not one of atom, pair, group, cluster, section`,
+      });
+    } else if (resolved.status === "typed") {
+      if (outer && !exempt) {
         issues.push({
           file,
           line: tag.line,
           message: "data-coupling value could not be statically resolved",
         });
-      } else if (!isCouplingLevel(coupling)) {
+      }
+    } else if (resolved.status === "ok" && resolved.coupling) {
+      const coupling = resolved.coupling;
+      if (!exempt && outer && RANK[coupling] >= RANK[outer]) {
         issues.push({
           file,
           line: tag.line,
-          message: `data-coupling="${coupling}" is not one of atom, pair, group, cluster, section`,
+          message: `data-coupling="${coupling}" is nested inside data-coupling="${outer}"`,
         });
-      } else if (!exempt) {
-        const outer = [...stack].reverse().find((item) => item.coupling)?.coupling;
-        if (outer && RANK[coupling] >= RANK[outer]) {
-          issues.push({
-            file,
-            line: tag.line,
-            message: `data-coupling="${coupling}" is nested inside data-coupling="${outer}"`,
-          });
-        }
       }
     }
     if (!tag.selfClosing) {
       stack.push({
-        coupling: coupling && isCouplingLevel(coupling) ? coupling : null,
+        coupling: resolved.status === "ok" ? resolved.coupling : null,
         panel: typeof panel === "string" ? panel : null,
       });
     }
   }
   return issues;
+}
+
+type AstroCoupling =
+  | { status: "none" }
+  | { status: "ok"; coupling: CouplingLevel | null }
+  | { status: "typed" }
+  | { status: "unknown"; value: string }
+  | { status: "unresolved"; message: string };
+
+type AstroContext = {
+  file: string;
+  source: string;
+  root: string;
+  frontmatter: ts.SourceFile | null;
+};
+
+function astroResolveContext(file: string, source: string, root: string): AstroContext {
+  const frontmatter = extractAstroFrontmatter(source);
+  return {
+    file,
+    source,
+    root,
+    frontmatter: frontmatter ? parseCached(`${file}.ts`, frontmatter) : null,
+  };
+}
+
+function extractAstroFrontmatter(source: string): string | null {
+  if (!source.startsWith("---")) return null;
+  const end = source.indexOf("---", 3);
+  if (end < 0) return null;
+  return source.slice(3, end);
+}
+
+function resolveAstroTagCoupling(attrs: string, context: AstroContext): AstroCoupling {
+  let current: AstroCoupling = { status: "none" };
+  for (const spread of readAstroSpreads(attrs)) {
+    const resolved = resolveAstroSpread(spread, context, new Set());
+    if (resolved.status === "unresolved" || resolved.status === "unknown") return resolved;
+    if (resolved.status === "typed") current = resolved;
+    if (resolved.status === "ok" && resolved.coupling) current = resolved;
+  }
+  const explicit = readAstroAttr(attrs, "data-coupling");
+  if (explicit === undefined) {
+    if (current.status === "none") return { status: "ok", coupling: null };
+    return current;
+  }
+  if (explicit === null) {
+    return {
+      status: "unresolved",
+      message: "data-coupling value could not be statically resolved",
+    };
+  }
+  if (!isCouplingLevel(explicit)) return { status: "unknown", value: explicit };
+  return { status: "ok", coupling: explicit };
+}
+
+function readAstroSpreads(attrs: string): string[] {
+  const spreads: string[] = [];
+  let index = 0;
+  while (index < attrs.length) {
+    const start = attrs.indexOf("{...", index);
+    if (start < 0) break;
+    let cursor = start + 1;
+    let brace = 1;
+    let quote: string | null = null;
+    while (cursor < attrs.length && brace > 0) {
+      const char = attrs[cursor] ?? "";
+      if (quote) {
+        if (char === quote && attrs[cursor - 1] !== "\\") quote = null;
+        cursor += 1;
+        continue;
+      }
+      if (char === '"' || char === "'" || char === "`") {
+        quote = char;
+        cursor += 1;
+        continue;
+      }
+      if (char === "{") brace += 1;
+      if (char === "}") brace -= 1;
+      cursor += 1;
+    }
+    spreads.push(attrs.slice(start + 4, cursor - 1).trim());
+    index = cursor;
+  }
+  return spreads;
+}
+
+function resolveAstroSpread(
+  expression: string,
+  context: AstroContext,
+  seen: Set<string>,
+): AstroCoupling {
+  if (!expression || seen.has(expression)) {
+    return {
+      status: "unresolved",
+      message: "JSX spread attribute could not be statically resolved",
+    };
+  }
+  seen.add(expression);
+  if (expression.startsWith("{") && expression.endsWith("}")) {
+    return couplingFromAstroObject(expression, context);
+  }
+  if (/^[A-Za-z_$][\w$]*$/.test(expression)) {
+    const initializer = findAstroBinding(expression, context);
+    if (initializer) return resolveAstroSpread(initializer, context, seen);
+    return {
+      status: "unresolved",
+      message: "JSX spread attribute could not be statically resolved",
+    };
+  }
+  const call = expression.match(/^([A-Za-z_$][\w$]*)\s*\(/);
+  if (call?.[1]) return resolveAstroHelper(call[1], context);
+  return {
+    status: "unresolved",
+    message: "JSX spread attribute could not be statically resolved",
+  };
+}
+
+function couplingFromAstroObject(expression: string, context: AstroContext): AstroCoupling {
+  const sourceFile = parseCached(`${context.file}-spread.ts`, `const __spread = ${expression};`);
+  const statement = sourceFile.statements[0];
+  if (!statement || !ts.isVariableStatement(statement)) {
+    return {
+      status: "unresolved",
+      message: "JSX spread attribute could not be statically resolved",
+    };
+  }
+  const initializer = statement.declarationList.declarations[0]?.initializer;
+  if (!initializer || !ts.isObjectLiteralExpression(initializer)) {
+    return {
+      status: "unresolved",
+      message: "JSX spread attribute could not be statically resolved",
+    };
+  }
+  let coupling: string | null = null;
+  for (const property of initializer.properties) {
+    if (!ts.isPropertyAssignment(property)) {
+      return {
+        status: "unresolved",
+        message: "JSX spread attribute could not be statically resolved",
+      };
+    }
+    const name = astroPropertyName(property.name);
+    if (!name) {
+      return {
+        status: "unresolved",
+        message: "JSX spread attribute could not be statically resolved",
+      };
+    }
+    if (name !== "data-coupling") continue;
+    if (
+      ts.isStringLiteral(property.initializer) ||
+      ts.isNoSubstitutionTemplateLiteral(property.initializer)
+    ) {
+      coupling = property.initializer.text;
+      continue;
+    }
+    return { status: "typed" };
+  }
+  if (coupling === null) return { status: "ok", coupling: null };
+  if (!isCouplingLevel(coupling)) return { status: "unknown", value: coupling };
+  return { status: "ok", coupling };
+}
+
+function resolveAstroHelper(name: string, context: AstroContext): AstroCoupling {
+  const local = context.frontmatter ? findFunctionSource(context.frontmatter, name) : null;
+  if (local) return couplingFromHelperSource(local);
+  const imported = findAstroImport(name, context);
+  if (imported) {
+    try {
+      const source = readFileSync(imported, "utf8");
+      const sourceFile = parseCached(imported, source);
+      const helper = findFunctionSource(sourceFile, name);
+      if (helper) return couplingFromHelperSource(helper);
+    } catch {
+      // Missing helper modules stay unresolved.
+    }
+  }
+  return {
+    status: "unresolved",
+    message: "JSX spread attribute could not be statically resolved",
+  };
+}
+
+function couplingFromHelperSource(sourceFile: ts.SourceFile): AstroCoupling {
+  let writesCoupling = false;
+  let typedOnly = true;
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isBinaryExpression(node) &&
+      node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+      isDataCouplingTarget(node.left)
+    ) {
+      writesCoupling = true;
+      if (!ts.isPropertyAccessExpression(node.right) && !ts.isIdentifier(node.right)) {
+        typedOnly = false;
+      }
+    }
+    if (ts.isPropertyAssignment(node) && astroPropertyName(node.name) === "data-coupling") {
+      writesCoupling = true;
+      if (
+        !ts.isStringLiteral(node.initializer) &&
+        !ts.isPropertyAccessExpression(node.initializer) &&
+        !ts.isIdentifier(node.initializer)
+      ) {
+        typedOnly = false;
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  if (!writesCoupling) return { status: "ok", coupling: null };
+  if (typedOnly) return { status: "typed" };
+  return {
+    status: "unresolved",
+    message: "JSX spread attribute could not be statically resolved",
+  };
+}
+
+function isDataCouplingTarget(node: ts.Expression): boolean {
+  if (ts.isPropertyAccessExpression(node)) return node.name.text === "data-coupling";
+  if (ts.isElementAccessExpression(node) && node.argumentExpression) {
+    return (
+      (ts.isStringLiteral(node.argumentExpression) ||
+        ts.isNoSubstitutionTemplateLiteral(node.argumentExpression)) &&
+      node.argumentExpression.text === "data-coupling"
+    );
+  }
+  return false;
+}
+
+function findAstroBinding(name: string, context: AstroContext): string | null {
+  if (!context.frontmatter) return null;
+  for (const statement of context.frontmatter.statements) {
+    if (!ts.isVariableStatement(statement)) continue;
+    for (const declaration of statement.declarationList.declarations) {
+      if (
+        ts.isIdentifier(declaration.name) &&
+        declaration.name.text === name &&
+        declaration.initializer
+      ) {
+        return declaration.initializer.getText(context.frontmatter);
+      }
+    }
+  }
+  return null;
+}
+
+function findFunctionSource(sourceFile: ts.SourceFile, name: string): ts.SourceFile | null {
+  for (const statement of sourceFile.statements) {
+    if (ts.isFunctionDeclaration(statement) && statement.name?.text === name) return sourceFile;
+    if (!ts.isVariableStatement(statement)) continue;
+    for (const declaration of statement.declarationList.declarations) {
+      if (ts.isIdentifier(declaration.name) && declaration.name.text === name) return sourceFile;
+    }
+  }
+  return null;
+}
+
+function findAstroImport(name: string, context: AstroContext): string | null {
+  if (!context.frontmatter) return null;
+  for (const statement of context.frontmatter.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier))
+      continue;
+    const clause = statement.importClause;
+    if (!clause?.namedBindings || !ts.isNamedImports(clause.namedBindings)) continue;
+    if (!clause.namedBindings.elements.some((element) => element.name.text === name)) continue;
+    const specifier = statement.moduleSpecifier.text;
+    if (!specifier.startsWith(".")) return null;
+    const base = resolve(context.root, dirname(context.file), specifier);
+    for (const candidate of [base, `${base}.ts`, `${base}.js`]) {
+      try {
+        readFileSync(candidate, "utf8");
+        return candidate;
+      } catch {
+        // Try the next extension.
+      }
+    }
+  }
+  return null;
+}
+
+function astroPropertyName(name: ts.PropertyName): string | null {
+  if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name))
+    return name.text;
+  return null;
 }
 
 function iterateAstroTags(

@@ -46,6 +46,38 @@ describe("theme CSS scope parser", () => {
     ).toBe(true);
   });
 
+  test("replaces out-of-range CSS escapes instead of throwing", () => {
+    expect(() => checkScopedThemeCss(slug, `${scope} { content: "\\ffffff"; }`)).not.toThrow();
+    expect(checkScopedThemeCss(slug, `${scope} { content: "\\ffffff"; }`)).toEqual([]);
+  });
+
+  test("rejects sibling combinators that would style nodes after the theme root", () => {
+    expect(
+      checkScopedThemeCss(slug, `${scope} + .card { color: red; }`).some(
+        (issue) => issue.code === "css.unscoped",
+      ),
+    ).toBe(true);
+    expect(
+      checkScopedThemeCss(slug, `${scope} ~ .card { color: red; }`).some(
+        (issue) => issue.code === "css.unscoped",
+      ),
+    ).toBe(true);
+    expect(checkScopedThemeCss(slug, `${scope} > .card { color: inherit; }`)).toEqual([]);
+    expect(checkScopedThemeCss(slug, `${scope} .card { color: inherit; }`)).toEqual([]);
+    expect(
+      checkScopedThemeCss(slug, `${scope}.foo + .card { color: red; }`).some(
+        (issue) => issue.code === "css.unscoped",
+      ),
+    ).toBe(true);
+    expect(
+      checkScopedThemeCss(slug, `${scope}:hover ~ footer { color: red; }`).some(
+        (issue) => issue.code === "css.unscoped",
+      ),
+    ).toBe(true);
+    expect(checkScopedThemeCss(slug, `${scope}.foo .card { color: inherit; }`)).toEqual([]);
+    expect(checkScopedThemeCss(slug, `${scope}:hover .card { color: inherit; }`)).toEqual([]);
+  });
+
   test("keeps quoted braces and nested at-rules inside the scoped selector walk", () => {
     expect(
       checkScopedThemeCss(

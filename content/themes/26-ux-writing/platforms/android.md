@@ -1,0 +1,1 @@
+Android では Material AlertDialog の肯定ボタンに「OK」だけを置かず、strings.xml へ例外スタックを書かない。sealed class で UserFacingError を分け、Compose の Text に cause.message を直接渡さない。TalkBack ではダイアログボタン単体で結果が分かることを実機で確認し、Snackbar だけでデータ消失を伝えない。

@@ -1,0 +1,1 @@
+iOS では UNUserNotificationCenter.requestAuthorization を起動直後に呼ばず、配達追跡やメッセージ返信など文脈の直後にシートで価値を説明します。.provisional で静かに届け、本許可へ段階移行できます。authorizationStatus が .denied のときは openSettingsURLString で復帰導線を出します。

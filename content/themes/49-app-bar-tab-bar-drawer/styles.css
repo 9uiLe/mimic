@@ -1,0 +1,74 @@
+[data-theme="49-app-bar-tab-bar-drawer"] .nav-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 360px;
+  padding: 0;
+}
+
+[data-theme="49-app-bar-tab-bar-drawer"] .nav-app-bar {
+  padding: var(--space-8) var(--space-16);
+  border-bottom: 1px solid var(--color-line);
+  align-items: center;
+  justify-content: space-between;
+}
+
+[data-theme="49-app-bar-tab-bar-drawer"] .nav-actions-crowded button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: var(--space-4);
+}
+
+[data-theme="49-app-bar-tab-bar-drawer"] .nav-large-title,
+[data-theme="49-app-bar-tab-bar-drawer"] .nav-inline-title {
+  margin: 0;
+}
+
+[data-theme="49-app-bar-tab-bar-drawer"] .nav-drawer {
+  padding: var(--space-16);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+[data-theme="49-app-bar-tab-bar-drawer"] .nav-content {
+  flex: 1;
+}
+
+[data-theme="49-app-bar-tab-bar-drawer"] .nav-tab-bar {
+  border-top: 1px solid var(--color-line);
+  margin-top: 0;
+}
+
+[data-theme="49-app-bar-tab-bar-drawer"] .nav-tabs-before {
+  width: 100%;
+}
+
+[data-theme="49-app-bar-tab-bar-drawer"] .nav-tab-icon-only {
+  flex: 1;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+}
+
+[data-theme="49-app-bar-tab-bar-drawer"] .nav-tabs-after {
+  width: 100%;
+}
+
+[data-theme="49-app-bar-tab-bar-drawer"] .nav-tab-active,
+[data-theme="49-app-bar-tab-bar-drawer"] .nav-tab-inactive {
+  flex: 1;
+  min-height: 49px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  border: none;
+  background: transparent;
+}
+
+[data-theme="49-app-bar-tab-bar-drawer"] .nav-tab-active [data-salience="primary"] {
+  color: var(--color-accent);
+}
