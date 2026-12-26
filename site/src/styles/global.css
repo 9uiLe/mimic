@@ -272,6 +272,24 @@ dt[data-salience="primary"] {
   border-radius: var(--radius-lg);
 }
 
+/* Outer article.demo keeps chrome. Inner [data-demo-id] is the demo layout root. */
+.demo[data-demo-id],
+[data-demo-id] {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+[data-demo-id]:not([data-inset]) {
+  padding: var(--space-16);
+}
+
+[data-demo-id]:not([data-coupling]) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
 .callout {
   background: var(--color-bg-subtle);
   border: 0;

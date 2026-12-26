@@ -76,9 +76,59 @@
 }
 
 [data-theme="44-selection-controls"] .sel-switch-input {
+  appearance: none;
+  position: relative;
+  box-sizing: border-box;
+  width: 52px;
+  min-width: 52px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+[data-theme="44-selection-controls"] .sel-switch-input::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
   width: 52px;
   height: 32px;
-  accent-color: var(--color-accent);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: var(--color-line-strong);
+}
+
+[data-theme="44-selection-controls"] .sel-switch-input::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 10px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-bg-elevated);
+}
+
+[data-theme="44-selection-controls"] .sel-switch-input:checked::before,
+[data-theme="44-selection-controls"] .sel-switch-input[aria-checked="true"]::before {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+[data-theme="44-selection-controls"] .sel-switch-input:checked::after,
+[data-theme="44-selection-controls"] .sel-switch-input[aria-checked="true"]::after {
+  left: 24px;
+}
+
+[data-theme="44-selection-controls"] .sel-switch-input:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 [data-theme="44-selection-controls"] .sel-box {

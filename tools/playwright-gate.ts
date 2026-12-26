@@ -5,6 +5,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Browser, chromium, expect, type Page } from "@playwright/test";
 import { CATEGORY_COUNT, THEME_COUNT } from "../schema/ids";
 import { assertCrapContrast, assertCrapInvariants } from "../tests/e2e/crap";
+import { collectOverflowAndDemoFrame } from "../tests/e2e/demo-frame";
 import {
   assertHeaderAndTabHitAreas,
   assertHubLinkTapTargets,
@@ -196,10 +197,9 @@ async function checkRenderedPage(
   await applyColorMode(page, "light");
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", "light");
   await expect(page.locator("h1")).toBeVisible();
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(1);
+  const pageScan = await page.evaluate(collectOverflowAndDemoFrame);
+  expect(pageScan.overflow).toBeLessThanOrEqual(1);
+  expect(pageScan.demoIssues, pageScan.demoIssues.join("\n")).toEqual([]);
   expect(await seriousViolations(page)).toEqual([]);
   await assertSpacingScale(page);
   await assertTypographyRoles(page, viewport);

@@ -21,6 +21,25 @@
   gap: var(--space-4);
   border-bottom: 1px solid var(--color-line);
   flex-wrap: nowrap;
+  min-width: 0;
+  background-color: var(--color-bg-elevated);
+  background-image:
+    linear-gradient(to right, var(--color-bg-elevated), transparent),
+    linear-gradient(to left, var(--color-bg-elevated), transparent),
+    linear-gradient(to right, color-mix(in oklch, var(--color-ink) 28%, transparent), transparent),
+    linear-gradient(to left, color-mix(in oklch, var(--color-ink) 28%, transparent), transparent);
+  background-repeat: no-repeat;
+  background-size:
+    24px 100%,
+    24px 100%,
+    16px 100%,
+    16px 100%;
+  background-attachment: local, local, scroll, scroll;
+  background-position:
+    left center,
+    right center,
+    left center,
+    right center;
 }
 
 [data-theme="59-tabs-accordion-stepper"] .tas-tab-btn {
