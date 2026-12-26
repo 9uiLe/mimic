@@ -1,0 +1,1 @@
+Android Compose では FlowRow・weight・wrapContentHeight で長文と操作ボタンを共存させる。LayoutDirection.Rtl と fontScale 2.0 を UI Test の既定行列に入れ、plurals で 0 件表現を自然な文にする。巨大な数値は remember した NumberFormat で表示し、空文字列には stringResource のプレースホルダーを使う。Accessibility Scanner でタップ領域とコントラストも併せて確認する。

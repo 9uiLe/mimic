@@ -1,0 +1,1 @@
+iOS では String Catalog と固定 lineLimit を避け、Dynamic Type 最大と RTL の Preview をカード単位で常設する。ViewThatFits で横並びが収まらなければ縦積みに切り替え、空の Optional は「タイトル未設定」のようなローカライズ済み代替を出す。疑似ローカライズビルドで文字膨張を先にかけ、VoiceOver が切り詰めなく読めるか実機で聞く。

@@ -1,0 +1,1 @@
+iOS では Button(role: .destructive) と confirmationDialog、sheet の組み合わせで重大さを表す。元に戻せる操作は swipeActions で即実行し、overlay の Snackbar やトースト相当で Undo を出す。アカウント削除は sheet 内で影響を列挙し、TextField で「削除」などの確認語句を一致させるまで破壊的ボタンを無効化する。VoiceOver で影響と入力要件が読めることを XCUITest と実機で確認する。

@@ -1,0 +1,1 @@
+Android では Material の AlertDialog と Snackbar action で、不可逆と可逆を分ける。破壊的テキストは error 配色と十分なタッチ領域（48dp）を守る。Snackbar の「取り消す」は短い表示時間でも操作直後に届くようにする。Compose では rememberSnackbarHostState と UI Test で、確認フィールドの有効化と戻る操作がダイアログを勝手に確定しないことを検証する。
