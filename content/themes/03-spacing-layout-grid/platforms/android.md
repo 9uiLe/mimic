@@ -1,0 +1,1 @@
+Android では Column と LazyVerticalGrid の spacedBy と contentPadding でリズムを揃えます。Material の Spacing キットに 4/8/16/24/32 dp を定義し、WindowInsets.padding と手動 padding が二重にならないよう Scaffold を使います。同じカードコンポーネントの inner/outer を変えないことが一覧の整然さを保ちます。

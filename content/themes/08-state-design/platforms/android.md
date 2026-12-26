@@ -1,0 +1,1 @@
+Android では sealed interface / class の UiState で Loading・Empty・Error・Content（partial 用 banner 付き）を分けます。SwipeRefresh と組み合わせ、失敗時にリストを消さず Snackbar だけに頼らない partial 表現を選びます。再試行ボタンは 48dp 以上で TalkBack ラベルを明確にします。

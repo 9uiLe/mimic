@@ -1,0 +1,1 @@
+Web PC では hover と focus-visible で押せる要素を補強しつつ、初期表示だけで navigation・toggle・read-only・destructive が判別できるようにします。div の onClick 行は避け、button / a と aria-describedby 付き disabled を使います。シェブロンとボタン形状はプラットフォーム慣習に揃えます。
