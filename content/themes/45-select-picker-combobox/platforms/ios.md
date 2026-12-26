@@ -1,0 +1,1 @@
+iOS では `presentation(optionCount:allowsMultiple:)` で Segmented・Menu・Searchable Sheet を切り替え、`SearchableMultiSelectSheet` は `searchable` と `presentationDetents([.medium, .large])` で高さを抑えます。選択中セクションをリスト上部に出し、チェックでトグル、完了で dismiss します。都道府県のような長い単一選択は `Picker` ではなく検索シートを優先し、トリガーには件数ではなく値か placeholder を表示します。

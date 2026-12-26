@@ -1,0 +1,1 @@
+Web PC では `label` を `input` の上に置き、`for` / `id` と `aria-describedby` で補助文・エラー文を結びます。`:focus-visible` は 2pt の外側リングで、枠線太さが変わってもレイアウトがずれないよう `box-shadow` で描くこともあります。検証は `blur` イベントで実行し、送信時の HTML5 `reportValidity` と役割を分けます。axe で label・aria-invalid・コントラストを検査します。

@@ -1,0 +1,1 @@
+iOS では SwiftUI の `Button` + `plain` でカード全体をタップ対象にし、`contentShape(RoundedRectangle)` で当たり判定を広げます。`CardRadius.inner` を計算プロパティにし、Media は `aspectRatio(16/9)` と `lineLimit(2)` で揃えます。画像で選ぶ一覧は `LazyVGrid`、時間を縦比較する一覧は `List` 行を検討し、VoiceOver では `accessibilityElement(children: .combine)` でひとまとめに読み上げます。

@@ -1,0 +1,1 @@
+Android では Material 3 の `Card` に `onClick` を付け、子に `IconButton` を重ねません。`RoundedCornerShape` を外側と内側で分け、`Modifier.padding(16.dp)` 後のメディアへ内側 shape を渡します。比較向けデータは `ListItem` で同じメタデータ位置を縦に揃え、タップは 48dp と ripple で返します。Accessibility Scanner でネストした clickable を検出します。

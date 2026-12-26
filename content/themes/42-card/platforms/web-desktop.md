@@ -1,0 +1,1 @@
+Web PC ではカードを `article` で包み、見出し階層は Title を `h2` または `h3` に固定します。全体を開く操作は単一の `a` または `button` にまとめ、内部に別ボタンを置きません。`:hover` は fine pointer のみで面のコントラストを少し上げ、`:focus-visible` はカード外周に 3px のリングを付けます。同心円状の角丸は CSS 変数で `calc(outer - padding)` を内側メディアへ渡し、Playwright で nested-interactive と padding トークンを検査します。
