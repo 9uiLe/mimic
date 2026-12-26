@@ -4,12 +4,12 @@ export type SharedArtifact = (typeof SHARED_ARTIFACTS)[number];
 export const CI_TASK_NAMES = [
   "install",
   "tokens",
+  "astro-check",
   "validate",
   "tsc",
   "biome",
   "quality-test",
   "build-site",
-  "astro-check",
 ] as const;
 export type CiTaskName = (typeof CI_TASK_NAMES)[number];
 

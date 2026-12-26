@@ -53,7 +53,11 @@ describe("CI DAG", () => {
     expect(findConflictsBetween(LOCAL_QUALITY_TASKS, "local-quality")).toEqual([]);
     expect(() => assertNoParallelConflicts()).not.toThrow();
     expect(
-      concurrentTaskPairs().some(([left, right]) => left === "tsc" && right === "astro-check"),
+      concurrentTaskPairs().some(
+        ([left, right]) =>
+          (left === "tsc" && right === "astro-check") ||
+          (left === "astro-check" && right === "tsc"),
+      ),
     ).toBe(true);
     expect(canRunConcurrently("build-site", "astro-check")).toBe(true);
     expect(canRunConcurrently("tokens", "build-site")).toBe(false);
