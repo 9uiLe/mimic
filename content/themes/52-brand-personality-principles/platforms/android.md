@@ -1,0 +1,1 @@
+Android では Material 3 の shape・motion・typography トークンを、決めた4軸スペクトラムからの初期値にマッピングする。Compose の Theme で角丸と spring を一元管理し、画面ごとに違う角丸が混ざることを Lint で検知する。ボタン文言は strings.xml を人格別に検査し、誠実人格でくだけた口調が入らないようガードする。Dynamic Color オン時もコントラストとトーンの一貫性を Accessibility Scanner で確認する。

@@ -43,6 +43,10 @@ describe("CRAP static invariants", () => {
   test("compiled CSS maps every CRAP primitive", () => {
     const css = compileCrapCss();
     expect(css).toContain('[data-coupling="atom"]');
+    expect(css).toContain('[data-coupling="section"] {\n  gap: var(--space-48);');
+    expect(css).toContain('[data-inset="section"] {\n  padding: var(--space-32);');
+    expect(css).toContain('[data-inset="group"] {\n  padding: var(--space-16);');
+    expect(css).toContain('[data-inset="cluster"] {\n  padding: var(--space-24);');
     expect(css).toContain('[data-inset="section"]');
     expect(css).toContain('[data-salience="focal"]');
     expect(css).toContain("var(--type-h1-size)");

@@ -204,11 +204,11 @@ export const rules: GuardrailRule[] = [
     autofix: "partial",
     threshold: {
       "web-desktop":
-        "innerGap < outerGap。coupling は atom 4 / pair 8 / group 16 / cluster 24 / section 32",
+        "innerGap < outerGap。coupling は atom 4 / pair 8 / group 16 / cluster 24 / section 48。inset は atom 4 / pair 8 / group 16 / cluster 24 / section 32",
       "web-mobile":
-        "innerGap < outerGap。coupling は atom 4 / pair 8 / group 16 / cluster 24 / section 32",
-      ios: "innerGap < outerGap。同じ 4/8/16/24/32 の意味段階",
-      android: "innerGap < outerGap。同じ 4/8/16/24/32 の意味段階",
+        "innerGap < outerGap。coupling は atom 4 / pair 8 / group 16 / cluster 24 / section 48。inset は atom 4 / pair 8 / group 16 / cluster 24 / section 32",
+      ios: "innerGap < outerGap。coupling は 4/8/16/24/48、inset は 4/8/16/24/32 の意味段階",
+      android: "innerGap < outerGap。coupling は 4/8/16/24/48、inset は 4/8/16/24/32 の意味段階",
     },
     tools: {
       "web-desktop": ["tools/crap-check.ts", "Playwright DOM geometry"],

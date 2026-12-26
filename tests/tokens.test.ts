@@ -22,6 +22,7 @@ describe("token schema", () => {
   test("accepts the repository token table", () => {
     const parsed = parseTokens(tokens);
     expect(parsed.type.h1.size.$value).toBe("24px");
+    expect(parsed.space["48"].$value).toBe("48px");
     expect(parsed.color.light.bg.$value).toBe("oklch(0.975 0.005 85)");
     expect(parsed.color.dark.bg.$value).toBe("oklch(0.19 0.005 75)");
     expect(parsed.duration.fast.$value).toBe("220ms");
@@ -167,6 +168,7 @@ describe("generated token CSS", () => {
     expect(css).toContain("--color-bg: oklch(0.19 0.005 75);");
     expect(css).toContain("--color-accent: oklch(0.75 0.1 252);");
     expect(css).toContain("--space-4: 4px;");
+    expect(css).toContain("--space-48: 48px;");
     expect(css).toContain("--type-h1-size: 24px;");
     expect(css).toContain("--duration-fast: 220ms;");
     expect(css).toContain("--duration-slow: 850ms;");
