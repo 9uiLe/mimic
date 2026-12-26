@@ -18,8 +18,10 @@ describe("spacing value rules", () => {
   test("rejects out-of-scale px, rem, and functions", () => {
     expect(checkSpacingCssValue("padding", "12px")).toContain("outside the spacing scale");
     expect(checkSpacingCssValue("margin-top", "20px")).toContain("outside the spacing scale");
-    expect(checkSpacingCssValue("gap", "48px")).toBeNull();
-    expect(checkSpacingCssValue("gap", "var(--space-48)")).toBeNull();
+    expect(checkSpacingCssValue("gap", "32px")).toBeNull();
+    expect(checkSpacingCssValue("gap", "var(--space-32)")).toBeNull();
+    expect(checkSpacingCssValue("gap", "48px")).toContain("outside the spacing scale");
+    expect(checkSpacingCssValue("gap", "var(--space-48)")).toContain("is not one of");
     expect(checkSpacingCssValue("gap", "40px")).toContain("outside the spacing scale");
     expect(checkSpacingCssValue("padding", "0.75rem")).toContain("relative units");
     expect(checkSpacingCssValue("padding", "clamp(8px, 2vw, 16px)")).toContain("function");
@@ -43,7 +45,8 @@ describe("spacing scanners", () => {
       .bad { padding: 12px; margin-top: 20px; gap: 40px; }
       .rem { padding: 0.75rem; }
       .ok { padding: 16px; margin-inline: auto; gap: var(--space-8); }
-      .section { gap: 48px; }
+      .section { gap: 32px; }
+      .legacy { gap: 48px; }
     `,
     );
     const values = issues.map((issue) => issue.value);
@@ -51,8 +54,9 @@ describe("spacing scanners", () => {
     expect(values).toContain("20px");
     expect(values).toContain("40px");
     expect(values).toContain("0.75rem");
+    expect(values).toContain("48px");
     expect(issues.some((issue) => issue.value === "16px")).toBe(false);
-    expect(issues.some((issue) => issue.value === "48px")).toBe(false);
+    expect(issues.some((issue) => issue.value === "32px")).toBe(false);
   });
 
   test("scanAstro reads all four style channels", () => {
@@ -112,7 +116,7 @@ describe("spacing scanners", () => {
 });
 
 describe("repository spacing", () => {
-  test("source files and tokens stay on the 4/8/16/24/32/48 scale", async () => {
+  test("source files and tokens stay on the 4/8/16/24/32 scale", async () => {
     const issues = await checkSpacing();
     expect(issues).toEqual([]);
   });

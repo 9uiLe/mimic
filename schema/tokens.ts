@@ -7,9 +7,9 @@ export const TYPE_PARTS = ["size", "leading", "weight", "tracking"] as const;
 export type TypePart = (typeof TYPE_PARTS)[number];
 
 export const TYPE_ROLE_SPECS = {
-  h1: { sizePx: 24, leading: 1.25, weight: 700, tracking: "-0.02em" },
-  h2: { sizePx: 18, leading: 1.35, weight: 600, tracking: "-0.01em" },
-  "body-1": { sizePx: 15, leading: 1.65, weight: 400, tracking: "0em" },
+  h1: { sizePx: 22, leading: 1.3, weight: 700, tracking: "-0.02em" },
+  h2: { sizePx: 17, leading: 1.35, weight: 600, tracking: "-0.01em" },
+  "body-1": { sizePx: 14, leading: 1.6, weight: 400, tracking: "0em" },
   "body-2": { sizePx: 12, leading: 1.5, weight: 400, tracking: "0.01em" },
 } as const;
 
@@ -28,11 +28,11 @@ export const TYPE_EMPHASIS_SELECTOR = TYPE_EMPHASIS_SELECTORS.join(", ");
 
 export const MEASURE_BODY_EM = 40;
 export const MEASURE_BODY_MAX_EM = 42;
-export const MEASURE_BODY_PX = 600;
+export const MEASURE_BODY_PX = 560;
 export const MIN_TYPE_SIZE_PX = 12;
 export const BODY1_LEADING_MIN = 1.6;
 export const BODY1_LEADING_MAX = 1.85;
-export const ALLOWED_SPACING_PX = [4, 8, 16, 24, 32, 48] as const;
+export const ALLOWED_SPACING_PX = [4, 8, 16, 24, 32] as const;
 export const INK_DELTA_L_MIN = 0.08;
 export const WCAG_AA_NORMAL = 4.5;
 export const WCAG_AA_NON_TEXT = 3;
@@ -137,7 +137,6 @@ export const tokensSchema = z
       "16": tokenLeaf,
       "24": tokenLeaf,
       "32": tokenLeaf,
-      "48": tokenLeaf,
     }),
     radius: z.record(z.string(), tokenLeaf),
     duration: z.object({

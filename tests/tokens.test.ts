@@ -30,8 +30,10 @@ const WCAG_AAA_NORMAL = 7;
 describe("token schema", () => {
   test("accepts the repository token table", () => {
     const parsed = parseTokens(tokens);
-    expect(parsed.type.h1.size.$value).toBe("24px");
-    expect(parsed.space["48"].$value).toBe("48px");
+    expect(parsed.type.h1.size.$value).toBe("22px");
+    expect(parsed.type.h2.size.$value).toBe("17px");
+    expect(parsed.type["body-1"].size.$value).toBe("14px");
+    expect(parsed.space["32"].$value).toBe("32px");
     expect(parsed.color.light.bg.$value).toBe("oklch(0.98 0.002 252)");
     expect(parsed.color.dark.bg.$value).toBe("oklch(0.17 0.003 252)");
     expect(parsed.duration.fast.$value).toBe("220ms");
@@ -189,8 +191,12 @@ describe("generated token CSS", () => {
     expect(css).toContain("--color-bg: oklch(0.17 0.003 252);");
     expect(css).toContain("--color-accent: oklch(0.75 0.1 252);");
     expect(css).toContain("--space-4: 4px;");
-    expect(css).toContain("--space-48: 48px;");
-    expect(css).toContain("--type-h1-size: 24px;");
+    expect(css).toContain("--space-32: 32px;");
+    expect(css).not.toContain("--space-48:");
+    expect(css).toContain("--type-h1-size: 22px;");
+    expect(css).toContain("--type-h2-size: 17px;");
+    expect(css).toContain("--type-body-1-size: 14px;");
+    expect(css).toContain("--type-h1-size: 21px;");
     expect(css).toContain("--duration-fast: 220ms;");
     expect(css).toContain("--duration-slow: 850ms;");
     expect(css).not.toContain("--color-light-bg:");

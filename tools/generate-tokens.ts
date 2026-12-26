@@ -8,7 +8,13 @@ import {
   parseTokens,
 } from "../schema/tokens";
 import { ROOT } from "./paths";
-import { COMPACT_TYPE_SIZE_PX, MOBILE_BODY1_SIZE_PX, MOBILE_TYPE_MAX_WIDTH_PX } from "./typography";
+import {
+  COMPACT_TYPE_SIZE_PX,
+  MOBILE_BODY1_SIZE_PX,
+  MOBILE_H1_SIZE_PX,
+  MOBILE_H2_SIZE_PX,
+  MOBILE_TYPE_MAX_WIDTH_PX,
+} from "./typography";
 
 type TokenLeaf = {
   $value: unknown;
@@ -91,6 +97,8 @@ export function renderTokensCss(tokens: DesignTokens): string {
     "",
     `@media (max-width: ${MOBILE_TYPE_MAX_WIDTH_PX}px) {`,
     "  :root {",
+    `    --type-h1-size: ${MOBILE_H1_SIZE_PX}px;`,
+    `    --type-h2-size: ${MOBILE_H2_SIZE_PX}px;`,
     `    --type-body-1-size: ${MOBILE_BODY1_SIZE_PX}px;`,
     "  }",
     "}",

@@ -8,7 +8,7 @@
       "id": "hero",
       "archetype": "ThemeHeader",
       "coupling": "pair",
-      "inset": "cluster",
+      "inset": "group",
       "children": [
         { "slot": "title", "salience": "focal" },
         { "slot": "summary", "salience": "secondary" }

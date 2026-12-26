@@ -99,13 +99,15 @@ const title = "x";
 describe("rendered typography role tuples", () => {
   const tuples = renderedRoleTuples();
   const mobileTuples = renderedRoleTuples("mobile");
-  const h1 = tuples.find((tuple) => tuple.fontSize === 24);
-  const h2 = tuples.find((tuple) => tuple.fontSize === 18);
-  const body1 = tuples.find((tuple) => tuple.fontSize === 15);
-  const compact = tuples.find((tuple) => tuple.fontSize === 14);
+  const h1 = tuples.find((tuple) => tuple.fontSize === 22);
+  const h2 = tuples.find((tuple) => tuple.fontSize === 17);
+  const body1 = tuples.find((tuple) => tuple.fontSize === 14 && tuple.fontWeight === 400);
+  const compact = body1 ? { ...body1, fontWeight: 600 } : undefined;
   const mobileBody1 = mobileTuples.find(
     (tuple) => tuple.fontSize === 14 && tuple.fontWeight === 400,
   );
+  const mobileH1 = mobileTuples.find((tuple) => tuple.fontSize === 21);
+  const mobileH2 = mobileTuples.find((tuple) => tuple.fontSize === 17);
 
   test("accepts exact role tuples and scoped emphasis at weight 600", () => {
     expect(h1 && typographyTupleAllowed(h1, { emphasis: false })).toBe(true);
@@ -114,21 +116,47 @@ describe("rendered typography role tuples", () => {
       h2 && typographyTupleAllowed({ ...h2, fontWeight: 700 }, { emphasis: false, heading: true }),
     ).toBe(true);
     expect(body1 && typographyTupleAllowed(body1, { emphasis: false })).toBe(true);
-    expect(compact && typographyTupleAllowed(compact, { emphasis: false, allowed: tuples })).toBe(
+    expect(compact && typographyTupleAllowed(compact, { emphasis: true, allowed: tuples })).toBe(
       true,
+    );
+    expect(compact && typographyTupleAllowed(compact, { emphasis: false, allowed: tuples })).toBe(
+      false,
     );
     expect(body1 && typographyTupleAllowed({ ...body1, fontWeight: 600 }, { emphasis: true })).toBe(
       true,
     );
   });
 
-  test("accepts 14px mobile body-1 and keeps h2 larger than body", () => {
+  test("accepts 14px body-1 and keeps h1/h2 larger than body on desktop and mobile", () => {
     expect(
       mobileBody1 &&
-        typographyTupleAllowed(mobileBody1, { emphasis: false, allowed: mobileTuples }),
+        typographyTupleAllowed(mobileBody1, {
+          emphasis: false,
+          allowed: mobileTuples,
+          viewport: "mobile",
+        }),
+    ).toBe(true);
+    expect(
+      mobileH1 &&
+        typographyTupleAllowed(mobileH1, {
+          emphasis: false,
+          allowed: mobileTuples,
+          viewport: "mobile",
+        }),
+    ).toBe(true);
+    expect(
+      mobileH2 &&
+        typographyTupleAllowed(
+          { ...mobileH2, fontWeight: 700 },
+          { emphasis: false, heading: true, allowed: mobileTuples, viewport: "mobile" },
+        ),
     ).toBe(true);
     expect(mobileTuples.some((tuple) => tuple.fontSize === 15)).toBe(false);
-    expect((h2?.fontSize ?? 0) > (mobileBody1?.fontSize ?? 0)).toBe(true);
+    expect(mobileTuples.some((tuple) => tuple.fontSize === 22)).toBe(false);
+    expect((h1?.fontSize ?? 0) > (h2?.fontSize ?? 0)).toBe(true);
+    expect((h2?.fontSize ?? 0) > (body1?.fontSize ?? 0)).toBe(true);
+    expect((mobileH1?.fontSize ?? 0) > (mobileH2?.fontSize ?? 0)).toBe(true);
+    expect((mobileH2?.fontSize ?? 0) > (mobileBody1?.fontSize ?? 0)).toBe(true);
     expect((h2?.fontSize ?? 0) > (compact?.fontSize ?? 0)).toBe(true);
     expect((body1?.fontSize ?? 0) > 12).toBe(true);
   });
@@ -158,7 +186,7 @@ describe("rendered typography role tuples", () => {
           { ...compact, fontWeight: 400 },
           { emphasis: false, allowed: tuples },
         ),
-    ).toBe(false);
+    ).toBe(true);
   });
 });
 

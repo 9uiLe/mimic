@@ -166,7 +166,7 @@ summary:focus-visible,
 }
 
 .site-header {
-  padding-block: var(--space-16);
+  padding-block: var(--space-8);
 }
 
 .brand,
@@ -215,7 +215,7 @@ html[data-color-mode="dark"] .theme-icon-sun {
 .hub-aux,
 .theme-breadcrumb,
 .theme-pager {
-  padding-block: var(--space-8);
+  padding-block: var(--space-4);
 }
 
 .category-toc a,
@@ -273,6 +273,10 @@ dt[data-salience="primary"] {
 }
 
 /* Outer article.demo keeps chrome. Inner [data-demo-id] is the demo layout root. */
+article.demo {
+  padding: 0;
+}
+
 .demo[data-demo-id],
 [data-demo-id] {
   background: transparent;
@@ -578,7 +582,7 @@ pre {
 }
 
 .site-footer {
-  padding-block: var(--space-32);
+  padding-block: var(--space-24);
   color: var(--color-ink-secondary);
 }
 

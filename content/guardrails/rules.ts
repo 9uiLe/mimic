@@ -177,8 +177,8 @@ export const rules: GuardrailRule[] = [
     detect: "possible",
     autofix: "partial",
     threshold: {
-      "web-desktop": "24/18/15/12 px。body-1 行長は 40em（600px）まで。ウェイトは 400/600/700",
-      "web-mobile": "24/18/15/12 px。body-1 行長は 40em（600px）まで。ウェイトは 400/600/700",
+      "web-desktop": "22/17/14/12 px。body-1 行長は 40em（560px）まで。ウェイトは 400/600/700",
+      "web-mobile": "21/17/14/12 px。body-1 行長は 40em（560px）まで。ウェイトは 400/600/700",
       ios: "同じ4役割。Dynamic Type でも役割の序列を保つ",
       android: "同じ4役割。fontScale でも役割の序列を保つ",
     },
@@ -204,11 +204,11 @@ export const rules: GuardrailRule[] = [
     autofix: "partial",
     threshold: {
       "web-desktop":
-        "innerGap < outerGap。coupling は atom 4 / pair 8 / group 16 / cluster 24 / section 48。inset は atom 4 / pair 8 / group 16 / cluster 24 / section 32",
+        "innerGap < outerGap。coupling は atom 4 / pair 8 / group 16 / cluster 24 / section 32。inset は atom 4 / pair 8 / group 16 / cluster 24 / section 32",
       "web-mobile":
-        "innerGap < outerGap。coupling は atom 4 / pair 8 / group 16 / cluster 24 / section 48。inset は atom 4 / pair 8 / group 16 / cluster 24 / section 32",
-      ios: "innerGap < outerGap。coupling は 4/8/16/24/48、inset は 4/8/16/24/32 の意味段階",
-      android: "innerGap < outerGap。coupling は 4/8/16/24/48、inset は 4/8/16/24/32 の意味段階",
+        "innerGap < outerGap。coupling は atom 4 / pair 8 / group 16 / cluster 24 / section 32。inset は atom 4 / pair 8 / group 16 / cluster 24 / section 32",
+      ios: "innerGap < outerGap。coupling は 4/8/16/24/32、inset は 4/8/16/24/32 の意味段階",
+      android: "innerGap < outerGap。coupling は 4/8/16/24/32、inset は 4/8/16/24/32 の意味段階",
     },
     tools: {
       "web-desktop": ["tools/crap-check.ts", "Playwright DOM geometry"],

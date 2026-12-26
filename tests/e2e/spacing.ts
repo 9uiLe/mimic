@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { INSET_PX } from "../../schema/crap";
 
-const ALLOWED = [0, 4, 8, 16, 24, 32, 48];
+const ALLOWED = [0, 4, 8, 16, 24, 32];
 const ALLOWED_INSET = [4, 8, 16, 24, 32];
 const TOLERANCE = 0.5;
 
@@ -169,12 +169,6 @@ export async function assertSpacingScale(page: Page): Promise<void> {
         const inDemo = Boolean(el.closest("[data-demo-id]"));
         for (const raw of sides) {
           const px = parsePx(raw);
-          if (Math.abs(px - 48) <= tolerance) {
-            found.push(
-              `${describe(el)} data-inset=${level} padding=${raw} misuses the 48px section coupling step`,
-            );
-            continue;
-          }
           if (px > 32 + tolerance) {
             found.push(
               `${describe(el)} data-inset=${level} padding=${raw} exceeds the 32px inset max`,
@@ -235,7 +229,7 @@ export async function assertSpacingScale(page: Page): Promise<void> {
           ) {
             continue;
           }
-          found.push(`${describe(el)} ${prop}=${raw} is outside {0,4,8,16,24,32,48}px`);
+          found.push(`${describe(el)} ${prop}=${raw} is outside {0,4,8,16,24,32}px`);
         }
       }
 
@@ -281,7 +275,7 @@ export async function assertSpacingScale(page: Page): Promise<void> {
           if (gap === null || gap < -tolerance) continue;
           if (!isAllowedPx(gap)) {
             found.push(
-              `${describe(parent)} sibling gap ${gap.toFixed(2)}px between ${describe(current)} and ${describe(next)} is outside {0,4,8,16,24,32,48}px`,
+              `${describe(parent)} sibling gap ${gap.toFixed(2)}px between ${describe(current)} and ${describe(next)} is outside {0,4,8,16,24,32}px`,
             );
           }
         }
