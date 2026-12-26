@@ -902,6 +902,88 @@ export function NestedModeDeadDemo() {
   );
 }
 
+export function ConstStateOtherModeDeadDemo() {
+  const [mode, setMode] = useState<"a" | "b">("a");
+  const [saved, setSaved] = useState(false);
+  return (
+    <div data-demo-id="const-state-other-mode-dead" data-demo-state="idle">
+      <div role="tablist" aria-label="modes">
+        <button type="button" role="tab" aria-selected={mode === "a"} onClick={() => setMode("a")}>
+          Tab A
+        </button>
+        <button type="button" role="tab" aria-selected={mode === "b"} onClick={() => setMode("b")}>
+          Tab B
+        </button>
+      </div>
+      {mode === "a" ? (
+        <button type="button" onClick={() => setSaved(true)}>
+          保存
+        </button>
+      ) : (
+        <button type="button">保存</button>
+      )}
+      <p>{saved ? "saved" : "idle"}</p>
+    </div>
+  );
+}
+
+export function ConstStatePressedOtherModeDeadDemo() {
+  const [after, setAfter] = useState(false);
+  const [saved, setSaved] = useState(false);
+  return (
+    <div data-demo-id="const-state-pressed-other-mode-dead" data-demo-state="idle">
+      <button type="button" aria-pressed={!after} onClick={() => setAfter(false)}>
+        改善前
+      </button>
+      <button type="button" aria-pressed={after} onClick={() => setAfter(true)}>
+        改善後
+      </button>
+      {after ? (
+        <button type="button">保存</button>
+      ) : (
+        <button type="button" onClick={() => setSaved(true)}>
+          保存
+        </button>
+      )}
+      <p>{saved ? "saved" : "idle"}</p>
+    </div>
+  );
+}
+
+export function ReplaceSamePathDeadDemo() {
+  const [done, setDone] = useState(false);
+  return (
+    <div data-demo-id="replace-same-path-dead" data-demo-state={done ? "done" : "idle"}>
+      {done ? (
+        <button type="button">完了</button>
+      ) : (
+        <button type="button" onClick={() => setDone(true)}>
+          次へ
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function ReplaceSamePathDeadWithSiblingDemo() {
+  const [done, setDone] = useState(false);
+  const [count, setCount] = useState(0);
+  return (
+    <div data-demo-id="replace-same-path-dead-sibling" data-demo-state={done ? "done" : "idle"}>
+      {done ? (
+        <button type="button">完了</button>
+      ) : (
+        <button type="button" onClick={() => setDone(true)}>
+          次へ
+        </button>
+      )}
+      <button type="button" onClick={() => setCount((value) => value + 1)}>
+        増やす {count}
+      </button>
+    </div>
+  );
+}
+
 export function NamedDialogDemo() {
   const [open, setOpen] = useState(false);
   return (

@@ -275,7 +275,7 @@ type ClickRecord = {
   label: string;
   path: string;
   mode: string;
-  demoState: string;
+  panel: string;
   occurrence: number;
   changed: boolean;
   switcher: boolean;
@@ -284,7 +284,6 @@ type ClickRecord = {
 type ModeClicks = {
   elements: WeakSet<Element>;
   keys: Set<string>;
-  labelsByPath: Map<string, string>;
   sawRemoval: boolean;
 };
 
@@ -328,7 +327,6 @@ function modeClicks(store: Map<string, ModeClicks>, mode: string): ModeClicks {
   const created: ModeClicks = {
     elements: new WeakSet<Element>(),
     keys: new Set(),
-    labelsByPath: new Map(),
     sawRemoval: false,
   };
   store.set(mode, created);
@@ -357,7 +355,6 @@ function clickKey(node: HTMLElement, control: HTMLElement): string {
 function rememberClick(modeState: ModeClicks, node: HTMLElement, control: HTMLElement): void {
   modeState.elements.add(control);
   modeState.keys.add(clickKey(node, control));
-  modeState.labelsByPath.set(structuralPath(node, control), controlLabel(control));
 }
 
 function controlWasClicked(
@@ -365,10 +362,7 @@ function controlWasClicked(
   node: HTMLElement,
   control: HTMLElement,
 ): boolean {
-  if (modeState.elements.has(control) || modeState.keys.has(clickKey(node, control))) return true;
-  const path = structuralPath(node, control);
-  const previousLabel = modeState.labelsByPath.get(path);
-  return Boolean(previousLabel && previousLabel !== controlLabel(control) && !modeState.sawRemoval);
+  return modeState.elements.has(control) || modeState.keys.has(clickKey(node, control));
 }
 
 function switcherLabels(node: HTMLElement, state: LiveScanState): Set<string> {
@@ -447,7 +441,7 @@ async function recordClick(
     label,
     path,
     mode,
-    demoState: node.getAttribute("data-demo-state") ?? "",
+    panel: control.closest("[data-demo-panel]")?.getAttribute("data-demo-panel") ?? "",
     occurrence,
     changed,
     switcher,
@@ -473,18 +467,12 @@ export async function assertPanelActionButtons(
     const modeState = modeClicks(state.actionClicks, clickMode);
     const next = pendingActions(node, modeState, state)[0];
     if (!next) return;
-    const path = structuralPath(node, next);
     const countBefore = currentControls(node).length;
     rememberClick(modeState, node, next);
     const changed = await recordClick(demoId, node, state, next, clickMode, false);
     const clicks = modeClicks(state.actionClicks, clickMode);
     if (currentControls(node).length < countBefore) clicks.sawRemoval = true;
-    if (!node.contains(next) && currentControls(node).length >= countBefore) {
-      const replacement = currentControls(node).find(
-        (control) => structuralPath(node, control) === path,
-      );
-      if (replacement) rememberClick(clicks, node, replacement);
-    } else if (node.contains(next)) {
+    if (node.contains(next)) {
       rememberClick(clicks, node, next);
     }
     if (changed) requeueUnchangedActions(node, state, clickMode);
@@ -499,8 +487,7 @@ function controlIsLive(state: LiveScanState, record: ClickRecord): boolean {
       !entry.switcher &&
       entry.label === record.label &&
       entry.occurrence === record.occurrence &&
-      (entry.mode === record.mode ||
-        (record.demoState !== "" && entry.demoState === record.demoState)),
+      (entry.mode === record.mode || (record.panel !== "" && entry.panel === record.panel)),
   );
 }
 
@@ -543,7 +530,6 @@ function requeueUnchangedActions(node: HTMLElement, state: LiveScanState, mode: 
     if (live) continue;
     modeState.elements.delete(control);
     modeState.keys.delete(clickKey(node, control));
-    modeState.labelsByPath.delete(path);
   }
 }
 

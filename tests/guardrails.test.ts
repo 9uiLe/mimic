@@ -20,6 +20,8 @@ import { installMountGuard, MOUNT_GUARD_CONFIG } from "../tools/mount-guard";
 import {
   AlwaysDeadAllModesDemo,
   BeforeResetActionDemo,
+  ConstStateOtherModeDeadDemo,
+  ConstStatePressedOtherModeDeadDemo,
   DeadBeforeResetActionDemo,
   DeadPressedButtonDemo,
   DeadSelectedButtonDemo,
@@ -45,6 +47,8 @@ import {
   NonTabModeDeadButtonDemo,
   PressedSwitcherDeadAfterDemo,
   RafFocusDemo,
+  ReplaceSamePathDeadDemo,
+  ReplaceSamePathDeadWithSiblingDemo,
   SameAriaLabelDemo,
   SameDataChipDeadSiblingDemo,
   SameLabelChipsDemo,
@@ -130,14 +134,19 @@ describe("guardrail review fixes", () => {
     resetMountScroll();
     expect(window.scrollY).toBe(0);
     const probe = beginMountProbe();
-    const { host, root, demo } = await renderDemo(Demo);
+    let rendered: Awaited<ReturnType<typeof renderDemo>> | undefined;
     try {
+      rendered = await renderDemo(Demo);
       await expect(
-        assertInitialMountGuards(demo.dataset.demoId ?? "mount", demo, probe.state),
+        assertInitialMountGuards(
+          rendered.demo.dataset.demoId ?? "mount",
+          rendered.demo,
+          probe.state,
+        ),
       ).rejects.toThrow(/GR-008/);
     } finally {
       probe.restore();
-      await unmount(root, host);
+      if (rendered) await unmount(rendered.root, rendered.host);
       resetMountScroll();
     }
   }
@@ -446,6 +455,32 @@ describe("guardrail review fixes", () => {
       );
     } finally {
       await unmount(root, host);
+    }
+  });
+
+  test("GR-009 fail-closes a dead same-label control when data-demo-state stays constant", async () => {
+    for (const Demo of [ConstStateOtherModeDeadDemo, ConstStatePressedOtherModeDeadDemo]) {
+      const { host, root, demo } = await renderDemo(Demo);
+      try {
+        await expect(
+          assertLiveControls(demo.dataset.demoId ?? "const-state", demo),
+        ).rejects.toThrow(/dead control/);
+      } finally {
+        await unmount(root, host);
+      }
+    }
+  });
+
+  test("GR-009 fail-closes a dead replacement button that reuses the same path", async () => {
+    for (const Demo of [ReplaceSamePathDeadDemo, ReplaceSamePathDeadWithSiblingDemo]) {
+      const { host, root, demo } = await renderDemo(Demo);
+      try {
+        await expect(
+          assertLiveControls(demo.dataset.demoId ?? "replace-same-path", demo),
+        ).rejects.toThrow(/dead control|was not clicked/);
+      } finally {
+        await unmount(root, host);
+      }
     }
   });
 
