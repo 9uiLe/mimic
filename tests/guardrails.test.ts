@@ -340,6 +340,72 @@ describe("GR-005 raw hex ban", () => {
     ).toBe(true);
   });
 
+  test("allows unresolved non-color style values in conditional objects", () => {
+    expect(
+      scanRawHex(
+        "min-width.tsx",
+        `
+          export function Demo({ cond, dynamicVal }: { cond: boolean; dynamicVal: number }) {
+            return <div style={cond ? { minWidth: dynamicVal } : undefined} />;
+          }
+        `,
+      ),
+    ).toEqual([]);
+    expect(
+      scanRawHex(
+        "logical-width.tsx",
+        `
+          export function Demo({ cond, dynamicVal }: { cond: boolean; dynamicVal: number }) {
+            return <div style={cond && { width: dynamicVal, height: dynamicVal, padding: dynamicVal }} />;
+          }
+        `,
+      ),
+    ).toEqual([]);
+  });
+
+  test("fails closed on unresolved color style branches, computed keys, and spreads", () => {
+    expect(
+      scanRawHex(
+        "cond-color.tsx",
+        `
+          export function Demo({ cond, dynamicVal }: { cond: boolean; dynamicVal: string }) {
+            return <div style={cond ? { color: dynamicVal } : undefined} />;
+          }
+        `,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
+    expect(
+      scanRawHex(
+        "cond-background.tsx",
+        `
+          export function Demo({ cond, dynamicVal }: { cond: boolean; dynamicVal: string }) {
+            return <div style={cond ? { background: dynamicVal } : undefined} />;
+          }
+        `,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
+    expect(
+      scanRawHex(
+        "computed-style.tsx",
+        `
+          export function Demo({ dynamicKey, val }: { dynamicKey: string; val: string }) {
+            return <div style={{ [dynamicKey]: val }} />;
+          }
+        `,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
+    expect(
+      scanRawHex(
+        "spread-style-branch.tsx",
+        `
+          export function Demo({ dynamicSpread }: { dynamicSpread: object }) {
+            return <div style={{ ...dynamicSpread }} />;
+          }
+        `,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
+  });
+
   test("allows const maps and helper returns that cannot produce hex", () => {
     expect(
       scanRawHex(

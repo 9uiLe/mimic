@@ -110,8 +110,14 @@ function collectAttrHex(
   }
   if (!ts.isJsxExpression(attr.initializer) || !attr.initializer.expression) return;
   const expression = attr.initializer.expression;
-  if (ts.isObjectLiteralExpression(expression) && name === "style") {
-    collectStyleObject(file, sourceFile, expression, ctx, issues);
+  if (name === "style") {
+    if (collectStyleExpression(file, sourceFile, expression, ctx, issues, new Set())) return;
+    issues.push({
+      file,
+      line: lineOf(sourceFile, attr),
+      value: expression.getText(sourceFile),
+      message: "raw hex color could not be statically resolved",
+    });
     return;
   }
   const resolved = resolveColorCandidates(expression, ctx);
@@ -123,12 +129,12 @@ function collectAttrHex(
         value,
         expression.getStart(sourceFile),
         issues,
-        name === "style" || isColorAttr(name) ? "style" : "attr",
+        isColorAttr(name) ? "style" : "attr",
       );
     }
     return;
   }
-  if (isColorAttr(name) || name === "style") {
+  if (isColorAttr(name)) {
     issues.push({
       file,
       line: lineOf(sourceFile, attr),
@@ -136,6 +142,158 @@ function collectAttrHex(
       message: "raw hex color could not be statically resolved",
     });
   }
+}
+
+function collectStyleExpression(
+  file: string,
+  sourceFile: ts.SourceFile,
+  expression: ts.Expression,
+  ctx: ResolveContext,
+  issues: HexIssue[],
+  seen: Set<ts.Node>,
+): boolean {
+  if (seen.has(expression)) return false;
+  seen.add(expression);
+  if (
+    ts.isParenthesizedExpression(expression) ||
+    ts.isAsExpression(expression) ||
+    ts.isSatisfiesExpression(expression) ||
+    ts.isNonNullExpression(expression)
+  ) {
+    return collectStyleExpression(file, sourceFile, expression.expression, ctx, issues, seen);
+  }
+  if (
+    expression.kind === ts.SyntaxKind.UndefinedKeyword ||
+    expression.kind === ts.SyntaxKind.NullKeyword ||
+    expression.kind === ts.SyntaxKind.FalseKeyword ||
+    expression.kind === ts.SyntaxKind.TrueKeyword
+  ) {
+    return true;
+  }
+  if (
+    ts.isIdentifier(expression) &&
+    expression.text === "undefined" &&
+    !lookupConstBinding(expression)
+  ) {
+    return true;
+  }
+  if (ts.isObjectLiteralExpression(expression)) {
+    collectStyleObject(file, sourceFile, expression, ctx, issues);
+    return true;
+  }
+  if (ts.isConditionalExpression(expression)) {
+    const whenTrue = collectStyleExpression(
+      file,
+      sourceFile,
+      expression.whenTrue,
+      ctx,
+      issues,
+      new Set(seen),
+    );
+    const whenFalse = collectStyleExpression(
+      file,
+      sourceFile,
+      expression.whenFalse,
+      ctx,
+      issues,
+      new Set(seen),
+    );
+    return whenTrue && whenFalse;
+  }
+  if (ts.isBinaryExpression(expression)) {
+    const operator = expression.operatorToken.kind;
+    if (operator === ts.SyntaxKind.AmpersandAmpersandToken) {
+      const right = collectStyleExpression(
+        file,
+        sourceFile,
+        expression.right,
+        ctx,
+        issues,
+        new Set(seen),
+      );
+      if (!right) return false;
+      if (resolvesToStyleObject(expression.left, new Set())) {
+        return collectStyleExpression(
+          file,
+          sourceFile,
+          expression.left,
+          ctx,
+          issues,
+          new Set(seen),
+        );
+      }
+      return true;
+    }
+    if (
+      operator === ts.SyntaxKind.BarBarToken ||
+      operator === ts.SyntaxKind.QuestionQuestionToken
+    ) {
+      const left = collectStyleExpression(
+        file,
+        sourceFile,
+        expression.left,
+        ctx,
+        issues,
+        new Set(seen),
+      );
+      const right = collectStyleExpression(
+        file,
+        sourceFile,
+        expression.right,
+        ctx,
+        issues,
+        new Set(seen),
+      );
+      return left && right;
+    }
+  }
+  if (ts.isIdentifier(expression)) {
+    const binding = lookupConstBinding(expression);
+    if (binding?.initializer) {
+      return collectStyleExpression(file, sourceFile, binding.initializer, ctx, issues, seen);
+    }
+  }
+  const resolved = resolveColorCandidates(expression, ctx);
+  if (!resolved) return false;
+  for (const value of resolved) {
+    collectHexInText(file, sourceFile, value, expression.getStart(sourceFile), issues, "style");
+  }
+  return true;
+}
+
+function resolvesToStyleObject(expression: ts.Expression, seen: Set<ts.Node>): boolean {
+  if (seen.has(expression)) return false;
+  seen.add(expression);
+  if (
+    ts.isParenthesizedExpression(expression) ||
+    ts.isAsExpression(expression) ||
+    ts.isSatisfiesExpression(expression) ||
+    ts.isNonNullExpression(expression)
+  ) {
+    return resolvesToStyleObject(expression.expression, seen);
+  }
+  if (ts.isObjectLiteralExpression(expression)) return true;
+  if (ts.isConditionalExpression(expression)) {
+    return (
+      resolvesToStyleObject(expression.whenTrue, seen) ||
+      resolvesToStyleObject(expression.whenFalse, seen)
+    );
+  }
+  if (
+    ts.isBinaryExpression(expression) &&
+    (expression.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken ||
+      expression.operatorToken.kind === ts.SyntaxKind.BarBarToken ||
+      expression.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken)
+  ) {
+    return (
+      resolvesToStyleObject(expression.left, seen) || resolvesToStyleObject(expression.right, seen)
+    );
+  }
+  if (ts.isIdentifier(expression)) {
+    const binding = lookupConstBinding(expression);
+    return Boolean(binding?.initializer && resolvesToStyleObject(binding.initializer, seen));
+  }
+  return false;
 }
 
 function collectStyleObject(
@@ -146,13 +304,25 @@ function collectStyleObject(
   issues: HexIssue[],
 ): void {
   for (const property of object.properties) {
-    if (ts.isSpreadAssignment(property) || ts.isShorthandPropertyAssignment(property)) {
-      const resolved =
-        ts.isShorthandPropertyAssignment(property) && ts.isIdentifier(property.name)
-          ? resolveColorCandidates(property.name, ctx)
-          : ts.isSpreadAssignment(property)
-            ? resolveColorCandidates(property.expression, ctx)
-            : null;
+    if (ts.isSpreadAssignment(property)) {
+      const resolved = resolveColorCandidates(property.expression, ctx);
+      if (resolved) {
+        for (const value of resolved) {
+          collectHexInText(file, sourceFile, value, property.getStart(sourceFile), issues, "style");
+        }
+        continue;
+      }
+      issues.push({
+        file,
+        line: lineOf(sourceFile, property),
+        value: property.getText(sourceFile),
+        message: "raw hex color could not be statically resolved",
+      });
+      continue;
+    }
+    if (ts.isShorthandPropertyAssignment(property)) {
+      if (!isColorStyleProperty(property.name.text)) continue;
+      const resolved = resolveColorCandidates(property.name, ctx);
       if (resolved) {
         for (const value of resolved) {
           collectHexInText(file, sourceFile, value, property.getStart(sourceFile), issues, "style");
@@ -168,6 +338,17 @@ function collectStyleObject(
       continue;
     }
     if (!ts.isPropertyAssignment(property)) continue;
+    const names = stylePropertyNames(property.name, ctx);
+    if (!names) {
+      issues.push({
+        file,
+        line: lineOf(sourceFile, property),
+        value: property.getText(sourceFile),
+        message: "raw hex color could not be statically resolved",
+      });
+      continue;
+    }
+    if (!names.some((name) => isColorStyleProperty(name))) continue;
     const resolved = resolveColorCandidates(property.initializer, ctx);
     if (resolved) {
       for (const value of resolved) {
@@ -175,33 +356,12 @@ function collectStyleObject(
       }
       continue;
     }
-    const propertyName = property.name.getText(sourceFile).replace(/["']/g, "");
-    if (
-      /^(?:color|background|backgroundColor|borderColor|fill|stroke|outlineColor)$/i.test(
-        propertyName,
-      )
-    ) {
-      issues.push({
-        file,
-        line: lineOf(sourceFile, property),
-        value: property.initializer.getText(sourceFile),
-        message: "raw hex color could not be statically resolved",
-      });
-      continue;
-    }
-    if (
-      ts.isStringLiteral(property.initializer) ||
-      ts.isNoSubstitutionTemplateLiteral(property.initializer)
-    ) {
-      collectHexInText(
-        file,
-        sourceFile,
-        property.initializer.text,
-        property.getStart(sourceFile),
-        issues,
-        "style",
-      );
-    }
+    issues.push({
+      file,
+      line: lineOf(sourceFile, property),
+      value: property.initializer.getText(sourceFile),
+      message: "raw hex color could not be statically resolved",
+    });
   }
 }
 
@@ -427,10 +587,56 @@ export function isTokensFile(file: string, root = ROOT): boolean {
   return normalized === resolve(root, "schema/tokens.ts");
 }
 
+const COLOR_STYLE_PROPERTIES = new Set([
+  "color",
+  "background",
+  "backgroundColor",
+  "border",
+  "borderColor",
+  "borderTop",
+  "borderRight",
+  "borderBottom",
+  "borderLeft",
+  "borderTopColor",
+  "borderRightColor",
+  "borderBottomColor",
+  "borderLeftColor",
+  "outline",
+  "outlineColor",
+  "fill",
+  "stroke",
+  "boxShadow",
+  "textShadow",
+  "caretColor",
+  "accentColor",
+  "textDecorationColor",
+  "columnRuleColor",
+  "stopColor",
+  "floodColor",
+  "lightingColor",
+]);
+
 function isColorAttr(name: string): boolean {
   return /^(?:color|background|backgroundColor|borderColor|fill|stroke|outlineColor|accentColor)$/i.test(
     name,
   );
+}
+
+function isColorStyleProperty(name: string): boolean {
+  if (name.startsWith("--")) return true;
+  if (COLOR_STYLE_PROPERTIES.has(name)) return true;
+  const camel = name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
+  return COLOR_STYLE_PROPERTIES.has(camel);
+}
+
+function stylePropertyNames(name: ts.PropertyName, ctx: ResolveContext): string[] | null {
+  if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
+    return [name.text];
+  }
+  if (ts.isComputedPropertyName(name)) {
+    return resolveStaticStrings(name.expression, ctx);
+  }
+  return null;
 }
 
 function isJsxAttrLiteral(node: ts.Node): boolean {
