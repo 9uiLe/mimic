@@ -1,0 +1,7 @@
+[data-theme="31-anti-dark-patterns"] .shame-link {
+  font-size: var(--type-body-2-size);
+  color: var(--color-ink-tertiary);
+  text-decoration: underline;
+  min-height: auto;
+  padding: var(--space-4) 0;
+}

@@ -1,0 +1,1 @@
+iOS では .searchable と sheet / NavigationStack で探索深度を浅く保つ。適用中フィルターは一覧直上の FilterChip やカスタムチップで言語化し、スライダーアイコンだけに状態を預けない。ContentUnavailableView の 0 件画面には緩和アクションを必ず載せ、押下後は @Query や Observable の状態を即更新する。VoiceOver では「適用中のフィルター 3 件」をリスト操作の前に読み上げる。

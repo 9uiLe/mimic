@@ -1,0 +1,1 @@
+Web PC では :root[data-color-scheme="dark"] にセマンティックトークンをまとめ、コンポーネントは bg.base / surface-elevated だけを参照する。モーダルは base より明るい elevated とヘアラインボーダーで背面と分離し、box-shadow 単独に頼らない。Stylelint で hex 禁止、Playwright の color-scheme: dark でスナップショット退行を検知する。
