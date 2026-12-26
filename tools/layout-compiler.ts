@@ -5,6 +5,7 @@ import {
   ARCHETYPES,
   COUPLING_LEVELS,
   COUPLING_PX,
+  INSET_PX,
   SALIENCE_TIERS,
 } from "../schema/crap";
 import { ROOT } from "./paths";
@@ -37,13 +38,14 @@ export function compileCrapCss(): string {
   ];
 
   for (const level of COUPLING_LEVELS) {
-    const px = COUPLING_PX[level];
+    const gapPx = COUPLING_PX[level];
+    const insetPx = INSET_PX[level];
     lines.push(`[data-coupling="${level}"] {`);
-    lines.push(`  gap: var(--space-${px});`);
+    lines.push(`  gap: var(--space-${gapPx});`);
     lines.push("}");
     lines.push("");
     lines.push(`[data-inset="${level}"] {`);
-    lines.push(`  padding: var(--space-${px});`);
+    lines.push(`  padding: var(--space-${insetPx});`);
     lines.push("}");
     lines.push("");
   }

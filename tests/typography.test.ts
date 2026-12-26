@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { checkTypographyCssValue } from "../tools/typography";
+import {
+  checkTypographyCssValue,
+  renderedRoleTuples,
+  typographyTupleAllowed,
+} from "../tools/typography";
 import { checkTypography, scanAstro, scanCss, scanScript } from "../tools/typography-check";
 
 describe("typography value rules", () => {
@@ -88,6 +92,40 @@ const title = "x";
     expect(after?.line).toBeGreaterThan(1);
     const commented = issues.find((issue) => issue.value === "650");
     expect(commented?.line).toBe(8);
+  });
+});
+
+describe("rendered typography role tuples", () => {
+  const tuples = renderedRoleTuples();
+  const h1 = tuples.find((tuple) => tuple.fontSize === 24);
+  const h2 = tuples.find((tuple) => tuple.fontSize === 18);
+  const body1 = tuples.find((tuple) => tuple.fontSize === 15);
+
+  test("accepts exact role tuples and scoped emphasis at weight 600", () => {
+    expect(h1 && typographyTupleAllowed(h1, { emphasis: false })).toBe(true);
+    expect(h2 && typographyTupleAllowed(h2, { emphasis: false })).toBe(true);
+    expect(body1 && typographyTupleAllowed(body1, { emphasis: false })).toBe(true);
+    expect(body1 && typographyTupleAllowed({ ...body1, fontWeight: 600 }, { emphasis: true })).toBe(
+      true,
+    );
+  });
+
+  test("rejects h1/h2 weight 400, body weight 700, and unscoped body weight 600", () => {
+    expect(h1 && typographyTupleAllowed({ ...h1, fontWeight: 400 }, { emphasis: false })).toBe(
+      false,
+    );
+    expect(h2 && typographyTupleAllowed({ ...h2, fontWeight: 400 }, { emphasis: false })).toBe(
+      false,
+    );
+    expect(
+      body1 && typographyTupleAllowed({ ...body1, fontWeight: 700 }, { emphasis: false }),
+    ).toBe(false);
+    expect(
+      body1 && typographyTupleAllowed({ ...body1, fontWeight: 600 }, { emphasis: false }),
+    ).toBe(false);
+    expect(h1 && typographyTupleAllowed({ ...h1, fontWeight: 400 }, { emphasis: true })).toBe(
+      false,
+    );
   });
 });
 

@@ -1,8 +1,9 @@
 import { expect, type Page } from "@playwright/test";
 import {
   MEASURE_BODY_PX,
-  TYPE_ROLE_SPECS,
-  TYPE_ROLES,
+  renderedRoleTuples,
+  TYPE_EMPHASIS_SELECTOR,
+  TYPE_EMPHASIS_WEIGHT,
   TYPOGRAPHY_EXEMPT_REASONS,
 } from "../../tools/typography";
 
@@ -10,23 +11,17 @@ const SIZE_TOLERANCE = 0.6;
 const LINE_TOLERANCE = 0.8;
 const TRACKING_TOLERANCE = 0.4;
 
-export async function assertTypographyRoles(
+export async function collectTypographyIssues(
   page: Page,
   viewport: "desktop" | "mobile",
-): Promise<void> {
-  const tuples = TYPE_ROLES.map((role) => {
-    const spec = TYPE_ROLE_SPECS[role];
-    return {
-      fontSize: spec.sizePx,
-      lineHeight: spec.sizePx * spec.leading,
-      fontWeight: spec.weight,
-      letterSpacingPx: spec.sizePx * Number.parseFloat(spec.tracking),
-    };
-  });
+): Promise<string[]> {
+  const tuples = renderedRoleTuples();
 
-  const issues = await page.evaluate(
+  return page.evaluate(
     ({
       allowed,
+      emphasisSelector,
+      emphasisWeight,
       reasons,
       sizeTolerance,
       lineTolerance,
@@ -107,14 +102,37 @@ export async function assertTypographyRoles(
         return parsePx(style.letterSpacing);
       };
 
-      const matchesTuple = (size: number, lineHeight: number, weight: number, tracking: number) =>
-        allowed.some(
-          (tuple) =>
-            Math.abs(size - tuple.fontSize) <= sizeTolerance &&
-            Math.abs(lineHeight - tuple.lineHeight) <= lineTolerance &&
-            weight === tuple.fontWeight &&
-            Math.abs(tracking - tuple.letterSpacingPx) <= trackingTolerance,
+      const matchesMetrics = (
+        size: number,
+        lineHeight: number,
+        tracking: number,
+        tuple: (typeof allowed)[number],
+      ) =>
+        Math.abs(size - tuple.fontSize) <= sizeTolerance &&
+        Math.abs(lineHeight - tuple.lineHeight) <= lineTolerance &&
+        Math.abs(tracking - tuple.letterSpacingPx) <= trackingTolerance;
+
+      const matchesTuple = (
+        el: Element,
+        size: number,
+        lineHeight: number,
+        weight: number,
+        tracking: number,
+      ) => {
+        if (
+          allowed.some(
+            (tuple) =>
+              tuple.fontWeight === weight && matchesMetrics(size, lineHeight, tracking, tuple),
+          )
+        ) {
+          return true;
+        }
+        return (
+          el.matches(emphasisSelector) &&
+          weight === emphasisWeight &&
+          allowed.some((tuple) => matchesMetrics(size, lineHeight, tracking, tuple))
         );
+      };
 
       for (const node of Array.from(document.querySelectorAll("[data-typography-exempt]"))) {
         const reason = node.getAttribute("data-typography-exempt") ?? "";
@@ -144,7 +162,7 @@ export async function assertTypographyRoles(
         const lineHeight = style.lineHeight === "normal" ? Number.NaN : parsePx(style.lineHeight);
         const weight = Number.parseInt(style.fontWeight, 10);
         const tracking = letterSpacingPx(style);
-        if (!matchesTuple(size, lineHeight, weight, tracking)) {
+        if (!matchesTuple(el, size, lineHeight, weight, tracking)) {
           found.push(
             `${describe(el)} type ${style.fontSize}/${style.lineHeight}/${style.fontWeight}/${style.letterSpacing} is outside the 4 compact roles`,
           );
@@ -181,6 +199,8 @@ export async function assertTypographyRoles(
     },
     {
       allowed: tuples,
+      emphasisSelector: TYPE_EMPHASIS_SELECTOR,
+      emphasisWeight: TYPE_EMPHASIS_WEIGHT,
       reasons: [...TYPOGRAPHY_EXEMPT_REASONS],
       sizeTolerance: SIZE_TOLERANCE,
       lineTolerance: LINE_TOLERANCE,
@@ -189,7 +209,13 @@ export async function assertTypographyRoles(
       viewportName: viewport,
     },
   );
+}
 
+export async function assertTypographyRoles(
+  page: Page,
+  viewport: "desktop" | "mobile",
+): Promise<void> {
+  const issues = await collectTypographyIssues(page, viewport);
   expect(issues, issues.join("\n")).toEqual([]);
 }
 

@@ -157,100 +157,6 @@ function SignupPanel({
   const f = before ? ALL_OFF : flags;
   const allOn = f.proximity && f.alignment && f.repetition && f.contrast;
 
-  const brokenForm = (
-    <div
-      data-demo-panel="before"
-      data-spacing-exempt="before-demo"
-      data-typography-exempt="before-demo"
-    >
-      <p
-        data-salience="supporting"
-        style={{
-          fontSize: 14,
-          fontWeight: 400,
-          marginBottom: f.proximity ? 4 : 12,
-          paddingLeft: f.alignment ? 0 : 14,
-        }}
-      >
-        アカウントを作成
-      </p>
-      <p
-        data-salience="secondary"
-        style={{
-          marginBottom: f.proximity ? 20 : 12,
-          paddingLeft: f.alignment ? 0 : 2,
-          fontSize: f.contrast ? 13 : 14,
-        }}
-      >
-        レシピの保存と買い物リストの同期が使えます。
-      </p>
-      <FormFieldBroken
-        label="メールアドレス"
-        value="you@example.com"
-        labelGap={f.proximity ? 4 : 12}
-        offset={f.alignment ? 0 : 14}
-        radius={f.repetition ? 8 : 2}
-        dashed={false}
-        fieldGap={f.proximity ? 16 : 12}
-        contrast={f.contrast}
-      />
-      <FormFieldBroken
-        label="パスワード"
-        value="8文字以上"
-        labelGap={f.proximity ? 4 : 12}
-        offset={f.alignment ? 0 : 0}
-        radius={f.repetition ? 8 : 16}
-        dashed={!f.repetition}
-        fieldGap={f.proximity ? 16 : 12}
-        contrast={f.contrast}
-      />
-      <FormFieldBroken
-        label="表示名"
-        value="ニックネーム"
-        labelGap={f.proximity ? 4 : 12}
-        offset={f.alignment ? 0 : 22}
-        radius={f.repetition ? 8 : 0}
-        dashed={false}
-        fieldGap={f.proximity ? 16 : 12}
-        contrast={f.contrast}
-      />
-      <div
-        data-coupling="pair"
-        data-layout="row"
-        style={{
-          marginTop: f.proximity ? 8 : 0,
-          flexDirection: f.alignment ? "column" : "row",
-          gap: 8,
-          justifyContent: f.alignment ? "stretch" : "flex-end",
-        }}
-      >
-        <button
-          type="button"
-          className={f.contrast ? "cta-primary" : "cta-flat"}
-          style={{
-            width: f.alignment ? "100%" : "auto",
-            borderRadius: f.repetition ? 8 : 20,
-          }}
-          onClick={() => onNote("「登録する」をタップしました。")}
-        >
-          登録する
-        </button>
-        <button
-          type="button"
-          className={f.contrast ? "cta-secondary" : "cta-flat"}
-          style={{
-            width: f.alignment ? "100%" : "auto",
-            borderRadius: f.repetition ? 8 : 2,
-            marginLeft: f.alignment ? 0 : 16,
-          }}
-          onClick={() => onNote("「あとで登録する」をタップしました。")}
-        >
-          あとで登録する
-        </button>
-      </div>
-    </div>
-  );
-
   return (
     <article
       className="plan-card"
@@ -263,7 +169,119 @@ function SignupPanel({
       data-inset="group"
     >
       {before ? (
-        brokenForm
+        <div>
+          <p
+            data-salience="supporting"
+            style={{
+              fontSize: 14,
+              fontWeight: 400,
+              marginBottom: f.proximity ? 4 : 12,
+              paddingLeft: f.alignment ? 0 : 14,
+            }}
+          >
+            アカウントを作成
+          </p>
+          <p
+            data-salience="secondary"
+            style={{
+              marginBottom: f.proximity ? 20 : 12,
+              paddingLeft: f.alignment ? 0 : 2,
+              fontSize: f.contrast ? 13 : 14,
+            }}
+          >
+            レシピの保存と買い物リストの同期が使えます。
+          </p>
+          {(
+            [
+              {
+                label: "メールアドレス",
+                value: "you@example.com",
+                offset: f.alignment ? 0 : 14,
+                radius: f.repetition ? 8 : 2,
+                dashed: false,
+              },
+              {
+                label: "パスワード",
+                value: "8文字以上",
+                offset: f.alignment ? 0 : 0,
+                radius: f.repetition ? 8 : 16,
+                dashed: !f.repetition,
+              },
+              {
+                label: "表示名",
+                value: "ニックネーム",
+                offset: f.alignment ? 0 : 22,
+                radius: f.repetition ? 8 : 0,
+                dashed: false,
+              },
+            ] as const
+          ).map((field) => {
+            const labelGap = f.proximity ? 4 : 12;
+            const fieldGap = f.proximity ? 16 : 12;
+            return (
+              <div key={field.label} style={{ marginBottom: fieldGap, paddingLeft: field.offset }}>
+                <p
+                  data-salience={f.contrast ? "metadata" : "supporting"}
+                  style={{
+                    display: "block",
+                    marginBottom: labelGap,
+                    fontSize: f.contrast ? 12 : 14,
+                  }}
+                >
+                  {field.label}
+                </p>
+                <input
+                  readOnly
+                  value={field.value}
+                  aria-label={field.label}
+                  style={{
+                    width: "100%",
+                    boxSizing: "border-box",
+                    padding: "10px 12px",
+                    borderRadius: field.radius,
+                    border: `1px ${field.dashed ? "dashed" : "solid"} var(--color-line)`,
+                    background: "var(--color-bg-elevated)",
+                    color: "var(--color-ink-secondary)",
+                  }}
+                />
+              </div>
+            );
+          })}
+          <div
+            data-coupling="pair"
+            data-layout="row"
+            style={{
+              marginTop: f.proximity ? 8 : 0,
+              flexDirection: f.alignment ? "column" : "row",
+              gap: 8,
+              justifyContent: f.alignment ? "stretch" : "flex-end",
+            }}
+          >
+            <button
+              type="button"
+              className={f.contrast ? "cta-primary" : "cta-flat"}
+              style={{
+                width: f.alignment ? "100%" : "auto",
+                borderRadius: f.repetition ? 8 : 20,
+              }}
+              onClick={() => onNote("「登録する」をタップしました。")}
+            >
+              登録する
+            </button>
+            <button
+              type="button"
+              className={f.contrast ? "cta-secondary" : "cta-flat"}
+              style={{
+                width: f.alignment ? "100%" : "auto",
+                borderRadius: f.repetition ? 8 : 2,
+                marginLeft: f.alignment ? 0 : 16,
+              }}
+              onClick={() => onNote("「あとで登録する」をタップしました。")}
+            >
+              あとで登録する
+            </button>
+          </div>
+        </div>
       ) : allOn ? (
         <SignupClean onNote={onNote} />
       ) : (
@@ -422,60 +440,6 @@ function FormFieldClean({ label, value }: { label: string; value: string }) {
           width: "100%",
           boxSizing: "border-box",
           padding: "var(--space-8) var(--space-16)",
-        }}
-      />
-    </div>
-  );
-}
-
-function FormFieldBroken({
-  label,
-  value,
-  labelGap,
-  offset,
-  radius,
-  dashed,
-  fieldGap,
-  contrast,
-}: {
-  label: string;
-  value: string;
-  labelGap: number;
-  offset: number;
-  radius: number;
-  dashed: boolean;
-  fieldGap: number;
-  contrast: boolean;
-}) {
-  return (
-    <div
-      data-demo-panel="before"
-      data-spacing-exempt="before-demo"
-      data-typography-exempt="before-demo"
-      style={{ marginBottom: fieldGap, paddingLeft: offset }}
-    >
-      <p
-        data-salience={contrast ? "metadata" : "supporting"}
-        style={{
-          display: "block",
-          marginBottom: labelGap,
-          fontSize: contrast ? 12 : 14,
-        }}
-      >
-        {label}
-      </p>
-      <input
-        readOnly
-        value={value}
-        aria-label={label}
-        style={{
-          width: "100%",
-          boxSizing: "border-box",
-          padding: "10px 12px",
-          borderRadius: radius,
-          border: `1px ${dashed ? "dashed" : "solid"} var(--color-line)`,
-          background: "var(--color-bg-elevated)",
-          color: "var(--color-ink-secondary)",
         }}
       />
     </div>

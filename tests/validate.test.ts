@@ -67,6 +67,7 @@ describe("generated outputs", () => {
     expect(css).toContain("--space-16: 16px;");
     expect(css).toContain("--space-24: 24px;");
     expect(css).toContain("--space-32: 32px;");
+    expect(css).toContain("--space-48: 48px;");
     expect(css).toContain("--type-h1-size: 24px;");
     expect(css).toContain("--type-h2-size: 18px;");
     expect(css).toContain("--type-body-1-size: 15px;");
@@ -91,6 +92,9 @@ describe("generated outputs", () => {
       expect(a["llms.txt"]).toContain("spacing-scale");
       expect(a["llms.txt"]).toContain("typography-roles");
       expect(a["llms.txt"]).toContain("CRAP Domain Model");
+      expect(a["llms.txt"]).toContain("coupling section = 48px");
+      expect(a["llms.txt"]).toContain("inset section = 32px");
+      expect(a["llms.txt"]).not.toContain("coupling/inset section = 48px");
       expect(a["rules.json"]).toContain("spacing-scale");
       expect(a["rules.json"]).toContain("typography-roles");
       expect(a["rules.json"]).toContain("crap-proximity-nesting");

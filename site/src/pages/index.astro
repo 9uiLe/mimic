@@ -19,7 +19,7 @@ const cards = curriculum.themes.map((theme) => ({
   href: withBase(`/themes/${theme.slug}/`),
 }));
 ---
-<BaseLayout title={curriculum.hub.title} description={curriculum.hub.summary}>
+<BaseLayout title={curriculum.hub.title} description={curriculum.hub.summary} width="hub">
   <section class="hero" data-archetype="ThemeHeader" data-coupling="pair" data-inset="cluster">
     <h1 data-slot="title" data-salience="focal">{curriculum.hub.title}</h1>
     <p data-slot="summary" data-salience="secondary">{curriculum.hub.summary}</p>
