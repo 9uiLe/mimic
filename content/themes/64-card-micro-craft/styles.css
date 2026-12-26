@@ -1,0 +1,157 @@
+[data-theme="64-card-micro-craft"] {
+  --card-outer: 16px;
+  --card-padding: var(--space-8);
+  --card-inner: max(0px, calc(var(--card-outer) - var(--card-padding)));
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-stage {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  padding: var(--space-16);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-before {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  padding: var(--space-8);
+  background: var(--color-bg);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-before-media {
+  height: 96px;
+  border-radius: 16px;
+  background: var(--color-bg-subtle);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-after {
+  position: relative;
+  border: 1px solid var(--color-line);
+  border-radius: var(--card-outer);
+  padding: var(--space-8);
+  background: var(--color-bg);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--color-ink-primary) 8%, transparent),
+    0 6px 16px color-mix(in srgb, var(--color-ink-primary) 6%, transparent),
+    0 16px 32px color-mix(in srgb, var(--color-ink-primary) 4%, transparent);
+  transition:
+    transform var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-theme="64-card-micro-craft"] .card-mc-after:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 2px 4px color-mix(in srgb, var(--color-ink-primary) 10%, transparent),
+      0 8px 20px color-mix(in srgb, var(--color-ink-primary) 8%, transparent),
+      0 20px 40px color-mix(in srgb, var(--color-ink-primary) 6%, transparent);
+  }
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-after-media {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--card-inner);
+  background: linear-gradient(
+    135deg,
+    var(--color-bg-subtle),
+    color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-subtle))
+  );
+  object-fit: cover;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-title-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-grid {
+  display: grid;
+  gap: var(--space-16);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-grid-item {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100%;
+  gap: var(--space-8);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-footer {
+  align-self: end;
+  color: var(--color-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-stretched {
+  position: relative;
+  text-align: left;
+  border: 1px solid var(--color-line);
+  border-radius: var(--card-outer);
+  padding: var(--space-8);
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  width: 100%;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-stretched::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-stretched:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-badge {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  padding: 0 var(--space-4);
+  border-radius: var(--space-4);
+  border: 1px solid var(--color-line);
+  background: var(--color-bg-elevated);
+  font-size: var(--type-body-2-size);
+  font-weight: var(--type-body-2-weight);
+  line-height: var(--type-body-2-leading);
+  letter-spacing: var(--type-body-2-tracking);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-nested-btn {
+  min-height: 28px;
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  font-size: var(--type-body-2-size);
+  font-weight: var(--type-body-2-weight);
+  line-height: var(--type-body-2-leading);
+  letter-spacing: var(--type-body-2-tracking);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-before-wild-media {
+  height: 72px;
+  background: var(--color-bg-subtle);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-before-wild-media.tall {
+  height: 120px;
+}
