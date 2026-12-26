@@ -1,24 +1,46 @@
 import { readFile } from "node:fs/promises";
 import { relative } from "node:path";
-import { lineAt, listScanFiles, stripCssCommentsPreservingLines } from "./ast-scan";
+import {
+  lineAt,
+  listScanFiles,
+  scanAstroMotion,
+  scanScriptMotion,
+  stripCssCommentsPreservingLines,
+} from "./ast-scan";
 import { ROOT } from "./paths";
 
 export type MotionIssue = { file: string; line: number; message: string };
 
 const DURATION_PROP =
-  /(?:transition-duration|animation-duration|transition|animation)\s*:\s*([^;}{]+)/gi;
+  /(?:transition-duration|animation-duration|transition-delay|animation-delay|transition|animation)\s*:\s*([^;}{]+)/gi;
 const RAW_DURATION = /(?<![\w-])\d*\.?\d+m?s\b/i;
-const TOKEN_DURATION = /var\(--duration-(?:fast|slow)\)/;
+const TOKEN_DURATION = /var\(--duration-(?:fast|slow)\)/g;
 
 export async function checkMotion(root = ROOT): Promise<MotionIssue[]> {
   const issues: MotionIssue[] = [];
   const files = await listScanFiles(root);
   for (const file of files) {
-    if (!file.endsWith(".css")) continue;
     const rel = relative(root, file);
     if (rel === "site/src/styles/tokens.css" || rel === "site/src/styles/crap.css") continue;
-    const source = stripCssCommentsPreservingLines(await readFile(file, "utf8"));
-    issues.push(...scanMotionCss(rel, source));
+    const source = await readFile(file, "utf8");
+    if (file.endsWith(".css")) {
+      issues.push(...scanMotionCss(rel, stripCssCommentsPreservingLines(source)));
+      continue;
+    }
+    if (file.endsWith(".astro")) {
+      const scanned = scanAstroMotion(rel, source);
+      for (const block of scanned.css) {
+        issues.push(
+          ...scanMotionCss(rel, stripCssCommentsPreservingLines(block.css)).map((issue) => ({
+            ...issue,
+            line: lineAt(source, block.offset) + issue.line - 1,
+          })),
+        );
+      }
+      issues.push(...hitsToIssues(rel, scanned.hits));
+      continue;
+    }
+    issues.push(...hitsToIssues(rel, scanScriptMotion(rel, source)));
   }
   return issues;
 }
@@ -30,17 +52,33 @@ export function scanMotionCss(file: string, source: string): MotionIssue[] {
     const value = match[1]?.trim() ?? "";
     const index = match.index ?? 0;
     if (inRanges(index, reduceRanges)) continue;
-    if (!RAW_DURATION.test(value)) continue;
-    if (TOKEN_DURATION.test(value) && !RAW_DURATION.test(value.replace(TOKEN_DURATION, ""))) {
-      continue;
+    if (hasRawDuration(value)) {
+      issues.push({
+        file,
+        line: lineAt(source, index),
+        message: `raw motion duration "${value}" must use var(--duration-fast) or var(--duration-slow)`,
+      });
     }
-    issues.push({
-      file,
-      line: lineAt(source, index),
-      message: `raw motion duration "${value}" must use var(--duration-fast) or var(--duration-slow)`,
-    });
   }
   return issues;
+}
+
+function hitsToIssues(
+  file: string,
+  hits: Array<{ line: number; property: string; value: string }>,
+): MotionIssue[] {
+  return hits
+    .filter((hit) => hasRawDuration(hit.value))
+    .map((hit) => ({
+      file,
+      line: hit.line,
+      message: `raw motion duration "${hit.value}" must use var(--duration-fast) or var(--duration-slow)`,
+    }));
+}
+
+function hasRawDuration(value: string): boolean {
+  if (!RAW_DURATION.test(value)) return false;
+  return RAW_DURATION.test(value.replace(TOKEN_DURATION, ""));
 }
 
 function mediaRanges(source: string, query: RegExp): Array<[number, number]> {

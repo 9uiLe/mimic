@@ -15,11 +15,10 @@ export function normalizePlatformMarkdown(
   const replacements = [theme.slug, theme.title.ja, theme.title.en, theme.id];
   for (const token of replacements) {
     if (!token) continue;
-    normalized = normalized.split(token).join(" ");
+    normalized = replaceBounded(normalized, token);
   }
   return normalized
-    .replace(/テーマ\s*\d+/g, "テーマ")
-    .replace(/\b\d{2}\b/g, " ")
+    .replace(new RegExp(`テーマ\\s*${escapeRegExp(theme.id)}(?!\\d)`, "g"), "テーマ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -53,4 +52,16 @@ export function findDuplicatePlatformMarkdown(docs: PlatformMarkdownDoc[]): stri
   }
 
   return [...new Set(messages)];
+}
+
+function replaceBounded(text: string, token: string): string {
+  const escaped = escapeRegExp(token);
+  return text.replace(
+    new RegExp(`(^|[^\\p{L}\\p{N}_-])${escaped}(?=$|[^\\p{L}\\p{N}_-])`, "gu"),
+    "$1 ",
+  );
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

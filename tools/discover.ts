@@ -1,5 +1,5 @@
 import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { curriculum as defaultCatalog } from "../content/curriculum";
 import { terms as defaultTerms } from "../content/glossary/terms";
@@ -210,7 +210,16 @@ export async function tryDiscoverContent(
         });
       }
       demoIds.add(demo.id);
-      if (!demo.file.startsWith("demos/") || demo.file.includes("..")) {
+      if (!/^demos\/[A-Za-z0-9_-]+\.tsx$/.test(demo.file)) {
+        issues.push({
+          code: "demo.path",
+          message: `${slug} demo ${demo.id} file must match demos/[A-Za-z0-9_-]+.tsx`,
+        });
+        continue;
+      }
+      const resolvedDemo = resolve(dir, demo.file);
+      const demosRoot = resolve(dir, "demos");
+      if (resolvedDemo !== demosRoot && !resolvedDemo.startsWith(`${demosRoot}${sep}`)) {
         issues.push({
           code: "demo.path",
           message: `${slug} demo ${demo.id} file must stay under demos/`,
@@ -218,8 +227,9 @@ export async function tryDiscoverContent(
         continue;
       }
       try {
-        await readFile(join(dir, demo.file), "utf8");
-      } catch {
+        await readFile(resolvedDemo, "utf8");
+      } catch (error) {
+        if (!isEnoent(error)) throw error;
         issues.push({
           code: "demo.missing",
           message: `${slug} is missing declared demo ${demo.file}`,
@@ -240,7 +250,8 @@ export async function tryDiscoverContent(
           });
         }
       }
-    } catch {
+    } catch (error) {
+      if (!isEnoent(error)) throw error;
       issues.push({
         code: "demo.missing",
         message: `${slug} must keep demo modules under demos/`,
@@ -338,9 +349,14 @@ export async function listThemeDirs(contentRoot = CONTENT): Promise<string[]> {
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
       .sort();
-  } catch {
+  } catch (error) {
+    if (!isEnoent(error)) throw error;
     return [];
   }
+}
+
+function isEnoent(error: unknown): boolean {
+  return Boolean(error && typeof error === "object" && "code" in error && error.code === "ENOENT");
 }
 
 function mergeById<T extends { id: string }>(
@@ -428,7 +444,8 @@ async function loadOptionalArray<T>(
 async function readOptionalFile(path: string): Promise<string | null> {
   try {
     return await readFile(path, "utf8");
-  } catch {
+  } catch (error) {
+    if (!isEnoent(error)) throw error;
     return null;
   }
 }

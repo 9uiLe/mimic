@@ -6,8 +6,17 @@ import { CONTENT } from "./paths";
 
 let cached: Promise<ResolvedContent> | undefined;
 
-export async function loadResolvedContent(): Promise<ResolvedContent> {
-  cached ??= discoverContent();
+export function resetResolvedContentCache(): void {
+  cached = undefined;
+}
+
+export async function loadResolvedContent(
+  load: () => Promise<ResolvedContent> = discoverContent,
+): Promise<ResolvedContent> {
+  cached ??= load().catch((err: unknown) => {
+    cached = undefined;
+    throw err;
+  });
   return cached;
 }
 

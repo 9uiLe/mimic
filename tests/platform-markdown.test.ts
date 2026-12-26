@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { findDuplicatePlatformMarkdown } from "../tools/platform-markdown";
+import {
+  findDuplicatePlatformMarkdown,
+  normalizePlatformMarkdown,
+} from "../tools/platform-markdown";
 
 const themeA = {
   id: "02",
@@ -29,6 +32,11 @@ describe("platform markdown duplicates", () => {
       },
     ]);
     expect(messages.length).toBeGreaterThan(0);
+  });
+
+  test("does not strip theme ids or titles from unrelated substrings", () => {
+    expect(normalizePlatformMarkdown("102 と CRAP原則論 を残す", themeA)).toContain("102");
+    expect(normalizePlatformMarkdown("102 と CRAP原則論 を残す", themeA)).toContain("CRAP原則論");
   });
 
   test("allows distinct platform guidance", () => {

@@ -6,6 +6,7 @@ import { act, type ComponentType, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { discoverContent } from "../tools/discover";
 import { CONTENT } from "../tools/paths";
+import { intentionalMarkError } from "./demo-intentional";
 
 type DemoModule = { default: ComponentType };
 
@@ -122,13 +123,24 @@ async function assertTablistsChangeOutput(demoId: string, node: HTMLElement): Pr
   }
 }
 
+function assertIntentionalMarks(demoId: string, node: HTMLElement): void {
+  for (const element of node.querySelectorAll<HTMLElement>("[data-demo-intentional]")) {
+    const error = intentionalMarkError(
+      demoId,
+      element.getAttribute("data-demo-intentional"),
+      element.getAttribute("role"),
+    );
+    expect(error).toBe(null);
+  }
+}
+
 async function assertLiveControls(demoId: string, node: HTMLElement): Promise<void> {
   const seen = new Set<string>();
   while (true) {
     const controls = currentControls(node);
     const nextIndex = controls.findIndex((control, index) => {
       if (seen.has(controlKey(control, index))) return false;
-      if (control.getAttribute("data-demo-intentional")) return false;
+      if (control.getAttribute("data-demo-intentional") === "preview") return false;
       if (
         control.getAttribute("role") === "tab" &&
         control.getAttribute("aria-selected") === "true"
@@ -157,6 +169,34 @@ async function assertLiveControls(demoId: string, node: HTMLElement): Promise<vo
   }
 }
 
+async function assertDialogContract(demoId: string, node: HTMLElement): Promise<void> {
+  const namedAfter = [...node.querySelectorAll<HTMLElement>("[role='tab']")].find((tab) =>
+    /After/.test(tab.textContent ?? ""),
+  );
+  if (namedAfter) await click(namedAfter);
+
+  const buttons = [...node.querySelectorAll<HTMLButtonElement>("button")].filter(
+    (button) => button.getAttribute("role") !== "tab",
+  );
+  for (const button of buttons) {
+    if (!node.contains(button)) continue;
+    await click(button);
+    const dialog = node.querySelector<HTMLElement>("[role='dialog']");
+    if (!dialog) continue;
+    expect(dialog.contains(document.activeElement), `${demoId} dialog must receive focus`).toBe(
+      true,
+    );
+    await pressEscape();
+    expect(node.querySelector("[role='dialog']"), `${demoId} dialog must close on Escape`).toBe(
+      null,
+    );
+    expect(
+      document.activeElement === button || button.contains(document.activeElement ?? null),
+      `${demoId} dialog must restore focus after Escape`,
+    ).toBe(true);
+  }
+}
+
 describe("demo interactivity", () => {
   beforeAll(() => {
     installDom();
@@ -179,35 +219,11 @@ describe("demo interactivity", () => {
 
       const { host, root, demo: node } = await renderDemo(Demo);
       try {
+        assertIntentionalMarks(demo.id, node);
         await assertTablistsChangeOutput(demo.id, node);
         await assertLiveControls(demo.id, node);
-
-        const namedAfter = [...node.querySelectorAll<HTMLElement>("[role='tab']")].find((tab) =>
-          /After/.test(tab.textContent ?? ""),
-        );
-        if (namedAfter) await click(namedAfter);
-
-        const opener = [...node.querySelectorAll<HTMLButtonElement>("button")].find((button) =>
-          /その他/.test(button.textContent ?? ""),
-        );
-        if (opener) await click(opener);
-
-        const dialog = node.querySelector<HTMLElement>("[role='dialog']");
-        if (dialog) {
-          expect(
-            dialog.contains(document.activeElement),
-            `${demo.id} dialog must receive focus`,
-          ).toBe(true);
-          await pressEscape();
-          expect(
-            node.querySelector("[role='dialog']"),
-            `${demo.id} dialog must close on Escape`,
-          ).toBe(null);
-          expect(
-            document.activeElement === opener || opener?.contains(document.activeElement ?? null),
-            `${demo.id} dialog must restore focus after Escape`,
-          ).toBe(true);
-        }
+        assertIntentionalMarks(demo.id, node);
+        await assertDialogContract(demo.id, node);
       } finally {
         await unmount(root, host);
       }

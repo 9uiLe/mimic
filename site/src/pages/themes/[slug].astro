@@ -8,7 +8,10 @@ import {
 import DemoHost from "../../components/DemoHost";
 import LaneMatrix from "../../components/LaneMatrix";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { assertDemoManifest } from "../../lib/demo-manifest";
 import { withBase } from "../../lib/paths";
+
+assertDemoManifest();
 
 export async function getStaticPaths() {
   const themes = await loadCompleteThemes();
@@ -76,7 +79,7 @@ const laneMarkdown = Object.fromEntries(
         <h3 data-slot="title" data-salience="primary">{demo.title}</h3>
         <p data-slot="caption" data-salience="supporting">{demo.caption}</p>
         <div data-slot="demo">
-          <DemoHost client:load demoId={demo.id} />
+          <DemoHost client:load themeSlug={theme.slug} demoFile={demo.file} />
         </div>
       </article>
     ))}

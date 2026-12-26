@@ -6,7 +6,6 @@ export type DemoContractIssue = { code: string; message: string };
 export function checkDemoContract(fileName: string, source: string): DemoContractIssue[] {
   const issues: DemoContractIssue[] = [];
   const sourceFile = parseSource(fileName, source);
-  const text = sourceFile.getFullText();
 
   if (!hasJsxAttr(sourceFile, "data-demo-id") || !hasJsxAttr(sourceFile, "data-demo-state")) {
     issues.push({
@@ -36,35 +35,63 @@ export function checkDemoContract(fileName: string, source: string): DemoContrac
     });
   }
 
-  if (!text.includes("useState") && !hasBeforeAfterState(sourceFile)) {
-    issues.push({
-      code: "demo.contract",
-      message: `${fileName} needs interactive Before/After state`,
-    });
-  }
-
   return issues;
 }
 
 function hasBeforeAfterState(sourceFile: ts.SourceFile): boolean {
   let hasBefore = false;
   let hasAfter = false;
-  let hasToggle = false;
+  let hasStateHook = false;
+  let hasHandlerUpdate = false;
   const visit = (node: ts.Node) => {
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       if (node.text === "before") hasBefore = true;
       if (node.text === "after") hasAfter = true;
     }
     if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
-      if (node.expression.text === "useState") hasToggle = true;
+      if (node.expression.text === "useState" || node.expression.text === "useReducer") {
+        hasStateHook = true;
+      }
     }
-    if (ts.isJsxAttribute(node) && node.name.getText() === "data-demo-state") {
-      hasToggle = true;
+    if (isEventHandler(node) && handlerUpdatesBeforeAfter(node)) {
+      hasHandlerUpdate = true;
     }
     ts.forEachChild(node, visit);
   };
   visit(sourceFile);
-  return hasBefore && hasAfter && hasToggle;
+  return hasBefore && hasAfter && hasStateHook && hasHandlerUpdate;
+}
+
+function isEventHandler(node: ts.Node): node is ts.JsxAttribute {
+  return ts.isJsxAttribute(node) && /^on[A-Z]/.test(node.name.getText());
+}
+
+function handlerUpdatesBeforeAfter(attr: ts.JsxAttribute): boolean {
+  if (!attr.initializer || !ts.isJsxExpression(attr.initializer) || !attr.initializer.expression) {
+    return false;
+  }
+  let found = false;
+  const visit = (node: ts.Node) => {
+    if (ts.isCallExpression(node)) {
+      const callee = node.expression;
+      const setsState =
+        (ts.isIdentifier(callee) && /^set[A-Z]/.test(callee.text)) ||
+        (ts.isPropertyAccessExpression(callee) && callee.name.text === "dispatch");
+      if (setsState) {
+        for (const arg of node.arguments) {
+          if (
+            (ts.isStringLiteral(arg) || ts.isNoSubstitutionTemplateLiteral(arg)) &&
+            (arg.text === "before" || arg.text === "after")
+          ) {
+            found = true;
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(attr.initializer.expression);
+  return found;
 }
 
 function hasInteractiveControl(sourceFile: ts.SourceFile): boolean {
@@ -111,8 +138,29 @@ function hasDialog(sourceFile: ts.SourceFile): boolean {
 }
 
 function hasEscapeDismissal(sourceFile: ts.SourceFile): boolean {
-  const text = sourceFile.getFullText();
-  return /Escape/.test(text) && (/focus\(/.test(text) || /autoFocus/.test(text));
+  let hasEscape = false;
+  let hasFocus = false;
+  const visit = (node: ts.Node) => {
+    if (
+      (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
+      node.text === "Escape"
+    ) {
+      hasEscape = true;
+    }
+    if (
+      ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      node.expression.name.text === "focus"
+    ) {
+      hasFocus = true;
+    }
+    if (ts.isJsxAttribute(node) && node.name.getText() === "autoFocus") {
+      hasFocus = true;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return hasEscape && hasFocus;
 }
 
 function hasJsxAttr(sourceFile: ts.SourceFile, name: string): boolean {

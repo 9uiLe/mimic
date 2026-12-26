@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PHASE_COUNT, THEME_COUNT } from "../schema/ids";
@@ -79,19 +79,24 @@ describe("generated outputs", () => {
   test("agent outputs are deterministic", async () => {
     const dirA = await mkdtemp(join(tmpdir(), "mimic-agent-a-"));
     const dirB = await mkdtemp(join(tmpdir(), "mimic-agent-b-"));
-    const a = await generateAgentOutputs(dirA);
-    const b = await generateAgentOutputs(dirB);
-    expect(a).toEqual(b);
-    expect(a["rules.json"]).toContain("contrast-aa-text");
-    expect(a["llms.txt"]).toContain("01-visual-hierarchy");
-    expect(a["llms.txt"]).toContain("spacing-scale");
-    expect(a["llms.txt"]).toContain("typography-roles");
-    expect(a["llms.txt"]).toContain("CRAP Domain Model");
-    expect(a["rules.json"]).toContain("spacing-scale");
-    expect(a["rules.json"]).toContain("typography-roles");
-    expect(a["rules.json"]).toContain("crap-proximity-nesting");
-    expect(a["rules.json"]).toContain("plannedThemes");
-    expect(a["llms.txt"]).toContain("51 ブランドカラーの決め方");
-    expect(a["web-desktop.md"]).toContain("対象外");
+    try {
+      const a = await generateAgentOutputs(dirA);
+      const b = await generateAgentOutputs(dirB);
+      expect(a).toEqual(b);
+      expect(a["rules.json"]).toContain("contrast-aa-text");
+      expect(a["llms.txt"]).toContain("01-visual-hierarchy");
+      expect(a["llms.txt"]).toContain("spacing-scale");
+      expect(a["llms.txt"]).toContain("typography-roles");
+      expect(a["llms.txt"]).toContain("CRAP Domain Model");
+      expect(a["rules.json"]).toContain("spacing-scale");
+      expect(a["rules.json"]).toContain("typography-roles");
+      expect(a["rules.json"]).toContain("crap-proximity-nesting");
+      expect(a["rules.json"]).toContain("plannedThemes");
+      expect(a["llms.txt"]).toContain("51 ブランドカラーの決め方");
+      expect(a["web-desktop.md"]).toContain("対象外");
+    } finally {
+      await rm(dirA, { recursive: true, force: true });
+      await rm(dirB, { recursive: true, force: true });
+    }
   });
 });

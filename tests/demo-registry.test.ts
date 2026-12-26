@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mkdir, mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { curriculum } from "../content/curriculum";
@@ -33,13 +33,24 @@ describe("demo registry bidirectionality", () => {
 
     const host = await readFile(join(ROOT, "site/src/components/DemoHost.tsx"), "utf8");
     const registry = await readFile(join(ROOT, "site/src/lib/demo-registry.ts"), "utf8");
-    expect(host).toContain("DEMOS[demoId]");
-    expect(host).toContain("Unknown demo id");
+    const manifest = await readFile(join(ROOT, "site/src/lib/demo-manifest.ts"), "utf8");
+    const page = await readFile(join(ROOT, "site/src/pages/themes/[slug].astro"), "utf8");
+    expect(host).toContain("themeSlug");
+    expect(host).toContain("demoFile");
+    expect(host).toContain("loadDemo");
+    expect(host).not.toContain("theme.ts");
     expect(registry).toContain("import.meta.glob");
-    expect(registry).toContain("content/themes/*/theme.ts");
+    expect(registry).toContain("eager: false");
     expect(registry).toContain("content/themes/*/demos/*.tsx");
-    expect(registry).toContain("is not declared");
-    expect(registry).toContain("Missing demo module");
+    expect(registry).not.toContain("theme.ts");
+    expect(registry).not.toContain("eager: true");
+    expect(manifest).toContain("content/themes/*/theme.ts");
+    expect(manifest).toContain("eager: true");
+    expect(manifest).toContain("is not declared");
+    expect(manifest).toContain("Missing demo module");
+    expect(page).toContain("assertDemoManifest");
+    expect(page).toContain("themeSlug={theme.slug}");
+    expect(page).toContain("demoFile={demo.file}");
   });
 
   test("missing declared demos and orphan demo files fail discovery", async () => {
@@ -47,24 +58,32 @@ describe("demo registry bidirectionality", () => {
     if (!catalogTheme) throw new Error("catalog fixture theme 02 is required");
 
     const missingRoot = await mkdtemp(join(tmpdir(), "mimic-demo-missing-"));
-    await writeFixture(missingRoot, catalogTheme, { writeDemo: false });
-    const missing = await tryDiscoverContent({
-      contentRoot: missingRoot,
-      coreTerms,
-      coreSources,
-      coreRules,
-    });
-    expect(missing.issues.some((issue) => issue.code === "demo.missing")).toBe(true);
+    try {
+      await writeFixture(missingRoot, catalogTheme, { writeDemo: false });
+      const missing = await tryDiscoverContent({
+        contentRoot: missingRoot,
+        coreTerms,
+        coreSources,
+        coreRules,
+      });
+      expect(missing.issues.some((issue) => issue.code === "demo.missing")).toBe(true);
+    } finally {
+      await rm(missingRoot, { recursive: true, force: true });
+    }
 
     const orphanRoot = await mkdtemp(join(tmpdir(), "mimic-demo-orphan-"));
-    await writeFixture(orphanRoot, catalogTheme, { writeDemo: true, orphan: true });
-    const orphan = await tryDiscoverContent({
-      contentRoot: orphanRoot,
-      coreTerms,
-      coreSources,
-      coreRules,
-    });
-    expect(orphan.issues.some((issue) => issue.code === "demo.orphan")).toBe(true);
+    try {
+      await writeFixture(orphanRoot, catalogTheme, { writeDemo: true, orphan: true });
+      const orphan = await tryDiscoverContent({
+        contentRoot: orphanRoot,
+        coreTerms,
+        coreSources,
+        coreRules,
+      });
+      expect(orphan.issues.some((issue) => issue.code === "demo.orphan")).toBe(true);
+    } finally {
+      await rm(orphanRoot, { recursive: true, force: true });
+    }
   });
 });
 

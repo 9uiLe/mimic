@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { curriculum } from "../content/curriculum";
@@ -30,31 +30,36 @@ describe("theme auto-discovery", () => {
 
   test("derives complete status from a temp theme directory", async () => {
     const root = await mkdtemp(join(tmpdir(), "mimic-discover-"));
-    await writeThemeFixture(root, catalogTheme);
-    const result = await tryDiscoverContent({
-      contentRoot: root,
-      coreTerms,
-      coreSources,
-      coreRules,
-    });
-    expect(result.issues).toEqual([]);
-    expect(result.content.themes).toHaveLength(1);
-    expect(result.content.curriculum.themes.find((theme) => theme.id === "02")?.status).toBe(
-      "complete",
-    );
-    expect(result.content.curriculum.themes.find((theme) => theme.id === "01")?.status).toBe(
-      "planned",
-    );
-    expect(
-      result.content.curriculum.themes.filter((theme) => theme.status === "complete").length +
-        result.content.curriculum.themes.filter((theme) => theme.status === "planned").length,
-    ).toBe(curriculum.themes.length);
+    try {
+      await writeThemeFixture(root, catalogTheme);
+      const result = await tryDiscoverContent({
+        contentRoot: root,
+        coreTerms,
+        coreSources,
+        coreRules,
+      });
+      expect(result.issues).toEqual([]);
+      expect(result.content.themes).toHaveLength(1);
+      expect(result.content.curriculum.themes.find((theme) => theme.id === "02")?.status).toBe(
+        "complete",
+      );
+      expect(result.content.curriculum.themes.find((theme) => theme.id === "01")?.status).toBe(
+        "planned",
+      );
+      expect(
+        result.content.curriculum.themes.filter((theme) => theme.status === "complete").length +
+          result.content.curriculum.themes.filter((theme) => theme.status === "planned").length,
+      ).toBe(curriculum.themes.length);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
   });
 
   test("merges colocated glossary terms and sources", async () => {
     const root = await mkdtemp(join(tmpdir(), "mimic-merge-"));
-    await writeThemeFixture(root, catalogTheme, {
-      glossary: `export const terms = [{
+    try {
+      await writeThemeFixture(root, catalogTheme, {
+        glossary: `export const terms = [{
         id: "crap-fixture-term",
         ja: "テスト用語",
         en: "Fixture Term",
@@ -62,30 +67,36 @@ describe("theme auto-discovery", () => {
         relatedIds: [],
         themeIds: ["02"],
       }];`,
-      sources: `export const sources = [{
+        sources: `export const sources = [{
         id: "crap-fixture-source",
         title: "Fixture Source",
         publisher: "mimic tests",
         url: "https://example.com/crap-fixture",
         accessed: "2026-12-26",
       }];`,
-    });
-    const result = await tryDiscoverContent({
-      contentRoot: root,
-      coreTerms,
-      coreSources,
-      coreRules,
-    });
-    expect(result.issues).toEqual([]);
-    expect(result.content.terms.some((term) => term.id === "crap-fixture-term")).toBe(true);
-    expect(result.content.sources.some((source) => source.id === "crap-fixture-source")).toBe(true);
-    expect(result.content.terms.some((term) => term.id === "visual-hierarchy")).toBe(true);
+      });
+      const result = await tryDiscoverContent({
+        contentRoot: root,
+        coreTerms,
+        coreSources,
+        coreRules,
+      });
+      expect(result.issues).toEqual([]);
+      expect(result.content.terms.some((term) => term.id === "crap-fixture-term")).toBe(true);
+      expect(result.content.sources.some((source) => source.id === "crap-fixture-source")).toBe(
+        true,
+      );
+      expect(result.content.terms.some((term) => term.id === "visual-hierarchy")).toBe(true);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
   });
 
   test("rejects duplicate glossary and source ids", async () => {
     const root = await mkdtemp(join(tmpdir(), "mimic-dup-"));
-    await writeThemeFixture(root, catalogTheme, {
-      glossary: `export const terms = [{
+    try {
+      await writeThemeFixture(root, catalogTheme, {
+        glossary: `export const terms = [{
         id: "visual-hierarchy",
         ja: "重複",
         en: "Duplicate",
@@ -93,22 +104,50 @@ describe("theme auto-discovery", () => {
         relatedIds: [],
         themeIds: ["02"],
       }];`,
-      sources: `export const sources = [{
+        sources: `export const sources = [{
         id: "wcag-22",
         title: "Duplicate WCAG",
         publisher: "mimic tests",
         url: "https://example.com/duplicate-wcag",
         accessed: "2026-12-26",
       }];`,
-    });
-    const result = await tryDiscoverContent({
-      contentRoot: root,
-      coreTerms,
-      coreSources,
-      coreRules,
-    });
-    expect(result.issues.some((issue) => issue.code === "glossary.dup")).toBe(true);
-    expect(result.issues.some((issue) => issue.code === "source.dup")).toBe(true);
+      });
+      const result = await tryDiscoverContent({
+        contentRoot: root,
+        coreTerms,
+        coreSources,
+        coreRules,
+      });
+      expect(result.issues.some((issue) => issue.code === "glossary.dup")).toBe(true);
+      expect(result.issues.some((issue) => issue.code === "source.dup")).toBe(true);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  test("rejects demo.file path traversal and names outside demos/*.tsx", async () => {
+    const root = await mkdtemp(join(tmpdir(), "mimic-demo-path-"));
+    try {
+      await writeThemeFixture(root, catalogTheme, { demoFile: "demos/../theme.ts" });
+      const traversal = await tryDiscoverContent({
+        contentRoot: root,
+        coreTerms,
+        coreSources,
+        coreRules,
+      });
+      expect(traversal.issues.some((issue) => issue.code === "demo.path")).toBe(true);
+
+      await writeThemeFixture(root, catalogTheme, { demoFile: "demos/nested/FixtureDemo.tsx" });
+      const nested = await tryDiscoverContent({
+        contentRoot: root,
+        coreTerms,
+        coreSources,
+        coreRules,
+      });
+      expect(nested.issues.some((issue) => issue.code === "demo.path")).toBe(true);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
   });
 
   test("rejects unscoped or unsafe theme CSS", () => {
@@ -116,7 +155,7 @@ describe("theme auto-discovery", () => {
       {
         code: "css.unscoped",
         message:
-          '02-crap-principles styles.css selector must include [data-theme="02-crap-principles"]: .card',
+          '02-crap-principles styles.css selector must start with [data-theme="02-crap-principles"]: .card',
       },
     ]);
     expect(
@@ -137,12 +176,12 @@ describe("theme auto-discovery", () => {
 async function writeThemeFixture(
   contentRoot: string,
   theme: (typeof curriculum.themes)[number],
-  extras: { glossary?: string; sources?: string; css?: string } = {},
+  extras: { glossary?: string; sources?: string; css?: string; demoFile?: string } = {},
 ) {
   const dir = join(contentRoot, "themes", theme.slug);
   await mkdir(join(dir, "demos"), { recursive: true });
   await mkdir(join(dir, "platforms"), { recursive: true });
-  await writeFile(join(dir, "theme.ts"), themeModuleSource(theme));
+  await writeFile(join(dir, "theme.ts"), themeModuleSource(theme, extras.demoFile));
   await writeFile(
     join(dir, "demos", "FixtureDemo.tsx"),
     `export default function FixtureDemo() {
@@ -159,7 +198,10 @@ async function writeThemeFixture(
   if (extras.css) await writeFile(join(dir, "styles.css"), extras.css);
 }
 
-function themeModuleSource(theme: (typeof curriculum.themes)[number]): string {
+function themeModuleSource(
+  theme: (typeof curriculum.themes)[number],
+  demoFile = "demos/FixtureDemo.tsx",
+): string {
   return `export const theme = {
     id: ${JSON.stringify(theme.id)},
     slug: ${JSON.stringify(theme.slug)},
@@ -174,7 +216,7 @@ function themeModuleSource(theme: (typeof curriculum.themes)[number]): string {
       id: "crap-fixture",
       title: "Fixture demo",
       caption: "Temp-dir demo used only by discovery tests.",
-      file: "demos/FixtureDemo.tsx",
+      file: ${JSON.stringify(demoFile)},
       hasBeforeAfter: true,
       keyboardOperable: true,
       respectsReducedMotion: true,

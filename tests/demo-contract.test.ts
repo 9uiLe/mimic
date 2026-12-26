@@ -47,4 +47,37 @@ describe("demo contract", () => {
     );
     expect(issues.some((issue) => issue.code === "demo.dialog")).toBe(true);
   });
+
+  test("does not treat Escape or focus comments as dialog dismissal", () => {
+    const issues = checkDemoContract(
+      "CommentDialog.tsx",
+      `import { useState } from "react";
+      export default function CommentDialog() {
+        const [mode, setMode] = useState("after");
+        return (
+          <div data-demo-id="dialog" data-demo-state={mode}>
+            <button type="button" onClick={() => setMode("before")}>Before</button>
+            <button type="button" onClick={() => setMode("after")}>After</button>
+            {/* Escape focus() */}
+            <div role="dialog"><button type="button">Close</button></div>
+          </div>
+        );
+      }`,
+    );
+    expect(issues.some((issue) => issue.code === "demo.dialog")).toBe(true);
+  });
+
+  test("does not treat data-demo-state alone as a Before/After toggle", () => {
+    const issues = checkDemoContract(
+      "StateOnly.tsx",
+      `export default function StateOnly() {
+        return (
+          <div data-demo-id="state-only" data-demo-state="before">
+            <button type="button">Go</button>
+          </div>
+        );
+      }`,
+    );
+    expect(issues.some((issue) => issue.code === "demo.contract")).toBe(true);
+  });
 });
