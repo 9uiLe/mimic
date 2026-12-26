@@ -5,6 +5,8 @@ import { parseTokens } from "../schema/tokens";
 describe("token schema", () => {
   test("accepts the repository token table", () => {
     expect(parseTokens(tokens).type.h1.size.$value).toBe("24px");
+    expect(parseTokens(tokens).duration.fast.$value).toBe("220ms");
+    expect(parseTokens(tokens).duration.slow.$value).toBe("850ms");
   });
 
   test("rejects indistinguishable ink lightness", () => {

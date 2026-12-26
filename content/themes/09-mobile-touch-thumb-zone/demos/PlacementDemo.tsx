@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type DemoMode = "before" | "after";
 
@@ -7,6 +7,23 @@ export default function PlacementDemo() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [note, setNote] = useState("ボタンをタップして、親指の移動量を想像してみてください。");
   const isAfter = mode === "after";
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const dialog = dialogRef.current;
+    const first = dialog?.querySelector<HTMLElement>("button");
+    first?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setSheetOpen(false);
+      setNote("シートを閉じました。");
+      moreRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [sheetOpen]);
 
   return (
     <div className="demo" data-demo-id="placement" data-demo-state={mode}>
@@ -91,6 +108,7 @@ export default function PlacementDemo() {
         {isAfter ? (
           <div className="phone-bottom" data-layout="row" data-coupling="pair" data-inset="group">
             <button
+              ref={moreRef}
               type="button"
               onClick={() => {
                 setSheetOpen(true);
@@ -114,10 +132,12 @@ export default function PlacementDemo() {
         ) : null}
         {isAfter && sheetOpen ? (
           <div
+            ref={dialogRef}
             className="sheet"
             data-coupling="pair"
             data-inset="group"
             role="dialog"
+            aria-modal="true"
             aria-label="メモの操作"
           >
             <button
@@ -128,6 +148,7 @@ export default function PlacementDemo() {
                 setNote(
                   "シートから「このメモを削除」を選びました。意図して開いたシートの中なので、誤操作になりにくい流れです。",
                 );
+                moreRef.current?.focus();
               }}
             >
               このメモを削除
@@ -137,6 +158,7 @@ export default function PlacementDemo() {
               onClick={() => {
                 setSheetOpen(false);
                 setNote("シートを閉じました。");
+                moreRef.current?.focus();
               }}
             >
               キャンセル

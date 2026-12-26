@@ -14,7 +14,7 @@ const viewports = [
   { name: "desktop", width: 1280, height: 800 },
   { name: "mobile", width: 390, height: 844 },
 ];
-const themePages = await auditedThemePages();
+const themePages = new Set(await auditedThemePages());
 
 function resolveChromiumPath(): string | undefined {
   const fromEnv = process.env.CHROMIUM_PATH || process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
@@ -72,8 +72,7 @@ async function checkRenderedPage(
   await assertCrapInvariants(page, viewport);
 }
 
-async function checkDemoSpacing(page: Page, path: string): Promise<void> {
-  await page.goto(new URL(path, BASE_URL).href, { waitUntil: "domcontentloaded" });
+async function checkDemoSpacing(page: Page): Promise<void> {
   const demos = page.locator("[data-demo-id]");
   const count = await demos.count();
   for (let index = 0; index < count; index += 1) {
@@ -92,6 +91,24 @@ async function checkDemoSpacing(page: Page, path: string): Promise<void> {
       await assertSpacingScale(page);
       await assertTypographyRoles(page, "desktop");
     }
+  }
+}
+
+async function checkThemeDesktopExtras(page: Page, path: string): Promise<void> {
+  if (path.includes("01-visual-hierarchy")) {
+    const demo = page.locator('[data-demo-id="plan-card"]');
+    await expect(demo).toHaveAttribute("data-demo-state", "after");
+    await demo.getByRole("tab", { name: "Before（全部同じ強さ）" }).click();
+    await expect(demo).toHaveAttribute("data-demo-state", "before");
+    await assertSpacingScale(page);
+    await assertTypographyRoles(page, "desktop");
+  }
+  if (path.includes("09-mobile-touch-thumb-zone")) {
+    const lanes = page.locator("#lanes [data-archetype='PlatformLaneSpec']");
+    await expect(lanes).toHaveCount(4);
+    await expect(page.locator("#lanes").getByText("対象外。").first()).toBeVisible();
+    await expect(page.locator("#lanes").getByText("44×44 pt のヒット領域を守る。")).toBeVisible();
+    await assertDemoTypographyBehavior(page);
   }
 }
 
@@ -115,11 +132,13 @@ try {
   });
 
   const workerCount = Math.max(1, cpus().length);
-  const renderJobs = viewports.flatMap((viewport) =>
-    pages.map((path) => ({ kind: "render" as const, viewport, path })),
+  const jobs = viewports.flatMap((viewport) =>
+    pages.map((path) => ({
+      viewport,
+      path,
+      desktopTheme: viewport.name === "desktop" && themePages.has(path),
+    })),
   );
-  const demoJobs = themePages.map((path) => ({ kind: "demo" as const, path }));
-  const jobs = [...renderJobs, ...demoJobs];
 
   if (!browser) throw new Error("Chromium failed to launch");
   const launched = browser;
@@ -134,17 +153,17 @@ try {
         while (true) {
           const job = jobs.shift();
           if (!job) break;
-          if (job.kind === "render") {
-            await page.setViewportSize({
-              width: job.viewport.width,
-              height: job.viewport.height,
-            });
-            await checkRenderedPage(page, job.path, job.viewport.name as "desktop" | "mobile");
-            console.log(`ok ${job.viewport.name} ${job.path}`);
+          await page.setViewportSize({
+            width: job.viewport.width,
+            height: job.viewport.height,
+          });
+          await checkRenderedPage(page, job.path, job.viewport.name as "desktop" | "mobile");
+          if (job.desktopTheme) {
+            await checkDemoSpacing(page);
+            await checkThemeDesktopExtras(page, job.path);
+            console.log(`ok desktop theme ${job.path}`);
           } else {
-            await page.setViewportSize({ width: 1280, height: 720 });
-            await checkDemoSpacing(page, job.path);
-            console.log(`ok demo spacing ${job.path}`);
+            console.log(`ok ${job.viewport.name} ${job.path}`);
           }
         }
       } finally {
@@ -152,31 +171,6 @@ try {
       }
     }),
   );
-
-  const interaction = await launched.newContext({
-    viewport: { width: 1280, height: 720 },
-    baseURL: BASE_URL,
-  });
-  const page = await interaction.newPage();
-  await page.goto(new URL("./themes/01-visual-hierarchy/", BASE_URL).href, {
-    waitUntil: "domcontentloaded",
-  });
-  const demo = page.locator('[data-demo-id="plan-card"]');
-  await expect(demo).toHaveAttribute("data-demo-state", "after");
-  await demo.getByRole("tab", { name: "Before（全部同じ強さ）" }).click();
-  await expect(demo).toHaveAttribute("data-demo-state", "before");
-  await assertSpacingScale(page);
-  await assertTypographyRoles(page, "desktop");
-
-  await page.goto(new URL("./themes/09-mobile-touch-thumb-zone/", BASE_URL).href, {
-    waitUntil: "domcontentloaded",
-  });
-  const lanes = page.locator("#lanes [data-archetype='PlatformLaneSpec']");
-  await expect(lanes).toHaveCount(4);
-  await expect(page.locator("#lanes").getByText("対象外。").first()).toBeVisible();
-  await expect(page.locator("#lanes").getByText("44×44 pt のヒット領域を守る。")).toBeVisible();
-  await assertDemoTypographyBehavior(page);
-  await interaction.close();
 
   for (const path of ["/mimic/agent/rules.json", "/mimic/agent/llms.txt", "/mimic/agent/ios.md"]) {
     const response = await fetch(`http://127.0.0.1:4321${path}`);

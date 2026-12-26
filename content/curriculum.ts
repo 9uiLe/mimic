@@ -1,10 +1,10 @@
-import type { Curriculum } from "../schema/curriculum";
+import type { CurriculumCatalog } from "../schema/curriculum";
 
-export const curriculum: Curriculum = {
+export const curriculum: CurriculumCatalog = {
   hub: {
     title: "Design Knowledge — UI/UXデザイン学習ハブ",
     summary:
-      "これからデザインを学ぶエンジニアが、シニアプロダクトデザイナー水準の判断力を身につけるための全11フェーズ・50テーマの学習サイトです。",
+      "これからデザインを学ぶエンジニアが、シニアプロダクトデザイナー水準の判断力を身につけるための全11フェーズ・51テーマの学習サイトです。",
     audience: "デザインを言語化しにくいエンジニアと、その人が使う AI エージェント",
     pillars: [
       "具体例（Before / After デモ）",
@@ -66,7 +66,6 @@ export const curriculum: Curriculum = {
     {
       id: "01",
       slug: "01-visual-hierarchy",
-      status: "complete",
       phase: 1,
       title: { ja: "視覚的階層", en: "Visual Hierarchy" },
       summary: "サイズ・太さ・濃淡・余白で、見る順番と次の行動を迷わせない。",
@@ -74,7 +73,6 @@ export const curriculum: Curriculum = {
     {
       id: "02",
       slug: "02-crap-principles",
-      status: "planned",
       phase: 1,
       title: { ja: "近接・整列・反復・対比", en: "CRAP Principles" },
       summary: "CRAP原則で画面のまとまりと差を作る。",
@@ -82,7 +80,6 @@ export const curriculum: Curriculum = {
     {
       id: "03",
       slug: "03-spacing-layout-grid",
-      status: "planned",
       phase: 1,
       title: { ja: "余白とグリッド", en: "Spacing & Layout Grid" },
       summary: "余白スケールとグリッドでリズムを揃える。",
@@ -90,7 +87,6 @@ export const curriculum: Curriculum = {
     {
       id: "04",
       slug: "04-typography",
-      status: "planned",
       phase: 1,
       title: { ja: "タイポグラフィ", en: "Typography" },
       summary: "行間・字間・サイズで読める文章を作る。",
@@ -98,7 +94,6 @@ export const curriculum: Curriculum = {
     {
       id: "05",
       slug: "05-color-contrast",
-      status: "planned",
       phase: 1,
       title: { ja: "色彩とコントラスト", en: "Color & Contrast" },
       summary: "配分とコントラストで意味と可読性を守る。",
@@ -106,7 +101,6 @@ export const curriculum: Curriculum = {
     {
       id: "06",
       slug: "06-affordance-signifier",
-      status: "planned",
       phase: 2,
       title: { ja: "アフォーダンスとシグニファイア", en: "Affordance & Signifier" },
       summary: "押せる・押せないを見た目で伝える。",
@@ -114,7 +108,6 @@ export const curriculum: Curriculum = {
     {
       id: "07",
       slug: "07-fitts-hick",
-      status: "planned",
       phase: 2,
       title: { ja: "フィッツの法則・ヒックの法則", en: "Fitts & Hick" },
       summary: "的の大きさと選択肢の数が操作時間を決める。",
@@ -122,7 +115,6 @@ export const curriculum: Curriculum = {
     {
       id: "08",
       slug: "08-state-design",
-      status: "planned",
       phase: 2,
       title: { ja: "状態設計", en: "Loading / Empty / Error / Partial" },
       summary: "読み込み・空・失敗・部分成功を設計する。",
@@ -130,7 +122,6 @@ export const curriculum: Curriculum = {
     {
       id: "09",
       slug: "09-mobile-touch-thumb-zone",
-      status: "complete",
       phase: 2,
       title: { ja: "モバイルのタッチ設計と親指ゾーン", en: "Mobile Touch & Thumb Zone" },
       summary: "片手持ちの到達範囲に、頻度の高い操作を置く。",
@@ -138,7 +129,6 @@ export const curriculum: Curriculum = {
     {
       id: "10",
       slug: "10-mental-conceptual-model",
-      status: "planned",
       phase: 3,
       title: { ja: "メンタルモデルと概念モデル", en: "Mental & Conceptual Models" },
       summary: "ユーザーの理解とシステムの構造を揃える。",
@@ -146,7 +136,6 @@ export const curriculum: Curriculum = {
     {
       id: "11",
       slug: "11-navigation-design",
-      status: "planned",
       phase: 3,
       title: { ja: "ナビゲーション設計", en: "Tab / Stack / Modal" },
       summary: "Tab・Stack・Modal の役割を分ける。",
@@ -154,7 +143,6 @@ export const curriculum: Curriculum = {
     {
       id: "12",
       slug: "12-onboarding-ftue",
-      status: "planned",
       phase: 3,
       title: { ja: "オンボーディングと初回体験", en: "FTUE" },
       summary: "価値を先に見せ、権限は文脈で求める。",
@@ -162,7 +150,6 @@ export const curriculum: Curriculum = {
     {
       id: "13",
       slug: "13-form-error-recovery",
-      status: "planned",
       phase: 3,
       title: { ja: "フォーム設計とエラー回復", en: "Forms & Error Recovery" },
       summary: "入力と失敗からの戻り方を設計する。",
@@ -170,7 +157,6 @@ export const curriculum: Curriculum = {
     {
       id: "14",
       slug: "14-progressive-disclosure",
-      status: "planned",
       phase: 3,
       title: { ja: "認知負荷の削減", en: "Progressive Disclosure" },
       summary: "必要な情報だけを段階的に出す。",
@@ -178,7 +164,6 @@ export const curriculum: Curriculum = {
     {
       id: "15",
       slug: "15-design-tokens",
-      status: "planned",
       phase: 4,
       title: { ja: "デザイントークン", en: "Primitive / Semantic Tokens" },
       summary: "値の直書きをやめ、意味のある名前で参照する。",
@@ -186,7 +171,6 @@ export const curriculum: Curriculum = {
     {
       id: "16",
       slug: "16-component-api",
-      status: "planned",
       phase: 4,
       title: { ja: "コンポーネント設計とAPI境界", en: "Component API Boundaries" },
       summary: "真偽値の爆発を、役割の列挙で防ぐ。",
@@ -194,7 +178,6 @@ export const curriculum: Curriculum = {
     {
       id: "17",
       slug: "17-accessibility",
-      status: "complete",
       phase: 4,
       title: { ja: "アクセシビリティ", en: "Accessibility" },
       summary: "WCAG、文字拡大、スクリーンリーダーを設計品質の土台にする。",
@@ -202,7 +185,6 @@ export const curriculum: Curriculum = {
     {
       id: "18",
       slug: "18-multi-platform",
-      status: "complete",
       phase: 4,
       title: { ja: "マルチプラットフォーム設計", en: "Multi-Platform Design" },
       summary: "ブランドは揃え、操作慣習は各 OS に合わせる。",
@@ -210,7 +192,6 @@ export const curriculum: Curriculum = {
     {
       id: "19",
       slug: "19-heuristic-evaluation",
-      status: "planned",
       phase: 5,
       title: { ja: "ヒューリスティック評価", en: "Nielsen's 10 Heuristics" },
       summary: "経験則で画面の問題を洗い出す。",
@@ -218,7 +199,6 @@ export const curriculum: Curriculum = {
     {
       id: "20",
       slug: "20-usability-testing",
-      status: "planned",
       phase: 5,
       title: { ja: "ユーザビリティテストの設計と観察", en: "Usability Testing" },
       summary: "誘導せず、タスクで観察する。",
@@ -226,7 +206,6 @@ export const curriculum: Curriculum = {
     {
       id: "21",
       slug: "21-heart-metrics",
-      status: "planned",
       phase: 5,
       title: { ja: "プロダクト指標とUXの接続", en: "HEART Framework" },
       summary: "虚栄の指標ではなく、体験の信号を測る。",
@@ -234,7 +213,6 @@ export const curriculum: Curriculum = {
     {
       id: "22",
       slug: "22-tradeoff-alignment",
-      status: "planned",
       phase: 5,
       title: { ja: "トレードオフの言語化と合意形成", en: "Tradeoff Alignment" },
       summary: "捨てるものと守るものを言葉にする。",
@@ -242,7 +220,6 @@ export const curriculum: Curriculum = {
     {
       id: "23",
       slug: "23-design-critique",
-      status: "planned",
       phase: 6,
       title: { ja: "デザイン批評の型", en: "Design Critique" },
       summary: "感想ではなく、目的と根拠で批評する。",
@@ -250,7 +227,6 @@ export const curriculum: Curriculum = {
     {
       id: "24",
       slug: "24-quality-systems",
-      status: "planned",
       phase: 6,
       title: { ja: "プロダクト一貫性と品質を仕組みで守る方法", en: "Quality Systems" },
       summary: "個人の注意力ではなく、仕組みで品質を守る。",
@@ -258,7 +234,6 @@ export const curriculum: Curriculum = {
     {
       id: "25",
       slug: "25-motion-microinteractions",
-      status: "planned",
       phase: 7,
       title: { ja: "モーションとマイクロインタラクション", en: "Motion & Micro-interactions" },
       summary: "動きで状態と因果を伝える。",
@@ -266,7 +241,6 @@ export const curriculum: Curriculum = {
     {
       id: "26",
       slug: "26-ux-writing",
-      status: "planned",
       phase: 7,
       title: { ja: "UXライティングとマイクロコピー", en: "UX Writing" },
       summary: "短い言葉で次の行動を助ける。",
@@ -274,7 +248,6 @@ export const curriculum: Curriculum = {
     {
       id: "27",
       slug: "27-dark-mode-elevation",
-      status: "planned",
       phase: 7,
       title: { ja: "ダークモードとエレベーション設計", en: "Dark Mode & Elevation" },
       summary: "反転ではなく、層と明度で奥行きを作る。",
@@ -282,7 +255,6 @@ export const curriculum: Curriculum = {
     {
       id: "28",
       slug: "28-data-visualization",
-      status: "planned",
       phase: 7,
       title: { ja: "データ可視化とダッシュボード設計", en: "Data Visualization" },
       summary: "軸・比較・カテゴリ数で誤解を防ぐ。",
@@ -290,7 +262,6 @@ export const curriculum: Curriculum = {
     {
       id: "29",
       slug: "29-search-filter-sort",
-      status: "planned",
       phase: 7,
       title: { ja: "検索・絞り込み・並び替えのUX", en: "Search, Filter & Sort" },
       summary: "0件からの回復まで含めて設計する。",
@@ -298,7 +269,6 @@ export const curriculum: Curriculum = {
     {
       id: "30",
       slug: "30-notifications-permissions",
-      status: "planned",
       phase: 7,
       title: { ja: "通知・権限リクエスト・割り込み設計", en: "Notifications & Permissions" },
       summary: "割り込みは文脈と利益が見えてから求める。",
@@ -306,7 +276,6 @@ export const curriculum: Curriculum = {
     {
       id: "31",
       slug: "31-anti-dark-patterns",
-      status: "planned",
       phase: 8,
       title: { ja: "行動経済学とダークパターン", en: "Anti-Dark Patterns" },
       summary: "誘導ではなく、選べる設計にする。",
@@ -314,7 +283,6 @@ export const curriculum: Curriculum = {
     {
       id: "32",
       slug: "32-paywall-monetization",
-      status: "planned",
       phase: 8,
       title: { ja: "課金・ペイウォール・解約フローの設計", en: "Paywall & Monetization" },
       summary: "課金と解約を透明にする。",
@@ -322,7 +290,6 @@ export const curriculum: Curriculum = {
     {
       id: "33",
       slug: "33-trust-destructive-actions",
-      status: "planned",
       phase: 8,
       title: { ja: "信頼と安全のUI", en: "Trust & Destructive Actions" },
       summary: "取り消しと影響説明で破壊的操作を守る。",
@@ -330,7 +297,6 @@ export const curriculum: Curriculum = {
     {
       id: "34",
       slug: "34-edge-cases-i18n",
-      status: "planned",
       phase: 8,
       title: { ja: "レスポンシブ・国際化・極端なデータへの耐性", en: "Edge Cases & i18n" },
       summary: "長文・空・RTL でも意味が残る。",
@@ -338,7 +304,6 @@ export const curriculum: Curriculum = {
     {
       id: "35",
       slug: "35-ai-ux",
-      status: "planned",
       phase: 8,
       title: { ja: "AIネイティブUIと不確実性の設計", en: "AI UX" },
       summary: "確率的な出力を、編集とやり直しができる形で出す。",
@@ -346,7 +311,6 @@ export const curriculum: Curriculum = {
     {
       id: "36",
       slug: "36-discovery-jtbd",
-      status: "planned",
       phase: 8,
       title: { ja: "プロダクトディスカバリーと仮説検証", en: "Discovery & JTBD" },
       summary: "機能ではなく用事から仮説を立てる。",
@@ -354,7 +318,6 @@ export const curriculum: Curriculum = {
     {
       id: "37",
       slug: "37-constraint-layout-responsive",
-      status: "complete",
       phase: 9,
       title: {
         ja: "制約ベースレイアウトとレスポンシブ設計",
@@ -365,15 +328,20 @@ export const curriculum: Curriculum = {
     {
       id: "38",
       slug: "38-brand-color-oklch",
-      status: "planned",
       phase: 9,
       title: { ja: "ブランドカラー設計と配色システム", en: "Brand Color & OKLCH" },
       summary: "60-30-10 と OKLCH で配色を体系化する。",
     },
     {
+      id: "51",
+      slug: "51-brand-color-selection",
+      phase: 9,
+      title: { ja: "ブランドカラーの決め方", en: "Brand Color Selection" },
+      summary: "ブランドの役割と制約から、使う色と使わない色を先に決める。",
+    },
+    {
       id: "39",
       slug: "39-component-selection",
-      status: "planned",
       phase: 10,
       title: { ja: "コンポーネントの選択基準", en: "Component Selection Criteria" },
       summary: "目的・頻度・制約から、使う部品と使わない部品を決める。",
@@ -381,7 +349,6 @@ export const curriculum: Curriculum = {
     {
       id: "40",
       slug: "40-design-diverge-converge",
-      status: "planned",
       phase: 10,
       title: { ja: "デザインの発散と収束", en: "Design Divergence & Convergence" },
       summary: "案を広げてから、判断基準で一つに絞る。",
@@ -389,7 +356,6 @@ export const curriculum: Curriculum = {
     {
       id: "41",
       slug: "41-button",
-      status: "planned",
       phase: 11,
       title: { ja: "Button", en: "Button" },
       summary: "主操作・副操作・破壊的操作を、強調度とサイズの式で設計する。",
@@ -397,7 +363,6 @@ export const curriculum: Curriculum = {
     {
       id: "42",
       slug: "42-card",
-      status: "planned",
       phase: 11,
       title: { ja: "Card", en: "Card" },
       summary: "まとまりの境界、内側余白、クリック領域をカードとして定義する。",
@@ -405,7 +370,6 @@ export const curriculum: Curriculum = {
     {
       id: "43",
       slug: "43-text-field",
-      status: "planned",
       phase: 11,
       title: { ja: "TextField / TextArea", en: "TextField / TextArea" },
       summary: "ラベル、入力、補助文、エラーを一つの入力単位として組む。",
@@ -413,7 +377,6 @@ export const curriculum: Curriculum = {
     {
       id: "44",
       slug: "44-selection-controls",
-      status: "planned",
       phase: 11,
       title: { ja: "Checkbox・Radio・Switch・Segmented", en: "Checkbox, Radio, Switch, Segmented" },
       summary: "複数選択・単一選択・即時切替・表示切替の部品を取り違えない。",
@@ -421,7 +384,6 @@ export const curriculum: Curriculum = {
     {
       id: "45",
       slug: "45-select-picker-combobox",
-      status: "planned",
       phase: 11,
       title: { ja: "Select / Picker / Combobox", en: "Select / Picker / Combobox" },
       summary: "選択肢の数と検索の要否で、選択UIを切り替える。",
@@ -429,7 +391,6 @@ export const curriculum: Curriculum = {
     {
       id: "46",
       slug: "46-list-row-data-table",
-      status: "planned",
       phase: 11,
       title: { ja: "List Row & Data Table", en: "List Row & Data Table" },
       summary: "一覧行と表で、比較・走査・操作の密度を設計する。",
@@ -437,7 +398,6 @@ export const curriculum: Curriculum = {
     {
       id: "47",
       slug: "47-modal-dialog-sheet",
-      status: "planned",
       phase: 11,
       title: { ja: "Modal / Dialog / Bottom Sheet", en: "Modal / Dialog / Bottom Sheet" },
       summary: "割り込みの強さと、閉じ方・戻し方を部品ごとに決める。",
@@ -445,7 +405,6 @@ export const curriculum: Curriculum = {
     {
       id: "48",
       slug: "48-toast-banner-alert",
-      status: "planned",
       phase: 11,
       title: { ja: "Toast / Banner / Alert", en: "Toast / Banner / Alert" },
       summary: "一時通知・持続通知・即時警告の寿命と優先度を分ける。",
@@ -453,7 +412,6 @@ export const curriculum: Curriculum = {
     {
       id: "49",
       slug: "49-app-bar-tab-bar-drawer",
-      status: "planned",
       phase: 11,
       title: { ja: "App Bar / Tab Bar / Drawer", en: "App Bar / Tab Bar / Drawer" },
       summary: "画面の骨格となるナビ部品を、到達頻度と階層で選ぶ。",
@@ -461,7 +419,6 @@ export const curriculum: Curriculum = {
     {
       id: "50",
       slug: "50-chip-badge-tag-tooltip",
-      status: "planned",
       phase: 11,
       title: { ja: "Chip / Badge / Tag / Tooltip", en: "Chip / Badge / Tag / Tooltip" },
       summary: "短い補助情報を、操作できるか・常時見えるかで部品を分ける。",

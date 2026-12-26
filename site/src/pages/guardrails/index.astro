@@ -1,8 +1,10 @@
 ---
-import { rules } from "../../../../content/guardrails/rules";
 import { platforms } from "../../../../content/taxonomy";
+import { loadStaticContent } from "../../../../tools/load-content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { withBase } from "../../lib/paths";
+
+const { rules } = await loadStaticContent();
 ---
 <BaseLayout title="ガードレール台帳" description="機械検知ルールの一覧">
   <header data-archetype="ThemeHeader" data-coupling="pair">
