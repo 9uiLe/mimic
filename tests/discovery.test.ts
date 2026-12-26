@@ -6,6 +6,8 @@ import { curriculum } from "../content/curriculum";
 import { terms as coreTerms } from "../content/glossary/terms";
 import { rules as coreRules } from "../content/guardrails/rules";
 import { sources as coreSources } from "../content/sources/sources";
+import { THEME_COUNT } from "../schema/ids";
+import type { CatalogThemeMeta } from "../schema/theme";
 import { discoverContent, tryDiscoverContent } from "../tools/discover";
 import { checkScopedThemeCss } from "../tools/theme-css";
 
@@ -49,7 +51,7 @@ describe("theme auto-discovery", () => {
       expect(
         result.content.curriculum.themes.filter((theme) => theme.status === "complete").length +
           result.content.curriculum.themes.filter((theme) => theme.status === "planned").length,
-      ).toBe(curriculum.themes.length);
+      ).toBe(THEME_COUNT);
     } finally {
       await rm(root, { recursive: true, force: true });
     }
@@ -87,6 +89,51 @@ describe("theme auto-discovery", () => {
         true,
       );
       expect(result.content.terms.some((term) => term.id === "visual-hierarchy")).toBe(true);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  test("discovers a future Phase 12 theme against the catalog", async () => {
+    const upcoming = curriculum.themes.find((theme) => theme.id === "53");
+    if (!upcoming) throw new Error("catalog theme 53 is required");
+    const root = await mkdtemp(join(tmpdir(), "mimic-phase12-"));
+    try {
+      await writeThemeFixture(root, upcoming);
+      const result = await tryDiscoverContent({
+        contentRoot: root,
+        coreTerms,
+        coreSources,
+        coreRules,
+      });
+      expect(result.issues).toEqual([]);
+      expect(result.content.curriculum.themes.find((theme) => theme.id === "53")?.status).toBe(
+        "complete",
+      );
+      expect(result.content.curriculum.themes.find((theme) => theme.id === "53")?.phase).toBe(12);
+      expect(result.content.curriculum.phases).toHaveLength(12);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  test("discovers a future Phase 11 theme when designEngineering is present", async () => {
+    const upcoming = curriculum.themes.find((theme) => theme.id === "59");
+    if (!upcoming) throw new Error("catalog theme 59 is required");
+    const root = await mkdtemp(join(tmpdir(), "mimic-phase11-"));
+    try {
+      await writeThemeFixture(root, upcoming, { designEngineering: true });
+      const result = await tryDiscoverContent({
+        contentRoot: root,
+        coreTerms,
+        coreSources,
+        coreRules,
+      });
+      expect(result.issues).toEqual([]);
+      expect(result.content.curriculum.themes.find((theme) => theme.id === "59")?.status).toBe(
+        "complete",
+      );
+      expect(result.content.curriculum.themes.find((theme) => theme.id === "59")?.phase).toBe(11);
     } finally {
       await rm(root, { recursive: true, force: true });
     }
@@ -175,13 +222,22 @@ describe("theme auto-discovery", () => {
 
 async function writeThemeFixture(
   contentRoot: string,
-  theme: (typeof curriculum.themes)[number],
-  extras: { glossary?: string; sources?: string; css?: string; demoFile?: string } = {},
+  theme: CatalogThemeMeta,
+  extras: {
+    glossary?: string;
+    sources?: string;
+    css?: string;
+    demoFile?: string;
+    designEngineering?: boolean;
+  } = {},
 ) {
   const dir = join(contentRoot, "themes", theme.slug);
   await mkdir(join(dir, "demos"), { recursive: true });
   await mkdir(join(dir, "platforms"), { recursive: true });
-  await writeFile(join(dir, "theme.ts"), themeModuleSource(theme, extras.demoFile));
+  await writeFile(
+    join(dir, "theme.ts"),
+    themeModuleSource(theme, extras.demoFile, extras.designEngineering === true),
+  );
   await writeFile(
     join(dir, "demos", "FixtureDemo.tsx"),
     `export default function FixtureDemo() {
@@ -199,9 +255,19 @@ async function writeThemeFixture(
 }
 
 function themeModuleSource(
-  theme: (typeof curriculum.themes)[number],
+  theme: CatalogThemeMeta,
   demoFile = "demos/FixtureDemo.tsx",
+  designEngineering = false,
 ): string {
+  const engineeringBlock = designEngineering
+    ? `designEngineering: {
+      verdict: "partial",
+      summary: "fixture design engineering",
+      definitions: [{ term: "fixture", meaning: "fixture meaning" }],
+      codeExample: { language: "typescript", title: "ex", source: "export const n = 1;" },
+      boundary: { computable: ["size"], humanJudgment: ["tone"] },
+    },`
+    : "";
   return `export const theme = {
     id: ${JSON.stringify(theme.id)},
     slug: ${JSON.stringify(theme.slug)},
@@ -270,6 +336,7 @@ function themeModuleSource(
     checklist: ["one", "two", "three"],
     relatedThemeIds: ["01"],
     sourceIds: ["nng-visual-hierarchy", "wcag-contrast-minimum"],
+    ${engineeringBlock}
   };
 `;
 }

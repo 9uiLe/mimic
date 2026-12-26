@@ -23,6 +23,9 @@ describe("content validation", () => {
     );
     expect(content.curriculum.themes.find((theme) => theme.id === "51")?.phase).toBe(9);
     expect(content.curriculum.themes.find((theme) => theme.id === "52")?.phase).toBe(9);
+    expect(content.curriculum.phases.find((phase) => phase.id === 12)?.title).toContain("Phase 12");
+    expect(content.curriculum.themes.find((theme) => theme.id === "53")?.phase).toBe(12);
+    expect(content.curriculum.themes.find((theme) => theme.id === "59")?.phase).toBe(11);
     const phaseNine = content.curriculum.themes
       .filter((theme) => theme.phase === 9)
       .map((theme) => theme.id);
