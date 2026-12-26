@@ -4,7 +4,7 @@ export const theme = {
   id: "41",
   slug: "41-button",
   status: "complete",
-  phase: 11,
+  category: "components-craft",
   title: { ja: "Button", en: "Button" },
   summary: "主操作・副操作・破壊的操作を、強調度とサイズの式で設計する。",
   tldr: {

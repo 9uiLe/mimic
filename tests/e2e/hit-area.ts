@@ -209,7 +209,7 @@ export async function assertNoHitEncroachment(page: Page): Promise<void> {
 }
 
 export async function assertHubLinkTapTargets(page: Page): Promise<void> {
-  const links = page.locator(".phase-toc a, .hub-aux a");
+  const links = page.locator(".category-toc a, .hub-aux a");
   const count = await links.count();
   expect(count).toBeGreaterThan(0);
   for (let index = 0; index < count; index += 1) {

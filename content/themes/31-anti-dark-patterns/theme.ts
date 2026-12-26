@@ -4,7 +4,7 @@ export const theme = {
   id: "31",
   slug: "31-anti-dark-patterns",
   status: "complete",
-  phase: 8,
+  category: "research-strategy-ai",
   title: { ja: "行動経済学とダークパターン", en: "Anti-Dark Patterns" },
   summary:
     "人の判断のクセを理解したうえで、利用者をだます設計と、利用者の利益に沿って選択を助ける設計の境界を見分ける。",

@@ -4,7 +4,7 @@ export const theme = {
   id: "24",
   slug: "24-quality-systems",
   status: "complete",
-  phase: 6,
+  category: "systems-quality",
   title: { ja: "プロダクト一貫性と品質を仕組みで守る方法", en: "Quality Systems" },
   summary:
     "デザインガバナンスと多層防御（トークン・Lint・視覚回帰・批評・テレメトリ）で一貫性を保ち、デザイン負債と AI スロップ UI の混入を防ぐ。",

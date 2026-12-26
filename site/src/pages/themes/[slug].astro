@@ -1,5 +1,6 @@
 ---
 import { platformOrder, platforms } from "../../../../content/taxonomy";
+import { flattenCategoryThemeIds } from "../../../../schema/curriculum";
 import {
   loadCompleteThemes,
   loadPlatformMarkdown,
@@ -23,16 +24,35 @@ const { curriculum, terms, sources } = await loadStaticContent();
 const termMap = Object.fromEntries(terms.map((term) => [term.id, term]));
 const sourceMap = Object.fromEntries(sources.map((source) => [source.id, source]));
 const related = curriculum.themes.filter((item) => theme.relatedThemeIds.includes(item.id));
+const category = curriculum.categories.find((item) => item.id === theme.category);
+const declaredOrder = flattenCategoryThemeIds(curriculum.categories);
+const themeIndex = declaredOrder.indexOf(theme.id);
+const previousTheme =
+  themeIndex > 0
+    ? curriculum.themes.find((item) => item.id === declaredOrder[themeIndex - 1])
+    : undefined;
+const nextTheme =
+  themeIndex >= 0 && themeIndex < declaredOrder.length - 1
+    ? curriculum.themes.find((item) => item.id === declaredOrder[themeIndex + 1])
+    : undefined;
 const laneMarkdown = Object.fromEntries(
   await Promise.all(
     platformOrder.map(async (id) => [id, await loadPlatformMarkdown(theme.slug, id)]),
   ),
 );
 ---
-<BaseLayout title={`${theme.id}. ${theme.title.ja}`} description={theme.summary} themeSlug={theme.slug}>
+<BaseLayout title={theme.title.ja} description={theme.summary} themeSlug={theme.slug}>
+  <nav class="theme-breadcrumb" data-layout="row" data-coupling="pair" aria-label="パンくず">
+    <a href={withBase("/")} data-salience="metadata">学習ハブ</a>
+    {category ? (
+      <a href={withBase(`/#category-${category.id}`)} data-salience="metadata">{category.title}</a>
+    ) : null}
+    <span data-salience="metadata">{theme.title.ja}</span>
+  </nav>
+
   <header data-archetype="ThemeHeader" data-coupling="pair">
-    <p data-slot="kicker" data-salience="metadata">Phase {theme.phase}</p>
-    <h1 data-slot="title" data-salience="focal">{theme.id}. {theme.title.ja}（{theme.title.en}）</h1>
+    <p data-slot="kicker" data-salience="metadata">{category?.title ?? theme.category}</p>
+    <h1 data-slot="title" data-salience="focal">{theme.title.ja}（{theme.title.en}）</h1>
     <p data-slot="summary" data-salience="secondary">{theme.summary}</p>
   </header>
 
@@ -200,12 +220,33 @@ const laneMarkdown = Object.fromEntries(
       {related.map((item) => (
         <li data-salience="secondary">
           {item.status === "complete" ? (
-            <a href={withBase(`/themes/${item.slug}/`)}>{item.id}. {item.title.ja}</a>
+            <a href={withBase(`/themes/${item.slug}/`)}>{item.title.ja}</a>
           ) : (
-            <span>{item.id}. {item.title.ja}（準備中）</span>
+            <span>{item.title.ja}（準備中）</span>
           )}
         </li>
       ))}
     </ul>
   </section>
+
+  <nav class="theme-pager" data-layout="row" data-coupling="pair" aria-label="前後のテーマ">
+    {previousTheme ? (
+      previousTheme.status === "complete" ? (
+        <a href={withBase(`/themes/${previousTheme.slug}/`)} data-salience="metadata">
+          前: {previousTheme.title.ja}
+        </a>
+      ) : (
+        <span data-salience="metadata">前: {previousTheme.title.ja}（準備中）</span>
+      )
+    ) : null}
+    {nextTheme ? (
+      nextTheme.status === "complete" ? (
+        <a href={withBase(`/themes/${nextTheme.slug}/`)} data-salience="metadata">
+          次: {nextTheme.title.ja}
+        </a>
+      ) : (
+        <span data-salience="metadata">次: {nextTheme.title.ja}（準備中）</span>
+      )
+    ) : null}
+  </nav>
 </BaseLayout>

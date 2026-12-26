@@ -4,7 +4,7 @@ export const theme = {
   id: "59",
   slug: "59-tabs-accordion-stepper",
   status: "complete",
-  phase: 11,
+  category: "components-craft",
   title: {
     ja: "タブ・アコーディオン・ステッパーの設計",
     en: "Tabs / Accordion / Stepper",

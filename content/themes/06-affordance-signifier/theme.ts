@@ -4,7 +4,7 @@ export const theme = {
   id: "06",
   slug: "06-affordance-signifier",
   status: "complete",
-  phase: 2,
+  category: "interaction-motion",
   title: { ja: "アフォーダンスとシグニファイア", en: "Affordance & Signifier" },
   summary:
     "「これは押せるのか」「押したら何が起きるのか」を、ユーザーが考えずに見て判断できるようにする設計。押せそうに見えるのに押せない、押せるのに気づけない、という食い違いを具体例で整理します。",

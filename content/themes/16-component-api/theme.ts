@@ -4,7 +4,7 @@ export const theme = {
   id: "16",
   slug: "16-component-api",
   status: "complete",
-  phase: 4,
+  category: "components-craft",
   title: { ja: "コンポーネント設計とAPI境界", en: "Component API Boundaries" },
   summary:
     "UI コンポーネントの引数を「見た目のフラグ」ではなく「意味論的バリアント」で制約し、一貫性と保守性を守る設計原則を学びます。",

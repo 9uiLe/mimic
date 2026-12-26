@@ -4,7 +4,7 @@ export const theme = {
   id: "21",
   slug: "21-heart-metrics",
   status: "complete",
-  phase: 5,
+  category: "research-strategy-ai",
   title: { ja: "プロダクト指標とUXの接続", en: "HEART Framework" },
   summary:
     "Google HEART と Goal→Signal→Metric（GSM）で体験目標を測定可能な指標に落とし、ガードレールで虚栄指標と UX 毀損を同時に防ぐ。",

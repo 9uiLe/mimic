@@ -22,7 +22,7 @@ export const theme = {
   id: "56",
   slug: "56-perceived-performance",
   status: "complete",
-  phase: 12,
+  category: "interaction-motion",
   title: {
     ja: "知覚パフォーマンスと楽観的UI",
     en: "Perceived Performance",

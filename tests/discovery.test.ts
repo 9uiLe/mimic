@@ -94,10 +94,10 @@ describe("theme auto-discovery", () => {
     }
   });
 
-  test("discovers a future Phase 12 theme against the catalog", async () => {
+  test("discovers a catalog theme against its declared category", async () => {
     const upcoming = curriculum.themes.find((theme) => theme.id === "53");
     if (!upcoming) throw new Error("catalog theme 53 is required");
-    const root = await mkdtemp(join(tmpdir(), "mimic-phase12-"));
+    const root = await mkdtemp(join(tmpdir(), "mimic-category-theme-"));
     try {
       await writeThemeFixture(root, upcoming);
       const result = await tryDiscoverContent({
@@ -110,17 +110,19 @@ describe("theme auto-discovery", () => {
       expect(result.content.curriculum.themes.find((theme) => theme.id === "53")?.status).toBe(
         "complete",
       );
-      expect(result.content.curriculum.themes.find((theme) => theme.id === "53")?.phase).toBe(12);
-      expect(result.content.curriculum.phases).toHaveLength(12);
+      expect(result.content.curriculum.themes.find((theme) => theme.id === "53")?.category).toBe(
+        upcoming.category,
+      );
+      expect(result.content.curriculum.categories).toHaveLength(curriculum.categories.length);
     } finally {
       await rm(root, { recursive: true, force: true });
     }
   });
 
-  test("discovers a future Phase 11 theme when designEngineering is present", async () => {
+  test("discovers a designEngineering theme when the block is present", async () => {
     const upcoming = curriculum.themes.find((theme) => theme.id === "59");
     if (!upcoming) throw new Error("catalog theme 59 is required");
-    const root = await mkdtemp(join(tmpdir(), "mimic-phase11-"));
+    const root = await mkdtemp(join(tmpdir(), "mimic-design-engineering-"));
     try {
       await writeThemeFixture(root, upcoming, { designEngineering: true });
       const result = await tryDiscoverContent({
@@ -133,7 +135,9 @@ describe("theme auto-discovery", () => {
       expect(result.content.curriculum.themes.find((theme) => theme.id === "59")?.status).toBe(
         "complete",
       );
-      expect(result.content.curriculum.themes.find((theme) => theme.id === "59")?.phase).toBe(11);
+      expect(result.content.curriculum.themes.find((theme) => theme.id === "59")?.category).toBe(
+        upcoming.category,
+      );
     } finally {
       await rm(root, { recursive: true, force: true });
     }
@@ -272,7 +276,7 @@ function themeModuleSource(
     id: ${JSON.stringify(theme.id)},
     slug: ${JSON.stringify(theme.slug)},
     status: "complete",
-    phase: ${theme.phase},
+    category: ${JSON.stringify(theme.category)},
     title: ${JSON.stringify(theme.title)},
     summary: ${JSON.stringify(theme.summary)},
     tldr: { lead: "fixture lead", body: "fixture body for discovery tests." },

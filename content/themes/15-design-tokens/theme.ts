@@ -4,7 +4,7 @@ export const theme = {
   id: "15",
   slug: "15-design-tokens",
   status: "complete",
-  phase: 4,
+  category: "systems-quality",
   title: { ja: "デザイントークン", en: "Primitive / Semantic Tokens" },
   summary:
     "色・余白・角丸などのデザイン決定を「生の値（Primitive）」と「役割（Semantic）」の2層に分離し、ダークモードやリブランドに壊れない基盤を作る方法を学びます。",

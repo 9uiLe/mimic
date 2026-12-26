@@ -4,7 +4,7 @@ export const theme = {
   id: "08",
   slug: "08-state-design",
   status: "complete",
-  phase: 2,
+  category: "interaction-motion",
   title: { ja: "状態設計", en: "Loading / Empty / Error / Partial" },
   summary:
     "データが揃っている理想の画面だけでなく、読み込み中・0件・失敗・一部だけ取得できた、という状態をどう設計するかを学びます。同じ注文履歴画面で、素朴な実装と丁寧な設計を切り替えて比べられます。",

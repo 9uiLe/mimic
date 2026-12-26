@@ -4,7 +4,7 @@ export const theme = {
   id: "29",
   slug: "29-search-filter-sort",
   status: "complete",
-  phase: 7,
+  category: "ia-flow",
   title: { ja: "検索・絞り込み・並び替えのUX", en: "Search, Filter & Sort" },
   summary:
     "0 件の行き止まりを防ぎ、適用中フィルターを可視化し、条件緩和で探索を続けられる検索・ファセット・並び替え設計を学びます。",

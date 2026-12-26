@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { PHASE_COUNT, THEME_COUNT } from "../../schema/ids";
+import { CATEGORY_COUNT, THEME_COUNT } from "../../schema/ids";
 import { auditedPages, auditedThemePages } from "../../tools/audited-pages";
 import { assertCrapInvariants } from "./crap";
 import { expect, test } from "./fixtures";
@@ -438,7 +438,7 @@ test("theme toggle persists light and dark preference", async ({ page }) => {
   await expect(page.locator("[data-theme-toggle]")).toHaveAttribute("aria-pressed", "false");
 });
 
-test("hub lists each catalog theme once under phase headings", async ({ page }) => {
+test("hub lists each catalog theme once under category headings", async ({ page }) => {
   await page.goto("./", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".metric")).toHaveCount(0);
   await expect(page.getByRole("tablist", { name: "フェーズ絞り込み" })).toHaveCount(0);
@@ -447,14 +447,34 @@ test("hub lists each catalog theme once under phase headings", async ({ page }) 
   await expect(page.getByRole("heading", { name: "全12フェーズのカリキュラム" })).toHaveCount(0);
   await expect(page.locator(".hub-summary")).toHaveCount(1);
   await expect(page.locator("main .theme-card")).toHaveCount(THEME_COUNT);
-  await expect(page.locator("main h2")).toHaveCount(PHASE_COUNT);
-  await expect(page.locator("#phase-1")).toBeVisible();
-  await expect(page.locator(`#phase-${PHASE_COUNT}`)).toBeVisible();
-  await expect(page.locator(".phase-toc a")).toHaveCount(PHASE_COUNT);
+  await expect(page.locator("main h2")).toHaveCount(CATEGORY_COUNT);
+  await expect(page.locator("#category-visual-brand")).toBeVisible();
+  await expect(page.locator("#category-research-strategy-ai")).toBeVisible();
+  await expect(page.locator(".category-toc a")).toHaveCount(CATEGORY_COUNT);
   await expect(page.locator(".hub-aux a")).toHaveCount(4);
+  const numberedLabel = /^(?:\d+\.|#\d{1,2}\b|\d{2}\b)/;
+  for (const label of await page.locator("main h2, .category-toc a").allTextContents()) {
+    expect(label.trim()).not.toMatch(numberedLabel);
+  }
+  for (const label of await page.locator("main .theme-card h3").allTextContents()) {
+    expect(label.trim()).not.toMatch(numberedLabel);
+  }
+  await expect(page.locator("#category-visual-brand .theme-card h3").first()).toHaveText(
+    "視覚的階層",
+  );
   await assertHeaderAndTabHitAreas(page);
   await assertHubLinkTapTargets(page);
   await assertNoHitEncroachment(page);
+
+  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
+  await expect(page).toHaveTitle("視覚的階層");
+  await expect(page.locator("h1")).toHaveText("視覚的階層（Visual Hierarchy）");
+  await expect(page.locator(".theme-breadcrumb")).toContainText("視覚・ブランド");
+  await expect(page.locator(".theme-breadcrumb")).toContainText("視覚的階層");
+  await expect(page.locator(".theme-breadcrumb")).not.toContainText("01.");
+  await expect(page.locator("[data-slot='kicker']")).toHaveText("視覚・ブランド");
+  await expect(page.locator(".theme-pager")).toContainText("近接・整列・反復・対比");
+  await expect(page.locator(".theme-pager")).not.toContainText("02.");
 });
 
 test("agent outputs are served under /mimic/agent", async ({ request }) => {

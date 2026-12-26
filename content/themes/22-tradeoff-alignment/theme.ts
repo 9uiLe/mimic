@@ -4,7 +4,7 @@ export const theme = {
   id: "22",
   slug: "22-tradeoff-alignment",
   status: "complete",
-  phase: 5,
+  category: "research-strategy-ai",
   title: { ja: "トレードオフの言語化と合意形成", en: "Tradeoff Alignment" },
   summary:
     "デザイン・ディシジョン・レコード（DDR）で得るもの・捨てるもの・一方通行か・撤回条件を構造化し、HiPPO 的な主観バトルを再現可能な合意に変える。",

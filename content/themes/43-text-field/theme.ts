@@ -4,7 +4,7 @@ export const theme = {
   id: "43",
   slug: "43-text-field",
   status: "complete",
-  phase: 11,
+  category: "components-craft",
   title: { ja: "TextField / TextArea", en: "TextField / TextArea" },
   summary: "ラベル、入力、補助文、エラーを一つの入力単位として組む。",
   tldr: {

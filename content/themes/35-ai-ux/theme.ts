@@ -4,7 +4,7 @@ export const theme = {
   id: "35",
   slug: "35-ai-ux",
   status: "complete",
-  phase: 8,
+  category: "research-strategy-ai",
   title: {
     ja: "AIネイティブUIと不確実性の設計",
     en: "AI UX",

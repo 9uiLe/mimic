@@ -30,7 +30,7 @@ export const theme = {
   id: "54",
   slug: "54-iconography-imagery",
   status: "complete",
-  phase: 12,
+  category: "visual-brand",
   title: {
     ja: "アイコン・写真・メディアの設計",
     en: "Iconography & Imagery",

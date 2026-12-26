@@ -4,7 +4,7 @@ export const theme = {
   id: "10",
   slug: "10-mental-conceptual-model",
   status: "complete",
-  phase: 3,
+  category: "ia-flow",
   title: { ja: "メンタルモデルと概念モデル", en: "Mental & Conceptual Models" },
   summary:
     "ユーザーが頭の中で思い描く「こう動くはず」という理解と、システム内部の仕組みのずれが、使いにくさの大きな原因になります。実装の構造をそのまま見せた画面と、ユーザーの目的に合わせて組み直した画面を比べながら、情報設計の出発点を学びます。",

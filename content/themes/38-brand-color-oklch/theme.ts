@@ -4,7 +4,7 @@ export const theme = {
   id: "38",
   slug: "38-brand-color-oklch",
   status: "complete",
-  phase: 9,
+  category: "visual-brand",
   title: {
     ja: "ブランドカラー設計と配色システム",
     en: "Brand Color & OKLCH",

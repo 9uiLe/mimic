@@ -4,7 +4,7 @@ export const theme = {
   id: "11",
   slug: "11-navigation-design",
   status: "complete",
-  phase: 3,
+  category: "ia-flow",
   title: { ja: "ナビゲーション設計", en: "Tab / Stack / Modal" },
   summary:
     "モバイルアプリにおける画面遷移の3大プリミティブ（Tab・Stack・Modal）の役割分担と、ユーザーが現在地を見失わない構造設計を学びます。",

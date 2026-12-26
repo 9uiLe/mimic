@@ -32,7 +32,7 @@ export const theme = {
   id: "57",
   slug: "57-keyboard-focus-undo",
   status: "complete",
-  phase: 12,
+  category: "interaction-motion",
   title: {
     ja: "キーボード操作・フォーカス管理・Undo/Redo 設計",
     en: "Keyboard Navigation & Focus",

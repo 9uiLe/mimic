@@ -4,7 +4,7 @@ export const theme = {
   id: "33",
   slug: "33-trust-destructive-actions",
   status: "complete",
-  phase: 8,
+  category: "research-strategy-ai",
   title: {
     ja: "信頼と安全のUI",
     en: "Trust & Destructive Actions",

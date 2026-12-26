@@ -4,7 +4,7 @@ export const theme = {
   id: "02",
   slug: "02-crap-principles",
   status: "complete",
-  phase: 1,
+  category: "visual-brand",
   title: { ja: "近接・整列・反復・対比", en: "CRAP Principles" },
   summary:
     "画面の要素を「まとまり」「線」「繰り返し」「差」で整理する4つの基本原則。登録フォームを触りながら、それぞれが何を解決するのかを確かめます。",

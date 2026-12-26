@@ -4,7 +4,7 @@ export const theme = {
   id: "47",
   slug: "47-modal-dialog-sheet",
   status: "complete",
-  phase: 11,
+  category: "components-craft",
   title: { ja: "Modal / Dialog / Bottom Sheet", en: "Modal / Dialog / Bottom Sheet" },
   summary: "割り込みの強さと、閉じ方・戻し方を部品ごとに決める。",
   tldr: {

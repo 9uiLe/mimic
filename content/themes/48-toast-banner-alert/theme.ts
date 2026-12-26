@@ -4,7 +4,7 @@ export const theme = {
   id: "48",
   slug: "48-toast-banner-alert",
   status: "complete",
-  phase: 11,
+  category: "components-craft",
   title: { ja: "Toast / Banner / Alert", en: "Toast / Banner / Alert" },
   summary: "一時通知・持続通知・即時警告の寿命と優先度を分ける。",
   tldr: {

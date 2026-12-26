@@ -4,7 +4,7 @@ export const theme = {
   id: "45",
   slug: "45-select-picker-combobox",
   status: "complete",
-  phase: 11,
+  category: "components-craft",
   title: { ja: "Select / Picker / Combobox", en: "Select / Picker / Combobox" },
   summary: "選択肢の数と検索の要否で、選択UIを切り替える。",
   tldr: {

@@ -64,6 +64,17 @@ async function buildAgentOutputs(): Promise<Record<string, string>> {
     "- Then read /mimic/agent/rules.json for machine-readable guardrails.",
     "- Then read the platform file that matches the implementation target.",
     "",
+    "## Categories",
+    ...curriculum.categories.flatMap((category) => [
+      `### ${category.title}`,
+      ...category.themeIds.map((themeId) => {
+        const theme = complete.find((item) => item.id === themeId);
+        return theme
+          ? `- ${theme.id} ${theme.title.ja} (${theme.title.en}): /mimic/themes/${theme.slug}/`
+          : `- ${themeId}: planned`;
+      }),
+    ]),
+    "",
     "## Complete themes",
     ...complete.map(
       (theme) =>

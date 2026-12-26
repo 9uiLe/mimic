@@ -202,10 +202,10 @@ async function discoverUncached(
         message: `Discovered theme ${slug} is missing from content/curriculum.ts`,
       });
     } else {
-      if (catalogTheme.id !== theme.id || catalogTheme.phase !== theme.phase) {
+      if (catalogTheme.id !== theme.id || catalogTheme.category !== theme.category) {
         issues.push({
           code: "theme.catalog-mismatch",
-          message: `${slug} id/phase must match the curriculum catalog`,
+          message: `${slug} id/category must match the curriculum catalog`,
         });
       }
       if (catalogTheme.title.ja !== theme.title.ja || catalogTheme.title.en !== theme.title.en) {
@@ -327,7 +327,7 @@ async function discoverUncached(
   const completeSlugs = new Set(discovered.map((item) => item.slug));
   const resolvedCurriculum: Curriculum = {
     hub: catalog.hub,
-    phases: catalog.phases,
+    categories: catalog.categories,
     themes: catalog.themes.map((theme) =>
       completeSlugs.has(theme.slug)
         ? { ...theme, status: "complete" as const }
@@ -378,8 +378,8 @@ function emptyResolvedContent(): ResolvedContent {
     pillars: ["", "", "", ""] as [string, string, string, string],
   };
   return {
-    catalog: { hub, phases: [], themes: [] },
-    curriculum: { hub, phases: [], themes: [] },
+    catalog: { hub, categories: [], themes: [] },
+    curriculum: { hub, categories: [], themes: [] },
     themes: [],
     terms: [],
     sources: [],

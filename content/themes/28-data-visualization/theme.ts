@@ -4,7 +4,7 @@ export const theme = {
   id: "28",
   slug: "28-data-visualization",
   status: "complete",
-  phase: 7,
+  category: "ia-flow",
   title: { ja: "データ可視化とダッシュボード設計", en: "Data Visualization" },
   summary:
     "グラフを飾りではなく、軸・比較・カテゴリ数を設計して 3 秒で誤解なく意思決定させるチャート選定とダッシュボード設計を学びます。",

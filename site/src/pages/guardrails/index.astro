@@ -4,7 +4,10 @@ import { loadStaticContent } from "../../../../tools/load-content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { withBase } from "../../lib/paths";
 
-const { rules } = await loadStaticContent();
+const { rules, curriculum } = await loadStaticContent();
+const themeTitleById = Object.fromEntries(
+  curriculum.themes.map((theme) => [theme.id, theme.title.ja]),
+);
 ---
 <BaseLayout title="ガードレール台帳" description="機械検知ルールの一覧">
   <header data-archetype="ThemeHeader" data-coupling="pair">
@@ -19,7 +22,7 @@ const { rules } = await loadStaticContent();
       <h2 data-slot="id" data-salience="primary">{rule.id}</h2>
       <p data-slot="title" data-salience="secondary">{rule.title}</p>
       <p data-slot="meta" data-salience="metadata">
-        テーマ {rule.themeId} ／ 検知 {rule.detect} ／ 自動修正 {rule.autofix} ／ 対象:
+        テーマ {themeTitleById[rule.themeId]} ／ 検知 {rule.detect} ／ 自動修正 {rule.autofix} ／ 対象:
         {rule.platforms.map((id) => platforms[id].title).join("、")}
       </p>
       <p data-slot="rationale" data-salience="secondary">{rule.rationale}</p>

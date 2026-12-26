@@ -4,7 +4,7 @@ export const theme = {
   id: "23",
   slug: "23-design-critique",
   status: "complete",
-  phase: 6,
+  category: "research-strategy-ai",
   title: { ja: "デザイン批評の型", en: "Design Critique" },
   summary:
     "Goal→Observation→Impact→Question の構造化批評と SBI モデルで、処方箋押し付けや個人攻撃を避けながらデザイン品質を上げるチーム習慣。",

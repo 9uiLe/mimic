@@ -4,7 +4,7 @@ export const theme = {
   id: "01",
   slug: "01-visual-hierarchy",
   status: "complete",
-  phase: 1,
+  category: "visual-brand",
   title: { ja: "視覚的階層", en: "Visual Hierarchy" },
   summary:
     "画面を開いた瞬間に「どこを見て、次に何をすればいいか」を迷わせないための最も基礎的な設計技術。具体例・専門用語・認知メカニズム・自動化の限界までを整理します。",

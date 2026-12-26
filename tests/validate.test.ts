@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PHASE_COUNT, THEME_COUNT } from "../schema/ids";
+import { CATEGORY_COUNT, THEME_COUNT } from "../schema/ids";
 import { discoverContent } from "../tools/discover";
 import { generateAgentOutputs } from "../tools/generate-agent";
 import { generateTokens } from "../tools/generate-tokens";
@@ -15,21 +15,27 @@ describe("content validation", () => {
     const planned = content.curriculum.themes.filter((theme) => theme.status === "planned");
 
     expect(content.curriculum.themes).toHaveLength(THEME_COUNT);
-    expect(content.curriculum.phases).toHaveLength(PHASE_COUNT);
+    expect(content.curriculum.categories).toHaveLength(CATEGORY_COUNT);
     expect(complete.length + planned.length).toBe(THEME_COUNT);
     expect(complete).toHaveLength(content.themes.length);
     expect(complete.map((theme) => theme.slug).sort()).toEqual(
       content.themes.map((theme) => theme.slug).sort(),
     );
-    expect(content.curriculum.themes.find((theme) => theme.id === "51")?.phase).toBe(9);
-    expect(content.curriculum.themes.find((theme) => theme.id === "52")?.phase).toBe(9);
-    expect(content.curriculum.phases.find((phase) => phase.id === 12)?.title).toContain("Phase 12");
-    expect(content.curriculum.themes.find((theme) => theme.id === "53")?.phase).toBe(12);
-    expect(content.curriculum.themes.find((theme) => theme.id === "59")?.phase).toBe(11);
-    const phaseNine = content.curriculum.themes
-      .filter((theme) => theme.phase === 9)
-      .map((theme) => theme.id);
-    expect(phaseNine).toEqual(["37", "52", "51", "38"]);
+    expect(content.curriculum.themes.find((theme) => theme.id === "51")?.category).toBe(
+      "visual-brand",
+    );
+    expect(content.curriculum.themes.find((theme) => theme.id === "52")?.category).toBe(
+      "visual-brand",
+    );
+    expect(
+      content.curriculum.categories.find((category) => category.id === "visual-brand")?.themeIds,
+    ).toEqual(["01", "02", "03", "04", "05", "27", "37", "38", "51", "52", "53", "54"]);
+    expect(content.curriculum.themes.find((theme) => theme.id === "53")?.category).toBe(
+      "visual-brand",
+    );
+    expect(content.curriculum.themes.find((theme) => theme.id === "59")?.category).toBe(
+      "components-craft",
+    );
   });
 
   test("glossary, sources, and demos stay unique after merge", async () => {
