@@ -28,11 +28,7 @@ export function ConfirmCard({
         <span data-salience="secondary">{profile.amountLabel}</span>
         <span data-salience="primary">{profile.amount}</span>
       </div>
-      <button
-        type="button"
-        className="personality-cta cta-primary"
-        data-demo-intentional="preview"
-      >
+      <button type="button" className="personality-cta cta-primary" data-demo-intentional="preview">
         {profile.button}
       </button>
       <p className="personality-note" data-salience="metadata">

@@ -51,24 +51,6 @@
   border-radius: var(--space-4);
 }
 
-[data-theme="52-brand-personality-principles"]
-  .personality-card[data-personality="sincere"]
-  .personality-cta {
-  border-radius: var(--space-8);
-}
-
-[data-theme="52-brand-personality-principles"]
-  .personality-card[data-personality="warm"]
-  .personality-cta {
-  border-radius: var(--space-16);
-}
-
-[data-theme="52-brand-personality-principles"]
-  .personality-card[data-personality="sharp"]
-  .personality-cta {
-  border-radius: var(--space-4);
-}
-
 [data-theme="52-brand-personality-principles"] .personality-amount-row {
   justify-content: space-between;
   gap: var(--space-8);
@@ -97,8 +79,15 @@
 }
 
 [data-theme="52-brand-personality-principles"]
+  .personality-card[data-personality="sincere"]
+  .personality-cta {
+  border-radius: var(--space-8);
+}
+
+[data-theme="52-brand-personality-principles"]
   .personality-card[data-personality="warm"]
   .personality-cta {
+  border-radius: var(--space-16);
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
@@ -106,6 +95,7 @@
 [data-theme="52-brand-personality-principles"]
   .personality-card[data-personality="sharp"]
   .personality-cta {
+  border-radius: var(--space-4);
   background: var(--color-ink);
   color: var(--color-bg-elevated);
 }
@@ -157,27 +147,32 @@
   background: var(--color-accent);
 }
 
-[data-theme="52-brand-personality-principles"] .personality-spectrum-track[data-axis-value="-2"]
+[data-theme="52-brand-personality-principles"]
+  .personality-spectrum-track[data-axis-value="-2"]
   .personality-spectrum-thumb {
   left: 0%;
 }
 
-[data-theme="52-brand-personality-principles"] .personality-spectrum-track[data-axis-value="-1"]
+[data-theme="52-brand-personality-principles"]
+  .personality-spectrum-track[data-axis-value="-1"]
   .personality-spectrum-thumb {
   left: 25%;
 }
 
-[data-theme="52-brand-personality-principles"] .personality-spectrum-track[data-axis-value="0"]
+[data-theme="52-brand-personality-principles"]
+  .personality-spectrum-track[data-axis-value="0"]
   .personality-spectrum-thumb {
   left: 50%;
 }
 
-[data-theme="52-brand-personality-principles"] .personality-spectrum-track[data-axis-value="1"]
+[data-theme="52-brand-personality-principles"]
+  .personality-spectrum-track[data-axis-value="1"]
   .personality-spectrum-thumb {
   left: 75%;
 }
 
-[data-theme="52-brand-personality-principles"] .personality-spectrum-track[data-axis-value="2"]
+[data-theme="52-brand-personality-principles"]
+  .personality-spectrum-track[data-axis-value="2"]
   .personality-spectrum-thumb {
   left: 100%;
 }
