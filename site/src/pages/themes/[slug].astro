@@ -52,28 +52,32 @@ const tocItems = [
 ];
 ---
 <BaseLayout title={theme.title.ja} description={theme.summary} themeSlug={theme.slug} width="hub">
-  <nav class="theme-breadcrumb" data-layout="row" data-coupling="pair" aria-label="パンくず">
-    <a href={withBase("/")} data-salience="metadata">学習ハブ</a>
-    {category ? (
-      <>
+  <div class="theme-hero-group">
+    <div class="theme-hero-head">
+      <nav class="theme-breadcrumb" data-layout="row" data-coupling="pair" aria-label="パンくず">
+        <a href={withBase("/")} data-salience="metadata">学習ハブ</a>
+        {category ? (
+          <>
+            <span class="breadcrumb-sep" aria-hidden="true" data-salience="metadata">/</span>
+            <a href={withBase(`/#category-${category.id}`)} data-salience="metadata">{category.title}</a>
+          </>
+        ) : null}
         <span class="breadcrumb-sep" aria-hidden="true" data-salience="metadata">/</span>
-        <a href={withBase(`/#category-${category.id}`)} data-salience="metadata">{category.title}</a>
-      </>
-    ) : null}
-    <span class="breadcrumb-sep" aria-hidden="true" data-salience="metadata">/</span>
-    <span aria-current="page" data-salience="metadata">{theme.title.ja}</span>
-  </nav>
+        <span aria-current="page" data-salience="metadata">{theme.title.ja}</span>
+      </nav>
 
-  <header data-archetype="ThemeHeader" data-coupling="pair">
-    <h1 data-slot="title" data-salience="focal">{theme.title.ja}（{theme.title.en}）</h1>
-    <p data-slot="summary" data-salience="secondary">{theme.summary}</p>
-  </header>
+      <header data-archetype="ThemeHeader" data-coupling="pair">
+        <h1 data-slot="title" data-salience="focal">{theme.title.ja}（{theme.title.en}）</h1>
+        <p data-slot="summary" data-salience="secondary">{theme.summary}</p>
+      </header>
+    </div>
 
-  <nav class="toc-chips" data-layout="row" data-coupling="pair" aria-label="このページの目次（簡易）">
-    {tocItems.map((item) => (
-      <a href={item.href} data-salience="metadata">{item.label}</a>
-    ))}
-  </nav>
+    <nav class="toc-chips" data-layout="row" data-coupling="pair" aria-label="このページの目次（簡易）">
+      {tocItems.map((item) => (
+        <a href={item.href} data-salience="metadata">{item.label}</a>
+      ))}
+    </nav>
+  </div>
 
   <div class="theme-layout">
     <div class="theme-article">
@@ -174,8 +178,8 @@ const tocItems = [
               <tbody>
                 {theme.engineering.checks.map((check) => (
                   <tr>
-                    <td>{check.target}</td>
-                    <td class="col-status">
+                    <td class="eng-cell-target" data-label="チェック対象">{check.target}</td>
+                    <td class="col-status eng-cell-detect" data-label="機械的検知">
                       <span
                         class:list={["status-badge", `status-badge-${statusTone(check.detect)}`]}
                         data-salience="metadata"
@@ -183,7 +187,7 @@ const tocItems = [
                         {detectLabel(check.detect)}
                       </span>
                     </td>
-                    <td class="col-status">
+                    <td class="col-status eng-cell-autofix" data-label="自動修正">
                       <span
                         class:list={["status-badge", `status-badge-${statusTone(check.autofix)}`]}
                         data-salience="metadata"
@@ -191,7 +195,7 @@ const tocItems = [
                         {autofixLabel(check.autofix)}
                       </span>
                     </td>
-                    <td>{check.tools.join(" / ")}</td>
+                    <td class="eng-cell-tools" data-label="手段">{check.tools.join(" / ")}</td>
                   </tr>
                 ))}
               </tbody>
