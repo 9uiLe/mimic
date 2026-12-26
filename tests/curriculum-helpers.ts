@@ -1,6 +1,13 @@
 import { expect } from "bun:test";
 import { curriculum } from "../content/curriculum";
-import { isThemeId, PHASE_COUNT, THEME_COUNT, THEME_SLUG_PATTERN } from "../schema/ids";
+import { flattenCategoryThemeIds } from "../schema/curriculum";
+import {
+  CATEGORY_COUNT,
+  CATEGORY_IDS,
+  isThemeId,
+  THEME_COUNT,
+  THEME_SLUG_PATTERN,
+} from "../schema/ids";
 import type { CatalogThemeMeta } from "../schema/theme";
 import { listThemeDirs } from "../tools/discover";
 import { CONTENT } from "../tools/paths";
@@ -24,6 +31,10 @@ export function catalogThemeIdSet(): Set<string> {
 
 export function expectedCatalogThemeIds(): string[] {
   return Array.from({ length: THEME_COUNT }, (_, index) => String(index + 1).padStart(2, "0"));
+}
+
+export function declaredCategoryThemeIds(): string[] {
+  return flattenCategoryThemeIds(curriculum.categories);
 }
 
 export async function readImplementedThemeIdsFromDisk(contentRoot = CONTENT): Promise<string[]> {
@@ -77,10 +88,13 @@ export function resolveCurriculumStatusesFromImplemented(implementedIds: Iterabl
 }
 
 export function assertCatalogShape(): void {
-  expect(curriculum.phases).toHaveLength(PHASE_COUNT);
+  expect(curriculum.categories).toHaveLength(CATEGORY_COUNT);
+  expect(curriculum.categories.map((category) => category.id)).toEqual([...CATEGORY_IDS]);
   expect(curriculum.themes).toHaveLength(THEME_COUNT);
   expect(new Set(curriculum.themes.map((theme) => theme.id)).size).toBe(THEME_COUNT);
   expect(new Set(expectedCatalogThemeIds())).toEqual(catalogThemeIdSet());
+  expect(declaredCategoryThemeIds()).toEqual(curriculum.themes.map((theme) => theme.id));
+  expect(new Set(declaredCategoryThemeIds()).size).toBe(THEME_COUNT);
 }
 
 export function assertImplementedBaseline(implementedIds: string[]): void {

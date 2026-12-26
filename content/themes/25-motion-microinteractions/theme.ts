@@ -4,7 +4,7 @@ export const theme = {
   id: "25",
   slug: "25-motion-microinteractions",
   status: "complete",
-  phase: 7,
+  category: "interaction-motion",
   title: { ja: "モーションとマイクロインタラクション", en: "Motion & Micro-interactions" },
   summary:
     "150〜300ms のイージングと空間連続性で状態変化を伝え、割り込み可能なアニメーションと prefers-reduced-motion 対応を必須の品質にする。",

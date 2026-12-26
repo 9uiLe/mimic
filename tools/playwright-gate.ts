@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { cpus } from "node:os";
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, chromium, expect, type Page } from "@playwright/test";
-import { PHASE_COUNT, THEME_COUNT } from "../schema/ids";
+import { CATEGORY_COUNT, THEME_COUNT } from "../schema/ids";
 import { assertCrapContrast, assertCrapInvariants } from "../tests/e2e/crap";
 import {
   assertHeaderAndTabHitAreas,
@@ -393,7 +393,7 @@ try {
   await expect(page.locator("html")).toHaveAttribute("data-color-mode", "light");
   await expect(page.locator("[data-theme-toggle]")).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("main .theme-card")).toHaveCount(THEME_COUNT);
-  await expect(page.locator("main h2")).toHaveCount(PHASE_COUNT);
+  await expect(page.locator("main h2")).toHaveCount(CATEGORY_COUNT);
   await expect(page.locator(".metric")).toHaveCount(0);
   await expect(page.getByRole("tablist", { name: "フェーズ絞り込み" })).toHaveCount(0);
   await assertHeaderAndTabHitAreas(page);

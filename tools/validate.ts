@@ -1,9 +1,9 @@
 import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { curriculumSchema } from "../schema/curriculum";
+import { curriculumSchema, flattenCategoryThemeIds } from "../schema/curriculum";
 import { glossarySchema } from "../schema/glossary";
 import { guardrailCatalogSchema } from "../schema/guardrail";
-import { PHASE_COUNT, PLATFORM_IDS, THEME_COUNT } from "../schema/ids";
+import { CATEGORY_COUNT, CATEGORY_IDS, PLATFORM_IDS, THEME_COUNT } from "../schema/ids";
 import { sourceCatalogSchema } from "../schema/source";
 import { completeThemeSchema } from "../schema/theme";
 import { parseTokens } from "../schema/tokens";
@@ -51,27 +51,53 @@ export async function validateAll(): Promise<Issue[]> {
       message: `Curriculum must register exactly ${THEME_COUNT} unique themes.`,
     });
   }
-  const phaseIds = curriculum.phases.map((phase) => phase.id);
-  if (new Set(phaseIds).size !== PHASE_COUNT || curriculum.phases.length !== PHASE_COUNT) {
+  const categoryIds = curriculum.categories.map((category) => category.id);
+  if (
+    new Set(categoryIds).size !== CATEGORY_COUNT ||
+    curriculum.categories.length !== CATEGORY_COUNT
+  ) {
     issues.push({
-      code: "catalog.phase-count",
-      message: `Curriculum must register exactly ${PHASE_COUNT} unique phases.`,
+      code: "catalog.category-count",
+      message: `Curriculum must register exactly ${CATEGORY_COUNT} unique categories.`,
     });
   }
-  for (let phaseId = 1; phaseId <= PHASE_COUNT; phaseId += 1) {
-    if (!phaseIds.includes(phaseId)) {
+  for (const categoryId of CATEGORY_IDS) {
+    if (!categoryIds.includes(categoryId)) {
       issues.push({
-        code: "catalog.phase-missing",
-        message: `Curriculum is missing phase ${phaseId}.`,
+        code: "catalog.category-missing",
+        message: `Curriculum is missing category ${categoryId}.`,
       });
     }
   }
-  const knownPhases = new Set(phaseIds);
+  const declaredIds = flattenCategoryThemeIds(curriculum.categories);
+  if (new Set(declaredIds).size !== declaredIds.length) {
+    issues.push({
+      code: "catalog.category-dup",
+      message: "Category themeIds must not contain duplicates.",
+    });
+  }
+  if (declaredIds.join(",") !== ids.join(",")) {
+    issues.push({
+      code: "catalog.category-order",
+      message: "Catalog themes must follow the declared category themeIds order.",
+    });
+  }
+  const categoryByThemeId = new Map(
+    curriculum.categories.flatMap((category) =>
+      category.themeIds.map((themeId) => [themeId, category.id] as const),
+    ),
+  );
   for (const theme of curriculum.themes) {
-    if (!knownPhases.has(theme.phase)) {
+    const assigned = categoryByThemeId.get(theme.id);
+    if (!assigned) {
       issues.push({
-        code: "catalog.theme-phase",
-        message: `Curriculum theme ${theme.id} refers to missing phase ${theme.phase}.`,
+        code: "catalog.theme-category",
+        message: `Curriculum theme ${theme.id} is missing from category themeIds.`,
+      });
+    } else if (theme.category !== assigned) {
+      issues.push({
+        code: "catalog.theme-category",
+        message: `Curriculum theme ${theme.id} category ${theme.category} must match ${assigned}.`,
       });
     }
   }
@@ -84,16 +110,6 @@ export async function validateAll(): Promise<Issue[]> {
       code: "catalog.status-count",
       message: "complete + planned must equal THEME_COUNT",
     });
-  }
-  for (let index = 1; index < curriculum.themes.length; index += 1) {
-    const previous = curriculum.themes[index - 1];
-    const current = curriculum.themes[index];
-    if (previous && current && current.phase < previous.phase) {
-      issues.push({
-        code: "catalog.phase-order",
-        message: `Curriculum theme ${current.id} phase ${current.phase} must not precede theme ${previous.id} phase ${previous.phase}`,
-      });
-    }
   }
   if (completeIds.length !== themes.length) {
     issues.push({

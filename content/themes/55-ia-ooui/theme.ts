@@ -17,7 +17,7 @@ export const theme = {
   id: "55",
   slug: "55-ia-ooui",
   status: "complete",
-  phase: 12,
+  category: "ia-flow",
   title: {
     ja: "情報アーキテクチャとオブジェクト指向UI",
     en: "IA & OOUI",

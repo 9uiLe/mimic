@@ -4,7 +4,7 @@ export const theme = {
   id: "18",
   slug: "18-multi-platform",
   status: "complete",
-  phase: 4,
+  category: "systems-quality",
   title: { ja: "マルチプラットフォーム設計", en: "Multi-Platform Design" },
   summary:
     "ブランドの一貫性を保ちながら、Web・iOS・Android それぞれの操作慣習に適応させる設計判断を学びます。",

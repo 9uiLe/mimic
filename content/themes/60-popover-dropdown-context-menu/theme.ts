@@ -4,7 +4,7 @@ export const theme = {
   id: "60",
   slug: "60-popover-dropdown-context-menu",
   status: "complete",
-  phase: 11,
+  category: "components-craft",
   title: {
     ja: "ポップオーバー・ドロップダウン・コンテキストメニューの設計",
     en: "Popover / Dropdown / Context Menu",

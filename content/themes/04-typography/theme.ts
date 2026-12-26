@@ -4,7 +4,7 @@ export const theme = {
   id: "04",
   slug: "04-typography",
   status: "complete",
-  phase: 1,
+  category: "visual-brand",
   title: { ja: "タイポグラフィ", en: "Typography" },
   summary:
     "文字の大きさ・行間・字間・数字の揃え方で、日本語の画面の読みやすさがどう変わるか。レシピ記事と価格リストを触りながら、用語と自動化の限界まで整理します。",

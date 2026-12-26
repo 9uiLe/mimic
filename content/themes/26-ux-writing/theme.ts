@@ -4,7 +4,7 @@ export const theme = {
   id: "26",
   slug: "26-ux-writing",
   status: "complete",
-  phase: 7,
+  category: "ia-flow",
   title: { ja: "UXライティングとマイクロコピー", en: "UX Writing" },
   summary:
     "ボタン・見出し・エラー文のわずかな言葉選びが、誤操作の防止と離脱率改善にどう直結するかを体系的に学ぶ。",

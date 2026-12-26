@@ -4,7 +4,7 @@ export const theme = {
   id: "07",
   slug: "07-fitts-hick",
   status: "complete",
-  phase: 2,
+  category: "interaction-motion",
   title: { ja: "フィッツの法則・ヒックの法則", en: "Fitts & Hick" },
   summary:
     "ボタンの大きさと位置が「押しやすさ」を、選択肢の数が「決めやすさ」をどう左右するかを、2つの古典的な法則から理解します。タップして比べられるデモと、自動化できる範囲を整理します。",

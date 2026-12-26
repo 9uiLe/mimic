@@ -48,7 +48,7 @@ export const theme = {
   id: "52",
   slug: "52-brand-personality-principles",
   status: "complete",
-  phase: 9,
+  category: "visual-brand",
   title: {
     ja: "ブランド人格とデザイン原則の決め方",
     en: "Brand Personality & Design Principles",

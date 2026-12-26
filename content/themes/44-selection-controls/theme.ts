@@ -4,7 +4,7 @@ export const theme = {
   id: "44",
   slug: "44-selection-controls",
   status: "complete",
-  phase: 11,
+  category: "components-craft",
   title: {
     ja: "Checkbox・Radio・Switch・Segmented",
     en: "Checkbox, Radio, Switch, Segmented",

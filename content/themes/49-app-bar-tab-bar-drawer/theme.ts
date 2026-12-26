@@ -4,7 +4,7 @@ export const theme = {
   id: "49",
   slug: "49-app-bar-tab-bar-drawer",
   status: "complete",
-  phase: 11,
+  category: "components-craft",
   title: { ja: "App Bar / Tab Bar / Drawer", en: "App Bar / Tab Bar / Drawer" },
   summary: "画面の骨格となるナビ部品を、到達頻度と階層で選ぶ。",
   tldr: {

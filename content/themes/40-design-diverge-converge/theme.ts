@@ -4,7 +4,7 @@ export const theme = {
   id: "40",
   slug: "40-design-diverge-converge",
   status: "complete",
-  phase: 10,
+  category: "research-strategy-ai",
   title: {
     ja: "デザインの発散と収束",
     en: "Design Divergence & Convergence",

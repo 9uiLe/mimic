@@ -1,5 +1,6 @@
 ---
 import { platformOrder, platforms } from "../../../content/taxonomy";
+import { themesInDeclaredOrder } from "../../../schema/curriculum";
 import { loadStaticContent } from "../../../tools/load-content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { withBase } from "../lib/paths";
@@ -7,14 +8,14 @@ import { withBase } from "../lib/paths";
 const { curriculum } = await loadStaticContent();
 const complete = curriculum.themes.filter((theme) => theme.status === "complete");
 const planned = curriculum.themes.filter((theme) => theme.status === "planned");
-const themesByPhase = curriculum.phases.map((phase) => ({
-  phase,
-  themes: curriculum.themes.filter((theme) => theme.phase === phase.id),
+const themesByCategory = curriculum.categories.map((category) => ({
+  category,
+  themes: themesInDeclaredOrder([category], curriculum.themes),
 }));
 const summaryLine =
   planned.length === 0
-    ? `${complete.length}テーマを${curriculum.phases.length}フェーズで公開中。`
-    : `${complete.length} / ${curriculum.themes.length} テーマ公開中 · ${curriculum.phases.length}フェーズ · 準備中 ${planned.length}。`;
+    ? `${complete.length}テーマを${curriculum.categories.length}カテゴリで公開中。`
+    : `${complete.length} / ${curriculum.themes.length} テーマ公開中 · ${curriculum.categories.length}カテゴリ · 準備中 ${planned.length}。`;
 ---
 <BaseLayout title={curriculum.hub.title} description={curriculum.hub.summary} width="hub">
   <section class="hero" data-archetype="ThemeHeader" data-coupling="pair" data-inset="cluster">
@@ -28,9 +29,9 @@ const summaryLine =
 
   <p class="hub-summary" data-salience="secondary">{summaryLine}</p>
 
-  <nav class="phase-toc" data-layout="row" data-coupling="pair" aria-label="フェーズへ移動">
-    {curriculum.phases.map((phase) => (
-      <a href={`#phase-${phase.id}`} data-salience="metadata">Phase {phase.id}</a>
+  <nav class="category-toc" data-layout="row" data-coupling="pair" aria-label="カテゴリへ移動">
+    {curriculum.categories.map((category) => (
+      <a href={`#category-${category.id}`} data-salience="metadata">{category.title}</a>
     ))}
   </nav>
 
@@ -40,10 +41,10 @@ const summaryLine =
     ))}
   </nav>
 
-  {themesByPhase.map(({ phase, themes }) => (
-    <section id={`phase-${phase.id}`} data-coupling="cluster" data-crap-scope>
-      <h2 data-salience="primary">{phase.title}</h2>
-      <p data-salience="secondary">{phase.summary}</p>
+  {themesByCategory.map(({ category, themes }) => (
+    <section id={`category-${category.id}`} data-coupling="cluster" data-crap-scope>
+      <h2 data-salience="primary">{category.title}</h2>
+      <p data-salience="secondary">{category.summary}</p>
       <div data-layout="card-grid" data-coupling="group">
         {themes.map((theme) =>
           theme.status === "complete" ? (

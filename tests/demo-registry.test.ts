@@ -102,7 +102,7 @@ async function writeFixture(
       id: ${JSON.stringify(theme.id)},
       slug: ${JSON.stringify(theme.slug)},
       status: "complete",
-      phase: ${theme.phase},
+      category: ${JSON.stringify(theme.category)},
       title: ${JSON.stringify(theme.title)},
       summary: ${JSON.stringify(theme.summary)},
       tldr: { lead: "fixture lead", body: "fixture body for discovery tests." },

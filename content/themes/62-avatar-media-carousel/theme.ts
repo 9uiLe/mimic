@@ -4,7 +4,7 @@ export const theme = {
   id: "62",
   slug: "62-avatar-media-carousel",
   status: "complete",
-  phase: 11,
+  category: "components-craft",
   title: {
     ja: "アバター・画像コンテナ・カルーセルの設計",
     en: "Avatar / Media / Carousel",

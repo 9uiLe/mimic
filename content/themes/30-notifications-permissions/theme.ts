@@ -4,7 +4,7 @@ export const theme = {
   id: "30",
   slug: "30-notifications-permissions",
   status: "complete",
-  phase: 7,
+  category: "ia-flow",
   title: { ja: "通知・権限リクエスト・割り込み設計", en: "Notifications & Permissions" },
   summary:
     "OS の1回限りしかない権限ダイアログを無駄撃ちせず、ユーザーの信頼と注意資源を守る文脈型リクエスト・通知階層設計を学ぶ。",

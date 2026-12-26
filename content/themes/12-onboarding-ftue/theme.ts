@@ -4,7 +4,7 @@ export const theme = {
   id: "12",
   slug: "12-onboarding-ftue",
   status: "complete",
-  phase: 3,
+  category: "ia-flow",
   title: { ja: "オンボーディングと初回体験", en: "FTUE" },
   summary:
     "ユーザーがアプリを初めて開いてから「これは使える」と実感するまでの最短距離を設計し、不要な離脱を防ぐ原則を学びます。",

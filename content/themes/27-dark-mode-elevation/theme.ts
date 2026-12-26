@@ -4,7 +4,7 @@ export const theme = {
   id: "27",
   slug: "27-dark-mode-elevation",
   status: "complete",
-  phase: 7,
+  category: "visual-brand",
   title: { ja: "ダークモードとエレベーション設計", en: "Dark Mode & Elevation" },
   summary:
     "単純な白黒反転がなぜ破綻するのかを理解し、面輝度の段階と彩度調整・セマンティックトークンによる破綻しないダークモード設計を学ぶ。",

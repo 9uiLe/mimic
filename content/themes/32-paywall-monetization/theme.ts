@@ -4,7 +4,7 @@ export const theme = {
   id: "32",
   slug: "32-paywall-monetization",
   status: "complete",
-  phase: 8,
+  category: "research-strategy-ai",
   title: { ja: "課金・ペイウォール・解約フローの設計", en: "Paywall & Monetization" },
   summary:
     "無料トライアル、プラン比較、解約までの流れを、利用者が条件を理解して自分で選べる形に設計する方法を学ぶ。",

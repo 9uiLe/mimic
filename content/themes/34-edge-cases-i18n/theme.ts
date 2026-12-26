@@ -4,7 +4,7 @@ export const theme = {
   id: "34",
   slug: "34-edge-cases-i18n",
   status: "complete",
-  phase: 8,
+  category: "systems-quality",
   title: {
     ja: "レスポンシブ・国際化・極端なデータへの耐性",
     en: "Edge Cases & i18n",

@@ -4,7 +4,7 @@ export const theme = {
   id: "51",
   slug: "51-brand-color-selection",
   status: "complete",
-  phase: 9,
+  category: "visual-brand",
   title: {
     ja: "ブランドカラーの決め方",
     en: "Brand Color Selection",

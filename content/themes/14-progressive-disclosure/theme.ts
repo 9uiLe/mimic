@@ -4,7 +4,7 @@ export const theme = {
   id: "14",
   slug: "14-progressive-disclosure",
   status: "complete",
-  phase: 3,
+  category: "ia-flow",
   title: { ja: "認知負荷の削減", en: "Progressive Disclosure" },
   summary:
     "ユーザーに一度に処理させる情報量を制御し、初心者にはシンプルに、上級者には深く使える UI を両立させる段階的開示の設計を学びます。",

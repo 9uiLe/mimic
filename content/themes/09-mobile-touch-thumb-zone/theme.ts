@@ -7,7 +7,7 @@ export const theme = {
   id: "09",
   slug: "09-mobile-touch-thumb-zone",
   status: "complete",
-  phase: 2,
+  category: "interaction-motion",
   title: { ja: "モバイルのタッチ設計と親指ゾーン", en: "Mobile Touch & Thumb Zone" },
   summary:
     "スマートフォンを片手で持ったとき、親指がどこまで楽に届くかを「親指ゾーン」で理解し、ボタンの配置に活かす方法を学びます。",

@@ -4,7 +4,7 @@ export const theme = {
   id: "36",
   slug: "36-discovery-jtbd",
   status: "complete",
-  phase: 8,
+  category: "research-strategy-ai",
   title: {
     ja: "プロダクトディスカバリーと仮説検証",
     en: "Discovery & JTBD",

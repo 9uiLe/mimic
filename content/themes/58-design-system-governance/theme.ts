@@ -33,7 +33,7 @@ export const theme = {
   id: "58",
   slug: "58-design-system-governance",
   status: "complete",
-  phase: 12,
+  category: "systems-quality",
   title: {
     ja: "デザインシステムの運用・ガバナンスと移行戦略",
     en: "Design System Governance",

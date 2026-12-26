@@ -4,7 +4,7 @@ export const theme = {
   id: "46",
   slug: "46-list-row-data-table",
   status: "complete",
-  phase: 11,
+  category: "components-craft",
   title: { ja: "List Row & Data Table", en: "List Row & Data Table" },
   summary: "一覧行と表で、比較・走査・操作の密度を設計する。",
   tldr: {

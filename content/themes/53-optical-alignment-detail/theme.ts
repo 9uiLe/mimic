@@ -20,7 +20,7 @@ export const theme = {
   id: "53",
   slug: "53-optical-alignment-detail",
   status: "complete",
-  phase: 12,
+  category: "visual-brand",
   title: {
     ja: "光学補正とディテールの仕上げ",
     en: "Optical Alignment",

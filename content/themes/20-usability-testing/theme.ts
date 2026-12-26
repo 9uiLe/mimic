@@ -4,7 +4,7 @@ export const theme = {
   id: "20",
   slug: "20-usability-testing",
   status: "complete",
-  phase: 5,
+  category: "research-strategy-ai",
   title: { ja: "ユーザビリティテストの設計と観察", en: "Usability Testing" },
   summary:
     "非誘導のシナリオタスクとシンクアラウド観察で、作り手の思い込みとユーザーのメンタルモデルのズレを定性的に見つける手法。",

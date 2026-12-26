@@ -4,7 +4,7 @@ export const theme = {
   id: "50",
   slug: "50-chip-badge-tag-tooltip",
   status: "complete",
-  phase: 11,
+  category: "components-craft",
   title: { ja: "Chip / Badge / Tag / Tooltip", en: "Chip / Badge / Tag / Tooltip" },
   summary: "短い補助情報を、操作できるか・常時見えるかで部品を分ける。",
   tldr: {

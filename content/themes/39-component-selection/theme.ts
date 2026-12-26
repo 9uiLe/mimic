@@ -4,7 +4,7 @@ export const theme = {
   id: "39",
   slug: "39-component-selection",
   status: "complete",
-  phase: 10,
+  category: "components-craft",
   title: {
     ja: "コンポーネントの選択基準",
     en: "Component Selection Criteria",

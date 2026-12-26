@@ -4,7 +4,7 @@ export const theme = {
   id: "05",
   slug: "05-color-contrast",
   status: "complete",
-  phase: 1,
+  category: "visual-brand",
   title: { ja: "色彩とコントラスト", en: "Color & Contrast" },
   summary:
     "色を飾りではなく、面積の配分・意味・読みやすさの道具として使う方法。60-30-10の配分、意味を持つ色、色だけに頼らない伝え方を、画面を触りながら確かめます。",

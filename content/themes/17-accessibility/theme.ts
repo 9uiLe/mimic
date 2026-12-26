@@ -4,7 +4,7 @@ export const theme = {
   id: "17",
   slug: "17-accessibility",
   status: "complete",
-  phase: 4,
+  category: "systems-quality",
   title: { ja: "アクセシビリティ", en: "Accessibility" },
   summary:
     "視覚・運動・認知の多様性に関わらず誰もが操作できるプロダクトを作るための WCAG 基準、文字拡大、スクリーンリーダー設計の実践を学びます。",

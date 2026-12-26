@@ -4,11 +4,12 @@ import { join } from "node:path";
 import { ROOT } from "../tools/paths";
 
 describe("hub information architecture source", () => {
-  test("index renders one phase-grouped catalog without filters or metric cards", async () => {
+  test("index renders one category-grouped catalog without filters or metric cards", async () => {
     const index = await readFile(join(ROOT, "site/src/pages/index.astro"), "utf8");
-    expect(index).toContain("phase-");
+    expect(index).toContain("category-");
     expect(index).toContain("hub-summary");
-    expect(index).toContain("curriculum.phases.map");
+    expect(index).toContain("curriculum.categories.map");
+    expect(index).toContain("themesInDeclaredOrder");
     expect(index).not.toContain("HubFilter");
     expect(index).not.toContain("公開中のテーマ");
     expect(index).not.toContain("全11フェーズのカリキュラム");
@@ -33,7 +34,7 @@ describe("hub information architecture source", () => {
 
   test("hub links and header controls keep layout hit targets without ::after expansion", async () => {
     const css = await readFile(join(ROOT, "site/src/styles/global.css"), "utf8");
-    expect(css).toContain(".phase-toc a");
+    expect(css).toContain(".category-toc a");
     expect(css).toContain("min-height: 44px");
     expect(css).toContain("min-width: 44px");
     expect(css).not.toMatch(/\.cta-secondary::after/);

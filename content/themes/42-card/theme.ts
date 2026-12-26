@@ -4,7 +4,7 @@ export const theme = {
   id: "42",
   slug: "42-card",
   status: "complete",
-  phase: 11,
+  category: "components-craft",
   title: { ja: "Card", en: "Card" },
   summary: "まとまりの境界、内側余白、クリック領域をカードとして定義する。",
   tldr: {

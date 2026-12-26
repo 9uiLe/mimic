@@ -4,7 +4,7 @@ export const theme = {
   id: "03",
   slug: "03-spacing-layout-grid",
   status: "complete",
-  phase: 1,
+  category: "visual-brand",
   title: { ja: "余白とグリッド", en: "Spacing & Layout Grid" },
   summary:
     "余白を「空き」ではなく、関係とリズムを伝える設計要素として扱う方法。4pt/8ptスケール、内側と外側の余白、グリッドの役割を、レシピカードを触りながら確かめます。",

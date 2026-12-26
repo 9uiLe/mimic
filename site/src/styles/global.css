@@ -171,8 +171,10 @@ summary:focus-visible,
 
 .brand,
 .nav a,
-.phase-toc a,
-.hub-aux a {
+.category-toc a,
+.hub-aux a,
+.theme-breadcrumb a,
+.theme-pager a {
   text-decoration: none;
 }
 
@@ -209,13 +211,17 @@ html[data-color-mode="dark"] .theme-icon-sun {
   display: block;
 }
 
-.phase-toc,
-.hub-aux {
+.category-toc,
+.hub-aux,
+.theme-breadcrumb,
+.theme-pager {
   padding-block: var(--space-8);
 }
 
-.phase-toc a,
-.hub-aux a {
+.category-toc a,
+.hub-aux a,
+.theme-breadcrumb a,
+.theme-pager a {
   display: inline-flex;
   align-items: center;
   justify-content: center;

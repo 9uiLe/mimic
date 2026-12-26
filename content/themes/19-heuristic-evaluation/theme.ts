@@ -4,7 +4,7 @@ export const theme = {
   id: "19",
   slug: "19-heuristic-evaluation",
   status: "complete",
-  phase: 5,
+  category: "research-strategy-ai",
   title: { ja: "ヒューリスティック評価", en: "Nielsen's 10 Heuristics" },
   summary:
     "ニールセンの10原則を物差しに専門家レビューで致命的な使い勝手欠陥を低コストで洗い出し、深刻度で修正優先度を決める手法。",

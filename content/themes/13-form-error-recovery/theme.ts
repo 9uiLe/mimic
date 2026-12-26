@@ -4,7 +4,7 @@ export const theme = {
   id: "13",
   slug: "13-form-error-recovery",
   status: "complete",
-  phase: 3,
+  category: "ia-flow",
   title: { ja: "フォーム設計とエラー回復", en: "Forms & Error Recovery" },
   summary:
     "入力ミスを未然に防ぎ、エラーが起きてもユーザーが迷わず自力で修正・完了できるフォーム設計とメッセージ原則を学びます。",

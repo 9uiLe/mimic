@@ -1,11 +1,12 @@
 import { z } from "zod";
 import {
   AUTOFIX,
+  CATEGORY_IDS,
   DETECTABILITY,
   isThemeId,
   LANE_ROLES,
-  PHASE_COUNT,
   PLATFORM_IDS,
+  requiresDesignEngineering,
   THEME_COUNT,
   THEME_SLUG_PATTERN,
 } from "./ids";
@@ -15,6 +16,7 @@ const nonEmpty = z.string().trim().min(1);
 export const themeIdSchema = z.string().refine(isThemeId, {
   message: `Theme id must be a two-digit id between 01 and ${String(THEME_COUNT).padStart(2, "0")}.`,
 });
+export const categoryIdSchema = z.enum(CATEGORY_IDS);
 export const platformIdSchema = z.enum(PLATFORM_IDS);
 export const detectabilitySchema = z.enum(DETECTABILITY);
 export const autofixSchema = z.enum(AUTOFIX);
@@ -124,7 +126,7 @@ export const completeThemeObjectSchema = z.object({
   id: themeIdSchema,
   slug: z.string().regex(THEME_SLUG_PATTERN),
   status: z.literal("complete"),
-  phase: z.number().int().min(1).max(PHASE_COUNT),
+  category: categoryIdSchema,
   title: z.object({
     ja: nonEmpty,
     en: nonEmpty,
@@ -170,11 +172,11 @@ export const completeThemeObjectSchema = z.object({
 });
 
 export const completeThemeSchema = completeThemeObjectSchema.superRefine((theme, ctx) => {
-  if (theme.phase === 11 && !theme.designEngineering) {
+  if (requiresDesignEngineering(theme.id) && !theme.designEngineering) {
     ctx.addIssue({
       code: "custom",
       path: ["designEngineering"],
-      message: "Phase 11 themes must include designEngineering.",
+      message: `Theme ${theme.id} must include designEngineering.`,
     });
   }
 });
@@ -183,7 +185,7 @@ export const plannedThemeSchema = z.object({
   id: themeIdSchema,
   slug: z.string().regex(THEME_SLUG_PATTERN),
   status: z.literal("planned"),
-  phase: z.number().int().min(1).max(PHASE_COUNT),
+  category: categoryIdSchema,
   title: z.object({
     ja: nonEmpty,
     en: nonEmpty,
@@ -194,7 +196,7 @@ export const plannedThemeSchema = z.object({
 export const catalogThemeMetaSchema = z.object({
   id: themeIdSchema,
   slug: z.string().regex(THEME_SLUG_PATTERN),
-  phase: z.number().int().min(1).max(PHASE_COUNT),
+  category: categoryIdSchema,
   title: z.object({
     ja: nonEmpty,
     en: nonEmpty,
@@ -207,7 +209,7 @@ export const catalogThemeSchema = z.discriminatedUnion("status", [
     id: true,
     slug: true,
     status: true,
-    phase: true,
+    category: true,
     title: true,
     summary: true,
   }),

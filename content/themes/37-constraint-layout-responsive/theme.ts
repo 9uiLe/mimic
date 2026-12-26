@@ -4,7 +4,7 @@ export const theme = {
   id: "37",
   slug: "37-constraint-layout-responsive",
   status: "complete",
-  phase: 9,
+  category: "visual-brand",
   title: {
     ja: "制約ベースレイアウトとレスポンシブ設計",
     en: "Constraint Layout & Responsive Design",

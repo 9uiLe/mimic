@@ -4,7 +4,7 @@ export const theme = {
   id: "61",
   slug: "61-datetime-picker-slider",
   status: "complete",
-  phase: 11,
+  category: "components-craft",
   title: {
     ja: "日時ピッカー・スライダー・範囲入力の設計",
     en: "Date & Time Picker / Slider",
