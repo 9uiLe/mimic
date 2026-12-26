@@ -94,8 +94,7 @@ export default function ControlSelectionDemo() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: scenario/version change must reset demo state
-  useEffect(() => {
+  const resetDemoState = () => {
     setApplied(true);
     setDraft(true);
     setSort(SORTS[0]);
@@ -103,7 +102,7 @@ export default function ControlSelectionDemo() {
     setPref(null);
     setSheetOpen(false);
     setQuery("");
-  }, [scenario, version]);
+  };
 
   useEffect(() => {
     if (!sheetOpen) return;
@@ -163,7 +162,10 @@ export default function ControlSelectionDemo() {
             type="button"
             role="tab"
             aria-selected={scenario === value}
-            onClick={() => setScenario(value)}
+            onClick={() => {
+              resetDemoState();
+              setScenario(value);
+            }}
           >
             {label}
           </button>
@@ -180,7 +182,10 @@ export default function ControlSelectionDemo() {
           type="button"
           role="tab"
           aria-selected={before}
-          onClick={() => setVersion("before")}
+          onClick={() => {
+            resetDemoState();
+            setVersion("before");
+          }}
         >
           Before（合わないコントロール）
         </button>
@@ -188,7 +193,10 @@ export default function ControlSelectionDemo() {
           type="button"
           role="tab"
           aria-selected={!before}
-          onClick={() => setVersion("after")}
+          onClick={() => {
+            resetDemoState();
+            setVersion("after");
+          }}
         >
           After（合うコントロール）
         </button>

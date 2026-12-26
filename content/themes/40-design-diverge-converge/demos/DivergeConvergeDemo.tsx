@@ -35,6 +35,8 @@ const DIRECTIONS: Record<
   },
 };
 
+const DIRECTION_IDS = ["a", "b", "c"] as const satisfies readonly Direction[];
+
 function total(direction: Direction): number {
   return DIRECTIONS[direction].scores.reduce((sum, score, index) => {
     const criterion = CRITERIA[index];
@@ -146,9 +148,7 @@ export default function DivergeConvergeDemo() {
   const resetAccent = () => setAccent("blue");
   const resetFocus = () => setFocus("b");
 
-  const ranked = (["a", "b", "c"] as Direction[])
-    .slice()
-    .sort((left, right) => total(right) - total(left));
+  const ranked = [...DIRECTION_IDS].sort((left, right) => total(right) - total(left));
   const best: Direction = ranked[0] ?? "a";
 
   return (
@@ -234,7 +234,7 @@ export default function DivergeConvergeDemo() {
             課題：レシピを保存しても、あとで見返されず作られない。構造の異なる3案をタップして、評価の内訳を比べてください。
           </p>
           <div className="diverge-directions" data-coupling="pair">
-            {(["a", "b", "c"] as Direction[]).map((direction) => {
+            {DIRECTION_IDS.map((direction) => {
               const selected = direction === focus;
               return (
                 <div
@@ -263,7 +263,7 @@ export default function DivergeConvergeDemo() {
           </div>
           <h3 data-salience="primary">評価軸と加重スコア</h3>
           <div className="diverge-scores" data-coupling="pair">
-            {(["a", "b", "c"] as Direction[]).map((direction) => {
+            {DIRECTION_IDS.map((direction) => {
               const selected = direction === focus;
               return (
                 <div
