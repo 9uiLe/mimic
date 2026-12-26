@@ -20,11 +20,7 @@ export function ConfirmCard({
   personality: Personality;
 }) {
   return (
-    <article
-      className="personality-card"
-      data-personality={personality}
-      style={{ borderRadius: profile.radius }}
-    >
+    <article className="personality-card" data-personality={personality}>
       <p data-salience="metadata">{profile.kicker}</p>
       <p data-salience="primary">{profile.title}</p>
       <p data-salience="secondary">{profile.detail}</p>
@@ -36,7 +32,6 @@ export function ConfirmCard({
         type="button"
         className="personality-cta cta-primary"
         data-demo-intentional="preview"
-        style={{ borderRadius: profile.radius }}
       >
         {profile.button}
       </button>
@@ -60,7 +55,7 @@ export function SpectrumRow({ axis }: { axis: Axis }) {
       <div
         className="personality-spectrum-track"
         aria-hidden="true"
-        style={{ ["--spectrum-pct" as string]: `${((axis.value + 2) / 4) * 100}%` }}
+        data-axis-value={String(axis.value)}
       >
         <span className="personality-spectrum-mid" />
         <span className="personality-spectrum-thumb" />
