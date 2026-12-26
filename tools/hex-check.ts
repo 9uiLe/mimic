@@ -173,7 +173,7 @@ function collectStyleExpression(
   if (
     ts.isIdentifier(expression) &&
     expression.text === "undefined" &&
-    !lookupConstBinding(expression)
+    !lookupLexicalBinding(expression)
   ) {
     return true;
   }
@@ -374,6 +374,8 @@ const MAX_COLOR_VALUES = 16;
 const MAX_COLOR_DEPTH = 8;
 
 type ColorEnv = {
+  fn?: ts.FunctionLikeDeclaration;
+  parent?: ColorEnv;
   params: Map<string, { expression: ts.Expression; env: ColorEnv }>;
   depth: number;
   visiting: Set<ts.Node>;
@@ -418,11 +420,21 @@ function resolveColorStrings(
     return resolveBinaryColorStrings(expression, ctx, env, seen);
   }
   if (ts.isIdentifier(expression)) {
-    const bound = env.params.get(expression.text);
-    if (bound) return resolveColorStrings(bound.expression, ctx, bound.env, new Set(seen));
-    const binding = lookupConstBinding(expression);
-    if (binding?.initializer) {
-      return resolveColorStrings(binding.initializer, ctx, env, seen);
+    const binding = lookupLexicalBinding(expression);
+    if (!binding) return null;
+    if (binding.kind === "parameter") {
+      const owner = envForFunction(binding.fn, env);
+      const bound = owner?.params.get(expression.text);
+      if (!bound) return null;
+      return resolveColorStrings(bound.expression, ctx, bound.env, new Set(seen));
+    }
+    if (binding.kind === "const" && binding.declaration.initializer) {
+      return resolveColorStrings(
+        binding.declaration.initializer,
+        ctx,
+        envForNode(binding.declaration, env),
+        seen,
+      );
     }
     return null;
   }
@@ -505,6 +517,8 @@ function resolveHelperCallStrings(
     params.set(parameter.name.text, { expression: argument, env });
   }
   const nextEnv: ColorEnv = {
+    fn,
+    parent: env,
     params,
     depth: env.depth + 1,
     visiting: new Set(env.visiting).add(fn),
@@ -673,55 +687,160 @@ function resolveObjectLiteral(
   return null;
 }
 
+type LexicalBinding =
+  | { kind: "const"; declaration: ts.VariableDeclaration }
+  | { kind: "function"; fn: ts.FunctionLikeDeclaration }
+  | { kind: "parameter"; parameter: ts.ParameterDeclaration; fn: ts.FunctionLikeDeclaration }
+  | { kind: "shadowed" };
+
 function lookupConstBinding(identifier: ts.Identifier): ts.VariableDeclaration | null {
-  let current: ts.Node | undefined = identifier;
+  const binding = lookupLexicalBinding(identifier);
+  return binding?.kind === "const" ? binding.declaration : null;
+}
+
+function findFunction(identifier: ts.Identifier): ts.FunctionLikeDeclaration | null {
+  const binding = lookupLexicalBinding(identifier);
+  return binding?.kind === "function" ? binding.fn : null;
+}
+
+function lookupLexicalBinding(identifier: ts.Identifier): LexicalBinding | null {
+  let current: ts.Node | undefined = identifier.parent;
   while (current) {
-    const statements =
-      ts.isSourceFile(current) || ts.isBlock(current)
-        ? current.statements
-        : ts.isFunctionLike(current) &&
-            "body" in current &&
-            current.body &&
-            ts.isBlock(current.body)
-          ? current.body.statements
-          : [];
-    for (const statement of statements) {
-      if (!ts.isVariableStatement(statement)) continue;
-      if (!(statement.declarationList.flags & ts.NodeFlags.Const)) continue;
-      for (const declaration of statement.declarationList.declarations) {
-        if (ts.isIdentifier(declaration.name) && declaration.name.text === identifier.text) {
-          return declaration;
+    const fn = asFunctionLikeDeclaration(current);
+    if (fn) {
+      for (const parameter of fn.parameters) {
+        if (bindingNameHas(parameter.name, identifier.text)) {
+          if (!ts.isIdentifier(parameter.name)) return { kind: "shadowed" };
+          return { kind: "parameter", parameter, fn };
         }
       }
+    }
+    if (ts.isCatchClause(current) && current.variableDeclaration) {
+      if (bindingNameHas(current.variableDeclaration.name, identifier.text)) {
+        return { kind: "shadowed" };
+      }
+    }
+    if (
+      (ts.isForStatement(current) ||
+        ts.isForInStatement(current) ||
+        ts.isForOfStatement(current)) &&
+      current.initializer &&
+      ts.isVariableDeclarationList(current.initializer)
+    ) {
+      for (const declaration of current.initializer.declarations) {
+        if (bindingNameHas(declaration.name, identifier.text)) return { kind: "shadowed" };
+      }
+    }
+    const statements = scopeStatements(current);
+    if (statements) {
+      const found = bindingInStatements(statements, identifier.text);
+      if (found) return found;
     }
     current = current.parent;
   }
   return null;
 }
 
-function findFunction(identifier: ts.Identifier): ts.FunctionLikeDeclaration | null {
-  const current: ts.Node | undefined = identifier.getSourceFile();
-  let found: ts.FunctionLikeDeclaration | null = null;
-  const visit = (node: ts.Node) => {
-    if (found) return;
-    if (ts.isFunctionDeclaration(node) && node.name?.text === identifier.text) {
-      found = node;
-      return;
+function scopeStatements(node: ts.Node): readonly ts.Statement[] | null {
+  if (ts.isSourceFile(node) || ts.isBlock(node) || ts.isModuleBlock(node)) return node.statements;
+  if (ts.isCaseClause(node) || ts.isDefaultClause(node)) return node.statements;
+  if (ts.isCaseBlock(node)) return node.clauses.flatMap((clause) => [...clause.statements]);
+  return null;
+}
+
+function bindingInStatements(
+  statements: readonly ts.Statement[],
+  name: string,
+): LexicalBinding | null {
+  let found: LexicalBinding | null = null;
+  for (const statement of statements) {
+    if (ts.isFunctionDeclaration(statement) && statement.name?.text === name) {
+      found = { kind: "function", fn: statement };
+      continue;
     }
-    if (
-      ts.isVariableDeclaration(node) &&
-      ts.isIdentifier(node.name) &&
-      node.name.text === identifier.text &&
-      node.initializer &&
-      (ts.isFunctionExpression(node.initializer) || ts.isArrowFunction(node.initializer))
-    ) {
-      found = node.initializer;
-      return;
+    if (ts.isImportDeclaration(statement) && importBinds(statement, name)) {
+      return { kind: "shadowed" };
     }
-    ts.forEachChild(node, visit);
-  };
-  if (current) visit(current);
+    if (ts.isClassDeclaration(statement) && statement.name?.text === name) {
+      return { kind: "shadowed" };
+    }
+    if (!ts.isVariableStatement(statement)) continue;
+    const isConst = (statement.declarationList.flags & ts.NodeFlags.Const) !== 0;
+    for (const declaration of statement.declarationList.declarations) {
+      if (!bindingNameHas(declaration.name, name)) continue;
+      if (!isConst || !ts.isIdentifier(declaration.name)) return { kind: "shadowed" };
+      if (
+        declaration.initializer &&
+        (ts.isArrowFunction(declaration.initializer) ||
+          ts.isFunctionExpression(declaration.initializer))
+      ) {
+        found = { kind: "function", fn: declaration.initializer };
+        continue;
+      }
+      found = { kind: "const", declaration };
+    }
+  }
   return found;
+}
+
+function bindingNameHas(name: ts.BindingName, text: string): boolean {
+  if (ts.isIdentifier(name)) return name.text === text;
+  for (const element of name.elements) {
+    if (ts.isBindingElement(element) && bindingNameHas(element.name, text)) return true;
+  }
+  return false;
+}
+
+function importBinds(statement: ts.ImportDeclaration, name: string): boolean {
+  const clause = statement.importClause;
+  if (!clause) return false;
+  if (clause.name?.text === name) return true;
+  const bindings = clause.namedBindings;
+  if (!bindings) return false;
+  if (ts.isNamespaceImport(bindings)) return bindings.name.text === name;
+  return bindings.elements.some((element) => element.name.text === name);
+}
+
+function asFunctionLikeDeclaration(node: ts.Node): ts.FunctionLikeDeclaration | null {
+  if (
+    ts.isFunctionDeclaration(node) ||
+    ts.isFunctionExpression(node) ||
+    ts.isArrowFunction(node) ||
+    ts.isMethodDeclaration(node) ||
+    ts.isConstructorDeclaration(node) ||
+    ts.isGetAccessorDeclaration(node) ||
+    ts.isSetAccessorDeclaration(node)
+  ) {
+    return node;
+  }
+  return null;
+}
+
+function envForFunction(fn: ts.FunctionLikeDeclaration, env: ColorEnv): ColorEnv | null {
+  let current: ColorEnv | undefined = env;
+  while (current) {
+    if (current.fn === fn) return current;
+    current = current.parent;
+  }
+  return null;
+}
+
+function envForNode(node: ts.Node, env: ColorEnv): ColorEnv {
+  let current: ColorEnv | undefined = env;
+  while (current) {
+    if (current.fn && isInside(node, current.fn)) return current;
+    current = current.parent;
+  }
+  return emptyEnv();
+}
+
+function isInside(node: ts.Node, ancestor: ts.Node): boolean {
+  let current: ts.Node | undefined = node;
+  while (current) {
+    if (current === ancestor) return true;
+    current = current.parent;
+  }
+  return false;
 }
 
 function propertyName(name: ts.PropertyName): string | null {

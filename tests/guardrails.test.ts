@@ -480,6 +480,93 @@ describe("GR-005 raw hex ban", () => {
     ).toBe(true);
   });
 
+  test("resolves helper and const bindings in the nearest lexical scope", () => {
+    expect(
+      scanRawHex(
+        "shadow-inner-function.tsx",
+        `
+          function paint() { return "var(--color-ink)"; }
+          export function Demo() {
+            function paint() { return "#" + "ff0000"; }
+            return <div style={{ color: paint() }} />;
+          }
+        `,
+      ).some(
+        (issue) =>
+          issue.value === "#ff0000" || issue.message.includes("could not be statically resolved"),
+      ),
+    ).toBe(true);
+    expect(
+      scanRawHex(
+        "shadow-block-arrow.tsx",
+        `
+          function paint() { return "var(--color-ink)"; }
+          export function Demo() {
+            {
+              const paint = () => "#" + "abcdef";
+              return <div style={{ color: paint() }} />;
+            }
+          }
+        `,
+      ).some(
+        (issue) =>
+          issue.value === "#abcdef" || issue.message.includes("could not be statically resolved"),
+      ),
+    ).toBe(true);
+    expect(
+      scanRawHex(
+        "shadow-block-template.tsx",
+        `
+          function paint() { return "var(--color-ink)"; }
+          export function Demo() {
+            {
+              const paint = () => \`#\${"112233"}\`;
+              return <div style={{ color: paint() }} />;
+            }
+          }
+        `,
+      ).some((issue) => issue.value === "#112233"),
+    ).toBe(true);
+    expect(
+      scanRawHex(
+        "shadow-parameter.tsx",
+        `
+          function paint() { return "var(--color-ink)"; }
+          export function Demo(paint: () => string) {
+            return <div style={{ color: paint() }} />;
+          }
+        `,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
+    expect(
+      scanRawHex(
+        "shadow-let.tsx",
+        `
+          function paint() { return "var(--color-ink)"; }
+          export function Demo() {
+            let paint = () => "var(--color-ink)";
+            return <div style={{ color: paint() }} />;
+          }
+        `,
+      ).some((issue) => issue.message.includes("could not be statically resolved")),
+    ).toBe(true);
+    expect(
+      scanRawHex(
+        "shadow-const-color.tsx",
+        `
+          const ink = "var(--color-ink)";
+          export function Demo() {
+            const ink = "#" + "112233";
+            return <div style={{ color: ink }} />;
+          }
+        `,
+      ).some(
+        (issue) =>
+          issue.value === "#112233" || issue.message.includes("could not be statically resolved"),
+      ),
+    ).toBe(true);
+  });
+
   test("allows const maps and helper returns that cannot produce hex", () => {
     expect(
       scanRawHex(
