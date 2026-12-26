@@ -99,15 +99,15 @@ const title = "x";
 describe("rendered typography role tuples", () => {
   const tuples = renderedRoleTuples();
   const mobileTuples = renderedRoleTuples("mobile");
-  const h1 = tuples.find((tuple) => tuple.fontSize === 22);
-  const h2 = tuples.find((tuple) => tuple.fontSize === 17);
-  const body1 = tuples.find((tuple) => tuple.fontSize === 14 && tuple.fontWeight === 400);
+  const h1 = tuples.find((tuple) => tuple.fontSize === 26);
+  const h2 = tuples.find((tuple) => tuple.fontSize === 20);
+  const body1 = tuples.find((tuple) => tuple.fontSize === 15 && tuple.fontWeight === 400);
   const compact = body1 ? { ...body1, fontWeight: 600 } : undefined;
   const mobileBody1 = mobileTuples.find(
-    (tuple) => tuple.fontSize === 14 && tuple.fontWeight === 400,
+    (tuple) => tuple.fontSize === 15 && tuple.fontWeight === 400,
   );
-  const mobileH1 = mobileTuples.find((tuple) => tuple.fontSize === 21);
-  const mobileH2 = mobileTuples.find((tuple) => tuple.fontSize === 17);
+  const mobileH1 = mobileTuples.find((tuple) => tuple.fontSize === 22);
+  const mobileH2 = mobileTuples.find((tuple) => tuple.fontSize === 18);
 
   test("accepts exact role tuples and scoped emphasis at weight 600", () => {
     expect(h1 && typographyTupleAllowed(h1, { emphasis: false })).toBe(true);
@@ -127,7 +127,7 @@ describe("rendered typography role tuples", () => {
     );
   });
 
-  test("accepts 14px body-1 and keeps h1/h2 larger than body on desktop and mobile", () => {
+  test("accepts 15px body-1 and keeps h1/h2 larger than body on desktop and mobile", () => {
     expect(
       mobileBody1 &&
         typographyTupleAllowed(mobileBody1, {
@@ -151,8 +151,8 @@ describe("rendered typography role tuples", () => {
           { emphasis: false, heading: true, allowed: mobileTuples, viewport: "mobile" },
         ),
     ).toBe(true);
-    expect(mobileTuples.some((tuple) => tuple.fontSize === 15)).toBe(false);
-    expect(mobileTuples.some((tuple) => tuple.fontSize === 22)).toBe(false);
+    expect(mobileTuples.some((tuple) => tuple.fontSize === 14)).toBe(false);
+    expect(mobileTuples.some((tuple) => tuple.fontSize === 26)).toBe(false);
     expect((h1?.fontSize ?? 0) > (h2?.fontSize ?? 0)).toBe(true);
     expect((h2?.fontSize ?? 0) > (body1?.fontSize ?? 0)).toBe(true);
     expect((mobileH1?.fontSize ?? 0) > (mobileH2?.fontSize ?? 0)).toBe(true);

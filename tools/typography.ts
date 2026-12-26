@@ -1,6 +1,7 @@
 import {
   BODY1_LEADING_MAX,
   BODY1_LEADING_MIN,
+  DEMO_TYPE_ROLE_SPECS,
   MEASURE_BODY_EM,
   MEASURE_BODY_MAX_EM,
   MEASURE_BODY_PX,
@@ -19,6 +20,7 @@ export type { TypePart, TypeRole };
 export {
   BODY1_LEADING_MAX,
   BODY1_LEADING_MIN,
+  DEMO_TYPE_ROLE_SPECS,
   MEASURE_BODY_EM,
   MEASURE_BODY_MAX_EM,
   MEASURE_BODY_PX,
@@ -31,12 +33,17 @@ export {
   TYPE_ROLES,
 };
 
-export const ALLOWED_FONT_SIZES_PX = [22, 21, 17, 14, 13] as const;
+export const ALLOWED_FONT_SIZES_PX = [26, 22, 20, 18, 16, 15, 13] as const;
 export const ALLOWED_FONT_WEIGHTS = [400, 600, 700] as const;
-export const COMPACT_TYPE_SIZE_PX = 14;
-export const MOBILE_H1_SIZE_PX = 21;
-export const MOBILE_H2_SIZE_PX = 17;
-export const MOBILE_BODY1_SIZE_PX = 14;
+export const COMPACT_TYPE_SIZE_PX = 16;
+export const MOBILE_H1_SIZE_PX = 22;
+export const MOBILE_H2_SIZE_PX = 18;
+export const MOBILE_BODY1_SIZE_PX = 15;
+export const DEMO_COMPACT_TYPE_SIZE_PX = 14;
+export const DEMO_MOBILE_H1_SIZE_PX = 21;
+export const DEMO_MOBILE_H2_SIZE_PX = 17;
+export const DEMO_MOBILE_BODY1_SIZE_PX = 14;
+export const DEMO_MEASURE_BODY_PX = 560;
 export const H2_RENDERED_WEIGHT = 700;
 export const MOBILE_TYPE_MAX_WIDTH_PX = 640;
 export const COMPACT_SIZE_TOKEN = "var(--type-compact-size)";
@@ -175,7 +182,54 @@ export function renderedRoleTuples(viewport: TypeViewport = "desktop"): Rendered
       letterSpacingPx: tuple.fontSize * tuple.letterSpacingEm,
     };
   });
+  // Compact subheading role (h3 / dt): 16px, tight h2 leading (1.3), semibold 600, 0 tracking
+  tuples.push({
+    fontSize: COMPACT_TYPE_SIZE_PX,
+    lineHeight: COMPACT_TYPE_SIZE_PX * TYPE_ROLE_SPECS.h2.leading,
+    fontWeight: TYPE_EMPHASIS_WEIGHT,
+    letterSpacingPx: 0,
+  });
   return tuples;
+}
+
+function demoRoleSizePx(role: TypeRole, viewport: TypeViewport): number {
+  if (viewport === "mobile") {
+    if (role === "h1") return DEMO_MOBILE_H1_SIZE_PX;
+    if (role === "h2") return DEMO_MOBILE_H2_SIZE_PX;
+    if (role === "body-1") return DEMO_MOBILE_BODY1_SIZE_PX;
+  }
+  return DEMO_TYPE_ROLE_SPECS[role].sizePx;
+}
+
+export function demoRoleTuple(
+  role: TypeRole,
+  viewport: TypeViewport = "desktop",
+): {
+  fontSize: number;
+  lineHeight: number;
+  fontWeight: number;
+  letterSpacingEm: number;
+} {
+  const spec = DEMO_TYPE_ROLE_SPECS[role];
+  const fontSize = demoRoleSizePx(role, viewport);
+  return {
+    fontSize,
+    lineHeight: fontSize * spec.leading,
+    fontWeight: spec.weight,
+    letterSpacingEm: Number.parseFloat(spec.tracking),
+  };
+}
+
+export function demoRoleTuples(viewport: TypeViewport = "desktop"): RenderedTypeTuple[] {
+  return TYPE_ROLES.map((role) => {
+    const tuple = demoRoleTuple(role, viewport);
+    return {
+      fontSize: tuple.fontSize,
+      lineHeight: tuple.lineHeight,
+      fontWeight: tuple.fontWeight,
+      letterSpacingPx: tuple.fontSize * tuple.letterSpacingEm,
+    };
+  });
 }
 
 function nearlyEqual(actual: number, expected: number, tolerance: number): boolean {

@@ -1,7 +1,8 @@
 import { expect, type Page } from "@playwright/test";
 import { INSET_PX } from "../../schema/crap";
+import { ALLOWED_SPACING_PX } from "../../schema/tokens";
 
-const ALLOWED = [0, 4, 8, 16, 24, 32];
+const ALLOWED = [0, ...ALLOWED_SPACING_PX];
 const ALLOWED_INSET = [4, 8, 16, 24, 32];
 const TOLERANCE = 0.5;
 

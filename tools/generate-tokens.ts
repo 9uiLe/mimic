@@ -10,10 +10,16 @@ import {
 import { ROOT } from "./paths";
 import {
   COMPACT_TYPE_SIZE_PX,
+  DEMO_COMPACT_TYPE_SIZE_PX,
+  DEMO_MOBILE_BODY1_SIZE_PX,
+  DEMO_MOBILE_H1_SIZE_PX,
+  DEMO_MOBILE_H2_SIZE_PX,
+  DEMO_TYPE_ROLE_SPECS,
   MOBILE_BODY1_SIZE_PX,
   MOBILE_H1_SIZE_PX,
   MOBILE_H2_SIZE_PX,
   MOBILE_TYPE_MAX_WIDTH_PX,
+  TYPE_ROLES,
 } from "./typography";
 
 type TokenLeaf = {
@@ -53,6 +59,19 @@ function colorVars(colors: ColorModeTokens, indent = "  "): string {
   return COLOR_TOKEN_NAMES.map(
     (name) => `${indent}--color-${name}: ${formatOklch(colors[name].$value)};`,
   ).join("\n");
+}
+
+function demoTypeVars(): string {
+  const lines: string[] = [];
+  for (const role of TYPE_ROLES) {
+    const spec = DEMO_TYPE_ROLE_SPECS[role];
+    lines.push(`  --type-${role}-size: ${spec.sizePx}px;`);
+    lines.push(`  --type-${role}-leading: ${spec.leading};`);
+    lines.push(`  --type-${role}-weight: ${spec.weight};`);
+    lines.push(`  --type-${role}-tracking: ${spec.tracking};`);
+  }
+  lines.push(`  --type-compact-size: ${DEMO_COMPACT_TYPE_SIZE_PX}px;`);
+  return lines.join("\n");
 }
 
 function sharedVars(tokens: DesignTokens): string {
@@ -95,11 +114,20 @@ export function renderTokensCss(tokens: DesignTokens): string {
     dark,
     "}",
     "",
+    "[data-demo-id] {",
+    demoTypeVars(),
+    "}",
+    "",
     `@media (max-width: ${MOBILE_TYPE_MAX_WIDTH_PX}px) {`,
     "  :root {",
     `    --type-h1-size: ${MOBILE_H1_SIZE_PX}px;`,
     `    --type-h2-size: ${MOBILE_H2_SIZE_PX}px;`,
     `    --type-body-1-size: ${MOBILE_BODY1_SIZE_PX}px;`,
+    "  }",
+    "  [data-demo-id] {",
+    `    --type-h1-size: ${DEMO_MOBILE_H1_SIZE_PX}px;`,
+    `    --type-h2-size: ${DEMO_MOBILE_H2_SIZE_PX}px;`,
+    `    --type-body-1-size: ${DEMO_MOBILE_BODY1_SIZE_PX}px;`,
     "  }",
     "}",
     "",
