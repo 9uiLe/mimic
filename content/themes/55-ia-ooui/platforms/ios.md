@@ -1,0 +1,1 @@
+iOS では TabView に主要オブジェクト 3〜5 個だけを置き、各タブ内は NavigationStack で Collection → Single を構成します。iPhone はスタック遷移、iPad は NavigationSplitView で左 Collection・右 Single を常時見せます。ChangeBookStatusView のような動詞専用画面を増やさず、BookDetailView 上にステータス変更・削除を集約します。シートは短い作成タスクに限定し、閲覧詳細を sheet に閉じ込めません。ディープリンクは books/:id が Single の正準入口になるよう Universal Links を設計します。

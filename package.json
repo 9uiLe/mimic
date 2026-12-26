@@ -10,6 +10,7 @@
     "spacing:check": "bun tools/spacing-check.ts",
     "typography:check": "bun tools/typography-check.ts",
     "crap:check": "bun tools/crap-check.ts",
+    "guardrails:check": "bun tools/guardrail-check.ts",
     "generate:agent": "bun tools/generate-agent.ts",
     "dev": "bun run tokens && bunx astro dev --root site",
     "build:site": "bunx astro build --root site",
@@ -23,7 +24,8 @@
     "ci:verify": "bun tools/ci-verify.ts",
     "design:gate": "bun tools/playwright-gate.ts",
     "design:compare": "bun tools/playwright-compare.ts",
-    "format": "bunx biome check --write ."
+    "format": "bunx biome check --write .",
+    "hooks:install": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@astrojs/react": "7.1.11",

@@ -2,7 +2,9 @@ import { describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { getSharedAnalyzer } from "../tools/ast-program";
 import { loadScanCorpus, resetScanCorpusCache } from "../tools/ast-scan";
+import { checkThemeDemoFocusPreventScroll, scanFocusPreventScroll } from "../tools/focus-scan";
 import { ROOT } from "../tools/paths";
 
 async function writeScanFixture(root: string, source: string): Promise<void> {
@@ -38,5 +40,156 @@ describe("scan corpus cache", () => {
     expect(corpus.length).toBeGreaterThan(0);
     await expect(loadScanCorpus(missing)).rejects.toThrow();
     expect(await loadScanCorpus(ROOT)).toBe(corpus);
+  });
+});
+
+describe("GR-008 focus preventScroll AST", () => {
+  test("accepts static preventScroll forms, aliases, and explicit autoFocus={false}", () => {
+    const accepted = [
+      "el.focus({ preventScroll: true });",
+      "ref.current?.focus({ preventScroll: true });",
+      "el.focus({ preventScroll: true as const });",
+      "el.focus({ preventScroll: (true) });",
+      "el.focus({ preventScroll: !false });",
+      "el.focus({ preventScroll: true satisfies boolean });",
+      "const preventScroll = true; el.focus({ preventScroll });",
+      "const opts = { preventScroll: true } as const; el.focus(opts);",
+      "const f = el.focus; f({ preventScroll: true });",
+      "el.focus.bind(el)({ preventScroll: true });",
+      "const f = el.focus.bind(el); f({ preventScroll: true });",
+      "const { focus } = el; focus.call(el, { preventScroll: true });",
+      "const { focus } = el; focus.apply(el, [{ preventScroll: true }]);",
+      "const { focus } = el; focus({ preventScroll: true });",
+      "HTMLElement.prototype.focus.call(el, { preventScroll: true });",
+      "HTMLElement.prototype.focus.apply(el, [{ preventScroll: true }]);",
+      "SVGElement.prototype.focus.call(el, { preventScroll: true });",
+      "Reflect.apply(el.focus, el, [{ preventScroll: true }]);",
+      "Reflect.apply(HTMLElement.prototype.focus, el, [{ preventScroll: true }]);",
+      'const method = "focus"; el[method]({ preventScroll: true });',
+      "<input autoFocus={false} />;",
+      "el.click();",
+    ];
+    for (const source of accepted) {
+      expect(scanFocusPreventScroll("ok.tsx", source)).toEqual([]);
+    }
+  });
+
+  test("fail-closes every bypass, scrollIntoView, autoFocus, and unresolved computed call", () => {
+    const rejected = [
+      "el.focus();",
+      "ref.current?.focus();",
+      "el.focus({});",
+      "el.focus({ preventScroll: false });",
+      "el.focus({ preventScroll: dynamicVar });",
+      "el.focus(opts);",
+      "el.focus({ ...spread });",
+      "const f = el.focus; f();",
+      "el.focus.bind(el)();",
+      "const f = el.focus.bind(el); f();",
+      "const { focus } = el; focus.call(el);",
+      "const { focus } = el; focus.apply(el, []);",
+      "const { focus } = el; focus();",
+      "HTMLElement.prototype.focus.call(el);",
+      "HTMLElement.prototype.focus.apply(el, []);",
+      "SVGElement.prototype.focus.call(el);",
+      "Element.prototype.scrollIntoView.call(el);",
+      "Reflect.apply(el.focus, el, []);",
+      "Reflect.apply(HTMLElement.prototype.focus, el, []);",
+      'const method = "focus"; el[method]();',
+      'const method = "scrollIntoView"; el[method]();',
+      "el[method]();",
+      "ref.current[method]();",
+      "el.scrollIntoView();",
+      "const s = el.scrollIntoView; s();",
+      "el.scrollIntoView.bind(el)();",
+      "Reflect.apply(el.scrollIntoView, el, []);",
+      "<input autoFocus />;",
+      "<button autoFocus={true} />;",
+      "<input autoFocus={dynamicFlag} />;",
+    ];
+    for (const source of rejected) {
+      const hits = scanFocusPreventScroll("content/themes/00-fixture/demos/BadDemo.tsx", source);
+      expect(hits.length).toBeGreaterThan(0);
+      expect(hits[0]?.message).toContain("GR-008");
+      expect(hits[0]?.message).toContain("content/themes/00-fixture/demos/BadDemo.tsx");
+    }
+  });
+
+  test("fail-closes Round 2 alias, spread, computed, and scroll patterns", () => {
+    const rejected = [
+      'const method = "focus"; const widget = inputRef.current; widget?.[method]();',
+      "const widget = inputRef.current; widget?.[method]();",
+      "<input {...{ autoFocus: true }} />;",
+      "const spreadProps = { autoFocus: true }; return <input {...spreadProps} />;",
+      "const a = { autoFocus: true }; const spreadProps = { ...a }; return <input {...spreadProps} />;",
+      "window.scrollTo(0, 200);",
+      "window.scroll(0, 200);",
+      "window.scrollBy(0, 200);",
+      "scrollTo(0, 200);",
+      "scroll(0, 200);",
+      "scrollBy(0, 200);",
+      "el.scrollTo(0, 200);",
+      "el.scroll(0, 200);",
+      "el.scrollBy(0, 200);",
+      "(0, el.focus)();",
+      'const f = el["focus"]; f();',
+      'const { "focus": f } = el; f();',
+      "const [f] = [el.focus]; f();",
+      "const o = { f: el.focus }; o.f();",
+      'const method = "scrollTo"; window[method](0, 200);',
+      "const s = window.scrollTo; s(0, 200);",
+      "window.scrollTo.bind(window)(0, 200);",
+      "Reflect.apply(window.scrollTo, window, [0, 200]);",
+    ];
+    for (const source of rejected) {
+      const hits = scanFocusPreventScroll("content/themes/00-fixture/demos/BadDemo.tsx", source);
+      expect(hits.length).toBeGreaterThan(0);
+      expect(hits[0]?.message).toContain("GR-008");
+    }
+    expect(
+      scanFocusPreventScroll(
+        "ok.tsx",
+        "const spreadProps = { autoFocus: false }; const view = <input {...spreadProps} />;",
+      ),
+    ).toEqual([]);
+  });
+
+  test("fail-closes string timer handlers and accepts local scroll helpers", () => {
+    for (const source of [
+      'setTimeout("window.scrollTo(0,9)", 0);',
+      'setInterval("window.scrollTo(0,9)", 0);',
+      'window.setTimeout("window.scrollTo(0,9)", 0);',
+      "setTimeout(`window.scrollTo(0,9)`, 0);",
+    ]) {
+      const hits = scanFocusPreventScroll("content/themes/00-fixture/demos/BadDemo.tsx", source);
+      expect(hits.length).toBeGreaterThan(0);
+      expect(hits[0]?.message).toContain("GR-008");
+    }
+    expect(
+      scanFocusPreventScroll("ok.tsx", "function scrollTo(n: number) { return n; } scrollTo(1);"),
+    ).toEqual([]);
+    expect(
+      scanFocusPreventScroll("ok.tsx", "const scrollTo = (n: number) => n; scrollTo(1);"),
+    ).toEqual([]);
+  });
+
+  test("quoted focus aliases fail the AST scan", () => {
+    for (const source of ['const f = el["focus"]; f();', 'const { "focus": f } = el; f();']) {
+      const hits = scanFocusPreventScroll("content/themes/00-fixture/demos/BadDemo.tsx", source);
+      expect(hits.length).toBeGreaterThan(0);
+      expect(hits[0]?.message).toContain("GR-008");
+    }
+  });
+
+  test("theme demo focus scan stays under 50ms and reports remaining B1 hits", async () => {
+    const analyzer = await getSharedAnalyzer(ROOT);
+    await checkThemeDemoFocusPreventScroll(ROOT, analyzer);
+    const started = performance.now();
+    const hits = await checkThemeDemoFocusPreventScroll(ROOT, analyzer);
+    const elapsed = performance.now() - started;
+    expect(elapsed).toBeLessThan(50);
+    for (const hit of hits) {
+      expect(hit.message).toContain("GR-008");
+    }
   });
 });

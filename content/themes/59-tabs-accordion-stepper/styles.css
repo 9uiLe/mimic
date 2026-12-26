@@ -1,0 +1,220 @@
+[data-theme="59-tabs-accordion-stepper"] .tas-stage {
+  padding: var(--space-16);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-tab-wrap-bad {
+  flex-wrap: wrap;
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-tab-btn-bad {
+  min-height: 28px;
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-ink-secondary);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-tablist {
+  display: flex;
+  overflow-x: auto;
+  gap: var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+  flex-wrap: nowrap;
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-tab-btn {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 var(--space-8);
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--color-ink-secondary);
+  white-space: nowrap;
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-tab-btn-on {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-panel {
+  padding: var(--space-8);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--color-ink) 4%, var(--color-bg));
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-panel-bad {
+  padding: var(--space-8);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-acc-card-bad {
+  padding: var(--space-8) var(--space-8);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-acc-head-bad {
+  align-items: center;
+  justify-content: space-between;
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-acc-icon-bad {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-acc-body-bad {
+  margin: var(--space-8) 0 0;
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-acc-list {
+  border-top: 1px solid var(--color-line);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-acc-row {
+  border-bottom: 1px solid var(--color-line);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-acc-trigger {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-8) var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: var(--color-ink);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-chevron {
+  color: var(--color-ink-secondary);
+  transition: transform var(--duration-fast);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-chevron[data-open="true"] {
+  transform: rotate(90deg);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-acc-body {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-8);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-step-labels-bad {
+  flex-wrap: wrap;
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-step-nav-bad,
+[data-theme="59-tabs-accordion-stepper"] .tas-step-next-bad {
+  min-height: 36px;
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-sm);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-step-next-bad {
+  border: none;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-stepper {
+  align-items: flex-start;
+  width: 100%;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-step-cell {
+  flex: 1;
+  align-items: center;
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-step-node-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-4);
+  border: none;
+  background: transparent;
+  color: var(--color-ink);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-step-node-btn span {
+  white-space: nowrap;
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-step-node-btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-step-dot {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-line);
+  color: var(--color-ink-tertiary);
+  font-size: var(--type-body-2-size);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-step-dot-done {
+  border-color: transparent;
+  background: color-mix(in oklch, var(--color-accent) 18%, var(--color-bg));
+  color: var(--color-accent);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-step-dot-current {
+  border-color: transparent;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-step-line {
+  flex: 1;
+  height: 2px;
+  margin-bottom: var(--space-16);
+  background: var(--color-line);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-step-line-done {
+  background: var(--color-accent);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-step-nav,
+[data-theme="59-tabs-accordion-stepper"] .tas-step-next {
+  min-height: 44px;
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-md);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-step-nav {
+  border: 1px solid var(--color-line);
+  background: transparent;
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-step-next {
+  border: none;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+[data-theme="59-tabs-accordion-stepper"] .tas-step-nav:disabled,
+[data-theme="59-tabs-accordion-stepper"] .tas-step-next:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

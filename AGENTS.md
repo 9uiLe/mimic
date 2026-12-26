@@ -1,10 +1,12 @@
 # AGENTS.md
 
-mimic の正本は `content/` です。人向け GitHub Pages と AI 向け出力は、同じ正本から生成します。生成物はコミットしません。
+## 正本と生成物の境界
+
+mimic の単一の正本（SSOT）は `content/` です。人向け GitHub Pages と AI 向け出力は、同じ正本からビルド時に生成します。生成 CSS と `site/dist/` などの生成物はコミットしません。
 
 ## AI が先に読むもの
 
-公開後は次を読んでください。
+公開後は次を読んでください（ビルド時に生成されます）。
 
 - `/mimic/agent/llms.txt`
 - `/mimic/agent/rules.json`
@@ -13,49 +15,29 @@ mimic の正本は `content/` です。人向け GitHub Pages と AI 向け出�
 - `/mimic/agent/ios.md`
 - `/mimic/agent/android.md`
 
-ローカルでは `bun run build` のあと `site/dist/agent/` に同じファイルが出ます。
+ローカルではビルド後に `site/dist/agent/` に同じファイルが出ます。
 
-## CRAP Domain Model
+## 3層ガード責任分担（重複ゼロ）
 
-Contrast / Repetition / Alignment / Proximity は場当たりの CSS ではなく、ドメイン原始型の決定的な射影です。
+機械で検証できることと、人間／エージェントの判断が必要なことを混ぜません。各層は役割を重複させません。
 
-`content/` → CRAP Domain IR → Layout Compiler → GitHub Pages UI / AI 向け出力 / Mechanical CRAP Invariant Gate
+1. **git hook**  
+   git hook 層に置く責務は（導入する場合）、変更／ステージ済みファイルに対する速いローカル衛生チェックのみに限定し（例: フォーマット、生成物の誤コミット防止）、フル CI 相当の検証はここに複製しません。
 
-- Proximity: `coupling` は子同士の gap、`inset` は枠内 padding。段階は atom 4 / pair 8 / group 16 / cluster 24 / section 32。入れ子では innerGap < outerGap。
-- Contrast: `SalienceTier` は focal / primary / secondary / supporting / metadata。1画面・1セクションの focal は最大1つ。字組みはコンパイラが4役割へ射影する。
-- Alignment: `AxisContract` は reading-spine / twin-comparison / lane-matrix / formula-table。
-- Repetition: Archetype と固定スロット順。兄弟インスタンスは同じ構造契約を守る。
+2. **静的解析と CI**  
+   機械検証可能な不変条件の単一の正本です（型・スキーマ・AST 静的解析・ビルド・実ブラウザでの幾何／コントラスト検証など）。何をどう検査するかの詳細はリポジトリの検査実装と `.github/workflows/ci.yml` に置きます。このファイルには検査一覧を書きません。
 
-ページテンプレートに `--space-*`、font-size、整列の直書きは置きません。
+3. **`AGENTS.md`（本ファイル）**  
+   上記の責任分担モデルと、機械化しにくい設計／アーキテクチャ判断の基準だけを書きます。画素スケール・トークン名・検査ツール一覧・テーマ数など、機械検証の詳細はここへ複製しません。
 
-## 検査
+## 機械化しにくい設計・アーキテクチャ判断
 
-Bun・TypeScript・Playwright は Nix 環境のものを使います。
+- **第一原理とシステム思考**: 場当たりの見た目修正ではなく、問題の構造・因果・境界を先に置く。
+- **Web と Mobile Apps の意図分離**: プラットフォームの制約・入力・ナビゲーション前提を混同せず、レーンごとの意図を保つ。
+- **副作用と低レベル原始型はインフラ層へ**: ページ／テーマ本文に副作用や低レベル原始型の直書きを持ち込まず、生成・検証・実行基盤側に閉じ込める。
+- **ページテンプレートに場当たりスタイルを置かない**: 余白・字組み・整列などの見た目契約はドメイン／コンパイラ／トークン経路に任せ、テンプレートへ ad-hoc な上書きを増やさない。
+- **デモ用除外は意図したデモ表現に限定**: 除外は、意図的な悪い例を示す Before デモか、そのテーマが意図して示す比較・プレビュー表現に限定し、アプリシェルと通常ページへ広げない。
 
-```bash
-nix develop path:. --command bun install
-nix develop path:. --command bun run quality:check
-nix develop path:. --command bun run quality:test
-nix develop path:.#verification --command bun run design:gate
-```
+## Nix 環境
 
-実装済みテーマは、4本柱（デモ、用語、課題とメカニズム、機械検知）と4レーン（Web PC / Web モバイル / iOS / Android）が欠けているとビルドが失敗します。対象外レーンは理由を明示します。カリキュラムは11フェーズ・50テーマです。
-
-## 余白スケール
-
-`padding` / `margin` / `gap` / `row-gap` / `column-gap` とコンポーネント間の余白は、0 または **4, 8, 16, 24, 32 px** だけを使います。トークンは `--space-4` から `--space-32` です。`auto` は `margin-inline: auto` のような水平中央揃えに限ります。`rem` やスケール外の px は使いません。
-
-静的検査は `bun run quality:check`、描画後の計測は `bun run design:gate` が落とします。Before デモが崩れた余白を意図して見せる場合だけ `data-spacing-exempt="before-demo"` を使えます。アプリシェル、ページ、After デモでは使えません。
-
-## コンパクト4役割タイポグラフィ
-
-UI の字組みは次の4役割だけを使います。サイズは **24, 18, 15, 12 px**、ウェイトは **400, 600, 700** です。
-
-- `heading-1`: 24px / 1.25 / 700 / -0.02em（ページ主見出し、`focal`）
-- `heading-2`: 18px / 1.35 / 600 / -0.01em（セクション・カード見出し、`primary`）
-- `body-1`: 15px / 1.65 / 400 / 0em（主本文、`secondary`）。読み物ブロックは `--measure-body: 40em`（600px）
-- `body-2`: 12px / 1.5 / 400 / 0.01em（補助・メタ・ラベル・キャプション、`supporting` / `metadata`）
-
-インラインコードとコードブロックは `--font-mono` で body-2 のサイズを使います。トークンは `--type-h1-*` から `--type-body-2-*` です。
-
-静的検査は `tools/typography-check.ts`、描画後の計測は `bun run design:gate` が落とします。許可される除外は閉じた union です。`before-demo` は Before デモ、`dynamic-type-demo` は文字サイズデモ、`hierarchy-demo` は階層デモのプレビューだけです。アプリシェルとページでは使えません。
+コマンドは Nix の devShell 内で実行します。利用可能なシェルは `flake.nix`、スクリプト名は `package.json`、CI が実行するゲートは `.github/workflows/ci.yml` が正本です。

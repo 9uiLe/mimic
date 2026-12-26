@@ -1,0 +1,1 @@
+iOS では iPhone の VoiceOver と iPad の Full Keyboard Access の両方を想定する。SwiftUI の `@FocusState` と `.focusable()` でフォーカス移動を制御し、`.sheet` は OS レベルで背面を遮断する。`Environment(\\.undoManager)` と `keyboardShortcut` で ⌘Z と編集を連携し、取り消せる操作は `confirmationDialog` を出さず snackbar 相当で Undo する。フォーカスリングは Increase Contrast でも識別できるコントラストを保つ。XCUITest で開閉後のフォーカス復帰を確認する。

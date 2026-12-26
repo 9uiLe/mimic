@@ -52,7 +52,7 @@ export type ResolvedContent = {
 
 export type DiscoverOptions = {
   contentRoot?: string;
-  catalog?: CurriculumCatalog;
+  catalog?: unknown;
   coreTerms?: GlossaryTerm[];
   coreSources?: Source[];
   coreRules?: GuardrailRule[];
@@ -106,15 +106,17 @@ async function discoverUncached(
 ): Promise<{ content: ResolvedContent; issues: DiscoveryIssue[] }> {
   const issues: DiscoveryIssue[] = [];
   const contentRoot = options.contentRoot ?? CONTENT;
-  const catalog = options.catalog ?? defaultCatalog;
+  const incomingCatalog = options.catalog ?? defaultCatalog;
   const coreTerms = options.coreTerms ?? defaultTerms;
   const coreSources = options.coreSources ?? defaultSources;
   const coreRules = options.coreRules ?? defaultRules;
 
-  const catalogResult = curriculumCatalogSchema.safeParse(catalog);
-  if (!catalogResult.success) {
-    issues.push({ code: "schema.catalog", message: catalogResult.error.message });
+  const incomingCatalogResult = curriculumCatalogSchema.safeParse(incomingCatalog);
+  if (!incomingCatalogResult.success) {
+    issues.push({ code: "schema.catalog", message: incomingCatalogResult.error.message });
+    return { issues, content: emptyResolvedContent() };
   }
+  const catalog = incomingCatalogResult.data;
 
   const catalogBySlug = new Map(catalog.themes.map((theme) => [theme.slug, theme]));
   const catalogIds = catalog.themes.map((theme) => theme.id);
@@ -365,6 +367,26 @@ async function discoverUncached(
       demos,
       discovered,
     },
+  };
+}
+
+function emptyResolvedContent(): ResolvedContent {
+  const hub = {
+    title: "",
+    summary: "",
+    audience: "",
+    pillars: ["", "", "", ""] as [string, string, string, string],
+  };
+  return {
+    catalog: { hub, phases: [], themes: [] },
+    curriculum: { hub, phases: [], themes: [] },
+    themes: [],
+    terms: [],
+    sources: [],
+    rules: [],
+    platforms,
+    demos: [],
+    discovered: [],
   };
 }
 

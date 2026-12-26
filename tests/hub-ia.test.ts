@@ -11,7 +11,7 @@ describe("hub information architecture source", () => {
     expect(index).toContain("curriculum.phases.map");
     expect(index).not.toContain("HubFilter");
     expect(index).not.toContain("公開中のテーマ");
-    expect(index).not.toContain("全11フェーズのカリキュラム");
+    expect(index).not.toContain("全12フェーズのカリキュラム");
     expect(index).not.toContain('class="metric"');
     expect(index).not.toContain("フェーズ絞り込み");
     expect(index).not.toContain("client:load");

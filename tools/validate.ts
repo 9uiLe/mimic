@@ -3,13 +3,16 @@ import { join } from "node:path";
 import { curriculumSchema } from "../schema/curriculum";
 import { glossarySchema } from "../schema/glossary";
 import { guardrailCatalogSchema } from "../schema/guardrail";
-import { PLATFORM_IDS, THEME_COUNT } from "../schema/ids";
+import { PHASE_COUNT, PLATFORM_IDS, THEME_COUNT } from "../schema/ids";
 import { sourceCatalogSchema } from "../schema/source";
 import { completeThemeSchema } from "../schema/theme";
 import { parseTokens } from "../schema/tokens";
+import { getSharedAnalyzer } from "./ast-program";
 import { checkCrap } from "./crap-check";
 import { checkDemoContract } from "./demo-contract";
 import { tryDiscoverContent } from "./discover";
+import { checkThemeDemoFocusPreventScroll } from "./focus-scan";
+import { checkGuardrails } from "./guardrail-check";
 import { checkMotion } from "./motion-check";
 import { CONTENT, ROOT } from "./paths";
 import { findDuplicatePlatformMarkdown, type PlatformMarkdownDoc } from "./platform-markdown";
@@ -47,6 +50,30 @@ export async function validateAll(): Promise<Issue[]> {
       code: "catalog.count",
       message: `Curriculum must register exactly ${THEME_COUNT} unique themes.`,
     });
+  }
+  const phaseIds = curriculum.phases.map((phase) => phase.id);
+  if (new Set(phaseIds).size !== PHASE_COUNT || curriculum.phases.length !== PHASE_COUNT) {
+    issues.push({
+      code: "catalog.phase-count",
+      message: `Curriculum must register exactly ${PHASE_COUNT} unique phases.`,
+    });
+  }
+  for (let phaseId = 1; phaseId <= PHASE_COUNT; phaseId += 1) {
+    if (!phaseIds.includes(phaseId)) {
+      issues.push({
+        code: "catalog.phase-missing",
+        message: `Curriculum is missing phase ${phaseId}.`,
+      });
+    }
+  }
+  const knownPhases = new Set(phaseIds);
+  for (const theme of curriculum.themes) {
+    if (!knownPhases.has(theme.phase)) {
+      issues.push({
+        code: "catalog.theme-phase",
+        message: `Curriculum theme ${theme.id} refers to missing phase ${theme.phase}.`,
+      });
+    }
   }
   const completeIds = curriculum.themes
     .filter((theme) => theme.status === "complete")
@@ -264,12 +291,16 @@ export async function validateAll(): Promise<Issue[]> {
     });
   }
 
-  const [spacingIssues, typographyIssues, crapIssues, motionIssues] = await Promise.all([
-    checkSpacing(),
-    checkTypography(),
-    checkCrap(),
-    checkMotion(),
-  ]);
+  const analyzer = await getSharedAnalyzer(ROOT);
+  const [spacingIssues, typographyIssues, crapIssues, motionIssues, guardrailResult, focusIssues] =
+    await Promise.all([
+      checkSpacing(ROOT, analyzer),
+      checkTypography(ROOT, analyzer),
+      checkCrap(),
+      checkMotion(),
+      checkGuardrails(ROOT, analyzer),
+      checkThemeDemoFocusPreventScroll(ROOT, analyzer),
+    ]);
 
   for (const issue of spacingIssues) {
     issues.push({
@@ -293,6 +324,20 @@ export async function validateAll(): Promise<Issue[]> {
     issues.push({
       code: "motion.duration",
       message: `${issue.file}:${issue.line} ${issue.message}`,
+    });
+  }
+
+  for (const issue of guardrailResult.issues) {
+    issues.push({
+      code: issue.code,
+      message: `${issue.file}:${issue.line} ${issue.message}`,
+    });
+  }
+
+  for (const issue of focusIssues) {
+    issues.push({
+      code: "demo.focus-prevent-scroll",
+      message: issue.message,
     });
   }
 

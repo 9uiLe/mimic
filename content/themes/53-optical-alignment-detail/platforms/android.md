@@ -1,0 +1,1 @@
+Android Compose では `RoundedCornerShape(outer)` と明示的に `(outer - padding).coerceAtLeast(0)` を内側に渡し、Material 3 の Shape トークンと 1 対 1 で対応させる。Elevation は `surfaceTint` と組み合わせ、単一の濃い影だけに頼らない。dp 単位でオーバーシュート（円形アイコンを +1〜2dp）をアイコンラッパーに定義する。Hairline 境界は density に応じて 1dp 以下を `BorderStroke` で統一する。RTL では光学オフセットの向きをミラーするか、双方向矢印は中央基準のままにするかを製品ルールで固定する。

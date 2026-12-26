@@ -13,8 +13,14 @@ export type Detectability = (typeof DETECTABILITY)[number];
 export const AUTOFIX = ["possible", "partial", "impossible"] as const;
 export type Autofix = (typeof AUTOFIX)[number];
 
-export const PHASE_COUNT = 11;
-export const THEME_COUNT = 52;
+export const PHASE_COUNT = 12;
+export const THEME_COUNT = 62;
 
 export const THEME_ID_PATTERN = /^\d{2}$/;
 export const THEME_SLUG_PATTERN = /^\d{2}-[a-z0-9-]+$/;
+
+export function isThemeId(value: string): boolean {
+  if (!THEME_ID_PATTERN.test(value)) return false;
+  const id = Number.parseInt(value, 10);
+  return id >= 1 && id <= THEME_COUNT;
+}

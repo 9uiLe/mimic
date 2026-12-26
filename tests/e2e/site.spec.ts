@@ -312,18 +312,18 @@ test("theme toggle persists light and dark preference", async ({ page }) => {
   await expect(page.locator("[data-theme-toggle]")).toHaveAttribute("aria-pressed", "false");
 });
 
-test("hub lists each of the 52 themes once under phase headings", async ({ page }) => {
+test("hub lists each of the 62 themes once under phase headings", async ({ page }) => {
   await page.goto("./", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".metric")).toHaveCount(0);
   await expect(page.getByRole("tablist", { name: "フェーズ絞り込み" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "公開中のテーマ" })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "全11フェーズのカリキュラム" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "全12フェーズのカリキュラム" })).toHaveCount(0);
   await expect(page.locator(".hub-summary")).toHaveCount(1);
-  await expect(page.locator("main .theme-card")).toHaveCount(52);
-  await expect(page.locator("main h2")).toHaveCount(11);
+  await expect(page.locator("main .theme-card")).toHaveCount(62);
+  await expect(page.locator("main h2")).toHaveCount(12);
   await expect(page.locator("#phase-1")).toBeVisible();
-  await expect(page.locator("#phase-11")).toBeVisible();
-  await expect(page.locator(".phase-toc a")).toHaveCount(11);
+  await expect(page.locator("#phase-12")).toBeVisible();
+  await expect(page.locator(".phase-toc a")).toHaveCount(12);
   await expect(page.locator(".hub-aux a")).toHaveCount(4);
   await assertHeaderAndTabHitAreas(page);
   await assertHubLinkTapTargets(page);

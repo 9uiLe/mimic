@@ -158,7 +158,7 @@ function SaveDialogPanel({ version, scene }: { version: Version; scene: BtnScene
                 disabled={disabled || showLoading}
                 data-demo-intentional={disabled ? "preview" : undefined}
                 aria-busy={showLoading}
-                style={idleWidthRef.current ? { minWidth: idleWidthRef.current } : undefined}
+                style={{ minWidth: idleWidthRef.current ?? undefined }}
                 onClick={triggerSave}
               >
                 {showLoading ? <span className="btn-spinner" aria-hidden="true" /> : null}

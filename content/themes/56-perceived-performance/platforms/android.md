@@ -1,0 +1,1 @@
+Android では Compose の Modifier.heightIn / aspectRatio と LazyColumn の固定アイテム高で CLS 相当の跳ねを抑えます。ViewModel の StateFlow をトグル直後に更新し、repository 失敗時は snapshot からロールバックして Snackbar で再試行を案内します。Paging3 と Room キャッシュで画面表示を先に行い、裏で差分同期します。決済・在庫引当は楽観表示せず、ボタン無効化と線形プログレスで不可逆操作を守ります。Firebase Performance でスレッドブロック 400ms 超をアラートします。

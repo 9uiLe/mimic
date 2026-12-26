@@ -1,4 +1,4 @@
-import { type ComponentProps, useState } from "react";
+import { type ReactNode, useState } from "react";
 
 type DemoMode = "before" | "after";
 type VizCase = "axis" | "pie";
@@ -20,11 +20,13 @@ const SHARE_DATA_FULL = [
 ];
 
 const SHARE_DATA_GROUPED = [
-  { label: "検索（主導線）", value: 34, emphasized: true },
-  { label: "ホーム", value: 27, emphasized: false },
-  { label: "通知", value: 18, emphasized: false },
-  { label: "その他（4経路）", value: 21, emphasized: false },
+  { label: "検索（主導線）", value: 34, emphasized: true, fillKey: "search" as const },
+  { label: "ホーム", value: 27, emphasized: false, fillKey: "home" as const },
+  { label: "通知", value: 18, emphasized: false, fillKey: "notice" as const },
+  { label: "その他（4経路）", value: 21, emphasized: false, fillKey: "other" as const },
 ];
+
+type CouplingLevel = "atom" | "pair" | "group" | "cluster" | "section";
 
 function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
   const rad = ((angleDeg - 90) * Math.PI) / 180;
@@ -38,6 +40,84 @@ function pieSlicePath(cx: number, cy: number, r: number, startAngle: number, end
   return `M ${cx} ${cy} L ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 0 ${end.x} ${end.y} Z`;
 }
 
+type ChartPanelProps = {
+  children: ReactNode;
+  dataCoupling?: CouplingLevel;
+  dataInset?: CouplingLevel;
+};
+
+function ChartPanel({ children, dataCoupling, dataInset }: ChartPanelProps) {
+  return (
+    <div className="chart-panel" data-coupling={dataCoupling} data-inset={dataInset}>
+      {children}
+    </div>
+  );
+}
+
+type ChartRowProps = {
+  children: ReactNode;
+  dataAxis?: string;
+  dataLayout?: string;
+  dataCoupling?: CouplingLevel;
+};
+
+function ChartRow({ children, dataAxis, dataLayout, dataCoupling }: ChartRowProps) {
+  return (
+    <div
+      className="chart-row"
+      data-axis={dataAxis}
+      data-layout={dataLayout}
+      data-coupling={dataCoupling}
+    >
+      {children}
+    </div>
+  );
+}
+
+type ChartBarProps = {
+  children: ReactNode;
+  className?: string;
+  ariaHidden?: boolean;
+};
+
+function ChartBar({ children, className, ariaHidden }: ChartBarProps) {
+  return (
+    <div className={className ?? "chart-bar-track"} aria-hidden={ariaHidden}>
+      {children}
+    </div>
+  );
+}
+
+type ChartFillProps = {
+  className?: string;
+  retentionFill?: string;
+  shareFill?: string;
+};
+
+function ChartFill({ className, retentionFill, shareFill }: ChartFillProps) {
+  return (
+    <div
+      className={className ? `chart-bar-fill ${className}` : "chart-bar-fill"}
+      data-retention-fill={retentionFill}
+      data-share-fill={shareFill}
+    />
+  );
+}
+
+function axisFillClass(isBefore: boolean, idx: number): string {
+  if (isBefore) {
+    if (idx === 0) return "chart-axis-fill-v1-before";
+    if (idx === 1) return "chart-axis-fill-v2-before";
+    return "chart-axis-fill-v3-before";
+  }
+  if (idx === 2) return "chart-axis-fill-accent-after";
+  return "chart-axis-fill-muted-after";
+}
+
+function retentionFillKey(isBefore: boolean, idx: number): string {
+  return `${isBefore ? "before" : "after"}-${idx}`;
+}
+
 export default function ChartDemo() {
   const [mode, setMode] = useState<DemoMode>("after");
   const [vizCase, setVizCase] = useState<VizCase>("axis");
@@ -45,23 +125,13 @@ export default function ChartDemo() {
 
   const pieSlices = (() => {
     let acc = 0;
-    const palette = [
-      "var(--color-accent)",
-      "var(--color-ink-secondary)",
-      "var(--color-ink-tertiary)",
-      "var(--color-line)",
-      "var(--color-bg-subtle)",
-      "var(--color-accent-soft)",
-      "var(--color-line)",
-    ];
-    return SHARE_DATA_FULL.map((item, idx) => {
+    return SHARE_DATA_FULL.map((item) => {
       const start = (acc / 100) * 360;
       acc += item.value;
       const end = (acc / 100) * 360;
       return {
         ...item,
         path: pieSlicePath(76, 76, 64, start, end),
-        color: palette[idx % palette.length],
       };
     });
   })();
@@ -141,7 +211,7 @@ export default function ChartDemo() {
         </p>
 
         {vizCase === "axis" ? (
-          <ChartPanel data-coupling="pair" data-inset="pair">
+          <ChartPanel dataCoupling="pair" dataInset="pair">
             <div
               className="chart-axis"
               role="img"
@@ -154,35 +224,18 @@ export default function ChartDemo() {
                 </span>
               </div>
               <div className="chart-axis-bars" data-layout="row" data-coupling="atom">
-                {RETENTION_DATA.map((d, idx) => {
-                  const minVal = isBefore ? 93 : 0;
-                  const ratio = Math.max(0, (d.value - minVal) / (100 - minVal));
-                  const fill = !isBefore
-                    ? idx === 2
-                      ? "var(--color-accent)"
-                      : "var(--color-ink-tertiary)"
-                    : idx === 0
-                      ? "var(--color-accent)"
-                      : idx === 1
-                        ? "var(--color-accent-soft)"
-                        : "var(--color-ink-secondary)";
-                  return (
-                    <div className="chart-axis-col" key={d.label}>
-                      <span data-salience="primary">{d.value.toFixed(1)}%</span>
-                      <ChartBar className="chart-axis-bar" aria-hidden="true">
-                        <ChartFill
-                          style={{
-                            height: `${Math.round(ratio * 100)}%`,
-                            backgroundColor: fill,
-                            width: "100%",
-                            alignSelf: "flex-end",
-                          }}
-                        />
-                      </ChartBar>
-                      <span data-salience="secondary">{d.label}</span>
-                    </div>
-                  );
-                })}
+                {RETENTION_DATA.map((d, idx) => (
+                  <div className="chart-axis-col" key={d.label}>
+                    <span data-salience="primary">{d.value.toFixed(1)}%</span>
+                    <ChartBar className="chart-axis-bar" ariaHidden>
+                      <ChartFill
+                        className={`chart-retention-fill ${axisFillClass(isBefore, idx)}`}
+                        retentionFill={retentionFillKey(isBefore, idx)}
+                      />
+                    </ChartBar>
+                    <span data-salience="secondary">{d.label}</span>
+                  </div>
+                ))}
               </div>
             </div>
             <p className="demo-note" data-salience="supporting">
@@ -192,29 +245,30 @@ export default function ChartDemo() {
             </p>
           </ChartPanel>
         ) : (
-          <ChartPanel data-coupling="pair" data-inset="pair">
+          <ChartPanel dataCoupling="pair" dataInset="pair">
             {isBefore ? (
-              <ChartRow data-axis="twin-comparison" data-coupling="atom">
+              <ChartRow dataAxis="twin-comparison" dataCoupling="atom">
                 <svg
                   viewBox="0 0 152 152"
                   className="chart-pie"
                   role="img"
                   aria-label="7カテゴリの円グラフ"
                 >
-                  {pieSlices.map((s) => (
+                  {pieSlices.map((s, idx) => (
                     <path
                       key={s.label}
+                      className="chart-pie-slice"
+                      data-pie-slice={String(idx)}
                       d={s.path}
-                      fill={s.color}
                       stroke="var(--color-bg-elevated)"
                       strokeWidth="1.5"
                     />
                   ))}
                 </svg>
-                <ul className="chart-legend" data-coupling="atom">
-                  {pieSlices.map((s) => (
+                <ul className="chart-legend">
+                  {pieSlices.map((s, idx) => (
                     <li key={s.label}>
-                      <span className="chart-swatch" style={{ backgroundColor: s.color }} />
+                      <span className="chart-swatch" data-pie-slice={String(idx)} />
                       <span data-salience="secondary">{s.label}</span>
                       <span data-salience="metadata">{s.value}%</span>
                     </li>
@@ -225,7 +279,7 @@ export default function ChartDemo() {
               <div data-coupling="atom" data-inset="pair">
                 {SHARE_DATA_GROUPED.map((item) => (
                   <div key={item.label}>
-                    <ChartRow data-layout="row">
+                    <ChartRow dataLayout="row">
                       <span data-salience={item.emphasized ? "primary" : "secondary"}>
                         {item.label}
                       </span>
@@ -233,12 +287,10 @@ export default function ChartDemo() {
                     </ChartRow>
                     <ChartBar>
                       <ChartFill
-                        style={{
-                          width: `${item.value * 2.2}%`,
-                          backgroundColor: item.emphasized
-                            ? "var(--color-accent)"
-                            : "var(--color-ink-tertiary)",
-                        }}
+                        className={
+                          item.emphasized ? "chart-bar-fill-emphasis" : "chart-bar-fill-muted"
+                        }
+                        shareFill={item.fillKey}
                       />
                     </ChartBar>
                   </div>
@@ -255,20 +307,4 @@ export default function ChartDemo() {
       </div>
     </div>
   );
-}
-
-function ChartPanel(props: ComponentProps<"div">) {
-  return <div className="chart-panel" {...props} />;
-}
-
-function ChartRow(props: ComponentProps<"div">) {
-  return <div className="chart-row" {...props} />;
-}
-
-function ChartBar(props: ComponentProps<"div">) {
-  return <div className="chart-bar-track" {...props} />;
-}
-
-function ChartFill(props: ComponentProps<"div">) {
-  return <div className="chart-bar-fill" {...props} />;
 }
