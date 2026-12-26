@@ -137,12 +137,12 @@ describe("resolved curriculum", () => {
     expect(content.curriculum.phases.find((phase) => phase.id === 12)?.title).toBe(
       "Phase 12：視覚クラフト・構造・運用ガバナンス",
     );
-    expect(content.themes).toHaveLength(52);
+    expect(content.themes).toHaveLength(54);
     expect(
       content.curriculum.themes
         .filter((theme) => theme.status === "planned")
         .map((theme) => theme.id),
-    ).toEqual(["59", "60", "61", "62", "53", "54", "55", "56", "57", "58"]);
+    ).toEqual(["59", "60", "53", "54", "55", "56", "57", "58"]);
     expect(content.curriculum.themes.find((theme) => theme.id === "52")?.phase).toBe(9);
   });
 
