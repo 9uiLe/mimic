@@ -96,7 +96,7 @@ const plannedThemes = curriculum.themes.filter((theme) => theme.status === "plan
   <section class="platform-themes" data-crap-scope>
     <h2 data-salience="primary">このレーンで読める公開テーマ</h2>
 
-    <div class="ref-toolbar" data-coupling="group">
+    <div class="ref-toolbar platform-ref-toolbar" data-coupling="cluster">
       <div class="ref-controls" data-layout="row" data-coupling="pair">
         <input
           type="search"
@@ -112,36 +112,42 @@ const plannedThemes = curriculum.themes.filter((theme) => theme.status === "plan
         </span>
       </div>
 
-      <div class="role-filter" data-layout="row" data-coupling="pair" role="group" aria-label="役割で絞り込み">
-        <button type="button" class="role-filter-btn" data-ref-role-filter="all" aria-pressed="true" data-salience="metadata">
-          すべて（{themes.length}）
-        </button>
-        <button type="button" class="role-filter-btn" data-ref-role-filter="core" aria-pressed="false" data-salience="metadata">
-          中核（{coreCount}）
-        </button>
-        <button type="button" class="role-filter-btn" data-ref-role-filter="applies" aria-pressed="false" data-salience="metadata">
-          適用（{appliesCount}）
-        </button>
-        {notApplicableCount > 0 ? (
-          <button
-            type="button"
-            class="role-filter-btn"
-            data-ref-role-filter="not-applicable"
-            aria-pressed="false"
-            data-salience="metadata"
-          >
-            対象外（{notApplicableCount}）
+      <div class="ref-toolbar-group ref-role-group">
+        <span class="ref-toolbar-label" data-salience="supporting">役割で絞り込み</span>
+        <div class="role-filter" data-layout="row" data-coupling="pair" role="group" aria-label="役割で絞り込み">
+          <button type="button" class="role-filter-btn" data-ref-role-filter="all" aria-pressed="true" data-salience="metadata">
+            すべて（{themes.length}）
           </button>
-        ) : null}
+          <button type="button" class="role-filter-btn" data-ref-role-filter="core" aria-pressed="false" data-salience="metadata">
+            中核（{coreCount}）
+          </button>
+          <button type="button" class="role-filter-btn" data-ref-role-filter="applies" aria-pressed="false" data-salience="metadata">
+            適用（{appliesCount}）
+          </button>
+          {notApplicableCount > 0 ? (
+            <button
+              type="button"
+              class="role-filter-btn"
+              data-ref-role-filter="not-applicable"
+              aria-pressed="false"
+              data-salience="metadata"
+            >
+              対象外（{notApplicableCount}）
+            </button>
+          ) : null}
+        </div>
       </div>
 
-      <nav class="ref-index" data-layout="row" data-coupling="pair" aria-label="カテゴリ索引">
-        {groupedCategories.map(({ category, items }) => (
-          <a href={`#group-${category.id}`} data-ref-jump={`group-${category.id}`} data-salience="metadata">
-            {category.title}（{items.length}）
-          </a>
-        ))}
-      </nav>
+      <div class="ref-toolbar-group ref-jump-group">
+        <span class="ref-toolbar-label" data-salience="supporting">カテゴリへ移動</span>
+        <nav class="ref-index ref-index-links" data-layout="row" data-coupling="pair" aria-label="カテゴリ索引">
+          {groupedCategories.map(({ category, items }) => (
+            <a href={`#group-${category.id}`} data-ref-jump={`group-${category.id}`} data-salience="metadata">
+              {category.title}（{items.length}）
+            </a>
+          ))}
+        </nav>
+      </div>
     </div>
 
     <div class="ref-groups" data-coupling="cluster">
