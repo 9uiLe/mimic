@@ -41,7 +41,7 @@ export const crapDomain = {
     polarity: POLARITIES,
   },
   alignment: {
-    law: "reading-spine blocks share a left edge within 1px. twin-comparison locks Before/After top edges on desktop. lane-matrix is 4 columns on desktop and stacked on mobile.",
+    law: "reading-spine blocks share a left edge within 1px. twin-comparison locks Before/After top edges on desktop.",
     axes: AXIS_CONTRACTS,
   },
   repetition: {

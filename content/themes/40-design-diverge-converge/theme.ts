@@ -101,149 +101,22 @@ export const theme = {
     realisticApproach:
       "テンプレートで案数・点数・理由の欠落を止め、構造の違いと重みの妥当性はファシリテーションとレビューで守る。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["設計判断 JSON スキーマ", "CI テンプレート lint"],
-      impossibleReason: "案の創出そのものは人のワークショップで行う。",
-      guardrails: [
-        "DesignDecisionRecord に directions.length >= 3 を要求する。",
-        "各 direction に全 evaluation criterion の score を必須にする。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "収束記録の検証",
-        source: `function validate(record: DesignDecisionRecord) {
-  if (record.directions.length < 3) throw new Error("need >= 3 directions");
-  for (const d of record.directions) {
-    for (const c of record.criteria) {
-      if (d.scores[c.key] == null) throw new Error(\`missing \${c.key}\`);
-    }
-  }
-  if (!record.rationale.trim()) throw new Error("missing rationale");
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["同左", "モバイル向けワークショップテンプレ"],
-      impossibleReason: "モバイル固有の案の良し悪しは利用文脈による。",
-      guardrails: [
-        "3案はワイヤー程度でよいが、ナビ構造の違いを明示する。",
-        "収束理由を issue / ADR に残す。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "加重スコアの計算",
-        source: `const total = (d: Direction) =>
-  criteria.reduce((sum, c) => sum + (d.scores[c.key] ?? 0) * c.weight, 0);`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Xcode Preview の3案並置", "TestFlight での概念検証"],
-      impossibleReason: "UIKit / SwiftUI のどちらで試すかは実装コストの判断。",
-      guardrails: [
-        "Tab・Navigation・Sheet の組み合わせが案ごとに異なることを確認する。",
-        "TestFlight 前に構造比較メモを添付する。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "構造説明を型で残す",
-        source: `struct DesignDirection: Identifiable {
-  let id: String
-  let structure: String // 情報の置き場所・主導線
-  let scores: [String: Int]
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Figma / Compose ワイヤー", "内部デザインレビューテンプレ"],
-      impossibleReason: "既存ナビグラフへの載せ方はプロダクト次第。",
-      guardrails: [
-        "案ごとに destination グラフが異なることを示す。",
-        "選定理由を Confluence / ADR にリンクする。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "案IDと構造ラベル",
-        source: `data class DesignDirection(
-  val id: String,
-  val structure: String,
-  val scores: Map<String, Int>,
-)`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "ワイヤーはデスクで並べ、評価表はスプレッドシートや JSON で共有する。",
-        "レビューでは色より情報の置き場所を先に議論する。",
-      ],
-      constraints: [
-        "リモートワークでも Miro 等で3案を同時に見せる。",
-        "ADR と Figma をリンクする。",
-      ],
-      interactions: ["案タブで構造プレビューを切り替える。", "評価行をホバーで強調する。"],
-      detectionNotes: "PR テンプレートで directions 配列と rationale 必須を CI 検査する。",
-      sourceIds: ["design-council-double-diamond", "nng-heuristics"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "モバイル案は縦長ワイヤーで3案並置し、親指圏とタブ構造の違いを示す。",
-        "早期収束を防ぐため、最初の週は色・余白を固定する。",
-      ],
-      constraints: [
-        "実機5台分のスクロール量の差を比較する。",
-        "オフライン時の導線も評価軸に含める。",
-      ],
-      interactions: ["デモで案カードをタップしスコア表と連動させる。"],
-      detectionNotes: "概念検証の issue に3案リンクがあるかチェックリストで確認する。",
-      sourceIds: ["gv-sprint-crazy-8", "design-council-double-diamond"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "Tab bar・Navigation・Modal の組み合わせを案ごとに変える。",
-        "Crazy 8s の成果を SwiftUI ラフで3案に絞る。",
-      ],
-      constraints: [
-        "Human Interface Guidelines のパターンを踏まえつつ構造差を出す。",
-        "Dynamic Type 前提でワイヤー。",
-      ],
-      interactions: ["プレビュー端末サイズを切り替えて3案を見比べる。"],
-      detectionNotes: "プルリクに DesignDecisionRecord の validate ログを添付する。",
-      sourceIds: ["apple-hig-layout", "design-council-double-diamond"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "Bottom navigation・単一 Activity 多 Graph・買い物リスト連携など構造差を明示する。",
-        "Material の型は使うが、早い段階ではテーマ色を固定する。",
-      ],
-      constraints: [
-        "フォルダブル幅でも3案の主導線が説明できる。",
-        "既存モジュール境界を評価軸に含める。",
-      ],
-      interactions: ["案選択でナビグラフのサムネイルを切り替える。"],
-      detectionNotes: "デザインレビュー議事録に捨てた案と理由の行があるか確認する。",
-      sourceIds: ["material-3-layout", "gv-sprint-crazy-8"],
     },
   },
   checklist: [

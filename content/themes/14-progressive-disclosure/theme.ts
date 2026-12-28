@@ -92,172 +92,22 @@ export const theme = {
     realisticApproach:
       "表示中のコントロール密度と Disclosure ネストは CI で警告し、優先度付けとデフォルト値はログとレビューで決める。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["axe-core", "Playwright", "ESLint"],
-      impossibleReason: "どのフィールドが8割のユーザーに必要かは利用データと意図の判断が必要。",
-      guardrails: [
-        "<details> / accordion で2段階までに留め、フラットな長フォームを避ける。",
-        "展開トリガーは button で、ラベルに含まれる項目数を示す。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "Web の details で段階的開示",
-        source: `<form>
-  <fieldset>
-    <legend>よく使う条件</legend>
-    <label>並び順 <select name="sort">…</select></label>
-    <label><input type="checkbox" name="inStock" checked> 在庫ありのみ</label>
-  </fieldset>
-  <details>
-    <summary>詳細条件（出品元・配送など・9項目）</summary>
-    …
-  </details>
-</form>`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Playwright 390px", "axe-core"],
-      impossibleReason: "片手操作で開くまでのステップ増は、画面の緊急度次第で許容が変わる。",
-      guardrails: [
-        "主要フィルタは最初の1画面に収め、スクロール量を抑える。",
-        "展開パネルはフォーカスを移し、閉じる操作を明確にする。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "折り畳み領域の視覚的分離",
-        source: `.filter-primary { display: flex; flex-direction: column; gap: var(--space-8); }
-.filter-advanced { margin-block-start: var(--space-16); padding: var(--space-16); }`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["SwiftUI Preview", "XCUITest", "Accessibility Audit"],
-      impossibleReason: "Section の分割基準は利用頻度データと HIG の文脈判断が必要。",
-      guardrails: [
-        "DisclosureGroup で低頻度項目をまとめ、Form の Section 数を抑える。",
-        "Picker と Toggle は1層目に必要最小限だけ置く。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "Primary と Secondary を構造で分ける",
-        source: `Section("よく使う条件") {
-  Picker("並び順", selection: $sortOrder) { … }
-  Toggle("在庫ありのみ", isOn: $onlyInStock)
-}
-Section {
-  DisclosureGroup("詳細条件（出品元・配送など）", isExpanded: $showAdvanced) {
-    Toggle("公式出品のみ", isOn: $onlyOfficial)
-  }
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Compose UI Test", "Layout Inspector"],
-      impossibleReason: "ExpandedCard の初期状態はタスクの緊急度とユーザー層で変わる。",
-      guardrails: [
-        "Material 3 の Expandable や Modal bottom sheet で詳細を隔離する。",
-        "主要 Chip / Filter は画面上部の固定数に限定する。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose で展開可能な詳細ブロック",
-        source: `var expanded by remember { mutableStateOf(false) }
-Column {
-  PrimaryFilters()
-  TextButton(onClick = { expanded = !expanded }) {
-    Text("詳細条件を表示（残り9項目）")
-  }
-  AnimatedVisibility(expanded) { AdvancedFilters() }
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "長い設定フォームは折り畳みと段階的ウィザードでチャンクする。",
-        "初期表示の選択肢数は4±1チャンクを上限の目安にする。",
-      ],
-      constraints: [
-        "すべてのフィルタをサイドバーに常時露出させない。",
-        "「その他」だけのラベルは中身を予測できず離脱を招く。",
-      ],
-      interactions: [
-        "キーボードで展開・折り畳みできる。",
-        "展開後もフォーカス順が論理的な流れを保つ。",
-      ],
-      detectionNotes: "DOM 上の input/select 数と details ネスト深さを静的・E2E で数える。",
-      sourceIds: ["nng-progressive-disclosure", "nng-heuristics"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "狭い幅では縦積みでも、主要3〜5項目だけを最初に見せる。",
-        "低頻度項目は別シートや details へ退避する。",
-      ],
-      constraints: [
-        "初回表示で全12項目を Chip 化しない。",
-        "タップして開く回数は2回以内を目安にする。",
-      ],
-      interactions: [
-        "展開トリガーのタップ領域を十分に取る。",
-        "開いた詳細を閉じる操作を明示する。",
-      ],
-      detectionNotes: "390px の Playwright で初回ビューポート内のインタラクティブ数を計測する。",
-      sourceIds: ["nng-progressive-disclosure", "nng-heuristics"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "HIG の段階的開示に沿い、Form + DisclosureGroup で2層に分ける。",
-        "ナビゲーション階層を深くしすぎず、同階層で展開する。",
-      ],
-      constraints: [
-        "List 内に同等見た目の Toggle が10個並ぶ配置を避ける。",
-        "DisclosureGroup を3段以上ネストしない。",
-      ],
-      interactions: [
-        "VoiceOver で「詳細条件」が先に読まれ、展開後に子項目へ進める。",
-        "スマートデフォルトがあれば操作なしで進める。",
-      ],
-      detectionNotes:
-        "SwiftUI View ツリーの DisclosureGroup 深さと Form 内コントロール数を Lint する。",
-      sourceIds: ["nng-progressive-disclosure", "apple-hig"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "Material の Expand / Collapse パターンで詳細を隔離する。",
-        "FilterChip は頻出のものだけ露出し、残りは Modal へ。",
-      ],
-      constraints: [
-        "設定画面を1つの長い Column に並べ替えない。",
-        "初期展開で画面の半分を詳細設定が占めないようにする。",
-      ],
-      interactions: [
-        "TalkBack で展開トリガーの役割が分かる。",
-        "展開状態は状態保存で戻り先を維持できる。",
-      ],
-      detectionNotes:
-        "Compose の LazyColumn 内インタラクション数と AnimatedVisibility ネストを検査する。",
-      sourceIds: ["nng-progressive-disclosure", "material-3"],
     },
   },
   checklist: [

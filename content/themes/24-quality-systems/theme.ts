@@ -90,140 +90,22 @@ export const theme = {
     realisticApproach:
       "CI で token/a11y/VRT を必須化し、失敗はデザインデットチケット化。批評と telemetry でリリース後を監視する。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Playwright", "axe", "Storybook test runner"],
-      impossibleReason: "情報優先度と視線誘導は批評が必要。",
-      guardrails: [
-        "main ブランチは VRT と quality:check をグリーン必須。",
-        "新規ページは Storybook エントリを同時追加。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "余白トークンのみ許可する型",
-        source: `type Space = 0 | 4 | 8 | 16 | 24 | 32;
-function stack(gap: Space) { return { gap: \`var(--space-\${gap})\` }; }`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["390px VRT", "Lighthouse CI"],
-      impossibleReason: "片手レイアウトの妥当性は計測だけでは不足。",
-      guardrails: [
-        "代表 390px スナップショットを PR ごとに更新レビュー。",
-        "タップサイズ違反は CI でブロック。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "スケール外 padding を Lint 対象に",
-        source: `.card {
-  padding: var(--space-16);
-  /* stylelint-declaration-strict-value */
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["SwiftLint", "SnapshotTesting", "Xcode Accessibility Audit"],
-      impossibleReason: "HIG との微妙なズレはスナップショットだけでは意図判断不能。",
-      guardrails: [
-        "Semantic color と SF Symbol を優先し直書き色を Lint。",
-        "主要画面は Snapshot テストを維持。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "スナップショットで回帰検知",
-        source: `assertSnapshot(matching: SettingsView(), as: .image(layout: .device(config: .iPhoneSe)))`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Compose UI Test", "Screenshot tests", "Android Lint"],
-      impossibleReason: "Material トークン逸脱の UX 影響は文脈依存。",
-      guardrails: [
-        "MaterialTheme colorScheme のみ許可する静的解析。",
-        "主要 Nav graph 画面を screenshot テスト化。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose の視覚スナップショット",
-        source: `composeRule.setContent { AppTheme { HomeScreen() } }
-composeRule.onRoot().captureRoboImage("home_light")`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "コンポーネントは CRAP トークンからのみ余白を取る。",
-        "フォーカス順とコントラストは自動ゲートの対象。",
-      ],
-      constraints: ["Dark テーマ VRT を main で必須。", "focus-visible 欠落はマージ不可。"],
-      interactions: [
-        "ホバー状態も Storybook + VRT に含める。",
-        "破壊操作コンポーネントは API レビュー。",
-      ],
-      detectionNotes: "quality:check と design:gate を PR ワークフローに直結する。",
-      sourceIds: ["wcag-contrast-minimum", "nng-heuristics", "material-3"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "reflow 断点で別 VRT ベースラインを持つ。",
-        "タッチターゲットは静的規則で守る。",
-      ],
-      constraints: ["縦向き primary、横向きは別スナップショット。", "safe-area はトークン化。"],
-      interactions: [
-        "ボトムシートと固定 CTA の重なりを VRT で。",
-        "ローディング skeleton の一貫性を Lint。",
-      ],
-      detectionNotes: "390px Playwright と wcag target size ルールを同一 CI job で走らせる。",
-      sourceIds: ["wcag-target-size-minimum", "wcag-reflow", "nng-heuristics"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        "システムフォント・ダイナミックタイプを破る変更は例外申請。",
-        "VoiceOver ラベルは PR チェックリスト。",
-      ],
-      constraints: [
-        "スナップショットは Light/Dark/XL Dynamic Type。",
-        "カスタムフォント乱用を SwiftLint。",
-      ],
-      interactions: [
-        "標準 vs カスタムコンポーネント比率を四半期レビュー。",
-        "destructive スタイルは共有 modifier。",
-      ],
-      detectionNotes: "Xcode Accessibility Audit を週次ナイトリーに含める。",
-      sourceIds: ["apple-hig", "apple-hig-accessibility", "nng-heuristics"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "Material 3 トークンと Compose theme 一元化。",
-        "TalkBack 読み順は UI テストで smoke。",
-      ],
-      constraints: ["Tablet と phone で screenshot 分離。", "RTL レイアウト VRT を維持。"],
-      interactions: [
-        "FAB 配置ルールを Lint。",
-        "Snackbar アクション文言を UX ライティング辞書と照合。",
-      ],
-      detectionNotes: "Compose lint と screenshot CI を monorepo テンプレで統一する。",
-      sourceIds: ["material-3", "material-3-accessibility", "nng-heuristics"],
     },
   },
   checklist: [

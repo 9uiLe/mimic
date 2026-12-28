@@ -123,103 +123,22 @@ export const theme = {
     ],
     realisticApproach: "はみ出し・時間比・フォーカスを CI、意図と猶予は実操作レビュー。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright", "axe"],
-      impossibleReason: "出現が自然に見えるかは知覚判断。",
-      guardrails: ["position-try-fallbacks: flip-block", "Portal / popover attribute"],
-      codeExample: {
-        language: "css",
-        title: "Anchor と transform-origin",
-        source: `.menu {
-  position-anchor: --trigger;
-  position-try-fallbacks: flip-block, flip-inline;
-  transform-origin: top right;
-}
-.menu.is-closing { transition-duration: 110ms; }`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["Playwright 390px"],
-      impossibleReason: "シートへ切り替える閾値は画面と操作内容次第。",
-      guardrails: ["min-height: 44px on items", "bottom sheet fallback"],
-      codeExample: {
-        language: "css",
-        title: "行の当たり",
-        source: `.menu-item { min-height: 44px; }`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["SwiftUI Preview"],
-      impossibleReason: "標準 Menu の出現を上書きしない。",
-      guardrails: ["Menu + Divider + destructive role", "popover compact → sheet"],
-      codeExample: {
-        language: "swift",
-        title: "Menu と危険操作",
-        source: `Menu {
-  Button("削除", role: .destructive, action: delete)
-} label: { Image(systemName: "ellipsis") }`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test"],
-      impossibleReason: "ネストメニューの見え方はテーマ依存。",
-      guardrails: ["DropdownMenu 標準配置", "ModalBottomSheet on narrow width"],
-      codeExample: {
-        language: "kotlin",
-        title: "ドロップダウン",
-        source: `DropdownMenu(expanded = open, onDismissRequest = { open = false }) { }`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: ["Safe Triangle", "flip/shift/arrow", "typeahead + roving tabindex"],
-      constraints: ["Portal で切り取り回避", "閉じ > 開きの速度"],
-      interactions: ["pointerdown で light dismiss", "危険操作は区切り"],
-      detectionNotes: "開いた矩形と viewport の交差を計測。",
-      sourceIds: ["floating-ui", "wai-aria-menu"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: ["タップ階層", "44px 行", "シートフォールバック"],
-      constraints: ["ホバーサブメニューを置かない"],
-      interactions: ["外側タップで閉じ"],
-      detectionNotes: "390px でタブバーと重ならない配置。",
-      sourceIds: ["floating-ui"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: ["システム Menu", "destructive role"],
-      constraints: ["標準アニメ維持"],
-      interactions: ["popover → sheet"],
-      detectionNotes: "VoiceOver で閉じ後のフォーカス。",
-      sourceIds: ["wai-aria-menu"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: ["DropdownMenu 標準", "bottom sheet"],
-      constraints: ["TalkBack 順序"],
-      interactions: ["外側タップ"],
-      detectionNotes: "画面端での自動位置調整。",
-      sourceIds: ["floating-ui"],
     },
   },
   checklist: [

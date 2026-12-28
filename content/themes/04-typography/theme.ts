@@ -107,124 +107,22 @@ export const theme = {
     realisticApproach:
       "Text の役割を型で渡し、lineHeight と fontVariantNumeric をコンポーネント内で固定する。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["typography-check", "axe-core"],
-      impossibleReason: "最適な measure はレイアウト幅と内容量で変わる。",
-      guardrails: [
-        "本文は --type-body-* トークンのみ。",
-        "価格テーブルは font-variant-numeric: tabular-nums。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "本文と等幅数字",
-        source: `.prose { font-size: var(--type-body-1-size); line-height: var(--type-body-1-leading); }
-.price { font-variant-numeric: tabular-nums; text-align: end; }`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["Lighthouse", "typography-check"],
-      impossibleReason: "折り返し後の行長が変わり、同じ行間でも読み味が変わる。",
-      guardrails: ["16px 未満の本文を長文に使わない。", "見出しは 1.3 行程度、本文は 1.6 以上。"],
-      codeExample: {
-        language: "css",
-        title: "モバイル本文の下限",
-        source: `article { font-size: var(--type-body-1-size); line-height: 1.7; max-width: 40rem; }`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Dynamic Type スナップショット", "SwiftLint"],
-      impossibleReason: "日本語と欧文混在で最適 tracking が変わる。",
-      guardrails: [
-        ".font(.body) と .lineSpacing(6) を記事コンポーネントに固定する。",
-        "monospacedDigit() を価格行に付ける。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "レシピ本文と等幅数字",
-        source: `Text(body).font(.body).lineSpacing(6)
-Text(price, format: .currency(code: "JPY")).monospacedDigit()`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test", "Android Lint"],
-      impossibleReason: "フォントスケールと画面幅の組み合わせで最適行間が変わる。",
-      guardrails: [
-        "MaterialTheme.typography.bodyLarge を本文に使う。",
-        "FontFeature.tabularFigures を価格 TextStyle に設定する。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose の tabular figures",
-        source: `Text(price, style = MaterialTheme.typography.bodyLarge.copy(
-  fontFeatureSettings = "tnum"
-))`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "本文カラムの measure を制限し、見出しは type scale の一段上を使う。",
-        "表組みの数字列は tabular-nums と右揃えをセットにする。",
-      ],
-      constraints: [
-        "長い英数字 URL は別スタイルで折り返す。",
-        "見出しレベルと視覚サイズを一致させる。",
-      ],
-      interactions: ["ユーザー指定のフォントサイズ拡大（ブラウザ設定）でも切れない min-height。"],
-      detectionNotes: "typography-check と WCAG resize-text を確認する。",
-      sourceIds: ["wcag-resize-text", "apple-hig-typography", "material-3"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "ファーストビューの見出しと本文のサイズ差をはっきりさせる。",
-        "本文 16px 前後を基準に line-height 1.7 前後。",
-      ],
-      constraints: ["横画面で measure が長くなりすぎないよう max-width を維持。"],
-      interactions: ["タップ可能なリンクは下線か色で本文と区別する。"],
-      detectionNotes: "390px と 175% ズームでのスナップショット。",
-      sourceIds: ["wcag-reflow", "wcag-resize-text", "nng-visual-hierarchy"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        "Large Title / Headline / Body / Caption に Dynamic Type を乗せる。",
-        "日本語本文は lineSpacing を足す。",
-      ],
-      constraints: ["固定 height のカードに長文を入れない。"],
-      interactions: ["VoiceOver が見出し→本文の順で読むよう accessibilityHeading を付与。"],
-      detectionNotes: "最大 Dynamic Type での UI テスト。",
-      sourceIds: ["apple-hig-typography", "apple-hig-accessibility"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "Material type scale の title / body / label を役割に対応させる。",
-        "価格・数量列に tabular figures。",
-      ],
-      constraints: ["フォントスケール 200% でも ellipsis だけで済ませない。"],
-      interactions: ["TalkBack で表の行が品名→数量→価格の順で読まれること。"],
-      detectionNotes: "Compose の TextStyle と FontScale プリセットテスト。",
-      sourceIds: ["material-3", "android-compose-a11y", "wcag-resize-text"],
     },
   },
   checklist: [

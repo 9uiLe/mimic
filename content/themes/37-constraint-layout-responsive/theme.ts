@@ -103,162 +103,22 @@ export const theme = {
     realisticApproach:
       "複数幅の描画検査ではみ出しを止め、要素ごとの Hug / Fill / Fixed は仕様とコードレビューで守る。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright 1280px / 320px", "axe-core", "Stylelint"],
-      impossibleReason: "広い画面で間延びして見えるかは、人が見て判断する。",
-      guardrails: [
-        "本文カラムに max-width を設け、カードは Fill しつつ上限を持つ。",
-        "コンテナクエリで、画面全体ではなく入れ物の幅を見る。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "Web の Fill と最大幅、折り返し",
-        source: `.plan-card { width: 100%; max-width: 35rem; margin-inline: auto; }
-.plan-card .title { flex: 1 1 auto; min-width: 0; }
-.plan-card .badge { flex: 0 0 auto; }
-.plan-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
-@container (width < 360px) {
-  .plan-actions { flex-direction: column; }
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["Playwright 320px / 390px", "overflow 検査"],
-      impossibleReason: "縦積み後の読み順が適切かは内容次第。",
-      guardrails: [
-        "320px 幅で主要ボタンの文字が欠けない。",
-        "横スクロールを本文の逃げ道にしない。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "狭い幅では縦積みへ切り替える",
-        source: `.plan-actions { display: flex; gap: var(--space-8); }
-@media (max-width: 360px) {
-  .plan-actions { flex-direction: column; }
-  .plan-actions .primary { order: -1; width: 100%; }
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["複数幅の Preview", "XCUITest", "Dynamic Type 最大サイズ"],
-      impossibleReason: "Size Class の切り替え幅が適切かは画面目的による。",
-      guardrails: [
-        "fixedSize と layoutPriority で Hug と優先度を明示する。",
-        "ViewThatFits で横並びが収まらなければ縦積みにする。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "SwiftUI の Hug / Fill / ViewThatFits",
-        source: `HStack {
-  Text(title).layoutPriority(1)
-  Text("人気").fixedSize()
-}
-ViewThatFits(in: .horizontal) {
-  HStack { secondaryButton; primaryButton }
-  VStack { primaryButton; secondaryButton }
-}
-.frame(maxWidth: sizeClass == .regular ? 560 : .infinity)`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose 複数幅のスクリーンショット", "Compose UI Test"],
-      impossibleReason: "どの breakpoint で2ペインにするかは情報設計による。",
-      guardrails: [
-        "Modifier.fillMaxWidth と wrapContentWidth を役割で使い分ける。",
-        "Window size / breakpoint に応じて縦積みやペイン数を変える。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose の Fill と折り返し",
-        source: `Column(Modifier.fillMaxWidth().widthIn(max = 560.dp).padding(16.dp)) {
-  Row {
-    Text(title, modifier = Modifier.weight(1f))
-    Text("人気", modifier = Modifier.wrapContentWidth())
-  }
-  FlowRow { SecondaryButton(); PrimaryButton(Modifier.weight(1f)) }
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "広い画面では最大幅と余白で読みやすさを守り、カードは Fill する。",
-        "メディアクエリに加え、再利用部品はコンテナクエリで入れ物の幅を見る。",
-      ],
-      constraints: [
-        "固定 px のカード幅は、ウィンドウリサイズで空白か横スクロールを生む。",
-        "WCAG の Reflow は 320 CSS px 相当でも横スクロールなしを求める。",
-      ],
-      interactions: [
-        "ウィンドウを狭めても主要操作が欠けない。",
-        "キーボード操作のフォーカス順が視覚順と合う。",
-      ],
-      detectionNotes: "Playwright で 1280px と 320px を描画し、overflow を検査する。",
-      sourceIds: ["wcag-reflow", "mdn-container-queries", "apple-hig-layout"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "狭い幅では Fill と縦積みが基本。固定幅カードは使わない。",
-        "主要ボタンは欠けない幅を確保し、収まらなければ縦に積む。",
-      ],
-      constraints: [
-        "320px 前後の端末と、ブラウザ UI による高さ変化がある。",
-        "文字拡大と狭い幅が重なる。",
-      ],
-      interactions: [
-        "横スクロールなしで主要タスクを完了できる。",
-        "縦積み後も主操作が先に見つかる。",
-      ],
-      detectionNotes: "Playwright の 320px / 390px ではみ出しとボタン文字欠けを検査する。",
-      sourceIds: ["wcag-reflow", "wcag-resize-text"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "Auto Layout / SwiftUI スタックで関係を定義し、絶対座標を避ける。",
-        "Compact / Regular の Size Class で大まかに切り替える。",
-      ],
-      constraints: [
-        "セーフエリアとキーボードで使える領域が変わる。",
-        "Dynamic Type 最大サイズでも欠けない。",
-      ],
-      interactions: ["回転や Split View でも主要操作が残る。", "バッジは Hug、本文は Fill。"],
-      detectionNotes: "複数 Preview 幅と最大 Dynamic Type のスナップショットを使う。",
-      sourceIds: ["apple-hig-layout", "apple-hig-typography"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "Compose の weight / fillMaxWidth / wrapContent で Hug と Fill を表す。",
-        "Material の breakpoint に応じてレイアウトを組み替える。",
-      ],
-      constraints: [
-        "フォルダブルやマルチウィンドウで幅が急に変わる。",
-        "フォントスケール拡大時も欠けない。",
-      ],
-      interactions: ["回転後も主要操作が欠けない。", "広い画面では最大幅か2ペインを検討する。"],
-      detectionNotes: "複数幅の Compose スクリーンショットと UI Test を使う。",
-      sourceIds: ["material-3-layout", "android-compose-a11y"],
     },
   },
   checklist: [

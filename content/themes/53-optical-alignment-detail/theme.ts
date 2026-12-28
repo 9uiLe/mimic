@@ -1,21 +1,5 @@
 import type { CompleteTheme } from "../../../schema/theme";
 
-const SWIFT_CONCENTRIC = `struct ConcentricCard<Content: View>: View {
-    let outerRadius: CGFloat
-    let padding: CGFloat
-    @ViewBuilder let content: (_ innerRadius: CGFloat) -> Content
-
-    var body: some View {
-        let innerRadius = max(0, outerRadius - padding)
-        content(innerRadius)
-            .padding(padding)
-            .background(
-                .background,
-                in: RoundedRectangle(cornerRadius: outerRadius, style: .continuous)
-            )
-    }
-}`;
-
 export const theme = {
   id: "53",
   slug: "53-optical-alignment-detail",
@@ -143,136 +127,22 @@ export const theme = {
     realisticApproach:
       "計算で一意のルールはコンポーネント API と CI に閉じ込め、独自アイコンとタイポの微調整だけデザインレビューで 200% 確認する。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Stylelint", "Playwright", "design:gate"],
-      impossibleReason: "独自イラストの重心と影の好みは DOM から決められない。",
-      guardrails: [
-        "ConcentricCard CSS 変数で R_inner を自動計算する。",
-        "elevation トークンのみ許可し、単一濃い shadow を禁止する。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "同心角丸を CSS 変数で維持",
-        source: `[data-card] {
-  --r-out: 16px;
-  --pad: 8px;
-  --r-in: max(0px, calc(var(--r-out) - var(--pad)));
-  border-radius: var(--r-out);
-  padding: var(--pad);
-}
-[data-card] .media {
-  border-radius: var(--r-in);
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright 390px", "axe-core"],
-      impossibleReason: "狭い画面でも同じオフセットかは文脈による。",
-      guardrails: [
-        "再生ボタン等の光学オフセットを共有コンポーネント1つに集約する。",
-        "390px で影より面階段を優先するトークンを確認する。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "多層シャドウの elevation 例",
-        source: `.elev-2 {
-  box-shadow:
-    0 1px 2px color-mix(in oklch, var(--color-ink) 6%, transparent),
-    0 6px 16px color-mix(in oklch, var(--color-ink) 8%, transparent);
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["SwiftLint", "XCUITest"],
-      impossibleReason: "Dynamic Type 後の微調整は画面次第。",
-      guardrails: [
-        "ConcentricCard で innerRadius を子に渡す。",
-        "RoundedRectangle(style: .continuous) を標準にする。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "ConcentricCard",
-        source: SWIFT_CONCENTRIC,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["detekt", "Compose UI Test"],
-      impossibleReason: "RTL でのオフセット鏡像は製品ルール。",
-      guardrails: [
-        "inner = (outer - padding).coerceAtLeast(0) を Shape ファクトリに集約。",
-        "Elevation + surfaceTint で単一濃影を避ける。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "同心角丸 Shape",
-        source: `fun concentricShapes(outer: Dp, padding: Dp): Pair<RoundedCornerShape, RoundedCornerShape> {
-    val inner = (outer - padding).coerceAtLeast(0.dp)
-    return RoundedCornerShape(outer) to RoundedCornerShape(inner)
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "拡大レビュー用に光学グリッドオーバーレイを Storybook で使えるようにする。",
-        "カード入れ子は R_inner 式を1箇所のトークンから配る。",
-      ],
-      constraints: ["単一濃い shadow のカードを量産しない。", "clip-path 連続曲率は性能に注意。"],
-      interactions: ["ホバーで影が変わっても、静止状態で整列が完成していること。"],
-      detectionNotes: "Playwright で3デモの Before/After を light/dark・1280px で axe。",
-      sourceIds: ["mdn-border-radius", "mdn-box-shadow", "material-3"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "390px で再生ボタンとタブラベルの折り返しを確認。",
-        "影より面階段で深さを出す。",
-      ],
-      constraints: ["光学オフセットが 44px 当たり判定を狭めない。"],
-      interactions: ["prefers-reduced-motion で transform アニメを切る。"],
-      detectionNotes: "390×844 で nested-radius ステッパーの target-size を計測。",
-      sourceIds: ["wcag-target-size-minimum", "apple-hig-layout"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        ".continuous 角丸と ConcentricCard を標準部品にする。",
-        "SF Symbols は光学サイズ済みだが独自 SVG はオフセット表。",
-      ],
-      constraints: ["Hairline が Retina で滲む場合は 1pt ルールを守る。"],
-      interactions: ["VoiceOver フォーカス枠と光学オフセットの整合。"],
-      detectionNotes: "SwiftLint で circular 検知、UI テストで影トークン。",
-      sourceIds: ["apple-hig-layout", "material-3"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "Shape ファクトリで同心角丸を強制。",
-        "アイコン円形オーバーシュートを dp 表で固定。",
-      ],
-      constraints: ["Elevation だけで全深度を表現しない。"],
-      interactions: ["RTL でオフセット鏡像ルールを文書化。"],
-      detectionNotes: "Compose UI Test で R_inner 計算値をアサート。",
-      sourceIds: ["material-3", "android-compose-a11y"],
     },
   },
   checklist: [

@@ -297,11 +297,10 @@ export async function checkComponents(root = ROOT): Promise<ComponentIssue[]> {
     }
   }
 
-  // Scan call sites: pages, layouts, and LaneMatrix.tsx
+  // Scan call sites: pages and layouts
   const callSiteFiles = [
     ...(await listFilesRecursive(join(root, "site/src/pages"), new Set([".astro"]))),
     ...(await listFilesRecursive(join(root, "site/src/layouts"), new Set([".astro"]))),
-    join(root, "site/src/components/LaneMatrix.tsx"),
   ];
 
   for (const fullPath of callSiteFiles) {

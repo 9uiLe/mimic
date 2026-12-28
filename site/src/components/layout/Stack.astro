@@ -13,7 +13,6 @@ interface Props extends ForbiddenCallerProps {
   "data-crap-scope"?: boolean;
   "data-archetype"?: Archetype;
   "data-slot"?: string;
-  "data-static-tabs"?: boolean;
   variant?:
     | "hub-nav-group"
     | "theme-hero-group"
@@ -26,7 +25,6 @@ interface Props extends ForbiddenCallerProps {
     | "ref-toolbar-group"
     | "ref-role-group"
     | "ref-jump-group"
-    | "eng-tabs"
     | "hub-pillars-body"
     | "toc";
 }
@@ -40,7 +38,6 @@ const {
   "data-crap-scope": crapScope,
   "data-archetype": archetype,
   "data-slot": slot,
-  "data-static-tabs": staticTabs,
   variant,
 } = Astro.props;
 
@@ -49,9 +46,7 @@ const variantClass =
     ? "ref-toolbar-group ref-role-group"
     : variant === "ref-jump-group"
       ? "ref-toolbar-group ref-jump-group"
-      : variant === "eng-tabs"
-        ? "platform-tabs eng-tabs"
-        : variant;
+      : variant;
 
 const Tag = as;
 ---
@@ -66,7 +61,6 @@ const Tag = as;
   data-crap-scope={crapScope ? "" : undefined}
   data-archetype={archetype}
   data-slot={slot}
-  data-static-tabs={staticTabs ? "" : undefined}
 >
   <slot />
 </Tag>

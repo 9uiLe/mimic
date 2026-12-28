@@ -89,155 +89,22 @@ export const theme = {
     realisticApproach:
       "寸法・コントラスト・Primary 重複は CI で検査し、ラベルと役割はレビューで守る。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["axe-core", "Playwright"],
-      impossibleReason: "どの操作を Primary にするかは文脈判断。",
-      guardrails: [
-        "pointer と keyboard の両方で :focus-visible を定義する。",
-        "type=submit の二重送信を防ぐ disabled または aria-busy を loading に付ける。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "Web の最小ヒット領域とフォーカス",
-        source: `.btn-primary {
-  min-height: 44px;
-  padding: var(--space-8) var(--space-16);
-}
-.btn-primary:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["axe-core target-size", "Playwright 390px"],
-      impossibleReason: "片手操作での到達性は画面レイアウト次第。",
-      guardrails: [
-        "主要ボタンは 44px 以上のタップ領域を確保する。",
-        "Loading 中は pointer-events を切り二重タップを防ぐ。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "タップ領域の拡張",
-        source: `.btn-hit {
-  min-height: 44px;
-  min-width: 44px;
-  touch-action: manipulation;
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Xcode Accessibility Audit", "SwiftUI Preview"],
-      impossibleReason: "HIG の視覚的階層とブランドのバランスは人が見る。",
-      guardrails: [
-        "buttonStyle で role ごとの見た目を固定する。",
-        "frame(minHeight: 44) でヒット領域を確保する。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "SwiftUI のヒット領域",
-        source: `Button("保存", action: save)
-  .buttonStyle(.borderedProminent)
-  .frame(minHeight: 44)`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test", "Accessibility Scanner"],
-      impossibleReason: "Material のバリアント選択は画面文脈による。",
-      guardrails: [
-        "FilledTonal / Outlined / Text で階層を表す。",
-        "Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp) でタップ領域を満たす。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose のボタン階層",
-        source: `Button(onClick = onSave, modifier = Modifier.heightIn(min = 48.dp)) { Text("変更を保存") }
-OutlinedButton(onClick = onDraft) { Text("下書きに戻す") }`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "hover・focus・active の状態をキーボードとマウスで分けて定義する。",
-        "Primary は filled、Secondary は outline、Tertiary は text で差をつける。",
-      ],
-      constraints: [
-        "WCAG 2.2 の Target Size と Focus Visible を満たす。",
-        "フォーム送信の二重クリックで重複 POST が起きない。",
-      ],
-      interactions: [
-        "Enter / Space で起動し、フォーカスリングで位置が分かる。",
-        "Loading 中は aria-busy と文言で処理中を伝える。",
-      ],
-      detectionNotes: "axe と Playwright でコントラスト・タップサイズ・focus を検査する。",
-      sourceIds: ["wcag-contrast-minimum", "wcag-target-size-minimum", "apple-hig-buttons"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "主要操作は親指で届く位置と 44px 以上の領域に置く。",
-        "Destructive は離れた位置か確認ステップへ分離する。",
-      ],
-      constraints: ["ブラウザ UI で下端が隠れる。", "touch-action と二重タップズームの干渉。"],
-      interactions: [
-        "押下フィードバックは active 状態で即座に返す。",
-        "無効理由はボタン直下に常時表示する。",
-      ],
-      detectionNotes: "390px 幅で bounding box と axe target-size を確認する。",
-      sourceIds: ["wcag-target-size-minimum", "hoober-hold-mobile"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "borderedProminent を画面内の Primary に限定する。",
-        "Pressed は scale と opacity、Disabled は理由テキストを併用する。",
-      ],
-      constraints: [
-        "Dynamic Type でラベルが折り返しても高さが足りる。",
-        "VoiceOver で role と状態を読む。",
-      ],
-      interactions: [
-        "ヒット領域は見た目より広く contentShape で補える。",
-        "Loading は ProgressView と文言。",
-      ],
-      detectionNotes: "Accessibility Inspector で frame と accessibilityValue を確認。",
-      sourceIds: ["apple-hig-buttons", "apple-hig-accessibility"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "Button / OutlinedButton / TextButton で Material の階層に対応する。",
-        "48dp 最小タップと ripple で押下を返す。",
-      ],
-      constraints: [
-        "フォントスケール拡大時の高さ確保。",
-        "TalkBack で contentDescription と状態。",
-      ],
-      interactions: [
-        "Loading は CircularProgressIndicator と enabled=false。",
-        "Destructive は Error コンテナ色。",
-      ],
-      detectionNotes: "Compose の semantics と sizeIn を UI Test で計測する。",
-      sourceIds: ["material-3", "android-compose-a11y"],
     },
   },
   checklist: [

@@ -92,168 +92,22 @@ export const theme = {
     realisticApproach:
       "起動直後権限を Lint で禁止し、ファネルで離脱ステップを計測する。Aha Moment と登録タイミングは定性テストで決める。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Playwright", "ファネル計測", "axe-core"],
-      impossibleReason: "初回訪問かログイン済みか、デモデータの適切さは文脈判断が必要。",
-      guardrails: [
-        "初回のみの全画面ツアーをスキップ可能にする。",
-        "localStorage やゲストセッションで体験を先に通し、保存時だけ登録を促す。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "遅延登録のゲスト状態",
-        source: `const guest = loadGuestDraft() ?? seedSampleTask();
-renderHome(guest);
-signupGate.when = "onSave" | "onSync"; // コア体験の後だけ登録を表示`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Playwright 390px", "Notification API 監査"],
-      impossibleReason: "PWA のインストールバナーと通知許可の最適タイミングはプロダクト依存。",
-      guardrails: [
-        "Notification.requestPermission はユーザー操作の直後だけ呼ぶ。",
-        "スキップ不能なスプラッシュ連打を置かない。",
-      ],
-      codeExample: {
-        language: "javascript",
-        title: "操作後の通知プリパーミッション",
-        source: `reminderButton.addEventListener("click", async () => {
-  if (!await showInAppPrePrompt()) return;
-  await Notification.requestPermission();
-});`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["SwiftLint", "XCUITest", "Analytics"],
-      impossibleReason: "どの操作が Aha Moment かはプロダクト固有。",
-      guardrails: [
-        "UNUserNotificationCenter.requestAuthorization を onAppear / AppDelegate 起動直後に置かない。",
-        "プリパーミッション UI を挟み、ユーザーの肯定操作のあとだけシステムダイアログを出す。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "権限要求のトリガーを型で限定する",
-        source: `enum NotificationPromptTrigger {
-    case afterFirstTaskCreated
-    case fromReminderSettings
-}
-
-func requestNotificationIfAppropriate(
-    trigger: NotificationPromptTrigger,
-    userAcceptedPrePrompt: Bool
-) async -> Bool {
-    guard userAcceptedPrePrompt else { return false }
-    let center = UNUserNotificationCenter.current()
-    let settings = await center.notificationSettings()
-    guard settings.authorizationStatus == .notDetermined else {
-        return settings.authorizationStatus == .authorized
-    }
-    return (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Android Lint", "Firebase", "Compose UI Test"],
-      impossibleReason: "POST_NOTIFICATIONS の訴求タイミングはユースケース依存。",
-      guardrails: [
-        "POST_NOTIFICATIONS を Activity.onCreate 直後に要求しない。",
-        "Material の説明画面のあと、ユーザー操作でシステムダイアログへ進む。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "リマインド ON のあとで権限要求",
-        source: `fun onReminderToggled(enabled: Boolean) {
-  if (!enabled) return
-  if (!shouldShowPrePermission()) showEducationalSheet()
-  else requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "初回訪問でもコア画面を即見せ、ツアーはスキップ可能か後回しにする。",
-        "登録は保存・同期が必要になった瞬間に限定する。",
-      ],
-      constraints: [
-        "広い画面だからといって説明スライドを増やしすぎない。",
-        "ブラウザ通知は Chrome / Safari で挙動が異なる。",
-      ],
-      interactions: [
-        "キーボードでもオンボーディングをスキップ・完了できる。",
-        "ゲスト状態のデータは明示的に保存タイミングを示す。",
-      ],
-      detectionNotes: "初回セッションのファネルと、ツアースキップ率を計測する。",
-      sourceIds: ["nng-heuristics", "nng-progressive-disclosure", "wcag-focus-visible"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "モバイル Web もアプリと同様に Time to Value を最短にする。",
-        "通知許可はタップの直後だけ要求する。",
-      ],
-      constraints: [
-        "アドレスバーが上下し、全画面オーバーレイが押しにくい。",
-        "PWA インストールバナーは別ファネルとして扱う。",
-      ],
-      interactions: ["タップでコア操作に到達できる。", "権限はインアプリ説明のあと。"],
-      detectionNotes:
-        "390px Playwright で初回ホーム到達タップ数と permission 呼び出し箇所を確認する。",
-      sourceIds: ["nng-heuristics", "wcag-target-size-minimum", "material-3"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "起動直後カルーセルとログイン壁を避け、ホームを即表示する。",
-        "通知・写真・位置はプリパーミッションのあと、ユーザー操作で要求する。",
-      ],
-      constraints: [
-        "一度拒否した権限は設定アプリ誘導になり回復が難しい。",
-        "Sign in with Apple など必須ログインは理由を画面内で説明する。",
-      ],
-      interactions: [
-        "コア操作成功の直後に文脈付きで権限を提案する。",
-        "遅延登録で体験を先に完了させる。",
-      ],
-      detectionNotes:
-        "SwiftLint で起動直後 requestAuthorization を禁止し、XCUITest でタップ数を測る。",
-      sourceIds: ["apple-hig", "apple-hig-alerts", "nng-progressive-disclosure"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "初回に長い ViewPager ツアーを強制しない。",
-        "POST_NOTIFICATIONS は価値理解後の操作トリガーで出す。",
-      ],
-      constraints: [
-        "Android 13+ の通知権限は別途明示が必要。",
-        "Google サインイン必須も理由を先に示す。",
-      ],
-      interactions: [
-        "サンプルタスクで Aha Moment を作る。",
-        "Educational UI からシステムダイアログへ進む。",
-      ],
-      detectionNotes: "Lint で起動時権限要求を検知し、ファネルでステップ離脱を見る。",
-      sourceIds: ["material-3", "material-3-dialogs", "nng-heuristics"],
     },
   },
   checklist: [

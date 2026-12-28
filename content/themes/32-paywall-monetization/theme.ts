@@ -90,165 +90,22 @@ export const theme = {
     realisticApproach:
       "ストア商品から条件文案を生成し、解約フローの深さを E2E で上限監視する。説明の質はレビューとテストで守る。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright", "Stripe / Paddle 統合テスト"],
-      impossibleReason: "サブスク文言の誤解は法域と利用者の経験に依存する。",
-      guardrails: [
-        "チェックアウト直前に更新日と税込価格を再表示する。",
-        "解約リンクをアカウント設定のトップレベルに置く。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "更新条件の明示",
-        source: `<aside aria-labelledby="trial-terms">
-  <h2 id="trial-terms">7日間無料トライアル</h2>
-  <p>7日目に ¥600 / 月で自動更新。それ以前に解約すれば請求されません。</p>
-</aside>`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright 390px", "決済フロー E2E"],
-      impossibleReason: "狭い画面で折りたたんだ条件が見落とされるリスクは UX 判断。",
-      guardrails: ["価格と更新日を CTA の直上に置く。", "解約は 44px 以上のボタンで提供する。"],
-      codeExample: {
-        language: "css",
-        title: "CTA 直上の条件テキスト",
-        source: `.trial-cta { display: flex; flex-direction: column; gap: var(--space-8); }
-.trial-terms { font-size: var(--type-body-2-size); }`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["StoreKit 2", "XCUITest", "スナップショット"],
-      impossibleReason: "システム購入シート前のカスタム説明の十分さは人が判断する。",
-      guardrails: [
-        "TrialTerms を Product.displayPrice から組み立てる。",
-        "解約は設定アプリとアプリ内管理の両方から同等に到達できるようにする。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "TrialTermsBuilder",
-        source: `struct TrialTerms: Equatable {
-  let trialDays: Int
-  let renewalPrice: String
-  let periodLabel: String
-}
-
-enum TrialTermsBuilder {
-  static func make(from product: Product) -> TrialTerms? {
-    guard let sub = product.subscription,
-          let offer = sub.introductoryOffer,
-          offer.paymentMode == .freeTrial else { return nil }
-    let days = offer.period.value
-  return TrialTerms(trialDays: days, renewalPrice: product.displayPrice,
-    periodLabel: sub.subscriptionPeriod.unit == .year ? "年" : "月")
-  }
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Play Billing Library", "Espresso", "Compose UI Test"],
-      impossibleReason: "Play の地域別価格表示と説明の整合は運用判断が必要。",
-      guardrails: [
-        "Google Play 購入画面の前に同等の条件をアプリ内で見せる。",
-        "解約は Play のサブスク管理とアプリ内から同じ階層で案内する。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "購入前タイムライン UI",
-        source: `@Composable
-fun TrialTimeline(trialDays: Int, price: String) {
-  Text("今日：無料で開始")
-  Text("\${trialDays - 2}日目：終了前リマインド")
-  Text("\${trialDays}日目：$price で自動更新")
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "価格表と FAQ を同じ画面内でスクロールなく比較できるようにする。",
-        "解約はアカウント設定の明確なリンクから 2 クリック以内を目安にする。",
-      ],
-      constraints: [
-        "hover だけの細い解約リンクは避ける。",
-        "通貨と税込表示を決済プロバイダと一致させる。",
-      ],
-      interactions: [
-        "キーボードでプラン選択と解約まで完了できる。",
-        "領収書と更新予定日をメールとアカウントで再確認できる。",
-      ],
-      detectionNotes: "Playwright で CTA 近傍の条件テキストの有無を検査する。",
-      sourceIds: ["nng-heuristics", "ftc-dark-patterns"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "縦長ペイウォールでも更新条件を CTA より上に固定表示する。",
-        "解約迷路のような多段モーダルを作らない。",
-      ],
-      constraints: [
-        "App Store / Play 課金に誘導する場合もアプリ内で条件を先に示す。",
-        "引き止めオファーを拒否しづらい色だけにしない。",
-      ],
-      interactions: [
-        "一時停止と解約を同じ階層のボタンで選べる。",
-        "解約確認は影響説明と 1 回の確定で完結させる。",
-      ],
-      detectionNotes: "390px E2E で解約タップ数を計測する。",
-      sourceIds: ["apple-hig-in-app-purchase", "google-play-billing"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "App Store サブスク表示要件を満たすカスタムペイウォールを先に見せる。",
-        "管理は設定アプリとアプリ内の両方から辿れるようにする。",
-      ],
-      constraints: [
-        "StoreKit シートは価格の正本だが、利用者はシート前に理解したい。",
-        "Offer code とトライアル条件を混同させない。",
-      ],
-      interactions: [
-        "還元インセンティブより解約理由の理解を優先する確認画面を挟む。",
-        "Family Sharing の影響を解約前に説明する。",
-      ],
-      detectionNotes: "XCUITest で管理画面から解約確定までの深さを測る。",
-      sourceIds: ["apple-subscription-storekit", "apple-hig-in-app-purchase"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "Play のサブスクポリシーに沿った価格・期間・解約案内を購入前に表示する。",
-        "解約と一時停止を同じ管理画面に並べる。",
-      ],
-      constraints: [
-        "外部決済と Play 課金の条件表示を混在させない。",
-        "地域価格の差を説明しないまま比較しない。",
-      ],
-      interactions: [
-        "Play 管理画面への deep link をアプリ内から提供する。",
-        "引き止めは「解約する」と同視覚重みのボタンで断れる。",
-      ],
-      detectionNotes: "Billing テストと UI テストで価格一致とフロー深さを監視する。",
-      sourceIds: ["google-play-billing", "material-3-dialogs"],
     },
   },
   checklist: [

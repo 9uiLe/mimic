@@ -101,158 +101,22 @@ export const theme = {
     realisticApproach:
       "静的検査で形の不一致を止め、反映タイミングと選択肢の数は仕様とレビューで守る。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["コンポーネントカタログ lint", "Playwright", "axe-core"],
-      impossibleReason: "その設定が即時反映かはドメイン仕様による。",
-      guardrails: [
-        "checkbox / radio / switch の role とラベルを正しく結ぶ。",
-        "select に3択しかない静的一覧を入れない（セグメントやラジオを検討）。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "少数の排他選択は radio グループで見せる",
-        source: `<fieldset>
-  <legend>並び順</legend>
-  <label><input type="radio" name="sort" value="new" checked /> 新しい順</label>
-  <label><input type="radio" name="sort" value="pop" /> 人気順</label>
-  <label><input type="radio" name="sort" value="quick" /> 調理時間が短い順</label>
-</fieldset>`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["タップ領域計測", "Playwright 390px"],
-      impossibleReason: "軽い選択のための全画面モーダルが許容されるかは文脈による。",
-      guardrails: [
-        "都道府県など長い一覧はネイティブ select より検索付きボトムシートを検討する。",
-        "トグルは変更を即座に UI とデータに反映する。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "シート内リストのタップ領域",
-        source: `.picker-sheet button {
-  min-height: 44px;
-  padding: var(--space-8) var(--space-16);
-  width: 100%;
-  text-align: left;
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["SwiftUI Preview", "UI テスト", "HIG チェックリスト"],
-      impossibleReason: "Picker とシートのどちらが学習しやすいかは利用者調査が必要な場合がある。",
-      guardrails: [
-        "@AppStorage などで即時反映の Toggle を保存ボタンなしで配線する。",
-        "2〜4択は .pickerStyle(.segmented)、多数は .sheet と searchable を使う。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "設定の意味からコントロールを決める",
-        source: `Toggle("新着レシピの通知", isOn: $isOn)
-  .onChange(of: isOn) { _, on in NotificationScheduler.shared.setEnabled(on) }
-
-Picker("並び順", selection: $order) { ForEach(SortOrder.allCases) { Text($0.rawValue).tag($0) } }
-  .pickerStyle(.segmented)`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test", "TalkBack", "Material コンポーネントレビュー"],
-      impossibleReason:
-        "Exposed dropdown と bottom sheet の選択は情報密度と頻度のトレードオフによる。",
-      guardrails: [
-        "Switch は即時反映、Checkbox は確定送信のグループにまとめる。",
-        "6件超の単一選択は ModalBottomSheet と LazyColumn、必要なら検索を付ける。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "排他選択のしきい値",
-        source: `when (options.size) {
-  in 2..4 -> SingleChoiceSegmentedButtonRow(options)
-  in 5..5 -> RadioColumn(options)
-  else -> PrefecturePickerSheet(options) // 検索付き
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "フォームはネイティブコントロールの意味を壊さず、キーボードで全操作できる。",
-        "表示切替や並び順など即時反映の排他選択はセグメント風 UI で候補を見せる。",
-      ],
-      constraints: [
-        "マウスとキーボードの両方で、開閉のない選択を優先できる。",
-        "モーダルは本当に注意を止める必要があるときだけ使う。",
-      ],
-      interactions: [
-        "スイッチ操作後に追加の保存を要求しない。",
-        "長い select は検索またはタイプアヘッドを付ける。",
-      ],
-      detectionNotes:
-        "DOM で switch + submit の同居と、option 件数と select の組み合わせを検査する。",
-      sourceIds: ["nng-heuristics", "material-3"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "片手操作を想定し、軽い選択を全画面モーダルにしない。",
-        "ボトムシートは文脈を残したまま長い一覧を選べる。",
-      ],
-      constraints: [
-        "タップ領域 44px 相当と、ソフトキーボード表示中のシート高さ。",
-        "電波が遅い環境でも即時反映のフィードバックを見せる。",
-      ],
-      interactions: ["シートはスワイプまたは閉じるで戻れる。", "検索で候補を絞れる。"],
-      detectionNotes: "Playwright でタップ後の反映と、3択メニューの開閉回数を確認する。",
-      sourceIds: ["material-3-dialogs", "apple-hig-buttons"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "Toggle・Picker・sheet の HIG 慣習に合わせ、約束と動きを一致させる。",
-        "LabeledContent と navigationLink ピッカーで長い一覧を畳む。",
-      ],
-      constraints: [
-        "Dynamic Type でもセグメントとシート行が読める。",
-        "セーフエリア内にシートを収める。",
-      ],
-      interactions: ["searchable で都道府県などを絞る。", "シートは detent で高さを調整する。"],
-      detectionNotes: "SwiftUI で pickerStyle と sheet の組み合わせをコードレビューする。",
-      sourceIds: ["apple-hig-buttons", "apple-hig-alerts"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "Material の switch / checkbox / radio / exposed dropdown の役割分担を守る。",
-        "単一選択の長い一覧は bottom sheet と検索を組み合わせる。",
-      ],
-      constraints: [
-        "フォントスケール拡大でも行が欠けない。",
-        "複数ウィンドウでもシートが遮らない。",
-      ],
-      interactions: [
-        "即時反映の Switch は haptic や snackbar で確認する。",
-        "シート外タップで閉じる。",
-      ],
-      detectionNotes: "Compose で SegmentedButton と ModalBottomSheet の使い分けを lint する。",
-      sourceIds: ["material-3", "material-3-dialogs"],
     },
   },
   checklist: [

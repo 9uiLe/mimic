@@ -33,12 +33,7 @@ export const SALIENCE_RANK: Record<SalienceTier, number> = {
 export const POLARITIES = ["neutral", "good", "antipattern", "notApplicable"] as const;
 export type Polarity = (typeof POLARITIES)[number];
 
-export const AXIS_CONTRACTS = [
-  "reading-spine",
-  "twin-comparison",
-  "lane-matrix",
-  "formula-table",
-] as const;
+export const AXIS_CONTRACTS = ["reading-spine", "twin-comparison", "formula-table"] as const;
 export type AxisContract = (typeof AXIS_CONTRACTS)[number];
 
 export const LAYOUT_KINDS = ["stack", "row", "card-grid", "grid"] as const;
@@ -49,7 +44,6 @@ export const ARCHETYPES = [
   "ThemeHeader",
   "BeforeAfterSpec",
   "TerminologyEntry",
-  "PlatformLaneSpec",
   "DesignEngineeringSpec",
   "GuardrailSpec",
 ] as const;
@@ -60,7 +54,6 @@ export const ARCHETYPE_SLOTS: Record<Archetype, readonly string[]> = {
   ThemeHeader: ["kicker", "title", "summary"],
   BeforeAfterSpec: ["title", "caption", "demo"],
   TerminologyEntry: ["term", "definition"],
-  PlatformLaneSpec: ["title", "body"],
   DesignEngineeringSpec: ["conclusion", "checks", "causes", "approach"],
   GuardrailSpec: ["id", "title", "meta", "rationale"],
 };

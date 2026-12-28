@@ -65,29 +65,6 @@
       ]
     },
     {
-      "id": "lanes",
-      "coupling": "cluster",
-      "crapScope": true,
-      "children": [
-        { "salience": "primary" },
-        {
-          "axis": "lane-matrix",
-          "coupling": "group",
-          "children": [
-            {
-              "archetype": "PlatformLaneSpec",
-              "coupling": "pair",
-              "inset": "group",
-              "children": [
-                { "slot": "title", "salience": "primary" },
-                { "slot": "body", "salience": "secondary" }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "engineering",
       "coupling": "cluster",
       "crapScope": true,

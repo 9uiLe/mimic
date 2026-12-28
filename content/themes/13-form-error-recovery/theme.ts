@@ -92,167 +92,22 @@ export const theme = {
     realisticApproach:
       "ラベル・キーボード・aria は CI で強制し、文言品質はチェックリストと定性テストで守る。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["axe-core", "eslint-plugin-jsx-a11y", "Playwright"],
-      impossibleReason: "エラー文言の具体性は文脈依存。",
-      guardrails: [
-        "label と input を for/id で結ぶ。",
-        "aria-invalid と aria-describedby でエラーテキストを関連付ける。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "常時ラベルとインラインエラー",
-        source: `<label for="email">メールアドレス</label>
-<input id="email" type="email" autocomplete="email" aria-invalid="true" aria-describedby="email-error" />
-<p id="email-error" role="alert">ドメイン（例: .com）まで含めて入力してください。</p>`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["axe-core", "Playwright 390px", "inputmode 監査"],
-      impossibleReason: "キーボード占有下での最適なエラー位置は画面次第。",
-      guardrails: [
-        "type=email と inputmode で適切なキーボードを開く。",
-        "送信後の画面上部だけのエラーに頼らない。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "フィールドとエラーの近接",
-        source: `.field { display: flex; flex-direction: column; gap: var(--space-4); }
-.field [role="alert"] { margin: 0; }`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Accessibility Audit", "SwiftLint", "XCUITest"],
-      impossibleReason: "文言の親切さは自動判定できない。",
-      guardrails: [
-        "TextField には常に見える Text ラベルを置く。",
-        "Reward Early, Punish Late を @FocusState と blur で実装する。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "ラベル必須と blur 後検証",
-        source: `struct ValidatedField: View {
-    let label: String
-    @Binding var text: String
-    let validate: (String) -> String?
-    @FocusState private var isFocused: Bool
-    @State private var hasBlurred = false
-
-    private var errorMessage: String? {
-        guard hasBlurred else { return nil }
-        return validate(text)
-    }
-    // ...
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Accessibility Scanner", "Compose UI Test", "Android Lint"],
-      impossibleReason: "バックエンドエラー翻訳は仕様依存。",
-      guardrails: [
-        "OutlinedTextField に supportingText でエラーを直下表示する。",
-        "isError は色だけでなくテキストとアイコンを伴う。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Material3 の supportingText",
-        source: `OutlinedTextField(
-  value = email,
-  onValueChange = { email = it },
-  label = { Text("メールアドレス") },
-  isError = showError,
-  supportingText = {
-    if (showError) Text("ドメイン（例: .com）まで含めて入力してください。")
-  },
-)`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "フォーム全体を送信する前にフィールド単位で回復できるようにする。",
-        "ダイアログだけでエラーを伝えず、該当欄の直下にも示す。",
-      ],
-      constraints: [
-        "マウスとキーボードで Tab 移動できるフォーカス順を保つ。",
-        "Autofill を壊す独自フォーマットを避ける。",
-      ],
-      interactions: [
-        "Enter で送信しても入力値は消えない。",
-        "エラー欄へフォーカスを移すリンクを設けてもよい。",
-      ],
-      detectionNotes: "axe-core の label と aria-invalid を CI に入れる。",
-      sourceIds: ["nng-heuristics", "nng-error-recovery", "wcag-name-role-value"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "キーボード表示中もエラーメッセージがフィールド近くに見えるようにする。",
-        "適切な input type と autocomplete を必ず付ける。",
-      ],
-      constraints: [
-        "画面が狭く、アラートダイアログが入力欄を隠す。",
-        "ズーム防止の font-size 16px ルールと両立させる。",
-      ],
-      interactions: [
-        "インラインで直した瞬間エラーを解除する。",
-        "送信ボタンは条件未達時も押せるが、理由は欄側に示す。",
-      ],
-      detectionNotes: "Playwright で blur 後の role=alert の有無を確認する。",
-      sourceIds: ["wcag-use-of-color", "wcag-name-role-value", "nng-error-recovery"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "HIG のアラートは確認用。入力検証はインラインを優先する。",
-        "textContentType と keyboardType でエラー予防する。",
-      ],
-      constraints: [
-        "VoiceOver でラベルとエラーが連続して読まれる順序を整える。",
-        "セキュアフィールドでも要件テキストは消さない。",
-      ],
-      interactions: [
-        "フォーカス離脱後に検証し、修正即時に成功表示へ。",
-        "消去ボタンでユーザーの入力を一括削除しない。",
-      ],
-      detectionNotes: "実機 VoiceOver でラベル・エラー・値の読み上げを確認する。",
-      sourceIds: ["apple-hig-alerts", "apple-hig-accessibility", "nng-error-recovery"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "Material のダイアログ単体ではなく TextField supportingText を使う。",
-        "IME の種類と visualTransformation を用途に合わせる。",
-      ],
-      constraints: [
-        "TalkBack で error 状態が伝わるよう contentDescription を乱用しない。",
-        "画面回転でもエラーメッセージが欠けない。",
-      ],
-      interactions: [
-        "フィールド単位のエラーはキーボード上でも視界に入る位置へ。",
-        "正規化は onValueChange の段階で行う。",
-      ],
-      detectionNotes: "Compose UI Test で isError と supportingText の表示を検証する。",
-      sourceIds: ["material-3-dialogs", "material-3-accessibility", "nng-heuristics"],
     },
   },
   checklist: [

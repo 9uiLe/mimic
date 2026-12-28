@@ -1,49 +1,5 @@
 import type { CompleteTheme } from "../../../schema/theme";
 
-const SWIFT_SPECTRUM = `import CoreGraphics
-
-/// 4軸の立ち位置。各値は -1.0（左の極）から +1.0（右の極）。
-/// このページの -2〜+2 は、2 で割ってから入れる。
-struct BrandPersonalitySpectrum {
-    /// -1 フォーマル … +1 カジュアル
-    var formalToCasual: Double
-    /// -1 静か … +1 活発
-    var quietToLively: Double
-    /// -1 安心 … +1 先進
-    var safeToAdvanced: Double
-    /// -1 実務 … +1 遊び心
-    var practicalToPlayful: Double
-
-    private func clamp(_ value: Double) -> Double {
-        min(1, max(-1, value))
-    }
-
-    /// 0（左寄り）〜 1（右寄り）
-    private func unit(_ value: Double) -> Double {
-        (clamp(value) + 1) / 2
-    }
-
-  /// 人格から初期トークンを決める。最終判断ではなく、逸脱を見る基準線。
-    func baselineTokens() -> DesignTokens {
-        let casual = unit(formalToCasual)
-        let lively = unit(quietToLively)
-        let advanced = unit(safeToAdvanced)
-        let playful = unit(practicalToPlayful)
-
-        let radius = 6 + 10 * (0.65 * casual + 0.35 * playful) - 4 * advanced
-        let chroma = 0.08 + 0.08 * lively - 0.03 * advanced
-        let spring = 0.22 + 0.28 * (0.5 * lively + 0.5 * playful)
-        let tint = 0.04 + 0.10 * casual
-
-        return DesignTokens(
-            cornerRadius: CGFloat(max(2, radius)),
-            accentChroma: min(0.18, max(0.06, chroma)),
-            springResponse: spring,
-            surfaceTintRatio: tint
-        )
-    }
-}`;
-
 export const theme = {
   id: "52",
   slug: "52-brand-personality-principles",
@@ -163,145 +119,22 @@ export const theme = {
     realisticApproach:
       "BrandPersonalitySpectrum で baselineTokens を生成し、角丸・chroma・motion の逸脱を CI で止める。人格の正しさはヒューリスティック評価と対話で確認する。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Stylelint", "Playwright", "axe-core"],
-      impossibleReason: "どの立ち位置が事業上正しいかは DOM からは分からない。",
-      guardrails: [
-        "人格ごとの radius・motion トークンを JSON で固定し、コンポーネントはトークンのみ参照する。",
-        "コピー辞書で人格と矛盾する口調を PR lint する。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "人格トークンを data 属性で切り替える例",
-        source: `[data-personality="sincere"] {
-  --personality-radius: 6px;
-  --personality-motion: 180ms;
-}
-[data-personality="warm"] {
-  --personality-radius: 16px;
-  --personality-motion: 320ms;
-}
-.confirm-card { border-radius: var(--personality-radius); }`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright 390px", "axe-core"],
-      impossibleReason: "狭い画面でも同じ人格かは、優先して見せる情報次第。",
-      guardrails: [
-        "確認操作のコピーは人格トーン表と String キーを1対1で紐づける。",
-        "prefers-color-scheme 両方でアクセントの彩度帯を検証する。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "確認カードの人格スコープ",
-        source: `<article class="confirm-card" data-personality="sincere">
-  <p class="text-metadata">送金の確認</p>
-  <p class="text-primary">山田さんへ</p>
-  <button type="button" class="cta-primary">送金を確定する</button>
-</article>`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["SwiftLint", "XCUITest", "Xcode Accessibility Audit"],
-      impossibleReason: "Dynamic Type 後もどの文言を残すかは画面目的による。",
-      guardrails: [
-        "BrandPersonalitySpectrum.baselineTokens() を基準線にし、cornerRadius 逸脱を CI で拾う。",
-        "borderedProminent の乱用を人格のフォーマル度と照合する。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "BrandPersonalitySpectrum",
-        source: SWIFT_SPECTRUM,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["detekt", "Compose UI Test", "Accessibility Scanner"],
-      impossibleReason: "Dynamic Color とブランド色の合成で意図とズレることがある。",
-      guardrails: [
-        "ShapeScheme の corner を人格トークンと1対1で対応させる。",
-        "strings.xml を人格別禁止語で lint する。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "人格から Shape トークンへ",
-        source: `data class PersonalityTokens(
-  val corner: Dp,
-  val spring: Duration,
-  val accentChroma: Float,
-)
-
-fun BrandPersonalitySpectrum.toTokens(): PersonalityTokens = …`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "広い画面でも1セクションの focal は1つ。人格の静けさは余白密度で示す。",
-        "hover は補助。人格のコピー調子は初期表示で伝わること。",
-      ],
-      constraints: [
-        "複数の角丸スケールが同時に見えると人格が割れる。",
-        "グラデーションのみが「先進」に見えるパターンを避ける。",
-      ],
-      interactions: [
-        "タブ・セグメントは人格ごとのラベルと tone を揃える。",
-        "破壊的操作のコピーも tone-and-manner 表に載せる。",
-      ],
-      detectionNotes:
-        "Playwright で3人格のデモを切り替え、computed radius と axe contrast を確認。",
-      sourceIds: ["material-3", "nng-heuristics", "wcag-contrast-minimum"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "狭い幅では確認コピーと主 CTA が先に見える。",
-        "話し言葉に寄せすぎないか、This-Not-That で上限を決める。",
-      ],
-      constraints: ["片手操作で確認カードが読める行長とコントラスト。"],
-      interactions: ["Bottom sheet の文言も同じ人格トーンにする。"],
-      detectionNotes: "390px・light/dark でデモの Before/After を axe 走査。",
-      sourceIds: ["wcag-contrast-minimum", "material-3"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        "baselineTokens の cornerRadius を SwiftUI 形状に反映する。",
-        "シートとアラートのコピーを VoiceOver で人格と一致させる。",
-      ],
-      constraints: ["Increase Contrast でも人格の枠線意図が残ること。"],
-      interactions: ["borderedProminent は主操作のみ。副操作は bordered。"],
-      detectionNotes: "BrandPersonalitySpectrum ユニットテストと UI スナップショット。",
-      sourceIds: ["apple-hig-typography", "material-3"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "Material shape・motion を人格トークン表にマッピングする。",
-        "Filled ボタンは主操作のみ。トーンは strings で固定。",
-      ],
-      constraints: ["Dynamic Color オン時も error と brand accent の役割を混同しない。"],
-      interactions: ["Snackbar の文言を personality lint の対象に含める。"],
-      detectionNotes: "Compose UI Test で3人格の角丸とラベルを切り替え。",
-      sourceIds: ["material-3", "android-a11y-apps", "wcag-contrast-minimum"],
     },
   },
   checklist: [

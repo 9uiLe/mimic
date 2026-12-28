@@ -33,7 +33,6 @@ export const TYPE_EMPHASIS_SELECTORS = [
   ".toc a",
   ".tldr-callout > h2",
   ".ref-toolbar-label",
-  ".lane-block-title",
 ] as const;
 export const TYPE_EMPHASIS_SELECTOR = TYPE_EMPHASIS_SELECTORS.join(", ");
 

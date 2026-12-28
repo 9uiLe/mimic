@@ -121,104 +121,22 @@ export const theme = {
     rootCauses: ["キャレット復元はマスク仕様に依存。", "readonly の見た目はブランド次第。"],
     realisticApproach: "寸法・検証タイミングを自動化、コピーはレビュー。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["axe", "Playwright"],
-      impossibleReason: "エラー文案。",
-      guardrails: [":focus-within on wrapper", "message slot min-height"],
-      codeExample: {
-        language: "css",
-        title: "focus-within リング",
-        source: `.field-wrap:focus-within {
-  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus);
-}
-.field-wrap input { outline: none; font-size: 16px; }`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["Playwright 390px"],
-      impossibleReason: "キーボード種別は端末依存。",
-      guardrails: ["input font-size 16px", "clear 44px hit"],
-      codeExample: {
-        language: "css",
-        title: "メッセージスロット",
-        source: `.field-messages { min-height: 2.5rem; }`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["XCTest"],
-      impossibleReason: "selectedRange API はフィールド型次第。",
-      guardrails: ["保存した selectedRange を復元", "クリア後 FocusState"],
-      codeExample: {
-        language: "swift",
-        title: "キャレット復元",
-        source: `let range = field.selectedRange
-field.text = formatted
-field.selectedRange = range`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test"],
-      impossibleReason: "VisualTransformation ごとのカーソル。",
-      guardrails: ["TextFieldValue selection 更新", "readOnly vs enabled"],
-      codeExample: {
-        language: "kotlin",
-        title: "クリアとフォーカス",
-        source: `onClear = {
-  onValueChange(TextFieldValue(""))
-  focusRequester.requestFocus()
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: ["focus-within", "message slot"],
-      constraints: ["aria-describedby 結線"],
-      interactions: ["Tab でクリアへ、Enter 送信しない"],
-      detectionNotes: "Tab・スロット高",
-      sourceIds: ["wcag-error-suggestion", "wcag-focus-visible", "wcag-error-identification"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: ["16px", "クリアフォーカス"],
-      constraints: ["ズーム", "safe-area"],
-      interactions: ["inputmode"],
-      detectionNotes: "390px font-size",
-      sourceIds: ["mdn-input-font-size-ios", "hoober-hold-mobile"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: ["selectedRange", "スロット高"],
-      constraints: ["Dynamic Type 下限"],
-      interactions: ["クリア後フォーカス"],
-      detectionNotes: "VoiceOver error",
-      sourceIds: ["apple-hig", "wcag-error-suggestion"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: ["supportingText スロット", "readOnly"],
-      constraints: ["IME"],
-      interactions: ["FocusRequester"],
-      detectionNotes: "16sp 計測",
-      sourceIds: ["material-3", "wcag-error-suggestion"],
     },
   },
   checklist: [

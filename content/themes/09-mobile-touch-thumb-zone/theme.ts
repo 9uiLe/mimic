@@ -113,137 +113,19 @@ export const theme = {
     realisticApproach:
       "主要操作をセーフエリア内の下部に固定し、破壊的操作は意図して開くシートと確認ダイアログの後にだけ出す。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "not-applicable",
-      reason: desktopNa,
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["axe-core target-size", "Playwright 390px", "bounding box 計測"],
-      impossibleReason: "ブラウザ UI と持ち方の組み合わせまで、座標だけでは評価できない。",
-      guardrails: [
-        "主要ボタンは min-height 44px 以上、画面下部の sticky 領域に置く。",
-        "hover 専用の操作を主要導線にしない。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "モバイル Web の下部固定アクション",
-        source: `.editor { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; }
-.bottom-bar {
-  position: sticky; bottom: 0;
-  padding: var(--space-16);
-  display: flex; gap: var(--space-8);
-}
-.bottom-bar .save { flex: 1; min-height: 44px; }`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["performAccessibilityAudit(.hitRegion)", "XCUITest", "SwiftLint"],
-      impossibleReason: "Reachability や持ち方の多様性は、フレーム計測だけでは評価できない。",
-      guardrails: [
-        "safeAreaInset(edge: .bottom) で主要操作をホームインジケータから離す。",
-        "破壊的操作は confirmationDialog と role: .destructive を組み合わせる。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "下部セーフエリアに主要操作を固定する",
-        source: `ScrollView { MemoContent() }
-  .safeAreaInset(edge: .bottom) {
-    HStack {
-      Button("その他") { showsActions = true }.frame(minHeight: 48)
-      Button("保存", action: save).frame(maxWidth: .infinity, minHeight: 48)
-    }
-    .padding()
-    .background(.bar)
-  }`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Compose UI Test", "Accessibility Scanner", "Android Lint"],
-      impossibleReason: "ジェスチャーナビゲーションと持ち方の組み合わせは実機確認が必要。",
-      guardrails: [
-        "主要操作は 48dp 以上、Navigation Bar / ジェスチャー領域を避ける。",
-        "破壊的操作は Bottom Sheet と確認ダイアログの後に出す。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose の下部バーと確認",
-        source: `Scaffold(
-  bottomBar = {
-    BottomAppBar {
-      TextButton(onClick = { showSheet = true }) { Text("その他") }
-      Button(onClick = onSave, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("保存") }
-    }
-  }
-) { padding -> MemoContent(Modifier.padding(padding)) }`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": { status: "not-applicable", reason: desktopNa },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "ブラウザの上下 UI を除いた可視領域の下部に、保存や次へを置く。",
-        "hover が無いので、押せることはサイズとコントラストで示す。",
-      ],
-      constraints: [
-        "アドレスバーの開閉で下部位置が動く。sticky と safe-area-inset を使う。",
-        "WCAG 2.2 の最小ターゲットは 24 CSS px だが、親指操作では 44 CSS px を目安にする。",
-      ],
-      interactions: [
-        "タップが主。長押しメニューは補助に留める。",
-        "破壊的操作は確認なしで即実行しない。",
-      ],
-      detectionNotes:
-        "Playwright で 390px 幅のボタン寸法と下部座標を測り、axe-core の target-size を併用する。",
-      sourceIds: ["hoober-hold-mobile", "wcag-target-size-minimum", "mdn-hover"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "主要操作は下部、戻るは上部バーとエッジスワイプに任せる。",
-        "44×44 pt のヒット領域を守る。",
-      ],
-      constraints: [
-        "ホームインジケータと Dynamic Island のセーフエリアを侵さない。",
-        "キーボード表示中も主要ボタンが隠れない。",
-      ],
-      interactions: [
-        "Reachability に頼らず、最初から届く位置に置く。",
-        "破壊的操作はシートと確認の後に出す。",
-      ],
-      detectionNotes: "hitRegion の Accessibility Audit と XCUITest のフレーム計測を使う。",
-      sourceIds: ["apple-hig-layout", "apple-hig-buttons", "hoober-hold-mobile"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "主要作成操作は FAB や下部バーなど、親指が届く位置に置く。",
-        "48×48 dp のタッチターゲットを守る。",
-      ],
-      constraints: [
-        "ジェスチャーナビゲーションの領域と重ねない。",
-        "システムバックを独自の上部ボタンだけで代替しない。",
-      ],
-      interactions: [
-        "補助操作は Bottom Sheet にまとめてよい。",
-        "破壊的操作は確認ダイアログを挟む。",
-      ],
-      detectionNotes: "Compose UI Test の bounds と Accessibility Scanner を使う。",
-      sourceIds: ["android-a11y-apps", "material-3-fab", "hoober-hold-mobile"],
     },
   },
   checklist: [

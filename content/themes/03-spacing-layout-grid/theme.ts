@@ -107,132 +107,22 @@ export const theme = {
     realisticApproach:
       "余白を数値リテラルで書かせず、名前付き段階だけを使わせる。内側と外側をコンポーネント側で固定する。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["spacing-check", "CSS Grid DevTools"],
-      impossibleReason: "カラム幅とコンテンツ量で、どの余白が group かは文脈依存。",
-      guardrails: [
-        "gap / padding は --space-* トークンのみ。",
-        "layout grid の margin と gutter をページテンプレートで固定する。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "グリッドとスペーシングトークン",
-        source: `.page { display: grid; gap: var(--space-32); padding-inline: var(--space-16); }
-.card-grid { display: grid; gap: var(--space-24); grid-template-columns: repeat(12, 1fr); }`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["Playwright 390px", "spacing-check"],
-      impossibleReason: "折り返し後の兄弟間隔が、デザイン意図とズレることがある。",
-      guardrails: [
-        "左右マージン 16px を一覧と詳細で揃える。",
-        "カード inner padding は row gap 以上にする。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "モバイルの一貫したマージン",
-        source: `.stack { display: flex; flex-direction: column; gap: var(--space-16); padding-inline: var(--space-16); }`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["SwiftLint", "Preview 計測"],
-      impossibleReason: "List と ScrollView の spacing が SwiftUI の暗黙値と競合することがある。",
-      guardrails: [
-        "Spacing enum で 4/8/16/24/32 のみ公開する。",
-        "safeAreaPadding とカード inset を混同しない。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "名前付き Spacing",
-        source: `enum Space { static let xs = 4.0, sm = 8.0, md = 16.0, lg = 24.0, xl = 32.0 }
-VStack(spacing: Space.md) { RecipeCard(); RecipeCard() }`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test", "Layout Inspector"],
-      impossibleReason: "WindowInsets と padding の合成が、見た目の group を変える。",
-      guardrails: [
-        "PaddingValues をデザインシステムで一元管理する。",
-        "LazyVerticalGrid の horizontalArrangement を固定する。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose spacedBy",
-        source: `Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-  RecipeCard(); RecipeCard()
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "12カラムグリッドでカードと本文のマージンを揃える。",
-        "セクション間は cluster / section の outer gap を使う。",
-      ],
-      constraints: [
-        "広い画面で outer gap を大きくしすぎると、近接の塊が離れすぎる。",
-        "テーブル行の padding はリストと同じ段階にする。",
-      ],
-      interactions: ["リサイズ時も gutter がトークンどおりか確認する。"],
-      detectionNotes: "spacing-check と CSS Grid の computed gap を検査する。",
-      sourceIds: ["material-3-layout", "mdn-container-queries"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "左右 16px マージンとリスト item gap を画面間で統一する。",
-        "ファーストビューの section gap は 24px 以上を確保する。",
-      ],
-      constraints: [
-        "100vw いっぱいのカードは避け、inset で指の届く範囲を確保する。",
-        "アドレスバーの出入りで sticky の padding-bottom を safe-area と併用する。",
-      ],
-      interactions: ["縦スクロールのリズムが一定か、スケール段階だけで説明できるか。"],
-      detectionNotes: "390px Playwright で padding/margin の computed 値を列挙する。",
-      sourceIds: ["wcag-reflow", "hoober-hold-mobile", "material-3-layout"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        "List の .listRowInsets と Section header spacing をトークン化する。",
-        "カード内 padding はテキスト行間以上に取る。",
-      ],
-      constraints: [
-        "Dynamic Type 拡大時に固定 padding だけでは窮屈になる場合、min spacing を再検討する。",
-      ],
-      interactions: ["Grouped List の角丸と外側 margin が画面間で同じか。"],
-      detectionNotes: "Preview のフレーム計測と SwiftUI spacing 定数の Lint。",
-      sourceIds: ["apple-hig-layout", "apple-hig-typography"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "LazyGrid の contentPadding と Arrangement.spacedBy をペアで固定する。",
-        "WindowInsets を padding に二重適用しない。",
-      ],
-      constraints: ["フォントスケール拡大で item の inner padding を自動増やす検討が必要。"],
-      interactions: ["同種カードの高さが違っても outer gap は揃える。"],
-      detectionNotes: "Compose の Modifier チェーンから dp リテラルを検出する。",
-      sourceIds: ["material-3-layout", "android-compose-a11y"],
     },
   },
   checklist: [

@@ -91,183 +91,22 @@ export const theme = {
     realisticApproach:
       "起動時呼び出しを Lint で禁止し、配信基盤で頻度上限を守る。プレプロンプトの文言とタイミングは実験と UX 設計で最適化する。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["ESLint", "Playwright", "Service Worker 計測"],
-      impossibleReason:
-        "ブラウザ通知はユーザー操作後にしか許可を求められず、最適な説明タイミングは文脈次第。",
-      guardrails: [
-        "Notification.requestPermission をページ読み込み直後に呼ばない。",
-        "拒否後は in-app で設定案内を出す。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "許可状態に応じた分岐",
-        source: `async function requestNotifyAfterIntent(): Promise<"granted" | "deferred"> {
-  if (Notification.permission === "granted") return "granted";
-  if (Notification.permission === "denied") {
-    openNotificationSettingsHelp();
-    return "deferred";
-  }
-  const accepted = await showPrePromptSheet();
-  if (!accepted) return "deferred";
-  const result = await Notification.requestPermission();
-  return result === "granted" ? "granted" : "deferred";
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright 390px", "ESLint", "PWA 監査"],
-      impossibleReason:
-        "モバイルブラウザは OS 通知と Web 通知の境界があり、説明の最適化は人が行う。",
-      guardrails: [
-        "初回ビューポートで通知バナーを出さない。",
-        "プレプロンプトのタップ領域は 44px 以上。",
-      ],
-      codeExample: {
-        language: "javascript",
-        title: "ユーザー操作後にだけ許可を要求",
-        source: `ctaButton.addEventListener("click", async () => {
-  const ok = await showPrePrompt();
-  if (!ok) return;
-  await Notification.requestPermission();
-});`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["SwiftLint", "XCUITest", "UNUserNotificationCenter モック"],
-      impossibleReason: "どの画面でプレプロンプトを出すかはプロダクトの価値文脈による。",
-      guardrails: [
-        "requestAuthorization を App 起動直後に呼ばない。",
-        "denied のときは UIApplication.openSettingsURLString へ誘導する。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "NotificationPermissionGate",
-        source: `enum NotificationGateResult {
-  case alreadyAuthorized
-  case showPrePrompt
-  case showSettingsGuide
-}
-
-struct NotificationPermissionGate {
-  func evaluate() async -> NotificationGateResult {
-    let settings = await UNUserNotificationCenter.current().notificationSettings()
-    switch settings.authorizationStatus {
-    case .authorized, .provisional, .ephemeral: return .alreadyAuthorized
-    case .notDetermined: return .showPrePrompt
-    case .denied: return .showSettingsGuide
-    @unknown default: return .showPrePrompt
-    }
-  }
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Lint", "Espresso", "通知チャンネル検査"],
-      impossibleReason:
-        "Android 13+ の通知権限はチャンネル設計とセットで、文脈の最適化は人が行う。",
-      guardrails: [
-        "複数の危険権限を起動時にまとめて要求しない。",
-        "shouldShowRequestPermissionRationale を無視しない。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "文脈シート後に権限を要求",
-        source: `fun onUserRequestedDeliveryAlerts() {
-  if (!prefs.prePromptSeen) {
-    showPrePrompt(onDecline = { /* OS 権限を消費しない */ })
-    return
-  }
-  requestPermissions.launch(Manifest.permission.POST_NOTIFICATIONS)
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "ブラウザ通知はサイト内の明確な利益説明のあとにだけ案内する。",
-        "プッシュとは別に、アプリ内トーストとメールで割り込み階層を分ける。",
-      ],
-      constraints: [
-        "permission === denied のあとブラウザ設定を開けないため、手順説明が必須。",
-        "複数タブで同時に許可を求めない。",
-      ],
-      interactions: [
-        "許可前にプレモーダルで頻度とオプトアウトを説明する。",
-        "キーボードでプレプロンプトを操作できる。",
-      ],
-      detectionNotes: "Playwright で初回 paint 前の requestPermission 呼び出しを監視する。",
-      sourceIds: ["mdn-notifications-api", "nng-heuristics"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "PWA でも OS レベルの通知許可は 1 回が貴重。文脈型プレプロンプトを挟む。",
-        "バッジとアプリ内バナーで即時割り込みを減らす。",
-      ],
-      constraints: [
-        "iOS Safari の Web Push は制約が多く、説明不足は即拒否につながる。",
-        "アドレスバー表示で画面が狭いときは説明を段階表示する。",
-      ],
-      interactions: [
-        "注文完了などの成功直後にだけ通知提案を出す。",
-        "「今はしない」は同等サイズのボタンで提供する。",
-      ],
-      detectionNotes: "390px Playwright と権限フローの E2E を使う。",
-      sourceIds: ["mdn-notifications-api", "apple-requesting-permission"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "HIG の Requesting permission に従い、価値を体感した直後に求める。",
-        "provisional で静かに価値を届け、本許可へ段階移行できる。",
-      ],
-      constraints: [
-        "システムダイアログは原則 1 回。初回拒否後は設定アプリ誘導が必要。",
-        "ATT と通知を起動直後に連続で出さない。",
-      ],
-      interactions: [
-        "プレプロンプトはシートやインラインカードで、44pt タップ領域を守る。",
-        "通知センターとバナーの重要度をチャンネル設計に反映する。",
-      ],
-      detectionNotes: "起動トレースと UI テストで cold launch 権限呼び出しを禁止する。",
-      sourceIds: ["apple-requesting-permission", "apple-user-notifications"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "通知チャンネルで割り込み階層を表現し、販促は初期オフにできるようにする。",
-        "権限は機能利用の文脈で説明してから要求する。",
-      ],
-      constraints: [
-        "POST_NOTIFICATIONS は Android 13 以降で実行時権限。説明なしの一括要求は避ける。",
-        "Do Not Disturb と静穏時間を尊重する。",
-      ],
-      interactions: [
-        "rationale 表示後にシステムダイアログへ進む。",
-        "拒否後は設定画面 deep link でチャンネル単位の案内をする。",
-      ],
-      detectionNotes: "起動時パーミッションとチャンネル既定の Lint / UI テストを使う。",
-      sourceIds: ["android-permissions-best-practices", "material-3-dialogs"],
     },
   },
   checklist: [

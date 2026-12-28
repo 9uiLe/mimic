@@ -123,13 +123,6 @@ export function compileCrapCss(): string {
   lines.push("}");
   lines.push("");
 
-  lines.push('[data-axis="lane-matrix"] {');
-  lines.push("  display: grid;");
-  lines.push("  grid-template-columns: repeat(4, minmax(0, 1fr));");
-  lines.push("  align-items: start;");
-  lines.push("}");
-  lines.push("");
-
   lines.push('[data-axis="formula-table"] {');
   lines.push("  display: block;");
   lines.push("  width: 100%;");
@@ -156,8 +149,7 @@ export function compileCrapCss(): string {
   lines.push("");
 
   lines.push("@media (max-width: 640px) {");
-  lines.push('  [data-axis="twin-comparison"],');
-  lines.push('  [data-axis="lane-matrix"] {');
+  lines.push('  [data-axis="twin-comparison"] {');
   lines.push("    grid-template-columns: 1fr;");
   lines.push("  }");
   lines.push("}");

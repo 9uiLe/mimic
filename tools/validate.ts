@@ -16,7 +16,6 @@ import { checkThemeDemoFocusPreventScroll } from "./focus-scan";
 import { checkGuardrails } from "./guardrail-check";
 import { checkMotion } from "./motion-check";
 import { CONTENT, ROOT } from "./paths";
-import { findDuplicatePlatformMarkdown, type PlatformMarkdownDoc } from "./platform-markdown";
 import { checkSpacing } from "./spacing-check";
 import { checkTypography } from "./typography-check";
 
@@ -168,7 +167,6 @@ export async function validateAll(): Promise<Issue[]> {
   }
 
   const dirs = discovered.content.discovered.map((item) => item.slug);
-  const platformDocs: PlatformMarkdownDoc[] = [];
   for (const theme of themes) {
     const parsed = completeThemeSchema.safeParse(theme);
     if (!parsed.success) {
@@ -210,48 +208,6 @@ export async function validateAll(): Promise<Issue[]> {
         issues.push({ code: "demo.missing", message: `Missing demo file ${demo.file}` });
       }
     }
-    for (const platform of PLATFORM_IDS) {
-      const lane = theme.lanes[platform];
-      const engineering = theme.platformEngineering[platform];
-      const mdPath = join(CONTENT, "themes", theme.slug, "platforms", `${platform}.md`);
-      try {
-        const md = await readFile(mdPath, "utf8");
-        platformDocs.push({ slug: theme.slug, platform, text: md, theme });
-        if (md.trim().length < 40) {
-          issues.push({ code: "lane.md", message: `${theme.slug} ${platform} markdown too short` });
-        }
-        if (lane.status === "not-applicable" && !/対象外/.test(md) && !/not applicable/i.test(md)) {
-          issues.push({
-            code: "lane.na-md",
-            message: `${theme.slug} ${platform} n/a markdown must state 対象外`,
-          });
-        }
-      } catch {
-        issues.push({ code: "lane.md-missing", message: `Missing ${mdPath}` });
-      }
-      if (lane.status === "applies") {
-        for (const sourceId of lane.sourceIds) {
-          if (!sourceIds.has(sourceId)) {
-            issues.push({
-              code: "ref.lane-source",
-              message: `${theme.slug} ${platform} source ${sourceId} missing`,
-            });
-          }
-        }
-      }
-      if (lane.status === "not-applicable" && engineering.status !== "not-applicable") {
-        issues.push({
-          code: "lane.mismatch",
-          message: `${theme.slug} ${platform} n/a lane must have n/a engineering`,
-        });
-      }
-      if (lane.status === "applies" && engineering.status !== "applies") {
-        issues.push({
-          code: "lane.mismatch",
-          message: `${theme.slug} ${platform} applies lane must have engineering`,
-        });
-      }
-    }
     if (theme.checklist.length < 3) {
       issues.push({ code: "pillar.checklist", message: `${theme.slug} checklist incomplete` });
     }
@@ -261,10 +217,6 @@ export async function validateAll(): Promise<Issue[]> {
         message: `${theme.slug} needs at least one guardrail rule in content/guardrails/rules.ts or content/themes/${theme.slug}/guardrails.ts`,
       });
     }
-  }
-
-  for (const message of findDuplicatePlatformMarkdown(platformDocs)) {
-    issues.push({ code: "lane.md-duplicate", message });
   }
 
   for (const rule of rules) {

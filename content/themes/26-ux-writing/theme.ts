@@ -91,180 +91,22 @@ export const theme = {
     realisticApproach:
       "textlint と型付き UserFacingError、破壊的確認 API で下限を CI に載せ、トーンと最適な動詞はライティングガイドとレビューで守る。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["textlint", "axe-core", "Playwright"],
-      impossibleReason: "ダイアログで何が最優先かは画面目的とドメイン知識次第。",
-      guardrails: [
-        "confirm() と alert() を避け、role=alertdialog と意味のあるラベルを使う。",
-        "i18n キーに生の例外文字列を渡さない。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "Web でユーザー向けエラーを型で分離する",
-        source: `type UserFacingError = {
-  title: string;
-  reason: string;
-  recoveryLabel: string;
-  fallbackLabel?: string;
-};
-
-function toDisplayable(cause: unknown): UserFacingError {
-  if (cause instanceof PayloadTooLarge) {
-    return {
-      title: "画像をアップロードできませんでした",
-      reason: "ファイルサイズが 10MB を超えています",
-      recoveryLabel: "圧縮して再送信",
-      fallbackLabel: "別の画像を選ぶ",
-    };
-  }
-  throw cause;
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["textlint", "Playwright 390px", "Lighthouse"],
-      impossibleReason: "狭いボタン幅で動詞ラベルをどこまで省略するかは文脈判断。",
-      guardrails: [
-        "主要アクションは動詞を省略しない。折り返しで高さが増えても min-height 44px を守る。",
-        "エラーは画面上部の alert とインラインの両方で同じ文言を繰り返さない。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "破壊的確認のボタン文言",
-        source: `<dialog aria-labelledby="confirm-title">
-  <h2 id="confirm-title">下書きを削除しますか？</h2>
-  <p>入力中のメモは完全に削除され、元に戻せません。</p>
-  <button type="button">編集を続ける</button>
-  <button type="button">下書きを削除</button>
-</dialog>`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Localizable.xcstrings 検証", "SwiftLint", "XCUITest"],
-      impossibleReason: "Voice の温度感はプロダクト文脈で決まる。",
-      guardrails: [
-        "confirmationDialog で destructive には動詞タイトルを渡す。",
-        "LocalizedError は title と recoverySuggestion を分ける。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "破壊的確認とユーザー向けエラー",
-        source: `struct DestructiveConfirmation {
-  let title: String
-  let message: String
-  let destructiveVerb: String
-  let safeVerb: String
-}
-
-struct UserFacingError: LocalizedError {
-  let title: String
-  let reason: String
-  let recoveryAction: String
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Android Lint", "Compose UI Test", "string resource audit"],
-      impossibleReason: "Material の短文ガイドとブランドトーンの両立は人が調整する。",
-      guardrails: [
-        "strings.xml に例外メッセージを直書きしない。sealed class で UI 文言を限定する。",
-        "AlertDialog の肯定ボタンに「OK」だけを置かない。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose で表示可能なエラーを sealed class にする",
-        source: `sealed class UserFacingError(val title: String, val reason: String) {
-  data class UploadTooLarge(val mb: Double) :
-    UserFacingError("画像をアップロードできませんでした", "現在 ${"$"}mb MB です")
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "キーボード操作でも確認ダイアログのデフォルトフォーカスが安全側にある。",
-        "長い説明は本文に、結果はボタンラベルに閉じ込める。",
-      ],
-      constraints: [
-        "hover でしか見えない補足文言に重要な結果を書かない。",
-        "複数モニタで文字数が増えてもレイアウトが壊れないよう max-width を設ける。",
-      ],
-      interactions: [
-        "Esc で閉じたあとフォーカスが元のトリガーに戻る。",
-        "スクリーンリーダーはタイトル→本文→ボタンの順で読む。",
-      ],
-      detectionNotes: "textlint と axe の accessible name、Playwright でダイアログ文言を検査する。",
-      sourceIds: ["nng-microcopy", "nng-error-message-guidelines", "google-ux-writing-intro"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "片手でも誤タップしにくい動詞ラベルを優先する。",
-        "エラーは原因と回復ボタンを同じカードにまとめる。",
-      ],
-      constraints: [
-        "ボタン2列でラベルが2行になるときは縦積みを許容する。",
-        "システムフォント拡大でもラベルが切り捨てられない。",
-      ],
-      interactions: [
-        "ボトムシートのスワイプ閉じと「キャンセル」ラベルの意味が重複しない。",
-        "トーストだけで破壊的結果を伝えない。",
-      ],
-      detectionNotes: "390px Playwright と textlint で OK 単独使用を監視する。",
-      sourceIds: ["nng-microcopy", "material-3-dialogs", "wcag-resize-text"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "HIG のアラートと confirmationDialog のボタン順・スタイルに合わせる。",
-        "Dynamic Type でも動詞ラベルが省略されないよう優先度を上げる。",
-      ],
-      constraints: [
-        "SF Symbols だけで破壊的操作を示さない。VoiceOver に結果を読ませる。",
-        "短い日本語ラベルでも英語より長くなりうることを Localizable で検証する。",
-      ],
-      interactions: [
-        "destructive ボタンは下部に置き、safe な選択肢を先に読み上げる。",
-        "エラーアラートに回復アクションを Alert ボタンとして載せる。",
-      ],
-      detectionNotes: "xcstrings の禁止語リストと実機 VoiceOver でラベルだけの理解度を試す。",
-      sourceIds: ["apple-hig-alerts", "nng-error-message-guidelines", "google-ux-writing-intro"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "Material Dialog のタイトル・本文・ボタンの役割分担を守る。",
-        "TalkBack ではボタンラベルが操作結果として完結する。",
-      ],
-      constraints: [
-        "文字列リソースのプレースホルダー順序をロケールごとに維持する。",
-        "Snackbar だけでデータ消失を伝えない。",
-      ],
-      interactions: [
-        "確認ダイアログの dismiss は安全な動詞にする。",
-        "インラインエラーとダイアログで文言が矛盾しない。",
-      ],
-      detectionNotes: "Lint と Compose UI Test、辞書リントで用語揺れを検知する。",
-      sourceIds: ["material-3-dialogs", "nng-microcopy", "android-a11y-apps"],
     },
   },
   checklist: [

@@ -92,151 +92,22 @@ export const theme = {
     realisticApproach:
       "API 表面は型で不正状態を排除し、スナップショットで許可バリアントを固定する。境界の見極めはレビューで行う。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "possible",
-      autofix: "impossible",
-      tools: ["TypeScript", "ESLint", "Storybook test-runner"],
-      impossibleReason: "1画面だけの例外を共通化するかはプロダクト判断。",
-      guardrails: [
-        "variant は string union または const object で定義し、style prop の無制限上書きを避ける。",
-        "className マージは許可範囲を型で絞るか、エスケープハッチとしてドキュメント化する。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "排他的な variant 型",
-        source: `type ButtonProps = {
-  role: "primary" | "secondary" | "destructive";
-  size: "sm" | "md";
-  children: React.ReactNode;
-};`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "impossible",
-      tools: ["TypeScript", "Playwright component tests"],
-      impossibleReason: "タッチ向けの compact サイズを別コンポーネントにするかは文脈次第。",
-      guardrails: [
-        "role と size は Web デスクトップと同じ語彙を共有する。",
-        "min-height 44px は size バリアント内部で保証する。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "サイズは enum で閉じる",
-        source: `const hitTarget = { sm: 44, md: 44 } as const satisfies Record<Size, number>;
-const paddingInline = { sm: 8, md: 24 } as const satisfies Record<Size, number>;`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "possible",
-      autofix: "impossible",
-      tools: ["Swift compiler", "SwiftLint", "SwiftUI Preview"],
-      impossibleReason: "destructive と warning の切り分けはデータ破壊の有無など UX 意図が必要。",
-      guardrails: [
-        "ButtonStyle を role ごとに分け、矛盾する Bool を View に露出しない。",
-        "HIG の borderedProminent 等は Semantic role にマップする。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "Role と Size を enum で表現",
-        source: `enum Role { case primary, secondary, destructive }
-enum Size { case sm, md }
-struct ActionButton: View {
-  let role: Role
-  let size: Size
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "possible",
-      autofix: "impossible",
-      tools: ["Kotlin sealed class", "Compose UI Test", "Lint"],
-      impossibleReason: "Material の TextButton と製品の secondary を同一 API にするかは設計判断。",
-      guardrails: [
-        "Modifier の無秩序な合成を避け、バリアントは Composable パラメータで渡す。",
-        "Material 3 の Button / FilledTonalButton を role にマッピングする。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Sealed class でバリアント",
-        source: `enum class ButtonRole { Primary, Secondary, Destructive }
-enum class ButtonSize { Sm, Md }
-@Composable
-fun ActionButton(role: ButtonRole, size: ButtonSize, …)`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "Props は意味論的バリアントとスロットに限定する。",
-        "スタイルの無制限 override はエスケープハッチとして管理する。",
-      ],
-      constraints: [
-        "isBlue のような見た目フラグを増やさない。",
-        "矛盾する Bool の組み合わせを型で表現不能にする。",
-      ],
-      interactions: [
-        "キーボード操作可能な button 要素を維持する。",
-        "variant ごとにフォーカスリングが一貫する。",
-      ],
-      detectionNotes: "TypeScript の union と ESLint で Bool 引数数と style escape を検査する。",
-      sourceIds: ["nng-heuristics", "apple-hig"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "タッチターゲットは size バリアント内部で保証する。",
-        "デスクトップと同じ role 語彙を共有する。",
-      ],
-      constraints: [
-        "1画面だけのために API を複雑化しない。",
-        "destructive は誤タップを避ける見た目に固定する。",
-      ],
-      interactions: ["主要/副次/破壊的の役割が一目で分かる。", "タップ領域が role に依らず十分。"],
-      detectionNotes: "コンポーネントテストで全 variant の hit region を計測する。",
-      sourceIds: ["material-3", "nng-heuristics"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "SwiftUI の ButtonStyle / LabelStyle を role にマップする。",
-        "ViewBuilder スロットで拡張し、巨大な単一 View を作らない。",
-      ],
-      constraints: [
-        "isOutline と isFilled のような排他 Bool を同時に持たない。",
-        "HIG のボタン階層と API の role を一致させる。",
-      ],
-      interactions: [
-        "VoiceOver が role の意味を読み上げる。",
-        "Dynamic Type でも size バリアントが最小高さを満たす。",
-      ],
-      detectionNotes: "Swift enum と Preview の CaseIterable で全組み合わせを網羅する。",
-      sourceIds: ["apple-hig", "nng-heuristics"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "Material 3 のボタン種別を Semantic role に対応づける。",
-        "Composable のパラメータ数を抑え、スロットで拡張する。",
-      ],
-      constraints: [
-        "Modifier チェーンで見た目を無限に上書きするパターンを避ける。",
-        "全画面が依存する共通 API に画面専用フラグを足さない。",
-      ],
-      interactions: ["TalkBack が破壊的操作を適切に伝える。", "size が 48dp 下限を内部で守る。"],
-      detectionNotes: "Kotlin enum と Paparazzi / screenshot で variant 網羅を自動化する。",
-      sourceIds: ["material-3", "apple-hig"],
     },
   },
   checklist: [

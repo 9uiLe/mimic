@@ -95,7 +95,6 @@ async function writeFixture(
 ) {
   const dir = join(contentRoot, "themes", theme.slug);
   await mkdir(join(dir, "demos"), { recursive: true });
-  await mkdir(join(dir, "platforms"), { recursive: true });
   await writeFile(
     join(dir, "theme.ts"),
     `export const theme = {
@@ -135,29 +134,10 @@ async function writeFixture(
         rootCauses: ["cause one", "cause two"],
         realisticApproach: "fixture approach",
       },
-      platformEngineering: {
-        "web-desktop": {
-          status: "applies",
-          detect: "partial",
-          autofix: "impossible",
-          tools: ["test"],
-          impossibleReason: "fixture",
-          guardrails: ["keep contrast"],
-          codeExample: { language: "html", title: "ex", source: "<p>ok</p>" },
-        },
-        "web-mobile": { status: "not-applicable", reason: "このフィクスチャではモバイル幅を対象外とします。" },
-        ios: { status: "not-applicable", reason: "このフィクスチャでは iOS レーンを対象外とします。" },
-        android: { status: "not-applicable", reason: "このフィクスチャでは Android を対象外とします。" },
-      },
       lanes: {
         "web-desktop": {
           status: "applies",
           role: "applies",
-          principles: ["p"],
-          constraints: ["c"],
-          interactions: ["i"],
-          detectionNotes: "notes",
-          sourceIds: ["nng-visual-hierarchy"],
         },
         "web-mobile": { status: "not-applicable", reason: "このフィクスチャではモバイル幅を対象外とします。" },
         ios: { status: "not-applicable", reason: "このフィクスチャでは iOS レーンを対象外とします。" },

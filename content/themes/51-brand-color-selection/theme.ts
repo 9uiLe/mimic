@@ -108,126 +108,22 @@ export const theme = {
     realisticApproach:
       "候補が決まったらコントラスト・L/C・|ΔH| を CI に載せ、人格と競合戦略はドキュメントとレビューで残す。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["schema/tokens.ts の輝度・コントラスト検証", "axe-core"],
-      impossibleReason: "どの人格を名乗るかはプロダクトの約束に依存する。",
-      guardrails: [
-        "brand シードを tokens.json に1つだけ置き、採用前に contrastRatio を自動テストする。",
-        "error / warning / success シードとの OKLCH 色相をテストで比較する。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "候補色のコントラストと色相差",
-        source: `import { contrastRatio, oklchLightness } from "../../../schema/tokens";
-const brand = "oklch(0.52 0.15 258)";
-const onWhite = contrastRatio(brand, "oklch(0.99 0 0)");
-if (onWhite < 4.5) throw new Error("brand fails AA on white");`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright + axe", "モバイル Safari の実機確認"],
-      impossibleReason: "屋外での視認性の好みは機械には決められない。",
-      guardrails: [
-        "ホーム画面用 60px アイコンを候補色で描き、隣接アイコンとの分離を目視する。",
-        "純黄・純赤のような高彩度候補は門で棄却する。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "候補を CTA に当てる smoke テスト用",
-        source: `.candidate-cta { background: var(--brand-candidate); color: var(--color-on-accent); }
-/* CI で computed contrast を測定 */`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["XCTest", "Swift で OKLCH → 輝度変換", "Accessibility Inspector"],
-      impossibleReason: "App Icon の文化的な読みは地域ごとに異なる。",
-      guardrails: [
-        "BrandColorGateTests で contrastRatio と hueDistance を XCTest 化する。",
-        "人格・競合はテスト対象外とし、コメントで決定理由を残す。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "実用性の門（抜粋）",
-        source: `XCTAssertGreaterThanOrEqual(contrastRatio(candidate, white), 4.5)
-XCTAssertGreaterThanOrEqual(hueDistance(brand.h, error.h), 25)`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["JUnit", "Material ThemeBuilder", "Accessibility Scanner"],
-      impossibleReason: "Play ストア掲載画像の印象はマーケ判断。",
-      guardrails: [
-        "seedColor 候補を Theme プレビューで error と並べて視認する。",
-        "L/C 範囲外の seed はビルドを落とす Lint を足す。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose で候補を試す",
-        source: `val scheme = lightColorScheme(primary = BrandCandidate)
-Button(onClick = {}, colors = ButtonDefaults.buttonColors(containerColor = scheme.primary))`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "Figma やコードの1色ではなく、採用理由（人格・競合・門）を ADR に書く。",
-        "tokens.json 更新前に contrast と ΔH テストを必ず通す。",
-      ],
-      constraints: ["B2B とコンシューマで同じ色相でも L/C が変わる場合がある。"],
-      interactions: ["キーボード操作でも候補 CTA と error 表示が混同しない。"],
-      detectionNotes: "CI の単体テストと axe-core で門を再現する。",
-      sourceIds: ["wcag-contrast-minimum", "mdn-oklch", "w3c-wcag-contrast-enhanced"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "PWA アイコンとスプラッシュに候補を早い段階で当てる。",
-        "警告色との衝突は黄色候補で特に起きやすい。",
-      ],
-      constraints: ["OLED 黒背景と並べたときの視認性を確認する。"],
-      interactions: ["片手で押す主 CTA が error と同色に見えない。"],
-      detectionNotes: "Playwright 390px で CTA と alert の色差をスクリーンショット比較する。",
-      sourceIds: ["wcag-use-of-color", "wcag-contrast-minimum"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "App Icon の前景と背景に候補を適用し、ホーム画面のサムネイルで確認する。",
-        "SF Symbols の .multicolor との干渉を避ける。",
-      ],
-      constraints: ["ライト／ダーク両方の Icon 弁を審査する。"],
-      interactions: ["destructive ボタンと brand tint が同色にならない。"],
-      detectionNotes: "XCTest の数式門と TestFlight スクリーンショットを併用する。",
-      sourceIds: ["apple-hig", "wcag-contrast-minimum", "mdn-oklch"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "Adaptive Icon の前景・背景レイヤーに候補を配置して密集アイコン列で試す。",
-        "Material error / primary の ΔH を単体テストする。",
-      ],
-      constraints: ["Dynamic color 有効時もブランド seed を上書きできる設計にする。"],
-      interactions: ["Snackbar の action と FAB が同色にならない。"],
-      detectionNotes: "JUnit と Accessibility Scanner で門を回す。",
-      sourceIds: ["material-3-color", "android-compose-a11y", "wcag-use-of-color"],
     },
   },
   checklist: [

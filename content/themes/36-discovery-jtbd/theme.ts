@@ -103,151 +103,22 @@ export const theme = {
     realisticApproach:
       "テンプレートと bot で欄の有無を守り、観察メモと成功指標を同じチケットに残す。重要性と忠実度の判断はファシリテーションで行う。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["PR テンプレート", "Issue フィールド検査"],
-      impossibleReason: "用事の切実さと仮説の妥当性は対話と観察でしか分からない。",
-      guardrails: [
-        "PR 説明に JTBD・危うい仮定・成功指標の見出しを必須にする。",
-        "Lo-fi 試作リンクが無い大規模 UI 変更を警告する。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "チケット必須フィールド",
-        source: `const REQUIRED = ["job", "riskiestAssumption", "successSignal"] as const;
-
-function validateDiscovery(meta: Record<string, string>) {
-  return REQUIRED.every((key) => meta[key]?.trim().length > 0);
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["モバイル試作の URL 共有", "観察メモテンプレ"],
-      impossibleReason: "現場観察の解釈は人が行う。",
-      guardrails: [
-        "実機テスト用の短い Lo-fi URL を先に配布する。",
-        "成功指標は観察シートの先頭に印刷する。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "Lo-fi 候補のみのワイヤー",
-        source: `<main>
-  <h1>今夜の候補（3件）</h1>
-  <button type="button">香味だれ鶏</button>
-</main>`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Xcode Preview", "TestFlight メモ"],
-      impossibleReason: "仮説の優先順位はプロダクト文脈による。",
-      guardrails: [
-        "Hypothesis 構造体を設計ドキュメントとコードで共有する。",
-        "紙プロトタイプの写真をチケットに添付する。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "仮説の記録",
-        source: `struct Hypothesis {
-  let job: String
-  let riskiestAssumption: String
-  let successSignal: String
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Compose Preview", "Play Console 事前登録"],
-      impossibleReason: "フェイクドアの倫理判断は自動化できない。",
-      guardrails: [
-        "Issue メタデータに検証方法を列挙する。",
-        "Hi-fi を要求する前に Lo-fi の観察ログを要求する。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "検証方法の列挙",
-        source: `enum class ValidationMethod {
-  Interview,
-  PaperPrototype,
-  UsabilityTest,
-  FakeDoor,
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "仕様ページに用事・仮説・成功指標・忠実度を並べて書く。",
-        "Lo-fi と Hi-fi を同じチケットでバージョン管理する。",
-      ],
-      constraints: [
-        "機能リストだけの PR をそのまま通さない。",
-        "観察メモが無い Hi-fi だけの変更を警戒する。",
-      ],
-      interactions: [
-        "レビュアーが成功指標に照らしてコメントできる。",
-        "試作 URL からインタラクションを再現できる。",
-      ],
-      detectionNotes: "PR テンプレート bot で必須見出しの有無を検査する。",
-      sourceIds: ["nng-discovery-deliver", "intercom-jtbd", "nng-heuristics"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "実機での候補選択までを Lo-fi で先に観察する。",
-        "成功指標は観察中にメモできるよう短く書く。",
-      ],
-      constraints: ["片手で試せる操作数に抑える。", "Hi-fi は Lo-fi 学習後にだけ作る。"],
-      interactions: ["候補タップから決定までの秒数を記録する。", "迷いの発話をメモする。"],
-      detectionNotes: "チケットに観察ログ欄があるかを確認する。",
-      sourceIds: ["nng-discovery-deliver", "hoober-hold-mobile"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "Keynote や紙から SwiftUI 試作へ段階的に忠実度を上げる。",
-        "危うい仮定を観察シートの先頭に置く。",
-      ],
-      constraints: [
-        "TestFlight 前に Lo-fi 観察を完了する。",
-        "FaceTime 観察では操作より発話を優先する。",
-      ],
-      interactions: ["Preview 共有でチームが同じ仮説を見る。", "決定までの時間を手動計測する。"],
-      detectionNotes: "チケットに Hypothesis フィールドと試作リンクがあるか確認する。",
-      sourceIds: ["apple-hig", "intercom-jtbd", "nng-discovery-deliver"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "Compose Preview と手書きスケッチを併記する。",
-        "フェイクドアは期待を裏切らない説明を必須にする。",
-      ],
-      constraints: [
-        "大規模 UI 実装前に紙プロトタイプを必須にする。",
-        "成功指標は数値と観察方法をセットで書く。",
-      ],
-      interactions: [
-        "候補カードのタップ領域を観察する。",
-        "Play Console 事前登録は説明付きで行う。",
-      ],
-      detectionNotes: "Issue メタデータに validationMethod があるか検査する。",
-      sourceIds: ["material-3", "nng-discovery-deliver", "intercom-jtbd"],
     },
   },
   checklist: [

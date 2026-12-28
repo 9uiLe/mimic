@@ -129,122 +129,22 @@ export const theme = {
     realisticApproach:
       "幅・ヒット・フォーカスを CI で検査し、表面ハイライトと破壊的コピーはレビューで統一する。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright", "axe-core"],
-      impossibleReason: "光学 inset の最終 px はブランド判断。",
-      guardrails: [
-        ":focus-visible で outline と box-shadow の二重リング。",
-        "loading 時 min-width: var(--btn-idle-width)。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "二重フォーカスと押下",
-        source: `.btn-craft:focus-visible {
-  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .btn-craft:active { transform: scale(0.98); }
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["Playwright 390px", "axe target-size"],
-      impossibleReason: "親指圏配置は画面レイアウト次第。",
-      guardrails: [
-        "min-height 44px と透明 padding でヒットスロップ。",
-        "loading 中 pointer-events: none。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "ヒットスロップ",
-        source: `.btn-compact {
-  min-height: 44px;
-  min-width: 44px;
-  padding: var(--space-8) var(--space-12);
-  touch-action: manipulation;
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["SwiftUI Preview", "Accessibility Inspector"],
-      impossibleReason: "押下 scale の有無は HIG とブランドの折衷。",
-      guardrails: ["contentShape でヒットを拡張。", "GeometryReader で idle 幅を保持。"],
-      codeExample: {
-        language: "swift",
-        title: "幅固定 Loading",
-        source: `@State private var idleWidth: CGFloat = 0
-Button(action: save) { label }
-  .background(GeometryReader { g in Color.clear.onAppear { idleWidth = g.size.width } })
-  .frame(minWidth: isLoading ? idleWidth : nil)`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test", "Accessibility Scanner"],
-      impossibleReason: "表面 elevation の強さはテーマ依存。",
-      guardrails: ["minimumInteractiveComponentSize()。", "破壊的は確認ダイアログか二段階ラベル。"],
-      codeExample: {
-        language: "kotlin",
-        title: "押下スケール",
-        source: `val scale by animateFloatAsState(if (pressed) 0.98f else 1f)
-Button(modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale }) { Text("保存") }`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "hover は fine pointer のみ、focus-visible はキーボードのみ太枠。",
-        "表面ハイライトと押下 scale で手応えを返す。",
-      ],
-      constraints: ["二重リングが隣接コントロールと重ならないこと。"],
-      interactions: ["Space / Enter で押下、Loading は aria-busy。"],
-      detectionNotes: "Tab 走査と idle/loading 幅計測。",
-      sourceIds: ["mdn-focus-visible", "wcag-focus-visible", "apple-hig-buttons"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "ヒットスロップで小さく見せても 44px。",
-        "幅固定 loading で隣 UI を動かさない。",
-      ],
-      constraints: ["safe-area とブラウザ UI。"],
-      interactions: ["active で即時フィードバック。"],
-      detectionNotes: "390px で target-size とオーバーレイ。",
-      sourceIds: ["wcag-target-size-minimum", "hoober-hold-mobile"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: ["buttonStyle で表面と押下を固定。", "reduce motion で scale オフ。"],
-      constraints: ["Dynamic Type でも minHeight 44。"],
-      interactions: ["破壊的は alert 二段階。"],
-      detectionNotes: "Inspector で frame と traits。",
-      sourceIds: ["apple-hig-buttons", "apple-hig-motion"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: ["48dp 最小と ripple。", "idle 幅記録で loading 安定。"],
-      constraints: ["フォントスケール時の高さ。"],
-      interactions: ["二段階削除ラベル。"],
-      detectionNotes: "semantics bounds と onSizeChanged。",
-      sourceIds: ["material-3-button-spec", "material-3"],
     },
   },
   checklist: [

@@ -106,127 +106,22 @@ export const theme = {
     realisticApproach:
       "色を役割名で呼び出し、状態表示コンポーネントがアイコンと文言を必ず持つ構造にする。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["axe-core", "Stylelint"],
-      impossibleReason: "グラデーション背景ではコントラスト測定位置が曖昧になる。",
-      guardrails: [
-        "color: var(--color-*) のみ許可する。",
-        "状態バナーは role とアイコンを必須にする。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "セマンティックカラー",
-        source: `.banner--success { color: var(--color-success); background: var(--color-success-soft); }
-.banner--danger { color: var(--color-danger); background: var(--color-danger-soft); }`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["Lighthouse", "axe-core"],
-      impossibleReason: "屋外の直射日光下ではコントラスト合格でも見えにくいことがある。",
-      guardrails: [
-        "アクセントは主 CTA と選択中チップに限定する。",
-        "prefers-color-scheme 両方でトークンを検証する。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "ダークモードのトークン切替",
-        source: `@media (prefers-color-scheme: dark) {
-  :root { --color-bg-base: #0f1419; --color-ink: #f2f4f8; }
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Xcode Accessibility Audit", "Asset Catalog"],
-      impossibleReason: "Dynamic Color でコントラストが変わる組み合わせがある。",
-      guardrails: [
-        "Color(.success) などセマンティック色を使う。",
-        "Label に systemImage を必ず付ける。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "StatusBanner",
-        source: `Label(message, systemImage: kind.symbol)
-  .foregroundStyle(kind.tint)
-  .padding(12)
-  .background(kind.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test", "Material color scheme"],
-      impossibleReason: "Dynamic Color とカスタムブランド色の合成で意図とズレることがある。",
-      guardrails: [
-        "MaterialTheme.colorScheme の error / tertiary を役割固定で使う。",
-        "トーストや Snackbar にアイコンを付ける。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose の semantic 色",
-        source: `Text("失敗しました", color = MaterialTheme.colorScheme.error)
-Icon(Icons.Default.Error, contentDescription = null, tint = MaterialTheme.colorScheme.error)`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "ベース60%はページ背景、サブ30%はカード面、アクセント10%は主 CTA に配分する。",
-        "リンク色とエラー色を混同しない。",
-      ],
-      constraints: ["グラデーション.hero 上の文字は専用 on-image トークンを使う。"],
-      interactions: ["hover で色だけ変えるリンクは focus とセットで確認する。"],
-      detectionNotes: "axe-core contrast と prefers-color-scheme 別スナップショット。",
-      sourceIds: ["wcag-contrast-minimum", "wcag-use-of-color", "material-3"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "チップと主ボタン以外にブランド強色を広げない。",
-        "屋外でも読めるコントラストを本文に優先する。",
-      ],
-      constraints: ["OLED 黒背景では薄いグレーでもコントラスト不足になりやすい。"],
-      interactions: ["選択中チップは色＋ラベルで状態を示す。"],
-      detectionNotes: "390px と dark mode の axe 走査。",
-      sourceIds: ["wcag-contrast-minimum", "wcag-use-of-color", "nng-visual-hierarchy"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        "system fill / semantic 色を使い、カスタム RGB を散らさない。",
-        "ダークモードは Increase Contrast 設定も確認する。",
-      ],
-      constraints: ["鮮やかなアクセントは白文字とのペアで検証する。"],
-      interactions: ["UIKit / SwiftUI どちらも Label + symbolImage を状態に使う。"],
-      detectionNotes: "Accessibility Inspector のコントラスト計測。",
-      sourceIds: ["apple-hig-accessibility", "wcag-contrast-minimum"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "colorScheme の surface / onSurface / error を役割固定で使う。",
-        "カラーベン図で緑赤だけの区別をしない。",
-      ],
-      constraints: ["Dynamic Color オン時も error container のコントラストを確認する。"],
-      interactions: ["Snackbar に action とアイコンを併載する。"],
-      detectionNotes: "Accessibility Scanner と Compose semantics。",
-      sourceIds: ["material-3-accessibility", "android-a11y-apps", "wcag-use-of-color"],
     },
   },
   checklist: [

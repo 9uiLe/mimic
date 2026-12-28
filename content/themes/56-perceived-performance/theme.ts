@@ -128,134 +128,22 @@ export const theme = {
     realisticApproach:
       "CLS・寸法 Lint・rollback ユニットテストを CI に入れ、楽観対象リストとスケルトン形状は設計レビューで管理する。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Lighthouse", "Playwright", "axe-core"],
-      impossibleReason: "どの API を optimistic にするかはドメイン依存。",
-      guardrails: [
-        "img に width/height または aspect-ratio を必須にする Lint。",
-        "useOptimistic / onMutate + onError パターンをテンプレ化し rollback テストを共有する。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "TanStack Query 楽観更新の骨格",
-        source: `onMutate: async (next) => {
-  const previous = cache.get();
-  cache.set(next);
-  return { previous };
-},
-onError: (_err, _vars, ctx) => {
-  if (ctx?.previous) cache.set(ctx.previous);
-},`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright 390px", "Lighthouse mobile"],
-      impossibleReason: "390px での優先表示と遅延ローディング閾値は製品判断。",
-      guardrails: [
-        "固定フッター CTA の上に遅延バナーを挿入しない（min-height 予約）。",
-        "トグル操作で全画面スピナーを出さない。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "CLS 防止の aspect-ratio",
-        source: `.hero-media {
-  aspect-ratio: 16 / 9;
-  width: 100%;
-  min-height: 72px;
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["MetricKit", "XCTest async"],
-      impossibleReason: "キャッシュ戦略と楽観対象は API 契約次第。",
-      guardrails: [
-        "toggle 前 snapshot を保持し catch で必ず復元する。",
-        "AsyncImage に固定 frame と placeholder。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "楽観更新とロールバック",
-        source: `let previous = isBookmarked
-isBookmarked.toggle()
-do { try await api.setBookmarked(isBookmarked) }
-catch { isBookmarked = previous }`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Compose UI Test", "Firebase Performance"],
-      impossibleReason: "Room キャッシュと楽観の境界はドメイン設計。",
-      guardrails: [
-        "StateFlow 更新前に snapshot を保持し、失敗 Snackbar で再試行。",
-        "LazyColumn アイテム高を固定する。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "ViewModel 楽観更新",
-        source: `val prev = state.value
-_uiState.value = prev.copy(saved = !prev.saved)
-runCatching { repo.save(_uiState.value.saved) }
-  .onFailure { _uiState.value = prev }`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "hover・prefetch で遷移実測を短縮しつつ、クリック後 100ms 以内に視覚反応。",
-        "CLS と INP をダッシュボード監視。",
-      ],
-      constraints: ["遅延挿入バナーでクリック目標が動かないこと。"],
-      interactions: ["楽観トグルはキーボードでも即時反映。"],
-      detectionNotes: "1280px Lighthouse とデモ rollback 操作を Playwright 化。",
-      sourceIds: ["web-vitals-cls", "nng-response-times", "wcag-reflow"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "390px で CTA とスケルトンの高さを一致。",
-        "連打防止は楽観 UI と duplicate submit ガードの併用。",
-      ],
-      constraints: ["日本語ラベルの不自然な折り返しを避ける。"],
-      interactions: ["失敗は toast / inline で再試行導線。"],
-      detectionNotes: "390px light/dark axe と CLS デモのボタン位置計測。",
-      sourceIds: ["web-vitals-cls", "hoober-hold-mobile", "nng-response-times"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        "redacted placeholder で高さ固定。",
-        "Haptic は成功確認のみ、失敗は意味のある文言。",
-      ],
-      constraints: ["Dynamic Type 後もスケルトン行高が極端に縮まない。"],
-      interactions: ["Pull 時はキャッシュ先行描画。"],
-      detectionNotes: "MetricKit と rollback XCTest。",
-      sourceIds: ["apple-hig", "nng-response-times", "web-vitals-cls"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: ["Paging キャッシュ先行。", "Snackbar でロールバックを通知。"],
-      constraints: ["固定フッター上への遅延挿入を避ける。"],
-      interactions: ["主操作ボタンは 48dp 以上。"],
-      detectionNotes: "Compose 高さアサートと API 失敗テスト。",
-      sourceIds: ["material-3", "android-a11y-apps", "nng-response-times"],
     },
   },
   checklist: [

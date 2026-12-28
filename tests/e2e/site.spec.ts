@@ -91,55 +91,10 @@ for (const path of themePages) {
   });
 }
 
-test("platform lane matrix shows all four lanes", async ({ page }) => {
-  await page.goto("./themes/09-mobile-touch-thumb-zone/", { waitUntil: "domcontentloaded" });
-  await waitForIslandHydration(page.locator("#lanes [role='tablist']"));
-  const lanes = page.locator("#lanes [data-archetype='PlatformLaneSpec']");
-  await expect(lanes).toHaveCount(4);
-  await expect(page.locator("#lanes [data-platform-tabs='ready']")).toBeVisible();
-  await expect(page.locator("#lanes").getByRole("tab", { name: "Web PC" })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
-  await expect(page.locator("#lanes").getByText("対象外。").first()).toBeVisible();
-  await page.locator("#lanes").getByRole("tab", { name: "iOS" }).click();
-  await expect(page.locator("#lanes").getByText("44×44 pt のヒット領域を守る。")).toBeVisible();
-});
-
-test("platform tabs switch with click and keyboard", async ({ page }) => {
-  await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
-  const tablist = page.locator("#lanes [role='tablist']");
-  await waitForIslandHydration(tablist);
-  await expect(tablist).toBeVisible();
-  const webPc = tablist.getByRole("tab", { name: "Web PC" });
-  const webMobile = tablist.getByRole("tab", { name: "Web モバイル" });
-  const ios = tablist.getByRole("tab", { name: "iOS" });
-  const android = tablist.getByRole("tab", { name: "Android" });
-  await expect(webPc).toHaveAttribute("aria-selected", "true");
-  await expect(webPc).toHaveAttribute("aria-controls", /.+/);
-  await webMobile.click();
-  await expect(webMobile).toHaveAttribute("aria-selected", "true");
-  await expect(webPc).toHaveAttribute("aria-selected", "false");
-  await expect(page.locator("#lanes").getByRole("tabpanel")).toHaveCount(1);
-  await expect(page.locator("#lanes").getByRole("heading", { name: "Web モバイル" })).toBeVisible();
-  await expect(page.locator("#lanes").getByRole("heading", { name: "Web PC" })).toBeHidden();
-  await webMobile.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(ios).toHaveAttribute("aria-selected", "true");
-  await page.keyboard.press("End");
-  await expect(android).toHaveAttribute("aria-selected", "true");
-  await page.keyboard.press("Home");
-  await expect(webPc).toHaveAttribute("aria-selected", "true");
-  await page.keyboard.press("ArrowLeft");
-  await expect(android).toHaveAttribute("aria-selected", "true");
-  await assertMinHitArea(webPc);
-});
-
 test("inline strong uses weight 600", async ({ page }) => {
   await page.goto("./themes/09-mobile-touch-thumb-zone/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("#lanes [data-platform-tabs='ready']")).toBeVisible();
   const weight = await page
-    .locator("#lanes strong")
+    .locator("main strong")
     .first()
     .evaluate((el) => {
       return Number.parseInt(getComputedStyle(el).fontWeight, 10);
@@ -178,7 +133,7 @@ test("typography gate keeps strict role tuples and scoped emphasis", async ({ pa
   }
 });
 
-test("platform tabs keep CLS low when hydration scripts are delayed", async ({ page }) => {
+test("theme pages keep CLS low when hydration scripts are delayed", async ({ page }) => {
   await page.addInitScript(() => {
     const state = window as Window & { __cls?: number };
     state.__cls = 0;
@@ -197,24 +152,13 @@ test("platform tabs keep CLS low when hydration scripts are delayed", async ({ p
   });
 
   await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("#lanes [role='tablist']")).toBeVisible();
-  await expect(page.locator("#lanes").getByRole("tabpanel")).toHaveCount(1);
-  const before = await page.locator("#lanes").boundingBox();
+  await expect(page.locator("#demos")).toBeVisible();
+  const before = await page.locator("#demos").boundingBox();
   await page.waitForLoadState("networkidle");
-  await expect(page.locator("#lanes [data-platform-tabs='ready']")).toBeVisible();
-  const after = await page.locator("#lanes").boundingBox();
+  const after = await page.locator("#demos").boundingBox();
   const cls = await page.evaluate(() => (window as Window & { __cls?: number }).__cls ?? 0);
   expect(cls).toBeLessThanOrEqual(0.1);
   expect(Math.abs((after?.height ?? 0) - (before?.height ?? 0))).toBeLessThanOrEqual(1);
-});
-
-test("platform tab SSR markup includes the tablist and hides later panels", async ({ request }) => {
-  const response = await request.get("./themes/01-visual-hierarchy/");
-  expect(response.ok()).toBeTruthy();
-  const html = await response.text();
-  expect(html).toContain('role="tablist"');
-  expect(html).toContain('role="tabpanel"');
-  expect(html).toContain("hidden");
 });
 
 test("theme pages use 32px section spacing and a centered reading measure", async ({ page }) => {

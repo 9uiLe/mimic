@@ -101,154 +101,22 @@ export const theme = {
     realisticApproach:
       "ストレスフィクスチャと複数幅の描画検査ではみ出しを止め、代替文言と RTL はレビューとチェックリストで守る。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright 疑似ローカライズ", "axe-reflow", "Stylelint"],
-      impossibleReason: "省略が問題かどうかは情報設計の判断。",
-      guardrails: [
-        "論理プロパティ（margin-inline 等）と dir 属性で RTL を支える。",
-        "min-width: 0 と overflow-wrap: anywhere で長い単語を折り返す。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "長文と RTL",
-        source: `[dir="rtl"] .card { text-align: start; }
-.title { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
-.actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["Playwright 320px", "長文フィクスチャ"],
-      impossibleReason: "縦積み後の読み順の優先度は内容次第。",
-      guardrails: [
-        "320px と長文を重ねたスクリーンショットを PR に含める。",
-        "数値は Intl.NumberFormat で桁区切りする。",
-      ],
-      codeExample: {
-        language: "javascript",
-        title: "空とゼロの表示",
-        source: `const savedLabel =
-  count === 0 ? t("recipe.notSavedYet") : t("recipe.savedCount", { count });`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Pseudolocalization", "Dynamic Type 最大 Preview", "XCUITest RTL"],
-      impossibleReason: "String Catalog の文脈は翻訳者判断が必要。",
-      guardrails: [
-        "lineLimit を固定せず fixedSize(horizontal: false, vertical: true) で伸ばす。",
-        "ViewThatFits で横並びが収まらなければ縦積みにする。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "空データと RTL Preview",
-        source: `Text(title.isEmpty ? String(localized: "タイトル未設定") : title)
-  .fixedSize(horizontal: false, vertical: true)
-#Preview("RTL") { Card().environment(\\.layoutDirection, .rightToLeft) }`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test fontScale", "LayoutDirection.Rtl", "疑似ローカライズ"],
-      impossibleReason: "翻訳の長さと敬語の選択は自動化できない。",
-      guardrails: [
-        "FlowRow / Column で収まらない操作を折り返す。",
-        "空文字にはプレースホルダー文言を stringResource で出し分ける。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose の RTL と長文",
-        source: `CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-  FlowRow {
-    Text(title, modifier = Modifier.weight(1f, fill = false))
-    FilledTonalButton(onClick = onSave) { Text(stringResource(R.string.save)) }
-  }
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "dir と :dir() で RTL の並びとアイコン反転を制御する。",
-        "表組みやカードは max-width と折り返しで長文を吸収する。",
-      ],
-      constraints: [
-        "物理の left/right 指定は RTL で読み順を壊す。",
-        "WCAG Reflow は 320 CSS px でも横スクロールなしを求める。",
-      ],
-      interactions: [
-        "キーボードフォーカス順が論理順序と一致する。",
-        "長い見出しでもリンクとボタンが欠けない。",
-      ],
-      detectionNotes: "Playwright で en / de / ar のフィクスチャと 1280px・320px を描画する。",
-      sourceIds: ["wcag-reflow", "mdn-container-queries", "apple-hig-typography"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "狭い幅では操作を縦積みに回し、長文タイトルを全文表示する。",
-        "空状態は次の行動を示すコピーにする。",
-      ],
-      constraints: [
-        "320px と長い複合語が重なると横スクロールが出やすい。",
-        "ブラウザの文字拡大と狭い幅が同時に起きる。",
-      ],
-      interactions: [
-        "RTL でも親指ゾーンの主要操作が届く。",
-        "桁の大きい数値がレイアウトを押し広げない。",
-      ],
-      detectionNotes: "疑似ローカライズ文字列で 320px / 390px を検査する。",
-      sourceIds: ["wcag-reflow", "wcag-resize-text"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "String(localized:) と可変行数で訳文の膨張を受け止める。",
-        "Preview で RTL と Dynamic Type 最大を常設する。",
-      ],
-      constraints: [
-        "German など長い単語は折り返し設定がないとはみ出す。",
-        "空のオプショナルは UI に穴を開ける。",
-      ],
-      interactions: [
-        "VoiceOver が空状態の代替文言を読む。",
-        "RTL で戻る矢印が進行方向と一致する。",
-      ],
-      detectionNotes: "Xcode Preview 行列と Accessibility サイズのスナップショットを使う。",
-      sourceIds: ["apple-hig-typography", "apple-hig-layout"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "Compose の weight と wrap で長文とボタンを共存させる。",
-        "plurals と stringResource で 0 件を自然な文にする。",
-      ],
-      constraints: [
-        "フォントスケール拡大と RTL が同時にかかることがある。",
-        "巨大な数値はフォーマットしないと幅を超える。",
-      ],
-      interactions: [
-        "TalkBack で長いタイトルが途中で打ち切られない。",
-        "RTL で Scaffold のナビゲーションアイコンが反転する。",
-      ],
-      detectionNotes: "fontScale 2.0 と LayoutDirection.Rtl の UI Test を標準にする。",
-      sourceIds: ["material-3-layout", "android-compose-a11y"],
     },
   },
   checklist: [

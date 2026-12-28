@@ -91,177 +91,22 @@ export const theme = {
     realisticApproach:
       "チャートコンポーネントで 0 起点と色数上限を強制し、分析者はどの 1 点を focal にするかだけを選ぶ。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["D3 / Vega / Chart.js ラッパー", "Playwright", "axe-core"],
-      impossibleReason: "広いダッシュボードで何を主 KPI にするかは DOM だけでは決まらない。",
-      guardrails: [
-        "棒グラフの scale domain は [0, max] をデフォルトにする。",
-        "hover で数値を足すのはよいが、初期表示だけで結論が読めること。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "y 軸下限を型で封じるチャート API",
-        source: `type BarChartProps = {
-  data: { label: string; value: number; emphasized?: boolean }[];
-  /** 棒は常に 0 起点。差分だけ見せるときは別コンポーネントを使う */
-};
-
-export function BarChart({ data }: BarChartProps) {
-  const yMax = Math.max(...data.map((d) => d.value));
-  return buildSvg({ domainMin: 0, domainMax: yMax, data });
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright 390px", "Lighthouse", "静的系列数検査"],
-      impossibleReason: "狭い幅で凡例を横に並べるか縦に落とすかは優先系列の判断。",
-      guardrails: [
-        "360px 幅で凡例とグラフの往復なしに最大値が読めること。",
-        "タップ領域 44px 以上の凡例リンクを避け、ラベルを棒に近づける。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "モバイルで水平棒を読みやすくする",
-        source: `[data-slot="bar-row"] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-8);
-  align-items: center;
-}
-[data-slot="bar-fill"] {
-  grid-column: 1 / -1;
-  height: 10px;
-  border-radius: 999px;
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Swift Charts", "XCUITest", "Accessibility Audit"],
-      impossibleReason: "Dynamic Type でラベルが折り返したあと何を残すかは画面目的による。",
-      guardrails: [
-        "Chart の yScale を 0... で固定し、強調系列だけ foregroundStyle を変える。",
-        "VoiceOver で系列の順序が視覚の重要度と一致すること。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "Swift Charts で 0 起点と foldTail",
-        source: `import Charts
-
-struct RankedBarPoint: Identifiable {
-  let id: String
-  let label: String
-  let value: Double
-  let isEmphasized: Bool
-}
-
-func foldTail(_ items: [(String, Double)]) -> [RankedBarPoint] { /* 上位3 + その他 */ }`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose Canvas", "MPAndroidChart ラッパー", "Compose UI Test"],
-      impossibleReason: "Material のカラーロールだけではどの系列を focal にするかは決まらない。",
-      guardrails: [
-        "棒の Rect は常にベースライン 0 から描画する。",
-        "3 系列を超える色分けはパレットではなく「その他」集約で解決する。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose で 0 起点の棒長を計算",
-        source: `@Composable
-fun HonestBars(rows: List<BarRow>, max: Float = rows.maxOf { it.value }) {
-  rows.forEach { row ->
-  val fraction = if (max == 0f) 0f else row.value / max
-  /* width = fraction * trackWidth, always from start = 0 */
-  }
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "広い画面でも 1 ダッシュボード 1 メッセージ。グリッドの密度でチャートを飾らない。",
-        "マウス hover は補助。軸とラベルだけで結論が読めること。",
-      ],
-      constraints: [
-        "二重 Y 軸は誤解を招きやすい。使うなら系列を分けたスモールマルチプルを検討。",
-        "印刷・PDF 出力でも色だけに依存しない。",
-      ],
-      interactions: [
-        "ツールチップは数値の確認用。初期表示に結論を書かない設計は避ける。",
-        "キーボードで凡例項目にフォーカスできる場合はフォーカスリングを消さない。",
-      ],
-      detectionNotes: "Playwright で棒高さと軸ラベルの比率、系列色数を計測する。",
-      sourceIds: ["tufte-visual-display", "cleveland-mcgill-graph-perception", "nng-pie-charts"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "縦スクロール 1 画面に 1 チャート 1 結論。",
-        "凡例はグラフの下に積み、横スクロール凡例は最終手段。",
-      ],
-      constraints: [
-        "ブラウザ UI でチャート高さが変わる。重要ラベルが切れないこと。",
-        "hover が無いのでタップで開く詳細は二次情報に留める。",
-      ],
-      interactions: [
-        "スワイプで期間を変えるときは軸尺度を固定し比較可能に保つ。",
-        "ピンチズームで軸が切り取られないようガードする。",
-      ],
-      detectionNotes: "390px Playwright で 3 秒以内に最大カテゴリが読めるかを確認する。",
-      sourceIds: ["nng-pie-charts", "tufte-visual-display", "nng-visual-hierarchy"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        "Swift Charts と SF Symbols で系列数を抑え、直接ラベルを優先。",
-        "ダークモードでもアクセント 1 系列のコントラストを保つ。",
-      ],
-      constraints: [
-        "横画面の iPhone で凡例が圧迫されないよう動的タイプを考慮。",
-        "Watch や Widget は別物。本体画面の軸設計を単純に移植しない。",
-      ],
-      interactions: [
-        "VoiceOver で棒の値と変化を先に読み上げる。",
-        "ドラッグで詳細を出す場合は reduced motion を尊重。",
-      ],
-      detectionNotes: "Accessibility Audit と Charts スナップショットで軸と色数を検査。",
-      sourceIds: ["tufte-visual-display", "apple-hig-layout", "cleveland-mcgill-graph-perception"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "Material カラーの primary だけを強調系列に使い、残りは surface 系で抑える。",
-        "横画面・折りたたみ幅でも 0 起点を崩さない。",
-      ],
-      constraints: [
-        "フォントスケール拡大でラベルが棒と重なる場合は縦積みに切り替える。",
-        "Dynamic Color で系列色が識別不能にならないこと。",
-      ],
-      interactions: [
-        "TalkBack でグラフの要約を最初に読む contentDescription を用意。",
-        "長押しツールチップは補助。結論はタイトルに書く。",
-      ],
-      detectionNotes: "Compose UI Test と Accessibility Scanner でラベル欠落を検出。",
-      sourceIds: ["material-3", "nng-pie-charts", "cleveland-mcgill-graph-perception"],
     },
   },
   checklist: [
