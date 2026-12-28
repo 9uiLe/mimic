@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { CATEGORY_COUNT, THEME_COUNT } from "../../schema/ids";
 import { auditedPages, auditedThemePages } from "../../tools/audited-pages";
 import { assertCrapInvariants } from "./crap";
-import { expect, test } from "./fixtures";
+import { expect, test, waitForIslandHydration } from "./fixtures";
 import {
   assertHeaderAndTabHitAreas,
   assertHubLinkTapTargets,
@@ -55,6 +55,7 @@ for (const viewport of [
 test("theme demos toggle before and after", async ({ page }) => {
   await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
   const demo = page.locator('[data-demo-id="plan-card"]');
+  await waitForIslandHydration(demo);
   await expect(demo).toHaveAttribute("data-demo-state", "after");
   await demo.getByRole("tab", { name: "Before（全部同じ強さ）" }).click();
   await expect(demo).toHaveAttribute("data-demo-state", "before");
@@ -69,6 +70,7 @@ for (const path of themePages) {
     const count = await demos.count();
     for (let index = 0; index < count; index += 1) {
       const demo = demos.nth(index);
+      await waitForIslandHydration(demo);
       const before = demo.getByRole("tab", { name: /Before/ }).first();
       if (await before.count()) {
         await before.click();
@@ -91,6 +93,7 @@ for (const path of themePages) {
 
 test("platform lane matrix shows all four lanes", async ({ page }) => {
   await page.goto("./themes/09-mobile-touch-thumb-zone/", { waitUntil: "domcontentloaded" });
+  await waitForIslandHydration(page.locator("#lanes [role='tablist']"));
   const lanes = page.locator("#lanes [data-archetype='PlatformLaneSpec']");
   await expect(lanes).toHaveCount(4);
   await expect(page.locator("#lanes [data-platform-tabs='ready']")).toBeVisible();
@@ -106,6 +109,7 @@ test("platform lane matrix shows all four lanes", async ({ page }) => {
 test("platform tabs switch with click and keyboard", async ({ page }) => {
   await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
   const tablist = page.locator("#lanes [role='tablist']");
+  await waitForIslandHydration(tablist);
   await expect(tablist).toBeVisible();
   const webPc = tablist.getByRole("tab", { name: "Web PC" });
   const webMobile = tablist.getByRole("tab", { name: "Web モバイル" });

@@ -7,6 +7,7 @@ import { CATEGORY_COUNT, THEME_COUNT } from "../schema/ids";
 import { assertComponentContracts } from "../tests/e2e/components";
 import { assertCrapContrast, assertCrapInvariants, collectCrapIssues } from "../tests/e2e/crap";
 import { collectOverflowAndDemoFrame } from "../tests/e2e/demo-frame";
+import { waitForIslandHydration } from "../tests/e2e/fixtures";
 import {
   assertHeaderAndTabHitAreas,
   assertHubLinkTapTargets,
@@ -95,7 +96,26 @@ async function waitForDemoHydration(page: Page): Promise<void> {
   await page.waitForLoadState("load");
   try {
     await page.waitForFunction(
-      () => document.querySelectorAll("astro-island[ssr]").length === 0,
+      () => {
+        // client:visible islands stay SSR until they near the viewport.
+        // astro-island uses display:contents, so observe hydrated children.
+        const margin = 200;
+        const viewportHeight = window.innerHeight;
+        const viewportWidth = window.innerWidth;
+        return Array.from(document.querySelectorAll("astro-island[ssr]")).every((island) => {
+          const targets = island.children.length > 0 ? Array.from(island.children) : [island];
+          return targets.every((el) => {
+            const rect = el.getBoundingClientRect();
+            if (rect.width === 0 && rect.height === 0) return true;
+            const nearViewport =
+              rect.bottom >= -margin &&
+              rect.top <= viewportHeight + margin &&
+              rect.right >= -margin &&
+              rect.left <= viewportWidth + margin;
+            return !nearViewport;
+          });
+        });
+      },
       undefined,
       { timeout: 1500 },
     );
@@ -223,6 +243,7 @@ async function checkDemoSpacing(page: Page): Promise<void> {
   const count = await demos.count();
   for (let index = 0; index < count; index += 1) {
     const demo = demos.nth(index);
+    await waitForIslandHydration(demo);
     const before = demo.getByRole("tab", { name: /Before/ }).first();
     if (await before.count()) {
       await before.click();
@@ -249,6 +270,7 @@ async function checkDemoSpacing(page: Page): Promise<void> {
 async function checkThemeDesktopExtras(page: Page, path: string): Promise<void> {
   if (path.includes("01-visual-hierarchy")) {
     const demo = page.locator('[data-demo-id="plan-card"]');
+    await waitForIslandHydration(demo);
     await expect(demo).toHaveAttribute("data-demo-state", "after");
     await demo.getByRole("tab", { name: "Before（全部同じ強さ）" }).click();
     await expect(demo).toHaveAttribute("data-demo-state", "before");
@@ -295,6 +317,7 @@ async function checkThemeDesktopExtras(page: Page, path: string): Promise<void> 
   }
   if (path.includes("09-mobile-touch-thumb-zone")) {
     const lanes = page.locator("#lanes [data-archetype='PlatformLaneSpec']");
+    await waitForIslandHydration(page.locator("#lanes [role='tablist']"));
     await expect(lanes).toHaveCount(4);
     await expect(page.locator("#lanes [data-platform-tabs='ready']")).toBeVisible();
     await expect(page.locator("#lanes").getByText("対象外。").first()).toBeVisible();
