@@ -1,0 +1,15 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+
+interface Props extends ForbiddenCallerProps {
+  heading: string;
+  body: string;
+}
+
+const { heading, body } = Astro.props;
+---
+<div data-component="MechanismBlock" data-kind="content" data-coupling="pair">
+  <h3 data-salience="primary">{heading}</h3>
+  <p data-salience="secondary">{body}</p>
+  <slot />
+</div>

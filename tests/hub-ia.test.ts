@@ -30,10 +30,10 @@ describe("hub information architecture source", () => {
       "utf8",
     );
     expect(themePage).toContain("<BaseLayout title={theme.title.ja}");
-    expect(themePage).toContain("{theme.title.ja}（{theme.title.en}）");
+    expect(themePage).toMatch(/\$\{theme\.title\.ja\}（\$\{theme\.title\.en\}）/);
     expect(themePage).toContain("{theme.title.ja}</span>");
-    expect(themePage).toContain("前: {previousTheme.title.ja}");
-    expect(themePage).toContain("次: {nextTheme.title.ja}");
+    expect(themePage).toMatch(/前: \$\{previousTheme\.title\.ja\}/);
+    expect(themePage).toMatch(/次: \$\{nextTheme\.title\.ja\}/);
     expect(themePage).not.toContain("{theme.id}.");
     expect(themePage).not.toContain("{item.id}.");
     expect(themePage).not.toContain("{previousTheme.id}.");

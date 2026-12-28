@@ -1,0 +1,26 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+
+interface Props extends ForbiddenCallerProps {
+  id: string;
+  title: string;
+  meta: string;
+  rationale: string;
+  refItem?: boolean;
+}
+
+const { id, title, meta, rationale, refItem = false } = Astro.props;
+---
+<article
+  class="card"
+  data-component="GuardrailEntry"
+  data-kind="content"
+  data-archetype="GuardrailSpec"
+  data-coupling="pair"
+  data-ref-item={refItem ? "" : undefined}
+>
+  <h2 data-slot="id" data-salience="primary">{id}</h2>
+  <p data-slot="title" data-salience="secondary">{title}</p>
+  <p data-slot="meta" data-salience="metadata">{meta}</p>
+  <p data-slot="rationale" data-salience="secondary">{rationale}</p>
+</article>

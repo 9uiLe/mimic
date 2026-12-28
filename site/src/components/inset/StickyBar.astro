@@ -1,0 +1,15 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+import type { CouplingLevel } from "../../../../schema/crap";
+
+interface Props extends ForbiddenCallerProps {
+  as?: "div" | "section";
+  gap: CouplingLevel;
+}
+
+const { as = "div", gap } = Astro.props;
+const Tag = as;
+---
+<Tag class="ref-toolbar" data-component="StickyBar" data-kind="inset" data-coupling={gap}>
+  <slot />
+</Tag>

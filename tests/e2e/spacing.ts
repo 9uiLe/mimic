@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { INSET_PX } from "../../schema/crap";
+import { COUPLING_PX, INSET_PX } from "../../schema/crap";
 import { ALLOWED_SPACING_PX } from "../../schema/tokens";
 
 const ALLOWED = [0, ...ALLOWED_SPACING_PX];
@@ -7,8 +7,13 @@ const ALLOWED_INSET = [4, 8, 16, 24, 32];
 const TOLERANCE = 0.5;
 
 export async function assertSpacingScale(page: Page): Promise<void> {
-  const issues = await page.evaluate(
-    ({ allowed, allowedInset, insetPx, tolerance }) => {
+  const issues = await collectSpacingIssues(page);
+  expect(issues, issues.join("\n")).toEqual([]);
+}
+
+export async function collectSpacingIssues(page: Page): Promise<string[]> {
+  return page.evaluate(
+    ({ allowed, allowedInset, insetPx, couplingPx, tolerance }) => {
       const isAllowedPx = (value: number) => {
         if (!Number.isFinite(value)) return true;
         return allowed.some((step) => Math.abs(value - step) <= tolerance);
@@ -296,6 +301,186 @@ export async function assertSpacingScale(page: Page): Promise<void> {
         });
       };
 
+      const hasVisibleBackground = (el: Element) => {
+        const bg = computed(el).backgroundColor;
+        if (!bg || bg === "transparent" || bg === "rgba(0, 0, 0, 0)") return false;
+        const m = bg.match(/rgba\([^,]+,[^,]+,[^,]+,\s*([0-9.]+)\)/);
+        if (m && Number.parseFloat(m[1] ?? "0") <= 0) return false;
+        return true;
+      };
+
+      const isAllowedUnborderedPadding = (el: Element, style: CSSStyleDeclaration) => {
+        const pt = parsePx(style.paddingTop);
+        const pr = parsePx(style.paddingRight);
+        const pb = parsePx(style.paddingBottom);
+        const pl = parsePx(style.paddingLeft);
+
+        // Inline interactive links without data-inset (e.g. .hub-aux a, .ref-index-links a) keep tap-target padding.
+        if (el.tagName === "A" && !el.hasAttribute("data-inset")) return true;
+
+        // Page outer shell (.wrap covers header.site-header.wrap, main.wrap, footer.site-footer.wrap).
+        if (el.classList.contains("wrap")) return true;
+
+        // Lists may carry only inline-start marker indentation (paddingLeft in LTR).
+        if (el.tagName === "UL" || el.tagName === "OL") {
+          return pt <= tolerance && pr <= tolerance && pb <= tolerance;
+        }
+
+        // Mobile horizontal scroll strips may carry only inline-end fade room (paddingRight in LTR).
+        if (style.overflowX === "auto" || style.overflowX === "scroll") {
+          return pt <= tolerance && pb <= tolerance && pl <= tolerance;
+        }
+
+        return false;
+      };
+
+      // Rule 2 (outside demos): padding only on bordered/backgrounded boxes or regions directly inside them
+      // (excluding html/body as parent boxes).
+      for (const el of elements) {
+        if (!isVisible(el)) continue;
+        if (el.closest("[data-demo-id]")) continue;
+        const exempt = exemptRoot(el);
+        if (exempt && exemptionIsValid(exempt)) continue;
+
+        const style = computed(el);
+        const hasPad =
+          parsePx(style.paddingTop) > tolerance ||
+          parsePx(style.paddingRight) > tolerance ||
+          parsePx(style.paddingBottom) > tolerance ||
+          parsePx(style.paddingLeft) > tolerance;
+        if (!hasPad) continue;
+        if (isAllowedUnborderedPadding(el, style)) continue;
+
+        const selfBox = hasVisibleBorder(el) || hasVisibleBackground(el);
+        const parent = el.parentElement;
+        const parentIsDocumentRoot =
+          !parent || parent === document.body || parent === document.documentElement;
+        const parentBox =
+          !parentIsDocumentRoot && (hasVisibleBorder(parent) || hasVisibleBackground(parent));
+        if (!selfBox && !parentBox) {
+          found.push(
+            `Rule 2: ${describe(el)} has padding (${style.paddingTop} ${style.paddingRight} ${style.paddingBottom} ${style.paddingLeft}) without border/background or bordered/backgrounded parent`,
+          );
+        }
+      }
+
+      // Rule 1 & 4 (outside demos): declared gap matches data-coupling role, and sibling border-box distance matches declared gap.
+      for (const parent of Array.from(document.querySelectorAll("[data-coupling]"))) {
+        if (!isVisible(parent)) continue;
+        if (parent.closest("[data-demo-id]")) continue;
+        const exempt = exemptRoot(parent);
+        if (exempt && exemptionIsValid(exempt)) continue;
+        const parentStyle = computed(parent);
+        // JF-03 narrow exception: desktop 3x2 category jump grid uses explicit 2D column-gap 16 / row-gap 8.
+        const isJf03Grid =
+          parent.classList.contains("ref-index-links") && parentStyle.display === "grid";
+
+        const level = parent.getAttribute("data-coupling") ?? "";
+        const expected = (couplingPx as Record<string, number | undefined>)[level];
+        if (expected === undefined) continue;
+
+        const isRow =
+          parentStyle.display.includes("flex") && parentStyle.flexDirection.startsWith("row");
+        const isGrid = parentStyle.display.includes("grid");
+        const declaredRow = parsePx(parentStyle.rowGap);
+        const declaredCol = parsePx(parentStyle.columnGap);
+        const expectedRow = isJf03Grid ? 8 : expected;
+        const expectedCol = isJf03Grid ? 16 : expected;
+
+        if (isGrid) {
+          if (
+            Math.abs(declaredRow - expectedRow) > tolerance ||
+            Math.abs(declaredCol - expectedCol) > tolerance
+          ) {
+            found.push(
+              `Rule 4: ${describe(parent)} ${isJf03Grid ? "JF-03 grid" : `data-coupling=${level}`} expects row=${expectedRow}px col=${expectedCol}px gap, got row=${declaredRow}px col=${declaredCol}px`,
+            );
+          }
+        } else if (isRow) {
+          if (Math.abs(declaredCol - expected) > tolerance) {
+            found.push(
+              `Rule 4: ${describe(parent)} data-coupling=${level} expects ${expected}px column-gap, got ${declaredCol}px`,
+            );
+          }
+        } else if (Math.abs(declaredRow - expected) > tolerance) {
+          found.push(
+            `Rule 4: ${describe(parent)} data-coupling=${level} expects ${expected}px row-gap, got ${declaredRow}px`,
+          );
+        }
+
+        const justify = parentStyle.justifyContent;
+        if (
+          justify === "space-between" ||
+          justify === "space-around" ||
+          justify === "space-evenly"
+        ) {
+          continue;
+        }
+
+        const children = inFlowChildren(parent);
+        if (isGrid) {
+          for (let i = 0; i < children.length; i += 1) {
+            const current = children[i];
+            if (!current) continue;
+            const a = rectOf(current);
+            let nearestRight: { el: Element; dist: number } | null = null;
+            let nearestBelow: { el: Element; dist: number } | null = null;
+            for (let j = 0; j < children.length; j += 1) {
+              if (i === j) continue;
+              const other = children[j];
+              if (!other) continue;
+              const b = rectOf(other);
+              const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+              const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+              if (overlapY > 1 && b.left >= a.right - tolerance) {
+                const dist = b.left - a.right;
+                if (!nearestRight || dist < nearestRight.dist) nearestRight = { el: other, dist };
+              }
+              if (overlapX > 1 && b.top >= a.bottom - tolerance) {
+                const dist = b.top - a.bottom;
+                if (!nearestBelow || dist < nearestBelow.dist) nearestBelow = { el: other, dist };
+              }
+            }
+            if (nearestRight && Math.abs(nearestRight.dist - declaredCol) > tolerance) {
+              found.push(
+                `Rule 1: ${describe(parent)} grid column distance ${nearestRight.dist.toFixed(2)}px between ${describe(current)} and ${describe(nearestRight.el)} does not match declared column-gap ${declaredCol}px`,
+              );
+            }
+            if (nearestBelow && Math.abs(nearestBelow.dist - declaredRow) > tolerance) {
+              found.push(
+                `Rule 1: ${describe(parent)} grid row distance ${nearestBelow.dist.toFixed(2)}px between ${describe(current)} and ${describe(nearestBelow.el)} does not match declared row-gap ${declaredRow}px`,
+              );
+            }
+          }
+          continue;
+        }
+
+        for (let i = 0; i < children.length - 1; i += 1) {
+          const current = children[i];
+          const next = children[i + 1];
+          if (!current || !next) continue;
+          const a = rectOf(current);
+          const b = rectOf(next);
+          const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (isRow && overlapY > 1 && b.left >= a.right - tolerance) {
+            const dist = b.left - a.right;
+            if (Math.abs(dist - declaredCol) > tolerance) {
+              found.push(
+                `Rule 1: ${describe(parent)} sibling box distance ${dist.toFixed(2)}px between ${describe(current)} and ${describe(next)} does not match declared column-gap ${declaredCol}px`,
+              );
+            }
+          } else if (!isRow && overlapX > 1 && b.top >= a.bottom - tolerance) {
+            const dist = b.top - a.bottom;
+            if (Math.abs(dist - declaredRow) > tolerance) {
+              found.push(
+                `Rule 1: ${describe(parent)} sibling box distance ${dist.toFixed(2)}px between ${describe(current)} and ${describe(next)} does not match declared row-gap ${declaredRow}px`,
+              );
+            }
+          }
+        }
+      }
+
       for (const demo of Array.from(document.querySelectorAll("[data-demo-id]"))) {
         if (!isVisible(demo)) continue;
         const outer = demo.closest("article.demo");
@@ -369,8 +554,12 @@ export async function assertSpacingScale(page: Page): Promise<void> {
 
       return found;
     },
-    { allowed: ALLOWED, allowedInset: ALLOWED_INSET, insetPx: INSET_PX, tolerance: TOLERANCE },
+    {
+      allowed: ALLOWED,
+      allowedInset: ALLOWED_INSET,
+      insetPx: INSET_PX,
+      couplingPx: COUPLING_PX,
+      tolerance: TOLERANCE,
+    },
   );
-
-  expect(issues, issues.join("\n")).toEqual([]);
 }

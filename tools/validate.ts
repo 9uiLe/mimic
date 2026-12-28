@@ -8,6 +8,7 @@ import { sourceCatalogSchema } from "../schema/source";
 import { completeThemeSchema } from "../schema/theme";
 import { parseTokens } from "../schema/tokens";
 import { getSharedAnalyzer } from "./ast-program";
+import { checkComponents } from "./component-check";
 import { checkCrap } from "./crap-check";
 import { checkDemoContract } from "./demo-contract";
 import { tryDiscoverContent } from "./discover";
@@ -334,6 +335,11 @@ export async function validateAll(): Promise<Issue[]> {
 
   for (const issue of crapIssues) {
     issues.push(issue);
+  }
+
+  for (const issue of await checkComponents(ROOT)) {
+    const loc = issue.line ? `:${issue.line}` : "";
+    issues.push({ code: issue.code, message: `${issue.file}${loc}: ${issue.message}` });
   }
 
   for (const issue of motionIssues) {

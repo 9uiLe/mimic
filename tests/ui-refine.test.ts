@@ -11,13 +11,18 @@ describe("theme detail glossary terms", () => {
   test("theme pages render plain dt text and keep the glossary dictionary", async () => {
     const themePage = await readFile(join(ROOT, "site/src/pages/themes/[slug].astro"), "utf8");
     const glossaryPage = await readFile(join(ROOT, "site/src/pages/glossary/index.astro"), "utf8");
-    expect(themePage).toContain(
-      '<dt data-slot="term" data-salience="primary">{term.ja}（{term.en}）</dt>',
+    const termEntry = await readFile(
+      join(ROOT, "site/src/components/content/TermEntry.astro"),
+      "utf8",
+    );
+    expect(themePage).toContain("<Content.TermEntry");
+    expect(termEntry).toContain(
+      '<dt id={id} data-slot="term" data-salience="primary">{ja}（{en}）</dt>',
     );
     expect(themePage).not.toContain("/glossary/#");
     expect(themePage).not.toMatch(/<dt[\s\S]*?<a href=\{withBase\(`\/glossary\/#/);
     expect(glossaryPage).toContain("id={term.id}");
-    expect(glossaryPage).toContain("<dt id={term.id}");
+    expect(glossaryPage).toContain("<Content.TermEntry");
     expect(glossaryPage).toContain("用語集");
   });
 });
@@ -32,9 +37,7 @@ describe("quiet surfaces and proximity grouping", () => {
     expect(css).toMatch(/article\.demo \{[^}]*padding: 0;/s);
     expect(css).toMatch(/\.site-header \{[^}]*padding-block: var\(--space-8\);/s);
     expect(css).toMatch(/\.site-footer \{[^}]*padding-block: var\(--space-24\);/s);
-    expect(css).toMatch(
-      /\.category-toc,\s*\.hub-aux,\s*\.theme-breadcrumb,\s*\.theme-pager \{[^}]*padding-block: var\(--space-4\);/s,
-    );
+    expect(css).not.toMatch(/\.theme-pager \{[^}]*padding-block: var\(--space-4\);/s);
     expect(css).toMatch(/\[data-demo-id\] \{[^}]*border: 0;[^}]*border-radius: 0;/s);
     expect(css).toMatch(
       /\[data-demo-id\]:not\(\[data-inset\]\) \{[^}]*padding: var\(--space-16\);/s,

@@ -1,10 +1,12 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
+import ts from "typescript";
 import { crapDomain } from "../content/crap";
 import {
   ARCHETYPES,
   AXIS_CONTRACTS,
   COUPLING_LEVELS,
+  COUPLING_PX,
   type CrapIssue,
   isArchetype,
   isCouplingLevel,
@@ -49,8 +51,7 @@ function checkDomainCatalog(): CrapIssue[] {
   return issues;
 }
 
-function checkCompiledCss(): CrapIssue[] {
-  const css = compileCrapCss();
+export function checkCompiledCss(css = compileCrapCss()): CrapIssue[] {
   const issues: CrapIssue[] = [];
   for (const level of COUPLING_LEVELS) {
     if (!css.includes(`[data-coupling="${level}"]`)) {
@@ -68,6 +69,24 @@ function checkCompiledCss(): CrapIssue[] {
   for (const axis of AXIS_CONTRACTS) {
     if (!css.includes(`[data-axis="${axis}"]`)) {
       issues.push({ code: "crap.compiler", message: `Missing compiled axis ${axis}` });
+    }
+  }
+  const blockRe = /([^{}]+)\{([^{}]*)\}/g;
+  for (const match of css.matchAll(blockRe)) {
+    const selector = (match[1] ?? "").trim();
+    const body = match[2] ?? "";
+    if (!selector || selector.startsWith("@")) continue;
+    if (/\bmargin(?:-[a-z-]+)?\s*:/i.test(body)) {
+      const parts = selector
+        .split(",")
+        .map((p) => p.trim())
+        .filter(Boolean);
+      if (parts.some((p) => !p.includes("[data-demo-id]"))) {
+        issues.push({
+          code: "crap.compiler.margin",
+          message: `Compiled CRAP CSS emits margin outside [data-demo-id]: ${selector}`,
+        });
+      }
     }
   }
   return issues;
@@ -99,7 +118,246 @@ async function checkTemplates(root: string): Promise<CrapIssue[]> {
         message: `${rel} must render through the CRAP screen contract`,
       });
     }
+    const isComponentTsx = rel.endsWith(".tsx") && rel.startsWith("site/src/components/");
+    if (isPage || isComponentTsx) {
+      issues.push(...checkTemplateHeadingWrapping(rel, source));
+      issues.push(...checkTemplateRule5(rel, source));
+    }
   }
+  return issues;
+}
+
+type HtmlElementNode = {
+  tag: string;
+  coupling?: string | undefined;
+  primaryClass?: string | undefined;
+  archetype?: string | undefined;
+  layout?: string | undefined;
+  children: HtmlElementNode[];
+  fromMap?: boolean | undefined;
+};
+
+const VOID_TAGS = new Set([
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "param",
+  "source",
+  "track",
+  "wbr",
+]);
+
+function stripAstroFrontmatterAndScripts(source: string): string {
+  let body = source.replace(/^---[\s\S]*?---/, "");
+  body = body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  body = body.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "");
+  body = body.replace(/<!--[\s\S]*?-->/g, "");
+  return body;
+}
+
+function parseTemplateTree(source: string): HtmlElementNode {
+  const body = stripAstroFrontmatterAndScripts(source);
+  const root: HtmlElementNode = { tag: "root", children: [] };
+  const stack: HtmlElementNode[] = [root];
+  const tokenRe = /<\/?([a-zA-Z][a-zA-Z0-9.-]*)(\s[^<>]*?)?\s*(\/?)>|\.map\s*\(/g;
+  let pendingMap = false;
+
+  for (const match of body.matchAll(tokenRe)) {
+    const raw = match[0];
+    if (raw.startsWith(".map")) {
+      pendingMap = true;
+      continue;
+    }
+    const isClose = raw.startsWith("</");
+    const tag = (match[1] ?? "").toLowerCase();
+    const attrs = match[2] ?? "";
+    const selfClose = match[3] === "/" || VOID_TAGS.has(tag);
+
+    if (isClose) {
+      for (let i = stack.length - 1; i > 0; i -= 1) {
+        if (stack[i]?.tag === tag) {
+          stack.length = i;
+          break;
+        }
+      }
+      pendingMap = false;
+      continue;
+    }
+
+    const couplingMatch =
+      /data-coupling=["']([a-z]+)["']/.exec(attrs) ??
+      (tag.startsWith("layout.") || tag.startsWith("inset.")
+        ? /\bgap=["']([a-z]+)["']/.exec(attrs)
+        : null);
+    const classMatch = /\b(?:class|className)=["']([^"']+)["']/.exec(attrs);
+    const variantMatch = /\bvariant=["']([^"']+)["']/.exec(attrs);
+    const primaryClass = classMatch?.[1]?.trim().split(/\s+/)[0] ?? variantMatch?.[1];
+    const archetypeMatch = /data-archetype=["']([^"']+)["']/.exec(attrs);
+    const layoutMatch = /data-layout=["']([^"']+)["']/.exec(attrs);
+    const node: HtmlElementNode = {
+      tag,
+      coupling: couplingMatch?.[1],
+      primaryClass,
+      archetype: archetypeMatch?.[1],
+      layout: layoutMatch?.[1],
+      children: [],
+      fromMap: pendingMap,
+    };
+    pendingMap = false;
+    stack[stack.length - 1]?.children.push(node);
+    if (!selfClose) {
+      stack.push(node);
+    }
+  }
+  return root;
+}
+
+function readJsxStringAttr(attrs: ts.JsxAttributes, name: string): string | undefined {
+  for (const prop of attrs.properties) {
+    if (!ts.isJsxAttribute(prop)) continue;
+    if (prop.name.getText() !== name) continue;
+    const init = prop.initializer;
+    if (!init) continue;
+    if (ts.isStringLiteral(init)) return init.text;
+    if (ts.isJsxExpression(init) && init.expression) {
+      if (
+        ts.isStringLiteral(init.expression) ||
+        ts.isNoSubstitutionTemplateLiteral(init.expression)
+      ) {
+        return init.expression.text;
+      }
+      if (ts.isTemplateExpression(init.expression)) {
+        return init.expression.head.text;
+      }
+    }
+  }
+  return undefined;
+}
+
+function parseTsxTemplateTree(file: string, source: string): HtmlElementNode {
+  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const root: HtmlElementNode = { tag: "root", children: [] };
+
+  const visit = (node: ts.Node, parent: HtmlElementNode, inMap: boolean) => {
+    if (
+      ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      node.expression.name.text === "map"
+    ) {
+      for (const arg of node.arguments) visit(arg, parent, true);
+      return;
+    }
+    if (ts.isJsxElement(node)) {
+      const tagName = node.openingElement.tagName.getText(sf);
+      if (/^[a-z]/.test(tagName)) {
+        const attrs = node.openingElement.attributes;
+        const cls = readJsxStringAttr(attrs, "className") ?? readJsxStringAttr(attrs, "class");
+        const el: HtmlElementNode = {
+          tag: tagName.toLowerCase(),
+          coupling: readJsxStringAttr(attrs, "data-coupling"),
+          primaryClass: cls?.trim().split(/\s+/)[0] || undefined,
+          archetype: readJsxStringAttr(attrs, "data-archetype"),
+          layout: readJsxStringAttr(attrs, "data-layout"),
+          children: [],
+          fromMap: inMap,
+        };
+        parent.children.push(el);
+        for (const child of node.children) visit(child, el, false);
+        return;
+      }
+      for (const child of node.children) visit(child, parent, inMap);
+      return;
+    }
+    if (ts.isJsxSelfClosingElement(node)) {
+      const tagName = node.tagName.getText(sf);
+      if (/^[a-z]/.test(tagName)) {
+        const attrs = node.attributes;
+        const cls = readJsxStringAttr(attrs, "className") ?? readJsxStringAttr(attrs, "class");
+        parent.children.push({
+          tag: tagName.toLowerCase(),
+          coupling: readJsxStringAttr(attrs, "data-coupling"),
+          primaryClass: cls?.trim().split(/\s+/)[0] || undefined,
+          archetype: readJsxStringAttr(attrs, "data-archetype"),
+          layout: readJsxStringAttr(attrs, "data-layout"),
+          children: [],
+          fromMap: inMap,
+        });
+      }
+      return;
+    }
+    ts.forEachChild(node, (child) => visit(child, parent, inMap));
+  };
+
+  visit(sf, root, false);
+  return root;
+}
+
+function parseSourceTree(file: string, source: string): HtmlElementNode {
+  return file.endsWith(".tsx") ? parseTsxTemplateTree(file, source) : parseTemplateTree(source);
+}
+
+export function checkTemplateHeadingWrapping(file: string, source: string): CrapIssue[] {
+  const issues: CrapIssue[] = [];
+  const root = parseSourceTree(file, source);
+
+  const walkNode = (node: HtmlElementNode) => {
+    const tags = node.children.map((c) => c.tag);
+    const h3Count = tags.filter((t) => t === "h3").length;
+    const hasH2 = tags.includes("h2");
+    const hasBody = tags.some((t) => t === "p" || t === "ul" || t === "ol");
+    if ((h3Count >= 2 && hasBody) || (hasH2 && h3Count >= 1 && hasBody)) {
+      issues.push({
+        code: "crap.proximity.unwrapped-heading",
+        message: `${file}: <${node.tag}> has unwrapped h3 and body siblings; wrap each h3 + body group`,
+      });
+    }
+    for (const child of node.children) walkNode(child);
+  };
+
+  walkNode(root);
+  return issues;
+}
+
+export function checkTemplateRule5(file: string, source: string): CrapIssue[] {
+  const issues: CrapIssue[] = [];
+  const root = parseSourceTree(file, source);
+
+  const walkNode = (node: HtmlElementNode) => {
+    if (node.coupling && isCouplingLevel(node.coupling)) {
+      const outer = COUPLING_PX[node.coupling];
+      const counts = new Map<string, { level: string; count: number; mapped: boolean }>();
+      for (const child of node.children) {
+        if (/^h[1-6]$/.test(child.tag)) continue;
+        if (!child.coupling || !isCouplingLevel(child.coupling)) continue;
+        const key = `${child.tag}|${child.primaryClass ?? ""}|${child.archetype ?? ""}|${child.layout ?? ""}|${child.coupling}`;
+        const entry = counts.get(key) ?? { level: child.coupling, count: 0, mapped: false };
+        entry.count += 1;
+        if (child.fromMap) entry.mapped = true;
+        counts.set(key, entry);
+      }
+      for (const { level, count, mapped } of counts.values()) {
+        if (count < 2 && !mapped) continue;
+        if (!isCouplingLevel(level)) continue;
+        const inner = COUPLING_PX[level];
+        if (outer <= inner) {
+          issues.push({
+            code: "crap.proximity.rule5",
+            message: `${file}: <${node.tag} data-coupling="${node.coupling}"> (${outer}px) must be > repeated child data-coupling="${level}" (${inner}px)`,
+          });
+        }
+      }
+    }
+    for (const child of node.children) walkNode(child);
+  };
+
+  walkNode(root);
   return issues;
 }
 

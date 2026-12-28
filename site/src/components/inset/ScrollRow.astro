@@ -1,0 +1,41 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+import type { CouplingLevel } from "../../../../schema/crap";
+
+interface Props extends ForbiddenCallerProps {
+  as?: "div" | "nav";
+  gap: CouplingLevel;
+  role?: astroHTML.JSX.AriaRole;
+  "aria-label"?: string;
+  variant:
+    | "category-toc"
+    | "hub-aux"
+    | "ref-index"
+    | "ref-index-links"
+    | "toc-chips"
+    | "platform-switcher"
+    | "role-filter";
+}
+
+const {
+  as = "div",
+  gap,
+  role,
+  "aria-label": ariaLabel,
+  variant,
+} = Astro.props;
+
+const variantClass = variant === "ref-index-links" ? "ref-index ref-index-links" : variant;
+const Tag = as;
+---
+<Tag
+  role={role}
+  aria-label={ariaLabel}
+  class={variantClass}
+  data-component="ScrollRow"
+  data-kind="inset"
+  data-layout="row"
+  data-coupling={gap}
+>
+  <slot />
+</Tag>

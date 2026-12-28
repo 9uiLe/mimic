@@ -1,0 +1,23 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+
+interface Props extends ForbiddenCallerProps {
+  href: string;
+  variant?: "chip" | "platform-pill";
+  current?: boolean;
+  refJump?: string;
+}
+
+const { href, variant = "chip", current = false, refJump } = Astro.props;
+---
+<a
+  href={href}
+  class={variant === "platform-pill" ? "platform-pill" : undefined}
+  data-component="ChipLink"
+  data-kind="surface"
+  data-ref-jump={refJump}
+  aria-current={current ? "page" : undefined}
+  data-salience="metadata"
+>
+  <slot />
+</a>

@@ -1,0 +1,54 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+import Badge from "./Badge.astro";
+
+interface Props extends ForbiddenCallerProps {
+  href?: string | undefined;
+  status?: "complete" | "planned";
+  title: string;
+  summary: string;
+  roleBadge?: { label: string; tone: string };
+  refItem?: boolean;
+  refRole?: string;
+}
+
+const { href, status, title, summary, roleBadge, refItem, refRole } = Astro.props;
+---
+{href ? (
+  <a
+    class="theme-card"
+    data-component="ThemeCard"
+    data-kind="surface"
+    data-status={status}
+    data-archetype="LearningHubCard"
+    data-coupling="pair"
+    data-inset="group"
+    data-ref-item={refItem ? "" : undefined}
+    data-ref-role={refRole}
+    href={href}
+  >
+    {roleBadge ? (
+      <div class="theme-card-head" data-layout="row" data-coupling="atom">
+        <h3 data-slot="title" data-salience="primary">{title}</h3>
+        <Badge variant="role" tone={roleBadge.tone}>{roleBadge.label}</Badge>
+      </div>
+    ) : (
+      <h3 data-slot="title" data-salience="primary">{title}</h3>
+    )}
+    <p data-slot="summary" data-salience="secondary">{summary}</p>
+  </a>
+) : (
+  <article
+    class="theme-card"
+    data-component="ThemeCard"
+    data-kind="surface"
+    data-status={status}
+    data-archetype="LearningHubCard"
+    data-coupling="pair"
+    data-inset="group"
+  >
+    <Badge variant="pill" data-slot="status">準備中</Badge>
+    <h3 data-slot="title" data-salience="primary">{title}</h3>
+    <p data-slot="summary" data-salience="secondary">{summary}</p>
+  </article>
+)}

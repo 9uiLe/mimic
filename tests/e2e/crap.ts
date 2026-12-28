@@ -1,6 +1,8 @@
 import { expect, type Page } from "@playwright/test";
 
-const COUPLING_PX: Record<string, number> = {
+import { COUPLING_PX } from "../../schema/crap";
+
+const DEMO_COUPLING_PX: Record<string, number> = {
   atom: 4,
   pair: 8,
   group: 16,
@@ -12,20 +14,22 @@ export async function assertCrapInvariants(
   page: Page,
   viewport: "desktop" | "mobile",
 ): Promise<void> {
-  await collectCrapIssues(page, viewport, "all");
+  const issues = await collectCrapIssues(page, viewport, "all");
+  expect(issues, issues.join("\n")).toEqual([]);
 }
 
 export async function assertCrapContrast(page: Page): Promise<void> {
-  await collectCrapIssues(page, "desktop", "contrast");
+  const issues = await collectCrapIssues(page, "desktop", "contrast");
+  expect(issues, issues.join("\n")).toEqual([]);
 }
 
-async function collectCrapIssues(
+export async function collectCrapIssues(
   page: Page,
   viewport: "desktop" | "mobile",
-  checks: "all" | "contrast",
-): Promise<void> {
+  checks: "all" | "contrast" = "all",
+): Promise<string[]> {
   const issues = await page.evaluate(
-    ({ couplingPx, viewportName, checkMode }) => {
+    ({ couplingPx, demoCouplingPx, viewportName, checkMode }) => {
       const found: string[] = [];
       const exempt = (el: Element | null) => Boolean(el?.closest("[data-crap-exempt]"));
       const visible = (el: Element) => {
@@ -98,19 +102,55 @@ async function collectCrapIssues(
         if (own.length > 1) found.push(`${scope.tagName} scope has ${own.length} focal elements`);
       }
 
+      const isHeading = (el: Element | undefined) => Boolean(el && /^H[1-6]$/.test(el.tagName));
+
       const groups = Array.from(document.querySelectorAll("[data-coupling]")).filter(
         (el) => visible(el) && !exempt(el),
       );
       for (const group of groups) {
+        const inDemo = Boolean(group.closest("[data-demo-id]"));
+        const table = inDemo ? demoCouplingPx : couplingPx;
         const outerLevel = group.getAttribute("data-coupling") ?? "";
-        const outer = couplingPx[outerLevel];
+        const outer = table[outerLevel];
         if (!outer) continue;
-        for (const child of Array.from(group.children)) {
+
+        if (inDemo) {
+          for (const child of Array.from(group.children)) {
+            const innerLevel = child.getAttribute("data-coupling");
+            if (!innerLevel) continue;
+            const inner = table[innerLevel];
+            if (inner && inner >= outer) {
+              found.push(`inner ${innerLevel} (${inner}) >= outer ${outerLevel} (${outer})`);
+            }
+          }
+          continue;
+        }
+
+        // Rule 5 (outside demos): heading-to-following-content gap is excluded,
+        // so only headings themselves are ignored; repeated same-kind siblings after
+        // a heading must still satisfy inter-item > intra-item.
+        const visChildren = Array.from(group.children).filter((child) => visible(child));
+        const sameKindCounts = new Map<string, { level: string; count: number }>();
+        for (const child of visChildren) {
+          if (isHeading(child)) continue;
           const innerLevel = child.getAttribute("data-coupling");
           if (!innerLevel) continue;
-          const inner = couplingPx[innerLevel];
-          if (inner && inner >= outer) {
-            found.push(`inner ${innerLevel} (${inner}) >= outer ${outerLevel} (${outer})`);
+          const primaryClass = child.classList[0] ?? "";
+          const archetype = child.getAttribute("data-archetype") ?? "";
+          const layout = child.getAttribute("data-layout") ?? "";
+          const key = `${child.tagName}|${primaryClass}|${archetype}|${layout}|${innerLevel}`;
+          const entry = sameKindCounts.get(key) ?? { level: innerLevel, count: 0 };
+          entry.count += 1;
+          sameKindCounts.set(key, entry);
+        }
+
+        for (const { level: innerLevel, count } of sameKindCounts.values()) {
+          if (count < 2) continue;
+          const inner = table[innerLevel];
+          if (inner && outer <= inner) {
+            found.push(
+              `Rule 5: inter-item ${outerLevel} (${outer}px) <= intra-item ${innerLevel} (${inner}px)`,
+            );
           }
         }
       }
@@ -247,8 +287,13 @@ async function collectCrapIssues(
 
       return found;
     },
-    { couplingPx: COUPLING_PX, viewportName: viewport, checkMode: checks },
+    {
+      couplingPx: COUPLING_PX as Record<string, number>,
+      demoCouplingPx: DEMO_COUPLING_PX,
+      viewportName: viewport,
+      checkMode: checks,
+    },
   );
 
-  expect(issues, issues.join("\n")).toEqual([]);
+  return issues;
 }

@@ -6,6 +6,10 @@ import {
   loadPlatformOverview,
   loadStaticContent,
 } from "../../../../tools/load-content";
+import * as Content from "../../components/content";
+import * as Inset from "../../components/inset";
+import * as Layout from "../../components/layout";
+import * as Surface from "../../components/surface";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { withBase } from "../../lib/paths";
 import { roleLabel, roleTone } from "../../lib/status-labels";
@@ -55,154 +59,127 @@ for (const theme of themes) {
 const plannedThemes = curriculum.themes.filter((theme) => theme.status === "planned");
 ---
 <BaseLayout title={`${platform.title} の入口`} description={platform.summary} width="hub">
-  <nav class="theme-breadcrumb" data-layout="row" data-coupling="pair" aria-label="パンくず">
+  <Layout.Row as="nav" variant="theme-breadcrumb" gap="pair" aria-label="パンくず">
     <a href={withBase("/")} data-salience="metadata">学習ハブ</a>
     <span class="breadcrumb-sep" aria-hidden="true" data-salience="metadata">/</span>
     <span data-salience="metadata">プラットフォーム</span>
     <span class="breadcrumb-sep" aria-hidden="true" data-salience="metadata">/</span>
     <span aria-current="page" data-salience="metadata">{platform.title}</span>
-  </nav>
+  </Layout.Row>
 
-  <nav class="platform-switcher" data-layout="row" data-coupling="pair" aria-label="プラットフォーム切替">
+  <Inset.ScrollRow as="nav" variant="platform-switcher" gap="pair" aria-label="プラットフォーム切替">
     {platformOrder.map((platformId) => {
       const target = platforms[platformId];
       const current = platformId === id;
       return (
-        <a
-          href={withBase(target.href)}
-          class="platform-pill"
-          aria-current={current ? "page" : undefined}
-          data-salience="metadata"
-        >
+        <Surface.ChipLink href={withBase(target.href)} variant="platform-pill" current={current}>
           {target.title}
-        </a>
+        </Surface.ChipLink>
       );
     })}
-  </nav>
+  </Inset.ScrollRow>
 
-  <header data-archetype="ThemeHeader" data-coupling="pair">
-    <h1 data-slot="title" data-salience="focal">{platform.title}</h1>
-    <p data-slot="summary" data-salience="secondary">{platform.summary}</p>
-  </header>
+  <Content.ThemeHeader title={platform.title} summary={platform.summary} />
 
   {overviewParagraphs.length > 0 ? (
-    <div class="platform-overview" data-coupling="pair" data-inset="group">
+    <Surface.PlatformOverview>
       {overviewParagraphs.map((para) => (
         <p data-salience="secondary">{para}</p>
       ))}
-    </div>
+    </Surface.PlatformOverview>
   ) : null}
 
-  <section class="platform-themes" data-crap-scope>
+  <Layout.Stack as="section" variant="platform-themes" gap="group" data-crap-scope>
     <h2 data-salience="primary">このレーンで読める公開テーマ</h2>
 
-    <div class="ref-toolbar platform-ref-toolbar" data-coupling="cluster">
-      <div class="ref-controls" data-layout="row" data-coupling="pair">
-        <input
-          type="search"
-          class="ref-search"
-          data-ref-search
+    <Layout.Stack gap="cluster">
+      <Layout.Row variant="ref-controls" gap="pair">
+        <Surface.SearchInput
           placeholder="テーマ名・要約で絞り込み"
           aria-label="テーマを絞り込む"
         />
-        <button type="button" class="ref-action" data-ref-expand data-salience="metadata">すべて展開</button>
-        <button type="button" class="ref-action" data-ref-collapse data-salience="metadata">すべて閉じる</button>
+        <Surface.ActionButton refExpand>すべて展開</Surface.ActionButton>
+        <Surface.ActionButton refCollapse>すべて閉じる</Surface.ActionButton>
         <span class="ref-count" data-ref-count data-ref-unit="件" data-salience="metadata" aria-live="polite">
           {themes.length}件
         </span>
-      </div>
+      </Layout.Row>
 
-      <div class="ref-toolbar-group ref-role-group">
+      <Layout.Stack variant="ref-role-group" gap="atom">
         <span class="ref-toolbar-label" data-salience="supporting">役割で絞り込み</span>
-        <div class="role-filter" data-layout="row" data-coupling="pair" role="group" aria-label="役割で絞り込み">
-          <button type="button" class="role-filter-btn" data-ref-role-filter="all" aria-pressed="true" data-salience="metadata">
+        <Inset.ScrollRow variant="role-filter" gap="pair" role="group" aria-label="役割で絞り込み">
+          <Surface.ActionButton variant="role-filter" refRoleFilter="all" pressed>
             すべて（{themes.length}）
-          </button>
-          <button type="button" class="role-filter-btn" data-ref-role-filter="core" aria-pressed="false" data-salience="metadata">
+          </Surface.ActionButton>
+          <Surface.ActionButton variant="role-filter" refRoleFilter="core" pressed={false}>
             中核（{coreCount}）
-          </button>
-          <button type="button" class="role-filter-btn" data-ref-role-filter="applies" aria-pressed="false" data-salience="metadata">
+          </Surface.ActionButton>
+          <Surface.ActionButton variant="role-filter" refRoleFilter="applies" pressed={false}>
             適用（{appliesCount}）
-          </button>
+          </Surface.ActionButton>
           {notApplicableCount > 0 ? (
-            <button
-              type="button"
-              class="role-filter-btn"
-              data-ref-role-filter="not-applicable"
-              aria-pressed="false"
-              data-salience="metadata"
-            >
+            <Surface.ActionButton variant="role-filter" refRoleFilter="not-applicable" pressed={false}>
               対象外（{notApplicableCount}）
-            </button>
+            </Surface.ActionButton>
           ) : null}
-        </div>
-      </div>
+        </Inset.ScrollRow>
+      </Layout.Stack>
 
-      <div class="ref-toolbar-group ref-jump-group">
-        <span class="ref-toolbar-label" data-salience="supporting">カテゴリへ移動</span>
-        <nav class="ref-index ref-index-links" data-layout="row" data-coupling="pair" aria-label="カテゴリ索引">
-          {groupedCategories.map(({ category, items }) => (
-            <a href={`#group-${category.id}`} data-ref-jump={`group-${category.id}`} data-salience="metadata">
-              {category.title}（{items.length}）
-            </a>
-          ))}
-        </nav>
-      </div>
-    </div>
+      <Layout.Stack gap="group">
+        <Layout.Divider />
+        <Layout.Stack variant="ref-jump-group" gap="atom">
+          <span class="ref-toolbar-label" data-salience="supporting">カテゴリへ移動</span>
+          <Inset.ScrollRow as="nav" variant="ref-index-links" gap="pair" aria-label="カテゴリ索引">
+            {groupedCategories.map(({ category, items }) => (
+              <Surface.TapLink href={`#group-${category.id}`} refJump={`group-${category.id}`}>
+                {category.title}（{items.length}）
+              </Surface.TapLink>
+            ))}
+          </Inset.ScrollRow>
+        </Layout.Stack>
+      </Layout.Stack>
+    </Layout.Stack>
 
-    <div class="ref-groups" data-coupling="cluster">
+    <Layout.Stack variant="ref-groups" gap="cluster">
       {groupedCategories.map(({ category, items }, idx) => (
-        <details id={`group-${category.id}`} class="ref-group" data-ref-group open={idx === 0}>
-          <summary class="ref-group-summary" data-salience="primary">
-            <span>{category.title}</span>
-            <span class="ref-group-count" data-salience="metadata">{items.length}件</span>
-          </summary>
-          <div class="ref-group-cards" data-layout="card-grid" data-coupling="group">
+        <Surface.RefGroup
+          id={`group-${category.id}`}
+          title={category.title}
+          countLabel={`${items.length}件`}
+          open={idx === 0}
+        >
+          <Layout.Grid kind="card-grid" variant="ref-group-cards" gap="group">
             {items.map((theme) => {
               const lane = theme.lanes[id];
               const effectiveRole = lane.status === "not-applicable" ? "not-applicable" : lane.role;
               return (
-                <a
-                  class="theme-card"
-                  data-archetype="LearningHubCard"
-                  data-coupling="pair"
-                  data-inset="group"
-                  data-ref-item
-                  data-ref-role={effectiveRole}
+                <Surface.ThemeCard
                   href={withBase(`/themes/${theme.slug}/`) }
-                >
-                  <div class="theme-card-head" data-layout="row" data-coupling="atom">
-                    <h3 data-slot="title" data-salience="primary">{theme.title.ja}</h3>
-                    <span
-                      class:list={["role-badge", `role-badge-${roleTone(effectiveRole)}`]}
-                      data-salience="metadata"
-                    >
-                      {roleLabel(effectiveRole)}
-                    </span>
-                  </div>
-                  <p data-slot="summary" data-salience="secondary">
-                    {lane.status === "not-applicable" ? lane.reason : theme.summary}
-                  </p>
-                </a>
+                  title={theme.title.ja}
+                  summary={lane.status === "not-applicable" ? lane.reason : theme.summary}
+                  roleBadge={{ label: roleLabel(effectiveRole), tone: roleTone(effectiveRole) }}
+                  refItem
+                  refRole={effectiveRole}
+                />
               );
             })}
-          </div>
-        </details>
+          </Layout.Grid>
+        </Surface.RefGroup>
       ))}
-    </div>
+    </Layout.Stack>
 
     <p class="ref-empty" data-ref-empty data-salience="secondary" hidden>一致するテーマはありません。</p>
-  </section>
+  </Layout.Stack>
 
   {plannedThemes.length > 0 ? (
-    <section data-coupling="cluster" data-crap-scope>
+    <Layout.Stack as="section" gap="group" data-crap-scope>
       <h2 data-salience="primary">準備中のテーマ</h2>
-      <ul data-coupling="atom">
+      <Inset.List as="ul" gap="atom">
         {plannedThemes.map((theme) => (
           <li data-salience="secondary">{theme.title.ja}</li>
         ))}
-      </ul>
-    </section>
+      </Inset.List>
+    </Layout.Stack>
   ) : null}
 
   <script>

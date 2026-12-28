@@ -19,7 +19,7 @@ export const crapDomain = {
     "GitHub Pages UI / AI outputs / Mechanical CRAP Invariant Gate",
   ],
   proximity: {
-    law: "Nested groups must keep innerGap < outerGap. coupling is the gap between children; inset is padding inside a bordered container.",
+    law: "Same-kind inter-item gap must be >= 2x intra-item gap (heading-to-following-content gap is excluded). coupling is the gap between children; inset is padding inside a bordered container or a region inside one.",
     coupling: COUPLING_LEVELS.map((level) => ({
       level,
       px: COUPLING_PX[level],

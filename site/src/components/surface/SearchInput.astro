@@ -1,0 +1,19 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+
+interface Props extends ForbiddenCallerProps {
+  placeholder: string;
+  "aria-label": string;
+}
+
+const { placeholder, "aria-label": ariaLabel } = Astro.props;
+---
+<input
+  type="search"
+  class="ref-search"
+  data-component="SearchInput"
+  data-kind="surface"
+  data-ref-search
+  placeholder={placeholder}
+  aria-label={ariaLabel}
+/>

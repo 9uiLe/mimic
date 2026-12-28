@@ -1,5 +1,9 @@
 import { Fragment, type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
 import { roleLabel, roleTone } from "../lib/status-labels";
+import * as Content from "./content/react";
+import * as Inset from "./inset/react";
+import * as Layout from "./layout/react";
+import * as Surface from "./surface/react";
 
 export type LaneView = {
   id: string;
@@ -69,7 +73,7 @@ export default function LaneMatrix({ lanes }: { lanes: LaneView[] }) {
   };
 
   return (
-    <div className="platform-tabs" data-coupling="group" data-platform-tabs="ready">
+    <div className="platform-tabs" data-coupling="pair" data-platform-tabs="ready">
       <div
         className="platform-tablist"
         id={tablistId}
@@ -116,14 +120,10 @@ export default function LaneMatrix({ lanes }: { lanes: LaneView[] }) {
             // biome-ignore lint/a11y/noNoninteractiveTabindex: WAI-ARIA APG tabs require a focusable tabpanel
             tabIndex={0}
           >
-            <article
-              className="lane"
-              data-archetype="PlatformLaneSpec"
-              data-coupling="pair"
-              data-inset="group"
-              data-polarity={lane.status === "not-applicable" ? "notApplicable" : "neutral"}
+            <Surface.LanePanel
+              polarity={lane.status === "not-applicable" ? "notApplicable" : "neutral"}
             >
-              <div className="lane-header" data-layout="row">
+              <div className="lane-header" data-layout="row" data-coupling="pair">
                 <h3 data-slot="title" data-salience="primary">
                   {lane.label}
                 </h3>
@@ -134,7 +134,7 @@ export default function LaneMatrix({ lanes }: { lanes: LaneView[] }) {
                   {roleLabel(effectiveRole)}
                 </span>
               </div>
-              <div className="lane-body" data-slot="body">
+              <div className="lane-body" data-slot="body" data-coupling="group">
                 {lane.status === "not-applicable" ? (
                   <p data-salience="secondary">
                     <strong>対象外。</strong>
@@ -142,71 +142,74 @@ export default function LaneMatrix({ lanes }: { lanes: LaneView[] }) {
                   </p>
                 ) : (
                   <>
-                    <div className="lane-grid">
+                    <div className="lane-grid" data-layout="grid" data-coupling="group">
                       {lane.principles?.length ? (
-                        <div className="lane-block" data-inset="pair">
+                        <Surface.LaneBlock>
                           <h4 className="lane-block-title" data-salience="metadata">
                             原則
                           </h4>
-                          <ul className="lane-list" data-coupling="atom">
+                          <Inset.List as="ul" gap="atom" compact>
                             {lane.principles.map((item) => (
                               <li key={item} data-salience="secondary">
                                 {renderInlineCode(item)}
                               </li>
                             ))}
-                          </ul>
-                        </div>
+                          </Inset.List>
+                        </Surface.LaneBlock>
                       ) : null}
                       {lane.constraints?.length ? (
-                        <div className="lane-block" data-inset="pair">
+                        <Surface.LaneBlock>
                           <h4 className="lane-block-title" data-salience="metadata">
                             制約
                           </h4>
-                          <ul className="lane-list" data-coupling="atom">
+                          <Inset.List as="ul" gap="atom" compact>
                             {lane.constraints.map((item) => (
                               <li key={item} data-salience="secondary">
                                 {renderInlineCode(item)}
                               </li>
                             ))}
-                          </ul>
-                        </div>
+                          </Inset.List>
+                        </Surface.LaneBlock>
                       ) : null}
                       {lane.interactions?.length ? (
-                        <div className="lane-block" data-inset="pair">
+                        <Surface.LaneBlock>
                           <h4 className="lane-block-title" data-salience="metadata">
                             インタラクション
                           </h4>
-                          <ul className="lane-list" data-coupling="atom">
+                          <Inset.List as="ul" gap="atom" compact>
                             {lane.interactions.map((item) => (
                               <li key={item} data-salience="secondary">
                                 {renderInlineCode(item)}
                               </li>
                             ))}
-                          </ul>
-                        </div>
+                          </Inset.List>
+                        </Surface.LaneBlock>
                       ) : null}
                       {lane.detectionNotes ? (
-                        <div className="lane-block" data-inset="pair">
+                        <Surface.LaneBlock>
                           <h4 className="lane-block-title" data-salience="metadata">
                             機械検知メモ
                           </h4>
                           <p data-salience="secondary">{renderInlineCode(lane.detectionNotes)}</p>
-                        </div>
+                        </Surface.LaneBlock>
                       ) : null}
                     </div>
                     {paragraphs.length > 0 ? (
-                      <div className="lane-notes">
-                        {paragraphs.map((para) => (
-                          <p key={para.slice(0, 32)} data-salience="secondary">
-                            {renderInlineCode(para)}
-                          </p>
-                        ))}
-                      </div>
+                      <>
+                        <Layout.Divider />
+                        <Content.LaneNotes>
+                          {paragraphs.map((para) => (
+                            <p key={para.slice(0, 32)} data-salience="secondary">
+                              {renderInlineCode(para)}
+                            </p>
+                          ))}
+                        </Content.LaneNotes>
+                      </>
                     ) : null}
                   </>
                 )}
               </div>
-            </article>
+            </Surface.LanePanel>
           </div>
         );
       })}

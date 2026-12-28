@@ -1,0 +1,47 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+import type { CouplingLevel } from "../../../../schema/crap";
+
+type TagName = "div" | "nav" | "header";
+
+interface Props extends ForbiddenCallerProps {
+  as?: TagName;
+  gap: CouplingLevel;
+  id?: string;
+  role?: astroHTML.JSX.AriaRole;
+  "aria-label"?: string;
+  variant?:
+    | "site-header-nav"
+    | "header-actions"
+    | "category-toc"
+    | "theme-breadcrumb"
+    | "ref-controls"
+    | "platform-tablist"
+    | "lane-header"
+    | "eng-badge-row";
+}
+
+const {
+  as = "div",
+  gap,
+  id,
+  role,
+  "aria-label": ariaLabel,
+  variant,
+} = Astro.props;
+
+const variantClass = variant === "site-header-nav" ? "nav" : variant;
+const Tag = as;
+---
+<Tag
+  id={id}
+  role={role}
+  aria-label={ariaLabel}
+  class={variantClass}
+  data-component="Row"
+  data-kind="layout"
+  data-layout="row"
+  data-coupling={gap}
+>
+  <slot />
+</Tag>

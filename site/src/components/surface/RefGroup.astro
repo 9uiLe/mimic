@@ -1,0 +1,21 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+
+interface Props extends ForbiddenCallerProps {
+  id: string;
+  title: string;
+  countLabel: string;
+  open?: boolean;
+}
+
+const { id, title, countLabel, open = false } = Astro.props;
+---
+<details id={id} class="ref-group" data-component="RefGroup" data-kind="surface" data-ref-group open={open}>
+  <summary class="ref-group-summary" data-region="summary" data-salience="primary">
+    <span>{title}</span>
+    <span class="ref-group-count" data-salience="metadata">{countLabel}</span>
+  </summary>
+  <div class="ref-group-body" data-region="body" data-inset="group">
+    <slot />
+  </div>
+</details>

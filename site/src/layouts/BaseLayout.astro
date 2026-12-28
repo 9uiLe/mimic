@@ -3,6 +3,8 @@ import "../styles/global.css";
 import "../styles/crap.css";
 import "../lib/theme-styles";
 import { withBase } from "../lib/paths";
+import * as Inset from "../components/inset";
+import * as Layout from "../components/layout";
 import { THEME_BOOT_SCRIPT } from "../lib/theme-preference";
 
 interface Props {
@@ -34,12 +36,12 @@ const wrapClass = width === "hub" ? "wrap" : "wrap wrap-reading";
     <a class="skip-link" href="#main">本文へスキップ</a>
     <header class:list={["site-header", wrapClass]} data-layout="row" data-coupling="cluster">
       <a class="brand" href={withBase("/")} data-salience="primary">mimic</a>
-      <nav id="primary-nav" class="nav" data-layout="row" data-coupling="pair" aria-label="主要">
+      <Layout.Row as="nav" id="primary-nav" variant="site-header-nav" gap="pair" aria-label="主要">
         <a href={withBase("/")} data-salience="metadata">学習ハブ</a>
         <a href={withBase("/glossary/")} data-salience="metadata">用語集</a>
         <a href={withBase("/guardrails/")} data-salience="metadata">ガードレール</a>
-      </nav>
-      <div class="header-actions" data-layout="row" data-coupling="group">
+      </Layout.Row>
+      <Layout.Row variant="header-actions" gap="group">
         <button
           type="button"
           class="theme-toggle"
@@ -77,11 +79,11 @@ const wrapClass = width === "hub" ? "wrap" : "wrap wrap-reading";
             ></path>
           </svg>
         </button>
-      </div>
+      </Layout.Row>
     </header>
-    <main id="main" class:list={[wrapClass]} data-crap-screen data-axis="reading-spine" data-coupling="section" data-theme={themeSlug}>
+    <Inset.Page as="main" id="main" width={width} gap="section" themeSlug={themeSlug}>
       <slot />
-    </main>
+    </Inset.Page>
     <footer class:list={["site-footer", wrapClass]}>
       <p data-salience="metadata">正本は content/。人向けページと AI 向け出力は同じ正本から生成します。</p>
     </footer>

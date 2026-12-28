@@ -1,0 +1,55 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+import type { CouplingLevel } from "../../../../schema/crap";
+
+type TagName = "div" | "nav" | "section";
+
+interface Props extends ForbiddenCallerProps {
+  as?: TagName;
+  gap: CouplingLevel;
+  kind?: "card-grid" | "grid" | "theme-layout" | "pager";
+  id?: string;
+  "aria-label"?: string;
+  variant?: "ref-group-cards";
+}
+
+const {
+  as = "div",
+  gap,
+  kind = "grid",
+  id,
+  "aria-label": ariaLabel,
+  variant,
+} = Astro.props;
+
+const Tag = as;
+---
+{kind === "theme-layout" ? (
+  <Tag id={id} aria-label={ariaLabel} class="theme-layout" data-component="Grid" data-kind="layout">
+    <slot />
+  </Tag>
+) : kind === "pager" ? (
+  <Tag
+    id={id}
+    aria-label={ariaLabel}
+    class="theme-pager"
+    data-component="Grid"
+    data-kind="layout"
+    data-layout="grid"
+    data-coupling={gap}
+  >
+    <slot />
+  </Tag>
+) : (
+  <Tag
+    id={id}
+    aria-label={ariaLabel}
+    class={variant}
+    data-component="Grid"
+    data-kind="layout"
+    data-layout={kind}
+    data-coupling={gap}
+  >
+    <slot />
+  </Tag>
+)}

@@ -112,7 +112,7 @@ async function buildAgentOutputs(): Promise<Record<string, string>> {
     "- Guardrail id: spacing-scale. See /mimic/agent/rules.json and /mimic/guardrails/.",
     "",
     "## Compact typography",
-    "- UI text uses 4 page roles: heading-1 26px/1.25/700/-0.02em (22px on viewports <= 640px), heading-2 20px/1.3/600/-0.01em (18px on <= 640px), body-1 15px/1.7/400/0em, body-2 13px/1.5/400/0.01em. Interactive [data-demo-id] stages isolate their own 22/17/14/13 demo baseline.",
+    "- UI text uses 4 page roles: heading-1 26px/1.25/700/-0.02em (22px on viewports <= 640px), heading-2 20px/1.3/600/-0.01em (20px on <= 640px), body-1 15px/1.7/400/0em, body-2 13px/1.5/400/0.01em. Interactive [data-demo-id] stages isolate their own 22/17/14/13 demo baseline.",
     "- Rendered h2 elements use weight 700 to sharpen section hierarchy while other primary 20px text stays on the heading-2 role.",
     "- h3 and dt use the compact 16px/--type-compact-size projection at weight 600, with tight h2 leading (1.3) and 0em tracking.",
     "- Inline code and code blocks use --font-mono at the body-2 size.",

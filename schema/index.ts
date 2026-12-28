@@ -1,3 +1,4 @@
+export * from "./components";
 export * from "./crap";
 export * from "./curriculum";
 export * from "./glossary";

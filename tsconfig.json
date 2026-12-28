@@ -20,6 +20,7 @@
     "tools/**/*",
     "tests/**/*",
     "site/src/**/*",
-    "site/astro.config.ts"
+    "site/astro.config.ts",
+    "types/**/*"
   ]
 }

@@ -14,7 +14,7 @@ const types: Record<string, string> = {
 
 Bun.serve({
   hostname: "127.0.0.1",
-  port: 4321,
+  port: Number(process.env.PREVIEW_PORT ?? 4321),
   async fetch(request) {
     const url = new URL(request.url);
     const resolved = resolvePreviewFile(root, url.pathname);
