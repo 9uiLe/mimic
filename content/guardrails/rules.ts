@@ -177,8 +177,10 @@ export const rules: GuardrailRule[] = [
     detect: "possible",
     autofix: "partial",
     threshold: {
-      "web-desktop": "20/16/13/13 px。h3/dt は 14px。body-1 行長は 40em（520px）まで。ウェイトは 400/600/700",
-      "web-mobile": "18/16/13/13 px。h3/dt は 14px。body-1 行長は 40em（520px）まで。ウェイトは 400/600/700",
+      "web-desktop":
+        "20/16/13/13 px。h3/dt は 14px。body-1 行長は 40em（520px）まで。ウェイトは 400/600/700",
+      "web-mobile":
+        "18/16/13/13 px。h3/dt は 14px。body-1 行長は 40em（520px）まで。ウェイトは 400/600/700",
       ios: "同じ4役割。Dynamic Type でも役割の序列を保つ",
       android: "同じ4役割。fontScale でも役割の序列を保つ",
     },
