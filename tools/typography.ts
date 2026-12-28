@@ -33,12 +33,12 @@ export {
   TYPE_ROLES,
 };
 
-export const ALLOWED_FONT_SIZES_PX = [26, 22, 20, 18, 16, 15, 13] as const;
+export const ALLOWED_FONT_SIZES_PX = [22, 21, 20, 18, 17, 16, 14, 13] as const;
 export const ALLOWED_FONT_WEIGHTS = [400, 600, 700] as const;
-export const COMPACT_TYPE_SIZE_PX = 16;
-export const MOBILE_H1_SIZE_PX = 22;
-export const MOBILE_H2_SIZE_PX = 20;
-export const MOBILE_BODY1_SIZE_PX = 15;
+export const COMPACT_TYPE_SIZE_PX = 14;
+export const MOBILE_H1_SIZE_PX = 18;
+export const MOBILE_H2_SIZE_PX = 16;
+export const MOBILE_BODY1_SIZE_PX = 13;
 export const DEMO_COMPACT_TYPE_SIZE_PX = 14;
 export const DEMO_MOBILE_H1_SIZE_PX = 21;
 export const DEMO_MOBILE_H2_SIZE_PX = 17;
@@ -182,7 +182,7 @@ export function renderedRoleTuples(viewport: TypeViewport = "desktop"): Rendered
       letterSpacingPx: tuple.fontSize * tuple.letterSpacingEm,
     };
   });
-  // Compact subheading role (h3 / dt): 16px, tight h2 leading (1.3), semibold 600, 0 tracking
+  // Compact subheading role (h3 / dt): 14px, tight h2 leading (1.3), semibold 600, 0 tracking
   tuples.push({
     fontSize: COMPACT_TYPE_SIZE_PX,
     lineHeight: COMPACT_TYPE_SIZE_PX * TYPE_ROLE_SPECS.h2.leading,

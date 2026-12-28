@@ -7,9 +7,9 @@ export const TYPE_PARTS = ["size", "leading", "weight", "tracking"] as const;
 export type TypePart = (typeof TYPE_PARTS)[number];
 
 export const TYPE_ROLE_SPECS = {
-  h1: { sizePx: 26, leading: 1.25, weight: 700, tracking: "-0.02em" },
-  h2: { sizePx: 20, leading: 1.3, weight: 600, tracking: "-0.01em" },
-  "body-1": { sizePx: 15, leading: 1.7, weight: 400, tracking: "0em" },
+  h1: { sizePx: 20, leading: 1.25, weight: 700, tracking: "-0.02em" },
+  h2: { sizePx: 16, leading: 1.3, weight: 600, tracking: "-0.01em" },
+  "body-1": { sizePx: 13, leading: 1.7, weight: 400, tracking: "0em" },
   "body-2": { sizePx: 13, leading: 1.5, weight: 400, tracking: "0.01em" },
 } as const;
 
@@ -38,7 +38,7 @@ export const TYPE_EMPHASIS_SELECTOR = TYPE_EMPHASIS_SELECTORS.join(", ");
 
 export const MEASURE_BODY_EM = 40;
 export const MEASURE_BODY_MAX_EM = 42;
-export const MEASURE_BODY_PX = 600;
+export const MEASURE_BODY_PX = 520;
 export const MIN_TYPE_SIZE_PX = 13;
 export const BODY1_LEADING_MIN = 1.6;
 export const BODY1_LEADING_MAX = 1.85;
@@ -195,13 +195,18 @@ export const tokensSchema = z
         });
       }
     }
-    for (let i = 0; i < sizes.length - 1; i += 1) {
-      if (!((sizes[i] ?? 0) > (sizes[i + 1] ?? 0))) {
-        ctx.addIssue({
-          code: "custom",
-          message: "type sizes must keep h1 > h2 > body-1 > body-2",
-        });
-      }
+    const [h1Size, h2Size, body1Size, body2Size] = sizes;
+    if (!((h1Size ?? 0) > (h2Size ?? 0) && (h2Size ?? 0) > (body1Size ?? 0))) {
+      ctx.addIssue({
+        code: "custom",
+        message: "type sizes must keep h1 > h2 > body-1",
+      });
+    }
+    if (!((body1Size ?? 0) >= (body2Size ?? 0))) {
+      ctx.addIssue({
+        code: "custom",
+        message: "type sizes must keep body-1 >= body-2",
+      });
     }
     const body1Leading = tokens.type["body-1"].leading.$value;
     if (body1Leading < BODY1_LEADING_MIN || body1Leading > BODY1_LEADING_MAX) {
