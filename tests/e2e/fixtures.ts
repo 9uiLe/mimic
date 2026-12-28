@@ -1,4 +1,4 @@
-import { type BrowserContext, test as base } from "@playwright/test";
+import { type BrowserContext, test as base, expect, type Locator } from "@playwright/test";
 
 type WorkerFixtures = {
   sharedContext: BrowserContext;
@@ -21,5 +21,12 @@ export const test = base.extend<{}, WorkerFixtures>({
     await page.close();
   },
 });
+
+export async function waitForIslandHydration(target: Locator): Promise<void> {
+  await target.scrollIntoViewIfNeeded();
+  const island = target.locator("xpath=ancestor-or-self::astro-island");
+  if ((await island.count()) === 0) return;
+  await expect(island.first()).not.toHaveAttribute("ssr");
+}
 
 export { expect } from "@playwright/test";

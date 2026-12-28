@@ -11,6 +11,7 @@ import {
   TYPE_EMPHASIS_WEIGHT,
   TYPOGRAPHY_EXEMPT_REASONS,
 } from "../../tools/typography";
+import { waitForIslandHydration } from "./fixtures";
 
 const SIZE_TOLERANCE = 0.6;
 const LINE_TOLERANCE = 0.8;
@@ -262,6 +263,7 @@ export async function assertTypographyRoles(
 export async function assertDemoTypographyBehavior(page: Page): Promise<void> {
   await page.goto("./themes/17-accessibility/", { waitUntil: "domcontentloaded" });
   const typeDemo = page.locator('[data-demo-id="dynamic-type"]');
+  await waitForIslandHydration(typeDemo);
   await typeDemo.getByRole("tab", { name: /After/ }).click();
   const sizes: number[] = [];
   for (const label of ["標準 100%", "大 135%", "特大 175%"]) {
@@ -277,6 +279,7 @@ export async function assertDemoTypographyBehavior(page: Page): Promise<void> {
 
   await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
   const plan = page.locator('[data-demo-id="plan-card"]');
+  await waitForIslandHydration(plan);
   await plan.getByRole("tab", { name: /After/ }).click();
   const price = plan.locator("[data-demo-panel='after'] p").nth(1);
 
