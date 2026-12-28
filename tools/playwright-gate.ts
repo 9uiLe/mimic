@@ -450,38 +450,6 @@ try {
   await expect(page.locator("h1")).toHaveText("視覚的階層（Visual Hierarchy）");
   await assertNoHitEncroachment(page);
 
-  // JF-03 browser violation tests on desktop platform page (declared gap + box distance)
-  await page.goto(new URL("./platforms/ios/", BASE_URL).href, { waitUntil: "domcontentloaded" });
-  await applyColorMode(page, "light");
-  await page.addStyleTag({
-    content:
-      '.ref-index.ref-index-links[data-layout="row"] { column-gap: var(--space-24) !important; }',
-  });
-  const jf03DeclaredIssues = await collectSpacingIssues(page);
-  expect(
-    jf03DeclaredIssues.some(
-      (msg) => msg.includes("JF-03 grid") && msg.includes("expects row=8px col=16px"),
-    ),
-    jf03DeclaredIssues.join("\n"),
-  ).toBe(true);
-
-  await page.reload({ waitUntil: "domcontentloaded" });
-  await applyColorMode(page, "light");
-  await page.addStyleTag({
-    content:
-      '.ref-index.ref-index-links[data-layout="row"] > a:nth-child(2) { transform: translateX(6px) !important; }',
-  });
-  const jf03DistanceIssues = await collectSpacingIssues(page);
-  expect(
-    jf03DistanceIssues.some(
-      (msg) =>
-        msg.includes("Rule 1:") &&
-        msg.includes("grid column distance") &&
-        msg.includes("does not match declared column-gap 16px"),
-    ),
-    jf03DistanceIssues.join("\n"),
-  ).toBe(true);
-
   await interaction.close();
 
   const mobile = await launched.newContext({

@@ -7,14 +7,7 @@ interface Props extends ForbiddenCallerProps {
   gap: CouplingLevel;
   role?: astroHTML.JSX.AriaRole;
   "aria-label"?: string;
-  variant:
-    | "category-toc"
-    | "hub-aux"
-    | "ref-index"
-    | "ref-index-links"
-    | "toc-chips"
-    | "platform-switcher"
-    | "role-filter";
+  variant: "category-toc" | "ref-index" | "toc-chips";
 }
 
 const {
@@ -25,13 +18,12 @@ const {
   variant,
 } = Astro.props;
 
-const variantClass = variant === "ref-index-links" ? "ref-index ref-index-links" : variant;
 const Tag = as;
 ---
 <Tag
   role={role}
   aria-label={ariaLabel}
-  class={variantClass}
+  class={variant}
   data-component="ScrollRow"
   data-kind="inset"
   data-layout="row"

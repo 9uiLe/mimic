@@ -7,12 +7,10 @@ interface Props extends ForbiddenCallerProps {
   status?: "complete" | "planned";
   title: string;
   summary: string;
-  roleBadge?: { label: string; tone: string };
   refItem?: boolean;
-  refRole?: string;
 }
 
-const { href, status, title, summary, roleBadge, refItem, refRole } = Astro.props;
+const { href, status, title, summary, refItem } = Astro.props;
 ---
 {href ? (
   <a
@@ -24,17 +22,9 @@ const { href, status, title, summary, roleBadge, refItem, refRole } = Astro.prop
     data-coupling="pair"
     data-inset="group"
     data-ref-item={refItem ? "" : undefined}
-    data-ref-role={refRole}
     href={href}
   >
-    {roleBadge ? (
-      <div class="theme-card-head" data-layout="row" data-coupling="atom">
-        <h3 data-slot="title" data-salience="primary">{title}</h3>
-        <Badge variant="role" tone={roleBadge.tone}>{roleBadge.label}</Badge>
-      </div>
-    ) : (
-      <h3 data-slot="title" data-salience="primary">{title}</h3>
-    )}
+    <h3 data-slot="title" data-salience="primary">{title}</h3>
     <p data-slot="summary" data-salience="secondary">{summary}</p>
   </a>
 ) : (

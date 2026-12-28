@@ -1,5 +1,4 @@
 ---
-import { platformOrder, platforms } from "../../../content/taxonomy";
 import { themesInDeclaredOrder } from "../../../schema/curriculum";
 import { loadStaticContent } from "../../../tools/load-content";
 import * as Content from "../components/content";
@@ -10,16 +9,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { withBase } from "../lib/paths";
 
 const { curriculum } = await loadStaticContent();
-const complete = curriculum.themes.filter((theme) => theme.status === "complete");
-const planned = curriculum.themes.filter((theme) => theme.status === "planned");
 const themesByCategory = curriculum.categories.map((category) => ({
   category,
   themes: themesInDeclaredOrder([category], curriculum.themes),
 }));
-const summaryLine =
-  planned.length === 0
-    ? `${complete.length}テーマを${curriculum.categories.length}カテゴリで公開中。`
-    : `${complete.length} / ${curriculum.themes.length} テーマ公開中 · ${curriculum.categories.length}カテゴリ · 準備中 ${planned.length}。`;
 ---
 <BaseLayout title={curriculum.hub.title} description={curriculum.hub.summary} width="hub">
   <Content.ThemeHeader
@@ -40,17 +33,9 @@ const summaryLine =
   </Content.ThemeHeader>
 
   <Layout.Stack variant="hub-nav-group" gap="group">
-    <p class="hub-summary" data-salience="secondary">{summaryLine}</p>
-
     <Inset.ScrollRow as="nav" variant="category-toc" gap="pair" aria-label="カテゴリへ移動">
       {curriculum.categories.map((category) => (
         <Surface.ChipLink href={`#category-${category.id}`}>{category.title}</Surface.ChipLink>
-      ))}
-    </Inset.ScrollRow>
-
-    <Inset.ScrollRow as="nav" variant="hub-aux" gap="pair" aria-label="プラットフォーム概要">
-      {platformOrder.map((id) => (
-        <Surface.TapLink href={withBase(platforms[id].href)}>{platforms[id].title}</Surface.TapLink>
       ))}
     </Inset.ScrollRow>
   </Layout.Stack>

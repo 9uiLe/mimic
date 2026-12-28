@@ -315,7 +315,7 @@ export async function collectSpacingIssues(page: Page): Promise<string[]> {
         const pb = parsePx(style.paddingBottom);
         const pl = parsePx(style.paddingLeft);
 
-        // Inline interactive links without data-inset (e.g. .hub-aux a, .ref-index-links a) keep tap-target padding.
+        // Inline interactive links without data-inset keep tap-target padding.
         if (el.tagName === "A" && !el.hasAttribute("data-inset")) return true;
 
         // Page outer shell (.wrap covers header.site-header.wrap, main.wrap, footer.site-footer.wrap).
@@ -371,9 +371,6 @@ export async function collectSpacingIssues(page: Page): Promise<string[]> {
         const exempt = exemptRoot(parent);
         if (exempt && exemptionIsValid(exempt)) continue;
         const parentStyle = computed(parent);
-        // JF-03 narrow exception: desktop 3x2 category jump grid uses explicit 2D column-gap 16 / row-gap 8.
-        const isJf03Grid =
-          parent.classList.contains("ref-index-links") && parentStyle.display === "grid";
 
         const level = parent.getAttribute("data-coupling") ?? "";
         const expected = (couplingPx as Record<string, number | undefined>)[level];
@@ -384,8 +381,8 @@ export async function collectSpacingIssues(page: Page): Promise<string[]> {
         const isGrid = parentStyle.display.includes("grid");
         const declaredRow = parsePx(parentStyle.rowGap);
         const declaredCol = parsePx(parentStyle.columnGap);
-        const expectedRow = isJf03Grid ? 8 : expected;
-        const expectedCol = isJf03Grid ? 16 : expected;
+        const expectedRow = expected;
+        const expectedCol = expected;
 
         if (isGrid) {
           if (
@@ -393,7 +390,7 @@ export async function collectSpacingIssues(page: Page): Promise<string[]> {
             Math.abs(declaredCol - expectedCol) > tolerance
           ) {
             found.push(
-              `Rule 4: ${describe(parent)} ${isJf03Grid ? "JF-03 grid" : `data-coupling=${level}`} expects row=${expectedRow}px col=${expectedCol}px gap, got row=${declaredRow}px col=${declaredCol}px`,
+              `Rule 4: ${describe(parent)} data-coupling=${level} expects row=${expectedRow}px col=${expectedCol}px gap, got row=${declaredRow}px col=${declaredCol}px`,
             );
           }
         } else if (isRow) {

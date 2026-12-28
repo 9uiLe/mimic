@@ -2,31 +2,19 @@
 import type { ForbiddenCallerProps } from "../../../../schema/components";
 
 interface Props extends ForbiddenCallerProps {
-  variant?: "ref-action" | "role-filter";
-  pressed?: boolean;
   refExpand?: boolean;
   refCollapse?: boolean;
-  refRoleFilter?: string;
 }
 
-const {
-  variant = "ref-action",
-  pressed,
-  refExpand,
-  refCollapse,
-  refRoleFilter,
-} = Astro.props;
-const btnClass = variant === "role-filter" ? "role-filter-btn" : "ref-action";
+const { refExpand, refCollapse } = Astro.props;
 ---
 <button
   type="button"
-  class={btnClass}
+  class="ref-action"
   data-component="ActionButton"
   data-kind="surface"
   data-ref-expand={refExpand ? "" : undefined}
   data-ref-collapse={refCollapse ? "" : undefined}
-  data-ref-role-filter={refRoleFilter}
-  aria-pressed={pressed === undefined ? undefined : pressed ? "true" : "false"}
   data-salience="metadata"
 >
   <slot />

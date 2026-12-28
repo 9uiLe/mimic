@@ -4,7 +4,7 @@ export const curriculum: CurriculumCatalog = {
   hub: {
     title: "Design Knowledge — UI/UXデザイン学習ハブ",
     summary:
-      "これからデザインを学ぶエンジニアが、シニアプロダクトデザイナー水準の判断力を身につけるための全6カテゴリ・71テーマの学習サイトです。",
+      "これからデザインを学ぶエンジニアが、シニアプロダクトデザイナー水準の判断力を身につけるための学習サイトです。",
     audience: "デザインを言語化しにくいエンジニアと、その人が使う AI エージェント",
     pillars: [
       "具体例（Before / After デモ）",

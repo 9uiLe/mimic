@@ -18,13 +18,9 @@ interface Props extends ForbiddenCallerProps {
     | "theme-hero-group"
     | "theme-hero-head"
     | "theme-article"
-    | "platform-themes"
     | "ref-groups"
     | "ref-group-list"
     | "ref-group-cards"
-    | "ref-toolbar-group"
-    | "ref-role-group"
-    | "ref-jump-group"
     | "hub-pillars-body"
     | "toc";
 }
@@ -41,20 +37,13 @@ const {
   variant,
 } = Astro.props;
 
-const variantClass =
-  variant === "ref-role-group"
-    ? "ref-toolbar-group ref-role-group"
-    : variant === "ref-jump-group"
-      ? "ref-toolbar-group ref-jump-group"
-      : variant;
-
 const Tag = as;
 ---
 <Tag
   id={id}
   role={role}
   aria-label={ariaLabel}
-  class={variantClass}
+  class={variant}
   data-component="Stack"
   data-kind="layout"
   data-coupling={gap}

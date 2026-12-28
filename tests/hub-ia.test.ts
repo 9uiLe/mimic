@@ -7,10 +7,12 @@ describe("hub information architecture source", () => {
   test("index renders one category-grouped catalog without filters or metric cards", async () => {
     const index = await readFile(join(ROOT, "site/src/pages/index.astro"), "utf8");
     expect(index).toContain("category-");
-    expect(index).toContain("hub-summary");
     expect(index).toContain("curriculum.categories.map");
     expect(index).toContain("themesInDeclaredOrder");
     expect(index).not.toContain("HubFilter");
+    expect(index).not.toContain("hub-summary");
+    expect(index).not.toContain("hub-aux");
+    expect(index).not.toContain("/platforms/");
     expect(index).not.toContain("公開中のテーマ");
     expect(index).not.toContain("全11フェーズのカリキュラム");
     expect(index).not.toContain("全12フェーズのカリキュラム");
@@ -24,7 +26,6 @@ describe("hub information architecture source", () => {
 
   test("user-visible chrome shows category and theme names without sequential numbers", async () => {
     const themePage = await readFile(join(ROOT, "site/src/pages/themes/[slug].astro"), "utf8");
-    const platformPage = await readFile(join(ROOT, "site/src/pages/platforms/[id].astro"), "utf8");
     const guardrailsPage = await readFile(
       join(ROOT, "site/src/pages/guardrails/index.astro"),
       "utf8",
@@ -38,8 +39,6 @@ describe("hub information architecture source", () => {
     expect(themePage).not.toContain("{item.id}.");
     expect(themePage).not.toContain("{previousTheme.id}.");
     expect(themePage).not.toContain("{nextTheme.id}.");
-    expect(platformPage).toContain("{theme.title.ja}");
-    expect(platformPage).not.toContain("{theme.id}.");
     expect(guardrailsPage).toContain("themeTitleById[rule.themeId]");
     expect(guardrailsPage).not.toContain("テーマ {rule.themeId}");
   });

@@ -29,7 +29,8 @@ describe("curriculum catalog", () => {
     expect(curriculum.categories).toHaveLength(CATEGORY_COUNT);
     expect(curriculum.themes).toHaveLength(THEME_COUNT);
     expect(curriculum.categories.map((category) => category.id)).toEqual([...CATEGORY_IDS]);
-    expect(curriculum.hub.summary).toContain(`全${CATEGORY_COUNT}カテゴリ・${THEME_COUNT}テーマ`);
+    expect(curriculum.hub.summary).not.toMatch(/\d+\s*(?:テーマ|カテゴリ)/);
+    expect(curriculum.hub.summary).not.toContain("全");
     expect(declaredCategoryThemeIds()).toEqual(curriculum.themes.map((theme) => theme.id));
     expect(new Set(declaredCategoryThemeIds())).toEqual(new Set(expectedCatalogThemeIds()));
     for (const category of curriculum.categories) {
