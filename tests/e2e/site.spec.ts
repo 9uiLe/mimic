@@ -411,35 +411,70 @@ test("theme type hierarchy uses bold h2, compact h3/dt, and 13px captions", asyn
       };
     };
     return {
-      h2: metrics("main h2[data-salience]"),
-      h3: metrics("main h3[data-salience]"),
+      h1: metrics("main h1[data-salience='focal']"),
+      h2: metrics("#terms > h2[data-salience='primary']"),
+      brand: metrics(".brand"),
+      h3: metrics("#why h3[data-salience='primary']"),
       dt: metrics("#terms dt"),
-      body: metrics("main p[data-salience='secondary']"),
+      body: metrics("#why p[data-salience='secondary']"),
       caption: metrics("[data-salience='supporting']"),
+      tldr: metrics(".tldr-callout > h2"),
     };
   });
-  expect(desktop.h2?.size).toBeGreaterThan(16.4);
-  expect(desktop.h2?.size).toBeLessThan(17.6);
+  expect(desktop.h1?.size).toBeGreaterThan(19.4);
+  expect(desktop.h1?.size).toBeLessThan(20.6);
+  expect(desktop.h1?.weight).toBe(700);
+  expect(desktop.h2?.size).toBeGreaterThan(15.4);
+  expect(desktop.h2?.size).toBeLessThan(16.6);
   expect(desktop.h2?.weight).toBe(700);
+  expect(desktop.brand?.size).toBeGreaterThan(15.4);
+  expect(desktop.brand?.size).toBeLessThan(16.6);
   expect(desktop.h3?.size).toBeGreaterThan(13.4);
   expect(desktop.h3?.size).toBeLessThan(14.6);
   expect(desktop.h3?.weight).toBe(600);
   expect(desktop.dt?.size).toBeGreaterThan(13.4);
+  expect(desktop.dt?.size).toBeLessThan(14.6);
   expect(desktop.dt?.weight).toBe(600);
-  expect(desktop.body?.size).toBeGreaterThan(13.4);
-  expect(desktop.body?.size).toBeLessThan(14.6);
+  expect(desktop.body?.size).toBeGreaterThan(12.4);
+  expect(desktop.body?.size).toBeLessThan(13.6);
   expect(desktop.caption?.size).toBeGreaterThan(12.4);
   expect(desktop.caption?.size).toBeLessThan(13.6);
+  expect(desktop.tldr?.size).toBeGreaterThan(12.4);
+  expect(desktop.tldr?.size).toBeLessThan(13.6);
+
+  const demo = page.locator("[data-demo-id]").first();
+  await expect(demo).toBeVisible();
+  const demoType = await demo.evaluate((el) => {
+    const body = el.querySelector("p, span, li") ?? el;
+    return {
+      host: Number.parseFloat(getComputedStyle(el).fontSize),
+      body: Number.parseFloat(getComputedStyle(body).fontSize),
+    };
+  });
+  expect(demoType.host).toBeGreaterThan(13.4);
+  expect(demoType.host).toBeLessThan(14.6);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const mobileBody = await page
-    .locator("main p[data-salience='secondary']")
-    .first()
-    .evaluate((el) => {
-      return Number.parseFloat(getComputedStyle(el).fontSize);
-    });
-  expect(mobileBody).toBeGreaterThan(13.4);
-  expect(mobileBody).toBeLessThan(14.6);
+  const mobile = await page.evaluate(() => {
+    const size = (selector: string) => {
+      const el = document.querySelector(selector);
+      return el ? Number.parseFloat(getComputedStyle(el).fontSize) : Number.NaN;
+    };
+    return {
+      h1: size("main h1[data-salience='focal']"),
+      h2: size("#terms > h2[data-salience='primary']"),
+      body: size("#why p[data-salience='secondary']"),
+      demo: size("[data-demo-id]"),
+    };
+  });
+  expect(mobile.h1).toBeGreaterThan(17.4);
+  expect(mobile.h1).toBeLessThan(18.6);
+  expect(mobile.h2).toBeGreaterThan(15.4);
+  expect(mobile.h2).toBeLessThan(16.6);
+  expect(mobile.body).toBeGreaterThan(12.4);
+  expect(mobile.body).toBeLessThan(13.6);
+  expect(mobile.demo).toBeGreaterThan(13.4);
+  expect(mobile.demo).toBeLessThan(14.6);
 });
 
 test("educational demos keep independent type controls", async ({ page }) => {
