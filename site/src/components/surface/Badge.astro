@@ -2,7 +2,7 @@
 import type { ForbiddenCallerProps } from "../../../../schema/components";
 
 interface Props extends ForbiddenCallerProps {
-  variant: "status" | "role" | "pill";
+  variant: "status" | "pill";
   tone?: string;
   "data-slot"?: string;
 }
@@ -11,13 +11,9 @@ const { variant, tone, "data-slot": slot } = Astro.props;
 const badgeClass =
   variant === "pill"
     ? "status-pill"
-    : variant === "role"
-      ? tone
-        ? `role-badge role-badge-${tone}`
-        : "role-badge"
-      : tone
-        ? `status-badge status-badge-${tone}`
-        : "status-badge";
+    : tone
+      ? `status-badge status-badge-${tone}`
+      : "status-badge";
 ---
 <span
   class={badgeClass}

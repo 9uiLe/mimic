@@ -32,7 +32,6 @@ export const TYPE_EMPHASIS_SELECTORS = [
   ".toc li",
   ".toc a",
   ".tldr-callout > h2",
-  ".ref-toolbar-label",
 ] as const;
 export const TYPE_EMPHASIS_SELECTOR = TYPE_EMPHASIS_SELECTORS.join(", ");
 

@@ -92,14 +92,6 @@ export async function collectComponentContractViolations(page: Page): Promise<st
           }
           return null;
         }
-        if (role === "0/8") {
-          // TapLink: right=8, left=8 (or 0 on first-child / 3n+1 in ref-index-links)
-          const leftOk = eq(left, 8) || eq(left, 0);
-          if (!eq(top, 0) || !eq(bottom, 0) || !eq(right, 8) || !leftOk) {
-            return `expected 0/8 (or 0/8/0/0 start-aligned) padding, got ${top}/${right}/${bottom}/${left}`;
-          }
-          return null;
-        }
         if (role === "4/8") {
           if (!eq(top, 4) || !eq(bottom, 4) || !eq(left, 8) || !eq(right, 8)) {
             return `expected 4/8 padding, got ${top}/${right}/${bottom}/${left}`;

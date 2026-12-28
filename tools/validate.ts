@@ -1,14 +1,15 @@
-import { access, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { curriculumSchema, flattenCategoryThemeIds } from "../schema/curriculum";
 import { glossarySchema } from "../schema/glossary";
 import { guardrailCatalogSchema } from "../schema/guardrail";
-import { CATEGORY_COUNT, CATEGORY_IDS, PLATFORM_IDS, THEME_COUNT } from "../schema/ids";
+import { CATEGORY_COUNT, CATEGORY_IDS, THEME_COUNT } from "../schema/ids";
 import { sourceCatalogSchema } from "../schema/source";
 import { completeThemeSchema } from "../schema/theme";
 import { parseTokens } from "../schema/tokens";
 import { getSharedAnalyzer } from "./ast-program";
 import { checkComponents } from "./component-check";
+import { checkCopyCounts } from "./copy-count-check";
 import { checkCrap } from "./crap-check";
 import { checkDemoContract } from "./demo-contract";
 import { tryDiscoverContent } from "./discover";
@@ -240,14 +241,6 @@ export async function validateAll(): Promise<Issue[]> {
     issues.push({ code: "rule.dup", message: "Duplicate rule ids" });
   }
 
-  for (const platform of PLATFORM_IDS) {
-    try {
-      await access(join(CONTENT, "platforms", `${platform}.md`));
-    } catch {
-      issues.push({ code: "platform.overview", message: `Missing platform overview ${platform}` });
-    }
-  }
-
   try {
     const raw = JSON.parse(
       await readFile(join(ROOT, "content/tokens/tokens.json"), "utf8"),
@@ -292,6 +285,13 @@ export async function validateAll(): Promise<Issue[]> {
   for (const issue of await checkComponents(ROOT)) {
     const loc = issue.line ? `:${issue.line}` : "";
     issues.push({ code: issue.code, message: `${issue.file}${loc}: ${issue.message}` });
+  }
+
+  for (const issue of await checkCopyCounts(ROOT)) {
+    issues.push({
+      code: "copy.collection-count",
+      message: `${issue.file}:${issue.line} ${issue.message}`,
+    });
   }
 
   for (const issue of motionIssues) {

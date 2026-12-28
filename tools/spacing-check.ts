@@ -211,9 +211,7 @@ export const CLASS_GAP_ALLOWLIST: Readonly<Record<string, ClassGapAllowance>> = 
   ".theme-layout": { value: "var(--space-32)" },
   ".toggle": { value: "var(--space-8)" },
   ".hub-pillars > summary": { value: "var(--space-8)" },
-  ".hub-aux a": { value: "var(--space-4)" },
   ".ref-group-summary": { value: "var(--space-8)" },
-  ".role-badge": { value: "var(--space-8)" },
   ".status-badge": { value: "var(--space-8)" },
   ".eng-table": { value: "var(--space-8)", media: "max-width: 640px" },
   ".eng-table tbody": { value: "var(--space-8)", media: "max-width: 640px" },
@@ -245,14 +243,6 @@ function isSiteCssFile(file: string): boolean {
 
 function isNonDemoScriptFile(file: string): boolean {
   return !file.startsWith("content/themes/");
-}
-
-function isJf03GridException(selector: string, body: string): boolean {
-  const normalized = selector.replace(/\s+/g, " ").trim();
-  return (
-    normalized === '.ref-index.ref-index-links[data-layout="row"]' &&
-    /(?:^|;)\s*display\s*:\s*grid\b/i.test(body)
-  );
 }
 
 export function scanCss(file: string, source: string, roleTargets?: RoleTargets): SpacingIssue[] {
@@ -287,7 +277,6 @@ export function scanCss(file: string, source: string, roleTargets?: RoleTargets)
         .map((part) => part.trim())
         .filter((part) => part && !part.includes("[data-demo-id]"));
       const targetsCoupling = parts.some((part) => {
-        if (isJf03GridException(part, block.body)) return false;
         const subj = selectorSubject(part);
         if (/\[data-coupling\b/.test(subj)) return true;
         if (!roleTargets) return false;
@@ -343,10 +332,7 @@ export function scanCss(file: string, source: string, roleTargets?: RoleTargets)
           isSiteCssFile(file) &&
           isGapProperty(property) &&
           !isZeroOrAutoOnly(rawValue) &&
-          parts.some((part) => {
-            if (isJf03GridException(part, block.body)) return false;
-            return !isAllowlistedClassGap(part, rawValue, block.media);
-          })
+          parts.some((part) => !isAllowlistedClassGap(part, rawValue, block.media))
         ) {
           issues.push({
             file,

@@ -506,13 +506,14 @@ test("hub lists each catalog theme once under category headings", async ({ page 
   await expect(page.getByRole("heading", { name: "公開中のテーマ" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "全11フェーズのカリキュラム" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "全12フェーズのカリキュラム" })).toHaveCount(0);
-  await expect(page.locator(".hub-summary")).toHaveCount(1);
+  await expect(page.locator(".hub-summary")).toHaveCount(0);
   await expect(page.locator("main .theme-card")).toHaveCount(THEME_COUNT);
   await expect(page.locator("main h2")).toHaveCount(CATEGORY_COUNT);
   await expect(page.locator("#category-visual-brand")).toBeVisible();
   await expect(page.locator("#category-research-strategy-ai")).toBeVisible();
   await expect(page.locator(".category-toc a")).toHaveCount(CATEGORY_COUNT);
-  await expect(page.locator(".hub-aux a")).toHaveCount(4);
+  await expect(page.locator(".hub-aux a")).toHaveCount(0);
+  await expect(page.locator('a[href*="/platforms/"]')).toHaveCount(0);
   const numberedLabel = /^(?:\d+\.|#\d{1,2}\b|\d{2}\b)/;
   for (const label of await page.locator("main h2, .category-toc a").allTextContents()) {
     expect(label.trim()).not.toMatch(numberedLabel);
@@ -533,7 +534,6 @@ test("hub lists each catalog theme once under category headings", async ({ page 
   await expect(page.locator(".theme-breadcrumb")).toContainText("視覚・ブランド");
   await expect(page.locator(".theme-breadcrumb")).toContainText("視覚的階層");
   await expect(page.locator(".theme-breadcrumb")).not.toContainText("01.");
-  await expect(page.locator("[data-slot='kicker']")).toHaveText("視覚・ブランド");
   await expect(page.locator(".theme-pager")).toContainText("近接・整列・反復・対比");
   await expect(page.locator(".theme-pager")).not.toContainText("02.");
 });

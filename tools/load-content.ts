@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import type { CompleteTheme } from "../schema/theme";
 import {
   discoverContent,
@@ -7,7 +5,6 @@ import {
   type ResolvedContent,
   resetDiscoverCache,
 } from "./discover";
-import { CONTENT } from "./paths";
 
 let cached: Promise<ResolvedContent> | undefined;
 
@@ -28,10 +25,6 @@ export async function loadResolvedContent(
 
 export async function loadCompleteThemes(): Promise<CompleteTheme[]> {
   return (await loadResolvedContent()).themes;
-}
-
-export async function loadPlatformOverview(platform: string): Promise<string> {
-  return readFile(join(CONTENT, "platforms", `${platform}.md`), "utf8");
 }
 
 export async function loadStaticContent() {

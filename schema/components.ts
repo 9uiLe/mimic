@@ -13,7 +13,6 @@ export type InsetRole =
   | "rail"
   | "8/16"
   | "0/16"
-  | "0/8"
   | "4/8";
 
 export type InsetContract =
@@ -67,12 +66,10 @@ export const COMPONENTS = {
     gap: "none",
   },
   Callout: { kind: "surface", inset: { on: "root", role: "group" }, gap: "pair" },
-  PlatformOverview: { kind: "surface", inset: { on: "root", role: "group" }, gap: "pair" },
   PagerCard: { kind: "surface", inset: { on: "root", role: "group" }, gap: "atom" },
   ActionButton: { kind: "surface", inset: { on: "root", role: "8/16" }, gap: "none" },
   SearchInput: { kind: "surface", inset: { on: "root", role: "8/16" }, gap: "none" },
   ChipLink: { kind: "surface", inset: { on: "root", role: "0/16" }, gap: "none" },
-  TapLink: { kind: "surface", inset: { on: "root", role: "0/8" }, gap: "none" },
   Badge: { kind: "surface", inset: { on: "root", role: "4/8" }, gap: "none" },
 
   // Content: borderless text groups, internal gap only, no padding

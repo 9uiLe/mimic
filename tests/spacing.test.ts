@@ -162,7 +162,7 @@ describe("spacing rules (SR-01 & SR-04)", () => {
       {
         rel: "site/src/pages/themes/[slug].astro",
         source:
-          '<div class="theme-article" data-coupling="section"><a class="pager-card" data-inset="group"></a><nav class="ref-index ref-index-links" data-layout="row" data-coupling="pair"></nav></div>',
+          '<div class="theme-article" data-coupling="section"><a class="pager-card" data-inset="group"></a><nav class="ref-index" data-layout="row" data-coupling="pair"></nav></div>',
       },
     ]);
     const badClassGap = scanCss(
@@ -178,13 +178,6 @@ describe("spacing rules (SR-01 & SR-04)", () => {
       roleTargets,
     );
     expect(badClassPad.some((issue) => issue.message.includes("Rule 4"))).toBe(true);
-
-    const jf03Ok = scanCss(
-      "site/src/styles/global.css",
-      '.ref-index.ref-index-links[data-layout="row"] { display: grid; column-gap: var(--space-16); row-gap: var(--space-8); }',
-      roleTargets,
-    );
-    expect(jf03Ok).toEqual([]);
   });
 });
 
@@ -218,10 +211,9 @@ describe("repository spacing", () => {
       "site/src/styles/global.css",
       [
         ".theme-layout { gap: var(--space-32); }",
-        ".role-badge, .status-badge { gap: var(--space-8); }",
+        ".status-badge { gap: var(--space-8); }",
         "@media (max-width: 640px) { .eng-table { gap: var(--space-8); } .eng-table tbody td { gap: var(--space-4); } }",
         "article.demo { gap: 0; }",
-        '.ref-index.ref-index-links[data-layout="row"] { display: grid; column-gap: var(--space-16); row-gap: var(--space-8); }',
       ].join("\n"),
     );
     expect(okAllowlist).toEqual([]);

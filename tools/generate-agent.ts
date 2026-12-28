@@ -39,7 +39,7 @@ export async function generateAgentOutputs(outDir: string): Promise<Record<strin
 }
 
 async function buildAgentOutputs(): Promise<Record<string, string>> {
-  const { curriculum, terms, rules, sources, platforms } = await loadStaticContent();
+  const { curriculum, rules, sources, platforms } = await loadStaticContent();
   const themes = await loadCompleteThemes();
   const complete = curriculum.themes.filter((theme) => theme.status === "complete");
   const planned = curriculum.themes.filter((theme) => theme.status === "planned");
@@ -88,7 +88,7 @@ async function buildAgentOutputs(): Promise<Record<string, string>> {
     ...PLATFORM_IDS.map((id) => `- ${platforms[id].title}: /mimic/agent/${id}.md`),
     "",
     "## Glossary",
-    `- /mimic/glossary/ (${terms.length} terms)`,
+    "- /mimic/glossary/",
     "",
     "## CRAP Domain Model",
     `- ${crapDomain.summary}`,

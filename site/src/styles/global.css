@@ -200,7 +200,6 @@ summary:focus-visible,
 }
 
 .category-toc a,
-.hub-aux a,
 .theme-breadcrumb a,
 .theme-pager a {
   text-decoration: none;
@@ -244,7 +243,6 @@ html[data-color-mode="dark"] .theme-icon-sun {
 }
 
 .category-toc a,
-.hub-aux a,
 .theme-breadcrumb a {
   display: inline-flex;
   align-items: center;
@@ -640,15 +638,6 @@ ol {
   color: var(--color-ink-secondary);
 }
 
-.hub-aux a {
-  color: var(--color-accent);
-  gap: var(--space-4);
-}
-
-.hub-aux a::after {
-  content: "→";
-}
-
 .theme-card {
   transition: border-color var(--duration-fast) ease;
 }
@@ -722,11 +711,6 @@ html:not(.js) .ref-controls {
   color: var(--color-ink);
 }
 
-.hub-aux a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .ref-group {
   scroll-margin-top: 8rem;
   border: 1px solid var(--color-line);
@@ -778,7 +762,6 @@ html:not(.js) .ref-controls {
 .ref-group:not([open]) > .ref-group-body,
 .ref-group-list > div[hidden],
 .ref-group-cards > article[hidden],
-.ref-group-cards > a[hidden],
 .ref-group[hidden],
 .ref-empty[hidden] {
   display: none;
@@ -799,11 +782,8 @@ html:not(.js) .ref-controls {
   }
 
   .category-toc[data-layout="row"],
-  .hub-aux[data-layout="row"],
   .ref-index[data-layout="row"],
-  .toc-chips[data-layout="row"],
-  .platform-switcher[data-layout="row"],
-  .role-filter[data-layout="row"] {
+  .toc-chips[data-layout="row"] {
     flex-wrap: nowrap;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -814,20 +794,14 @@ html:not(.js) .ref-controls {
   }
 
   .category-toc::-webkit-scrollbar,
-  .hub-aux::-webkit-scrollbar,
   .ref-index::-webkit-scrollbar,
-  .toc-chips::-webkit-scrollbar,
-  .platform-switcher::-webkit-scrollbar,
-  .role-filter::-webkit-scrollbar {
+  .toc-chips::-webkit-scrollbar {
     display: none;
   }
 
   .category-toc a,
-  .hub-aux a,
   .ref-index a,
-  .toc-chips a,
-  .platform-switcher a,
-  .role-filter button {
+  .toc-chips a {
     flex-shrink: 0;
     white-space: nowrap;
   }
@@ -942,8 +916,7 @@ html:not(.js) .ref-controls {
   color: var(--color-ink);
 }
 
-/* Badges: role & engineering detect/autofix */
-.role-badge,
+/* Badges: engineering detect/autofix */
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -955,24 +928,6 @@ html:not(.js) .ref-controls {
   color: var(--color-ink);
   white-space: nowrap;
   flex-shrink: 0;
-}
-
-.role-badge-core {
-  background: var(--color-accent-soft);
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-}
-
-.role-badge-applies {
-  background: var(--color-bg-subtle);
-  border-color: var(--color-line);
-  color: var(--color-ink-secondary);
-}
-
-.role-badge-not-applicable {
-  background: var(--color-danger-soft);
-  border-color: var(--color-danger);
-  color: var(--color-danger);
 }
 
 .status-badge::before {
@@ -1063,73 +1018,6 @@ html:not(.js) .ref-controls {
   }
 }
 
-/* Platform Detail: switcher, overview callout, role filter, card head */
-
-.platform-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  min-width: 44px;
-  padding-inline: var(--space-16);
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  background: var(--color-bg-elevated);
-  color: var(--color-ink-secondary);
-  text-decoration: none;
-}
-
-.platform-pill:hover {
-  border-color: var(--color-line-strong);
-  color: var(--color-ink);
-}
-
-.platform-pill[aria-current="page"] {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
-.platform-overview {
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-}
-
-html:not(.js) .role-filter {
-  display: none;
-}
-
-.role-filter-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  min-width: 44px;
-  padding: var(--space-8) var(--space-16);
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  background: var(--color-bg-elevated);
-  color: var(--color-ink-secondary);
-  cursor: pointer;
-}
-
-.role-filter-btn:hover {
-  border-color: var(--color-line-strong);
-  color: var(--color-ink);
-}
-
-.role-filter-btn[aria-pressed="true"] {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
-.theme-card-head {
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
 /* Round 2.5: Alignment & Proximity Fixes (AP-01..AP-06) */
 
 @media (min-width: 1024px) {
@@ -1142,41 +1030,6 @@ html:not(.js) .role-filter {
   .theme-toc-aside {
     padding-block: var(--space-16);
   }
-}
-
-/* AP-03: Visually disambiguate role filter pills vs category jump index links with outer > inner proximity */
-html:not(.js) .ref-role-group {
-  display: none;
-}
-
-.ref-toolbar-label {
-  color: var(--color-ink-secondary);
-}
-
-.ref-index-links {
-  padding-block: 0;
-}
-
-.ref-index.ref-index-links a {
-  justify-content: flex-start;
-  padding-inline: var(--space-8);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-ink-secondary);
-  text-decoration: underline;
-  text-decoration-color: var(--color-line-strong);
-  text-underline-offset: 4px;
-}
-
-.ref-index.ref-index-links a:first-child {
-  padding-inline-start: 0;
-}
-
-.ref-index.ref-index-links a:hover {
-  color: var(--color-accent);
-  text-decoration-color: var(--color-accent);
-  background: var(--color-bg-subtle);
 }
 
 @media (max-width: 640px) {
@@ -1274,24 +1127,8 @@ html:not(.js) .ref-role-group {
   }
 }
 
-/* JF-03: Balanced 3x2 category jump grid on desktop to eliminate 5+1 orphan wrap */
-@media (min-width: 641px) {
-  .ref-index.ref-index-links[data-layout="row"] {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, max-content));
-    column-gap: var(--space-16);
-    row-gap: var(--space-8);
-    align-items: center;
-  }
-
-  .ref-index.ref-index-links a:nth-child(3n + 1) {
-    padding-inline-start: 0;
-  }
-}
-
 /* PR-03: Separate kickers & micro-labels from primary headings (>= 13px, secondary ink, semibold) */
-.tldr-callout > h2,
-.ref-toolbar-label {
+.tldr-callout > h2 {
   font-size: var(--type-body-2-size);
   font-weight: var(--type-h2-weight);
   line-height: var(--type-body-2-leading);

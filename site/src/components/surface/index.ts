@@ -4,8 +4,6 @@ export { default as Callout } from "./Callout.astro";
 export { default as ChipLink } from "./ChipLink.astro";
 export { default as DemoCard } from "./DemoCard.astro";
 export { default as PagerCard } from "./PagerCard.astro";
-export { default as PlatformOverview } from "./PlatformOverview.astro";
 export { default as RefGroup } from "./RefGroup.astro";
 export { default as SearchInput } from "./SearchInput.astro";
-export { default as TapLink } from "./TapLink.astro";
 export { default as ThemeCard } from "./ThemeCard.astro";
