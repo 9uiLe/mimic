@@ -20,15 +20,6 @@ export function safeToSunset(
   return legacyUsages === 0 && weeksElapsed >= DEPRECATION_WEEKS_MIN && adoption >= 1;
 }`;
 
-const SWIFT_DEPRECATED = `@available(*, deprecated, renamed: "AppButton(role:label:)", message: "2027-03 廃止。scripts/migrate-button.sh で置換")
-public struct LegacyPrimaryButton: View {
-  let title: String
-  let action: () -> Void
-  public var body: some View {
-    AppButton(role: .primary, label: title, action: action)
-  }
-}`;
-
 export const theme = {
   id: "58",
   slug: "58-design-system-governance",
@@ -136,101 +127,22 @@ export const theme = {
     realisticApproach:
       "Lint ラチェットと採用率ダッシュボードで劣化を止め、Codemod とラッパーで移行を安くする。昇格は 3 回ルールで合議。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["ESLint", "jscodeshift", "Style Dictionary"],
-      impossibleReason: "どの例外を永続化するかは事業判断。",
-      guardrails: ["Design Tokens JSON を SSOT にする。", "deprecated import のラチェット。"],
-      codeExample: {
-        language: "typescript",
-        title: "採用率と Sunset 判定",
-        source: GOVERNANCE_TS,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright", "同じ AST 集計"],
-      impossibleReason: "モバイル固有の一時 UI でも SSOT は共通。",
-      guardrails: ["生 CSS を増やさず Escape Hatch をタグする。"],
-      codeExample: {
-        language: "javascript",
-        title: "JSDoc 非推奨",
-        source: `/** @deprecated use AppButton */
-export function PrimaryButton() {}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["@available deprecated", "swift-syntax"],
-      impossibleReason: "Fix-it 対象外の複雑 API は人手。",
-      guardrails: ["ラッパーで新 API へ委譲", "Color Asset 自動生成"],
-      codeExample: {
-        language: "swift",
-        title: "非推奨ラッパー",
-        source: SWIFT_DEPRECATED,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["@Deprecated ReplaceWith", "OpenRewrite"],
-      impossibleReason: "マルチモジュールビルドで置換順序が絡む。",
-      guardrails: ["Compose Theme は生成のみ編集可", "生 Color 拒否"],
-      codeExample: {
-        language: "kotlin",
-        title: "ReplaceWith",
-        source: `@Deprecated("Use AppButton", ReplaceWith("AppButton(primary, onClick)"))
-fun LegacyPrimaryButton(onClick: () -> Unit) {}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "CHANGELOG と semver で破壊的変更を明示する。",
-        "Storybook に非推奨と置換先を載せる。",
-      ],
-      constraints: ["新規 PR で deprecated コンポーネントを増やさない。"],
-      interactions: ["ドキュメントから Codemod スクリプトへリンクする。"],
-      detectionNotes: "週次採用率レポートと ESLint ratchet を CI に接続。",
-      sourceIds: ["material-3", "design-tokens-w3c-community", "nathan-curtis-ds-team-models"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: ["モバイルも同じトークン SSOT を参照する。"],
-      constraints: ["390px で移行ガイド文が読める行長。"],
-      interactions: ["Escape Hatch に期限ラベルを付ける。"],
-      detectionNotes: "390×844 でガバナンスデモのメーターがクリップしないこと。",
-      sourceIds: ["wcag-reflow", "design-tokens-w3c-community"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: ["Xcode 警告をゼロにしてから Sunset。"],
-      constraints: ["Local 例外はモジュール名を冠する。"],
-      interactions: ["Fix-it で新 API へ誘導。"],
-      detectionNotes: "deprecated シンボルカウントを CI バッジ化。",
-      sourceIds: ["apple-hig", "nathan-curtis-ds-team-models"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: ["ReplaceWith で機械置換を促す。"],
-      constraints: ["Dynamic Color と brand の役割混同を防ぐ。"],
-      interactions: ["Snackbar 文言変更も移行スクリプト対象に含める。"],
-      detectionNotes: "モジュール別 import 比率を週次集計。",
-      sourceIds: ["material-3", "android-compose-a11y"],
     },
   },
   checklist: [

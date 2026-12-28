@@ -1,31 +1,5 @@
 import type { CompleteTheme } from "../../../schema/theme";
 
-const SWIFT_MEDIA = `struct AppIcon: View {
-    let systemName: String
-    let active: Bool
-
-    var body: some View {
-        Image(systemName: active ? "\\(systemName).fill" : systemName)
-            .font(.system(size: 20, weight: .medium))
-            .frame(width: 24, height: 24)
-            .accessibilityHidden(true)
-    }
-}
-
-struct Thumbnail16x9<Content: View>: View {
-    @ViewBuilder let image: () -> Content
-    var body: some View {
-        Color.clear
-            .aspectRatio(16 / 9, contentMode: .fit)
-            .overlay(image().scaledToFill())
-            .clipped()
-            .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(.primary.opacity(0.08), lineWidth: 1)
-            )
-    }
-}`;
-
 export const theme = {
   id: "54",
   slug: "54-iconography-imagery",
@@ -145,119 +119,22 @@ export const theme = {
     realisticApproach:
       "ラッパーコンポーネントと import 禁止で幾何と名前を CI に載せ、比喩と構図は UX レビューと少数ユーザーテストで確認する。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["eslint", "Playwright", "axe-core"],
-      impossibleReason: "hover ツールチップだけではモバイル同等の明瞭さにならない。",
-      guardrails: [
-        "Icon コンポーネントで size 24 と stroke token のみ許可。",
-        "ResponsiveImage で ratio + alt + fallback 必須。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "16:9 サムネと代替テキスト",
-        source: `<figure class="thumb-16x9">
-  <img src="…" alt="記事Aの料理写真" width="640" height="360" loading="lazy" />
-</figure>`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright 390px", "axe"],
-      impossibleReason: "4タブ日本語ラベルの折り返しは文面次第。",
-      guardrails: ["タブは icon + 短い日本語ラベル。", "390px で nowrap と min-width 44px。"],
-      codeExample: {
-        language: "css",
-        title: "固定比率と内側ヘアライン",
-        source: `.thumb {
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  box-shadow: inset 0 0 0 1px var(--color-line);
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["SwiftLint", "Accessibility Audit"],
-      impossibleReason: "Dynamic Type 後のタブラベル省略は画面次第。",
-      guardrails: ["AppIcon 24pt ボックスと .fill 切替。", "Thumbnail16x9 ラッパー必須。"],
-      codeExample: {
-        language: "swift",
-        title: "AppIcon と Thumbnail16x9",
-        source: SWIFT_MEDIA,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["detekt", "Compose UI Test"],
-      impossibleReason: "Material Dynamic Color と写真色の合成。",
-      guardrails: [
-        "Icon Modifier.size(24.dp) と単一 Symbol スタイル。",
-        "Coil で Crop + placeholder/error Surface。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "16:9 AsyncImage ラッパー",
-        source: `@Composable
-fun Thumbnail16x9(model: Any?, contentDescription: String?) {
-    AsyncImage(
-        model = model,
-        contentDescription = contentDescription,
-        modifier = Modifier.aspectRatio(16f / 9f).fillMaxWidth(),
-        contentScale = ContentScale.Crop,
-    )
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "hover ツールチップは補助。ラベルまたは見出しで意味を固定。",
-        "srcset で解像度を配る。",
-      ],
-      constraints: ["白背景 JPG にヘアラインなしを量産しない。"],
-      interactions: ["キーボードフォーカスでアイコン＋ラベルが読める。"],
-      detectionNotes: "1280px で icon-nav デモを axe。",
-      sourceIds: ["mdn-object-fit", "wcag-name-role-value"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: ["4タブ日本語を 390px で nowrap。", "CLS ゼロを width/height + ratio で担保。"],
-      constraints: ["アイコン単体タブを増やさない。"],
-      interactions: ["タップ 44px 以上。"],
-      detectionNotes: "390×844 light/dark で imagery-media グリッド計測。",
-      sourceIds: ["wcag-target-size-minimum", "mdn-aspect-ratio"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: ["SF Symbols + TabView 標準の icon+label。", "AsyncImage failure UI 必須。"],
-      constraints: ["accessibilityHidden とラベル重複を整理。"],
-      interactions: ["VoiceOver でタブ名が読める。"],
-      detectionNotes: "Thumbnail16x9 スナップショット。",
-      sourceIds: ["apple-hig", "apple-hig-accessibility"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: ["Material Symbols 1スタイル。", "NavigationBar contentDescription。"],
-      constraints: ["壊れた画像アイコンを本番で出さない。"],
-      interactions: ["TalkBack でラベル読み上げ。"],
-      detectionNotes: "Compose UI Test で 16:9 aspectRatio。",
-      sourceIds: ["material-3", "android-a11y-apps"],
     },
   },
   checklist: [

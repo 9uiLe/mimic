@@ -90,173 +90,22 @@ export const theme = {
     realisticApproach:
       "Lint とトークン CI で直書き色とコントラスト下限を守り、3段階の面輝度差はダーク専用スナップショットと実機でレビューする。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Stylelint", "Playwright", "axe-core"],
-      impossibleReason: "「沈みすぎず白浮きしすぎない」輝度差は美的判断が要る。",
-      guardrails: [
-        "prefers-color-scheme: dark で別トークンセットを読み込む。",
-        "box-shadow だけでカードを浮かせない。border と surface 段階を併用する。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "Web のセマンティックサーフェス",
-        source: `:root[data-color-scheme="dark"] {
-  --surface-base: var(--color-gray-950);
-  --surface-subtle: var(--color-gray-900);
-  --surface-elevated: var(--color-gray-850);
-  --text-secondary: var(--color-gray-400);
-}
-.card-elevated {
-  background: var(--surface-elevated);
-  border: 1px solid color-mix(in srgb, var(--color-on-surface) 12%, transparent);
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Playwright 390px", "Lighthouse", "Stylelint"],
-      impossibleReason: "屋外の日差し下でのコントラストは端末と環境に依存する。",
-      guardrails: [
-        "OLED 想定で pure black 背景を避け、完全黒ロゴにダーク用アセットを用意する。",
-        "ボトムシートは base より一段明るい subtle/elevated を使う。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "モバイル Web のヘアライン",
-        source: `@media (prefers-color-scheme: dark) {
-  .sheet {
-    background: var(--surface-elevated);
-    border-top: 1px solid color-mix(in srgb, #fff 12%, transparent);
-  }
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["SwiftLint", "Xcode Asset Catalog", "snapshot dark"],
-      impossibleReason: "Elevated シート時の一段明るさは文脈で調整する。",
-      guardrails: [
-        "Color(.systemBackground) 系を使い、アプリ内で .white を書かない。",
-        "シート表示時は elevated セマンティック色を選ぶ。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "SurfaceLevel で生 Color を封じる",
-        source: `enum SurfaceLevel { case base, subtle, elevated }
-
-extension View {
-  func surface(_ level: SurfaceLevel) -> some View {
-    background(level.background)
-      .overlay(RoundedRectangle(cornerRadius: 12).stroke(.primary.opacity(0.08), lineWidth: 1))
-  }
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Material colorScheme", "Compose preview", "detekt"],
-      impossibleReason: "Dynamic Color 適用後も面階層が残るかはブランド次第。",
-      guardrails: [
-        "surfaceContainer / surfaceContainerHigh など M3 の容器ロールを使う。",
-        "影の elevation.dp だけでなく tonal elevation を優先する。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose の容器トークン",
-        source: `@Composable
-fun ElevatedCard(content: @Composable () -> Unit) {
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    content = content,
-  )
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "CSS 変数でライト/ダークの対応表を1か所に集約する。",
-        "hover でだけ明るくするのではなく、常時分かる面階層を持つ。",
-      ],
-      constraints: [
-        "コーディング上の color-mix はトークン層に限定し、コンポーネントへ漏らさない。",
-        "グラフやコードハイライトもダークパレットを持つ。",
-      ],
-      interactions: [
-        "フォーカスリングは暗背景でも WCAG コントラストを満たす。",
-        "モーダル背面のスクリムは base より暗く、カードは elevated より明るくする。",
-      ],
-      detectionNotes:
-        "Stylelint と Playwright の color-scheme: dark、axe でコントラストを検査する。",
-      sourceIds: ["material-3-dark-theme", "material-3-elevation", "wcag-contrast-minimum"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "アドレスバーの明暗とアプリ surface を衝突させない。",
-        "屋外でも secondary テキストが読める彩度に抑える。",
-      ],
-      constraints: [
-        "viewport 上下のセーフエリアでも base 色が切れない。",
-        "画像ベースのカードは暗モード用オーバーレイを用意する。",
-      ],
-      interactions: [
-        "プルタブ付きボトムシートは elevated 面とヘアラインで縁取る。",
-        "タップ時のリップルが面階層を潰さないコントラストにする。",
-      ],
-      detectionNotes: "390px ダークスナップショットと実機 OLED でハレーションを確認する。",
-      sourceIds: ["material-3-dark-theme", "apple-hig-dark-mode", "wcag-contrast-minimum"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "systemBackground / secondarySystemBackground / tertiarySystemBackground に乗せる。",
-        "シートとフルスクリーンカバーで Elevated バリアントを切り替える。",
-      ],
-      constraints: [
-        "ライト用アセットカタログを反転コピーしない。ダーク専用セットを作る。",
-        "UILabel の純白固定を避け、secondaryLabel を補助文に使う。",
-      ],
-      interactions: [
-        "UIVisualEffectView のぼかし下でもカード境界が分かるよう stroke を足す。",
-        "ダーク時のアクセントは彩度を落とした variant を使う。",
-      ],
-      detectionNotes: "Asset Catalog の Any/Dark ペアと dark スナップショットを CI に入れる。",
-      sourceIds: ["apple-hig-dark-mode", "material-3-elevation", "wcag-contrast-minimum"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "Material 3 の surface 容器と outlineVariant で層を作る。",
-        "ダークテーマでは tonal elevation を優先し、黒シャドウに依存しない。",
-      ],
-      constraints: [
-        "Vector drawable の #000 固定は night リソースで置き換える。",
-        "Dynamic Color 後も surfaceContainer 段階が残るようロールを割り当てる。",
-      ],
-      interactions: [
-        "ModalBottomSheet のドラッグハンドル周りにも subtle 背景を敷く。",
-        "選択状態は高彩度の代わりに明度差で示す。",
-      ],
-      detectionNotes: "Compose Preview (uiMode=night) と Lint で直書き色を落とす。",
-      sourceIds: ["material-3-dark-theme", "material-3-elevation", "android-a11y-apps"],
     },
   },
   checklist: [

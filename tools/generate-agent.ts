@@ -158,7 +158,6 @@ function renderPlatformGuardrails(
 
   for (const theme of themes) {
     const lane = theme.lanes[platform];
-    const engineering = theme.platformEngineering[platform];
     lines.push(`## ${theme.id} ${theme.title.ja} (${theme.title.en})`);
     lines.push("");
     lines.push(`Page: /mimic/themes/${theme.slug}/`);
@@ -170,24 +169,6 @@ function renderPlatformGuardrails(
     }
     lines.push(`Role: ${lane.role}`);
     lines.push("");
-    lines.push("Principles:");
-    for (const item of lane.principles) lines.push(`- ${item}`);
-    lines.push("");
-    lines.push("Constraints:");
-    for (const item of lane.constraints) lines.push(`- ${item}`);
-    lines.push("");
-    if (engineering.status === "applies") {
-      lines.push(`Detection: ${engineering.detect}; autofix: ${engineering.autofix}`);
-      lines.push(`Tools: ${engineering.tools.join(", ")}`);
-      lines.push(`Why full automation fails: ${engineering.impossibleReason}`);
-      lines.push("Guardrails:");
-      for (const item of engineering.guardrails) lines.push(`- ${item}`);
-      lines.push("");
-      lines.push(`\`\`\`${engineering.codeExample.language}`);
-      lines.push(engineering.codeExample.source);
-      lines.push("```");
-      lines.push("");
-    }
   }
 
   const applicableRules = rules.filter((rule) => rule.platforms.includes(platform));

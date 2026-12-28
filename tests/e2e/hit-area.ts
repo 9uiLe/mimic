@@ -226,10 +226,4 @@ export async function assertHeaderAndTabHitAreas(page: Page): Promise<void> {
   if (await menu.isVisible()) {
     await assertMinHitArea(menu);
   }
-
-  const tab = page.locator("#lanes [role='tab']").first();
-  if (await tab.count()) {
-    await expect(tab).toBeVisible();
-    await assertMinHitArea(tab);
-  }
 }

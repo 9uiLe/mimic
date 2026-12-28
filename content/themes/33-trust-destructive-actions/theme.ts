@@ -102,158 +102,22 @@ export const theme = {
     realisticApproach:
       "destructive ロールと不可逆フローの入力確認は静的・E2E で守り、Undo の要否と文言は設計レビューで決める。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright", "axe-core", "ESLint カスタムルール"],
-      impossibleReason: "操作の重大さと説明の十分さは文脈判断が必要。",
-      guardrails: [
-        "不可逆削除はモーダル内で影響を列挙し、確認語句の再入力を要求する。",
-        "元に戻せる操作は aria-live で Undo を通知する。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "重大さに応じた確認",
-        source: `const severity: "reversible" | "irreversible" = "irreversible";
-if (severity === "reversible") {
-  await archive(id);
-  showUndo({ label: "アーカイブしました", onUndo: () => restore(id) });
-} else {
-  openDialog({
-    impacts: ["メモ3件", "購入履歴"],
-    confirmPhrase: "削除",
-    onConfirm: deleteAccount,
-  });
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright mobile", "タップ領域検査"],
-      impossibleReason: "誤タップリスクと操作頻度のトレードオフは人が決める。",
-      guardrails: [
-        "破壊的ボタンを主要 CTA の隣に置かない。",
-        "スナックバーの Undo は 44px 以上のタップ領域を確保する。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "破壊的操作を主要行から離す",
-        source: `.settings-danger { margin-block-start: var(--space-24); }
-.snackbar-undo { min-height: 44px; min-width: 44px; }`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["SwiftLint", "XCUITest", "HIG レビュー"],
-      impossibleReason: "App Store 要件の解釈とビジネス影響は自動化できない。",
-      guardrails: [
-        "Button(role: .destructive) を不可逆操作に使う。",
-        "元に戻せる操作は confirmationDialog を出さず snackbar / undo で覆う。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "SwiftUI の重大度に応じた UI",
-        source: `Button("アーカイブ") { archive() }
-  // 元に戻せる操作には confirmationDialog を使わない
-Button("アカウントを削除", role: .destructive) { showImpactSheet = true }`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test", "Lint", "Material ガイドライン"],
-      impossibleReason: "データ保持ポリシーはサーバー設計に依存する。",
-      guardrails: [
-        "AlertDialog では不可逆操作に TextField 確認を組み合わせる。",
-        "Snackbar の action で Undo を提供する。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose の Snackbar Undo",
-        source: `val snackbarHostState = remember { SnackbarHostState() }
-scope.launch {
-  val result = snackbarHostState.showSnackbar("アーカイブしました", actionLabel = "取り消す")
-  if (result == SnackbarResult.ActionPerformed) undoArchive()
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "モーダルはフォーカストラップと Esc 閉じ、破壊的ボタンは視覚的に区別する。",
-        "元に戻せる操作はトースト＋Undo で、ページ遷移を挟まない。",
-      ],
-      constraints: [
-        "キーボードのみの利用者にも、確認と取り消しが同じ順序で届く必要がある。",
-        "ダイアログの連続表示は確認疲れを招く。",
-      ],
-      interactions: [
-        "不可逆削除の確認入力がスクリーンリーダーで読み上げられる。",
-        "Undo 通知は aria-live で届く。",
-      ],
-      detectionNotes: "Playwright で dialog と snackbar のロール、disabled 状態を検査する。",
-      sourceIds: ["wcag-name-role-value", "apple-hig-alerts", "material-3-dialogs"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "誤タップしやすい位置の破壊的ボタンは、シートや設定の奥に置く。",
-        "Undo は親指が届く下部に表示する。",
-      ],
-      constraints: [
-        "片手操作では確認ダイアログのボタン配置が誤タップを誘発しやすい。",
-        "仮想キーボードが確認入力を隠すことがある。",
-      ],
-      interactions: [
-        "スワイプや長押しの意図した操作だけが削除を起動する。",
-        "スナックバーの取り消しは十分なタップ領域を持つ。",
-      ],
-      detectionNotes: "モバイル幅で bounding box とタップ領域を計測する。",
-      sourceIds: ["wcag-target-size-minimum", "hoober-hold-mobile", "material-3-dialogs"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "swipeActions の破壊的操作は、リスト文脈でのみ露出する。",
-        "sheet で影響を列挙し、TextField で確認語句を求める。",
-      ],
-      constraints: [
-        "HIG の destructive と confirmationDialog の使い分けを守る。",
-        "サブスクリプション解約は App Store 手続きと分けて説明する。",
-      ],
-      interactions: ["VoiceOver が影響リストを順に読む。", "Undo は操作直後にアクセス可能である。"],
-      detectionNotes: "XCUITest でボタン role と確認フィールドの有効化を確認する。",
-      sourceIds: ["apple-hig-alerts", "apple-hig-buttons"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "FilledTonal ではなくエラー色で破壊的操作を示す。",
-        "Snackbar の action で短い時間 Undo を提供する。",
-      ],
-      constraints: [
-        "システムバックで確認をスキップしない。",
-        "Material のダイアログ階層を壊さない。",
-      ],
-      interactions: [
-        "TalkBack で確認フィールドの要件が読める。",
-        "Undo アクションに十分なタッチ領域がある。",
-      ],
-      detectionNotes: "Compose UI Test でダイアログと Snackbar の表示順を検証する。",
-      sourceIds: ["material-3-dialogs", "android-compose-a11y"],
     },
   },
   checklist: [

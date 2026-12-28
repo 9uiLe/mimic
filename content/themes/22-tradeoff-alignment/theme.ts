@@ -90,149 +90,22 @@ export const theme = {
     realisticApproach:
       "一方通行ラベル付き PR には DDR を必須にし、flag で reversible リリース、撤回条件はアラート ID と紐づける。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["GitHub PR", "Docs in repo", "Feature flags"],
-      impossibleReason: "情報設計変更が業務フローに合うかはドメイン合意。",
-      guardrails: [
-        "ナビ構造変更は DDR と計測計画を同じ PR に含める。",
-        "キーボード導線を捨てる場合は a11y 影響をトレードオフ表に書く。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "フラグで reversible デプロイ",
-        source: `if (flags.newCheckoutNav) {
-  return <CheckoutNavV2 />;
-}
-return <CheckoutNavV1 />;`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Remote config", "A/B プラットフォーム"],
-      impossibleReason: "片手優先レイアウトを捨てる判断はユーザー証拠が必要。",
-      guardrails: [
-        "ボトムシート vs フルページは DDR で得る操作速度を定義。",
-        "撤回条件にモバイル離脱率を必ず入れる。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "DDR 参照をコミットメッセージに",
-        source: `<!-- DDR: docs/decisions/2024-09-thumb-zone-sheet.md -->
-<dialog id="confirm" class="sheet">`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["TestFlight 段階配信", "Xcode 設定ドキュメント"],
-      impossibleReason: "HIG から外れる一方通行 UI は審査と学習コストのトレードオフ。",
-      guardrails: [
-        "Tab 構造変更は App Store レビュー文脈を DDR に書く。",
-        "一方通行なら最低1コホートの TestFlight 証拠を添付。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "機能フラグで rollback 可能に",
-        source: `@AppStorage("useLegacyNav") private var useLegacyNav = true`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Play 段階的ロールアウト", "Firebase Remote Config"],
-      impossibleReason: "Material パターン逸脱の長期コストは定量化が難しい。",
-      guardrails: [
-        "Navigation graph 変更は DDR に戻るスタック影響を書く。",
-        "reversal criteria に Play Vitals と task 成功率を紐づけ。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Remote Config で UI 分岐",
-        source: `val navVersion = remoteConfig.getString("nav_version")
-if (navVersion == "v2") NavHostV2() else NavHostV1()`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "密度 vs 余白のトレードオフはタスク時間で比較する。",
-        "アクセシビリティを犠牲にする案は一方通行扱いにする。",
-      ],
-      constraints: [
-        "多カラム案は reflow 要件とセットで DDR に書く。",
-        "ショートカット喪失は power user コホルトで検証。",
-      ],
-      interactions: [
-        "hover 依存を捨てるならキーボード代替を同時リリース。",
-        "破壊的 URL 変更はリダイレクト期間を撤回条件に。",
-      ],
-      detectionNotes: "PR ラベル one-way-door と DDR パスの有無を CI で確認する。",
-      sourceIds: ["nng-heuristics", "google-heart-framework"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "親指ゾーンを捨てて情報量を取る場合は誤タップ率を書く。",
-        "PWA とネイティブの能力差はトレードオフ表に明示。",
-      ],
-      constraints: [
-        "片手前提を捨てる決定は reversal criteria 必須。",
-        "フッター CTA 固定はビューポート変化とセットで評価。",
-      ],
-      interactions: [
-        "スワイプジェスチャ追加は学習コストとヒント文言をトレードオフに。",
-        "軽量版 UI は機能欠落を DDR に列挙。",
-      ],
-      detectionNotes: "390px 実験の guardrail と DDR の撤回閾値が一致しているかレビューする。",
-      sourceIds: ["nng-usability-testing", "wcag-target-size-minimum"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        "シート vs push は one-way door になりやすい。",
-        "カスタムタブはブランドと学習コストのトレードオフ。",
-      ],
-      constraints: [
-        "Human Interface Guidelines 逸脱は審査リスクを DDR に。",
-        "Face ID フロー変更はサポート問い合わせを指標に。",
-      ],
-      interactions: [
-        "戻るスワイプ無効化は一方通行として扱う。",
-        "Large Title 廃止は既存ユーザーの混乱を reversal で監視。",
-      ],
-      detectionNotes: "TestFlight メモと DDR の decision 日付を突合する。",
-      sourceIds: ["apple-hig", "google-heart-framework"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "Bottom bar vs rail は画面幅と one-handed のトレードオフ。",
-        "カスタム戻るはシステム期待との衝突を書く。",
-      ],
-      constraints: [
-        "ジェスチャーナビ環境では edge swipe と FAB の競合を DDR に。",
-        "動的色はブランド vs 可読性のトレードオフ。",
-      ],
-      interactions: [
-        "Up vs Back の挙動変更は task 成功率で検証。",
-        "通知チャネル統合は opt-out を撤回条件に。",
-      ],
-      detectionNotes: "段階的ロールアウト率と DDR の expected impact を週次で照合する。",
-      sourceIds: ["material-3", "nng-heuristics"],
     },
   },
   checklist: [

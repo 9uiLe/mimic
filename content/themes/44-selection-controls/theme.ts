@@ -84,128 +84,22 @@ export const theme = {
     ],
     realisticApproach: "寸法と indeterminate を自動化し、部品選択はレビューで守る。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["axe", "Playwright"],
-      impossibleReason: "設定が即時か保留かは仕様次第。",
-      guardrails: [
-        "checkbox/radio は label で行全体をクリック可能にする。",
-        "switch は role=switch と aria-checked を使う。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "Indeterminate チェックボックス",
-        source: `<input type="checkbox" id="all" aria-checked="mixed" />
-<label for="all">すべて</label>`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["axe target-size"],
-      impossibleReason: "片手操作での到達性はレイアウト次第。",
-      guardrails: [
-        "行の min-height 44px と padding でヒットを拡張。",
-        "toggle 後は直ちに設定 API を呼ぶ（スイッチ）。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "行全体のタップ",
-        source: `.check-row {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  gap: var(--space-8);
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Accessibility Audit"],
-      impossibleReason: "Toggle ラベルの文言は人が決める。",
-      guardrails: [
-        "Toggle は即時に UserDefaults 等へ保存する。",
-        "CheckRow は Button + contentShape(Rectangle()) で行全体を反応させる。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "親の CheckState 集約",
-        source: `static func parent(of children: [CheckState]) -> CheckState {
-  let n = children.filter { $0 == .checked }.count
-  if n == 0 { return .unchecked }
-  if n == children.count { return .checked }
-  return .indeterminate
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test"],
-      impossibleReason: "Material の Switch vs Checkbox の配置は文脈による。",
-      guardrails: [
-        "Switch の onCheckedChange で即時反映する。",
-        "TriStateCheckbox で親の mixed を表示する。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "行全体のチェック",
-        source: `Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { toggle() }) {
-  Checkbox(checked = checked, onCheckedChange = null)
-  Text(title, Modifier.padding(start = 12.dp))
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "fieldset/legend でラジオグループを明示する。",
-        "Space でトグル、フォーカスリングで位置を示す。",
-      ],
-      constraints: [
-        "ネイティブ checkbox の見た目は CSS で行全体に拡張。",
-        "role=switch は Enter/Space。",
-      ],
-      interactions: ["Indeterminate は aria-checked=mixed。", "セグメントは roving tabindex。"],
-      detectionNotes: "axe とキーボード操作で group と target-size を確認。",
-      sourceIds: ["wcag-name-role-value", "material-3-checkbox", "material-3-switch"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: ["スイッチは親指で届く位置。", "チェック一覧は送信 CTA を別ブロックに。"],
-      constraints: ["touch-action: manipulation。", "保存ボタンとスイッチを近接させない。"],
-      interactions: ["行タップで値が変わる。", "セグメントは横スワイプしない一列。"],
-      detectionNotes: "390px で行高とスイッチ近傍のボタン有無を見る。",
-      sourceIds: ["wcag-target-size-minimum", "hoober-hold-mobile"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: ["Toggle で即時設定。", "CheckRow で 44pt 行。"],
-      constraints: ["Dynamic Type でラベル折り返し。", "HIG の Switch 見た目。"],
-      interactions: ["accessibilityValue で選択済み/mixed。", "SegmentedPickerStyle。"],
-      detectionNotes: "VoiceOver でグループと値を確認。",
-      sourceIds: ["apple-hig-accessibility", "material-3-switch"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: ["Switch Material 3。", "RadioButton グループで排他。"],
-      constraints: ["48dp 行。", "TalkBack で stateDescription。"],
-      interactions: ["ripple で pressed。", "SingleChoiceSegmentedButtonRow。"],
-      detectionNotes: "UI Test で mixed state と semantics。",
-      sourceIds: ["material-3-checkbox", "material-3-switch", "android-compose-a11y"],
     },
   },
   checklist: [

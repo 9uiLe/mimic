@@ -308,8 +308,7 @@ dt[data-salience="primary"] {
   border-radius: 0;
 }
 
-.demo,
-.lane {
+.demo {
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
@@ -368,41 +367,6 @@ article.demo {
 .toc {
   background: transparent;
   border: 0;
-}
-
-.platform-tabs {
-  display: flex;
-  flex-direction: column;
-}
-
-.platform-tabs [hidden] {
-  display: none;
-}
-
-.platform-tablist {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.platform-tablist button {
-  min-height: 44px;
-  min-width: 44px;
-}
-
-.platform-tablist button[aria-selected="true"] {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  border-color: var(--color-accent);
-}
-
-html:not(.js) .platform-tablist {
-  display: none;
-}
-
-html:not(.js) .platform-tabs [hidden] {
-  /* biome-ignore lint/complexity/noImportantStyles: no-JS must override the hidden tabpanel rule */
-  display: flex !important;
-  flex-direction: column;
 }
 
 .badge,
@@ -912,7 +876,7 @@ html:not(.js) .ref-controls {
   transform: translateZ(0);
 }
 
-/* Round 2 (Plan A): Editorial TOC, LaneMatrix, Engineering table/tabs, Platform Detail */
+/* Round 2 (Plan A): Editorial TOC, Engineering table, Platform Detail */
 .breadcrumb-sep {
   color: var(--color-ink-tertiary);
   user-select: none;
@@ -1044,47 +1008,7 @@ html:not(.js) .ref-controls {
   background: var(--color-danger);
 }
 
-/* LaneMatrix structured blocks */
-.lane-header {
-  justify-content: space-between;
-}
-
-.lane-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-@media (min-width: 720px) {
-  .lane-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.lane-block {
-  background: var(--color-bg-subtle);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-}
-
-.lane-block-title {
-  color: var(--color-ink-secondary);
-}
-
-.lane-list {
-  padding-inline-start: var(--space-16);
-}
-
-.lane code {
-  background: var(--color-bg-subtle);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-sm);
-  padding: 0 var(--space-4);
-}
-
-.lane-block code {
-  background: var(--color-bg-elevated);
-}
-
-/* Engineering table & 4-platform tabs */
+/* Engineering table */
 .table-scroll {
   overflow-x: auto;
   max-width: 100%;
@@ -1094,10 +1018,6 @@ html:not(.js) .ref-controls {
 .eng-table td.col-status {
   white-space: nowrap;
   width: 1%;
-}
-
-.eng-badge-row {
-  justify-content: flex-end;
 }
 
 /* Card-style theme pager */
@@ -1280,23 +1200,6 @@ html:not(.js) .ref-role-group {
     white-space: nowrap;
   }
 
-  /* AP-04: Mobile 4-platform tabs as 2x2 equal grid with zero orphan wrap */
-  .platform-tablist[data-layout="row"] {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-  }
-
-  .platform-tablist[data-layout="row"] button {
-    width: 100%;
-    min-height: 44px;
-    padding: var(--space-8);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-  }
-
   /* AP-05: Mobile mechanical-detection table stacked cards with zero right-edge clipping */
   .table-scroll {
     overflow-x: visible;
@@ -1388,8 +1291,7 @@ html:not(.js) .ref-role-group {
 
 /* PR-03: Separate kickers & micro-labels from primary headings (>= 13px, secondary ink, semibold) */
 .tldr-callout > h2,
-.ref-toolbar-label,
-.lane-block-title {
+.ref-toolbar-label {
   font-size: var(--type-body-2-size);
   font-weight: var(--type-h2-weight);
   line-height: var(--type-body-2-leading);

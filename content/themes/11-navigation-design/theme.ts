@@ -100,183 +100,22 @@ export const theme = {
     realisticApproach:
       "Router の状態を Tab + 各タブの NavigationPath + 単一 Modal に制限し、レビューで遷移タイプの説明を必須にする。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Playwright", "ESLint", "ルート定義解析"],
-      impossibleReason: "SPA の情報構造上、並列と階層のどちらに置くかはプロダクト判断。",
-      guardrails: [
-        "主要セクションは常時見えるグローバルナビかタブに置き、残りだけハンバーガーにする。",
-        "dialog は一時タスクに限定し、詳細閲覧はルート階層で戻れるようにする。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "Web で並列ナビと階層リンクを分ける",
-        source: `<nav aria-label="主要">
-  <a href="/home" aria-current="page">ホーム</a>
-  <a href="/search">検索</a>
-</nav>
-<main>
-  <a href="/articles/42">記事詳細へ</a>
-</main>
-<dialog>
-  <form method="dialog">
-    <button value="cancel">キャンセル</button>
-    <button value="save">保存</button>
-  </form>
-</dialog>`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Playwright 390px", "ルート深さ計測"],
-      impossibleReason: "モバイル Web でもメニュー隠蔽の是非は利用頻度次第。",
-      guardrails: [
-        "下部の tab bar 相当で主要3〜5導線を常時表示する。",
-        "フルスクリーン overlay の多重表示を禁止する。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "下部タブとモーダル層の分離",
-        source: `.app-tabbar { position: sticky; bottom: 0; display: flex; gap: var(--space-8); }
-.route-stack { min-height: 100dvh; }
-.modal-layer:has(.modal-layer) { /* 二重モーダルをレビューで禁止 */ }`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["SwiftLint", "XCUITest", "ユニットテスト"],
-      impossibleReason: "HIG に沿っていても、どの画面を Tab に昇格するかは事業判断。",
-      guardrails: [
-        "TabView のルートは5個以下。各タブは独自の NavigationStack を持つ。",
-        "sheet は1枚のみ。fullScreenCover の連鎖を作らない。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "単層モーダルとタブ上限を型で強制する",
-        source: `enum AppTab: CaseIterable, Hashable {
-    case home, search, notifications, profile
-}
-
-@Observable
-final class AppRouter {
-    var selectedTab: AppTab = .home
-    var paths: [AppTab: NavigationPath] = [:]
-    var activeModal: ModalRoute? = nil
-
-    func present(_ modal: ModalRoute) {
-        guard activeModal == nil else { return }
-        activeModal = modal
-    }
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Compose Navigation Test", "detekt"],
-      impossibleReason:
-        "Material の NavigationRail / Bar の使い分けは画面サイズと頻度の設計が必要。",
-      guardrails: [
-        "Bottom navigation の項目は3〜5個。詳細は NavHost で階層化する。",
-        "Dialog を Dialog の上に重ねない。編集は単一ダイアログで完了させる。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "NavHost と単一ダイアログ状態",
-        source: `class AppState {
-    var selectedTab: TopTab = TopTab.Home
-    val backStacks = mutableMapOf<TopTab, List<String>>()
-    var dialog: DialogRoute? = null
-
-    fun showDialog(route: DialogRoute) {
-        check(dialog == null) { "Only one modal at a time" }
-        dialog = route
-    }
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "主要カテゴリはサイドバーやトップタブで常時見せ、稀な設定だけ階層の奥に置く。",
-        "ブラウザの戻るとアプリ内履歴のどちらが効くか一貫させる。",
-      ],
-      constraints: [
-        "広い画面でもハンバーガーだけに主要導線を閉じ込めない。",
-        "モーダルダイアログを詳細閲覧に使うと戻る期待とずれる。",
-      ],
-      interactions: [
-        "フォーカス管理でモーダルを開いたらトラップし、閉じたら元のリンクへ戻す。",
-        "現在地は aria-current と見出しで示す。",
-      ],
-      detectionNotes:
-        "ルートツリーの深さと dialog のネストを静的解析し、Playwright で主要導線のクリック数を計測する。",
-      sourceIds: ["nng-heuristics", "wcag-name-role-value", "material-3-navigation"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "下部固定のタブ相当で主要機能を露出し、深い設定は Stack 的なパンくずで示す。",
-        "overlay の多重表示を避け、一時タスクは1枚のシートで完結させる。",
-      ],
-      constraints: [
-        "アドレスバーの出入りで下部ナビの位置がずれないよう sticky と safe-area を使う。",
-        "スワイプ戻るとアプリ内戻るが競合しないようにする。",
-      ],
-      interactions: [
-        "タブ切り替えで各タブのスクロール位置を保持する。",
-        "モーダルはキャンセルと保存の二択で閉じる。",
-      ],
-      detectionNotes: "390px でタブ数とモーダル層の深さを E2E 計測する。",
-      sourceIds: ["material-3-navigation", "wcag-name-role-value", "nng-heuristics"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        "TabView と NavigationStack を組み合わせ、各タブが独立したスタックを持つ。",
-        "sheet は作成・フィルタなど短いタスクだけに使う。",
-      ],
-      constraints: [
-        "タブバーを一部画面だけ隠すと現在地が消える。",
-        "エッジスワイプ戻りが効かない Modal 閲覧は避ける。",
-      ],
-      interactions: [
-        "戻るはナビゲーションバーとスワイプで一貫させる。",
-        "Modal はドラッグで dismiss できる場合も、完了と破棄の意味を明確にする。",
-      ],
-      detectionNotes: "Tab 数のアサートと sheet 同時表示の UI テストを行う。",
-      sourceIds: ["apple-hig-tab-bars", "apple-hig-navigation", "apple-hig"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "Navigation bar / rail で並列トップを見せ、詳細は NavHost でドリルダウンする。",
-        "Dialog は単一。フルスクリーン遷移は編集タスクに限定する。",
-      ],
-      constraints: [
-        "システムバックはスタックと一致させる。",
-        "6項目以上の bottom navigation は避ける。",
-      ],
-      interactions: [
-        "予測的バックのプレビューがスタックと矛盾しないこと。",
-        "トップ切り替えで各タブの状態を保持する。",
-      ],
-      detectionNotes: "Navigation graph の最大深さと dialog ルートの重複を Lint する。",
-      sourceIds: ["material-3-navigation", "material-3", "android-a11y-apps"],
     },
   },
   checklist: [

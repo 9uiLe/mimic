@@ -66,7 +66,7 @@ export async function collectComponentContractViolations(page: Page): Promise<st
           return null;
         }
         if (role === "marker-gutter") {
-          const expectedStart = el.classList.contains("lane-list") ? 16 : 24;
+          const expectedStart = 24;
           if (!eq(top, 0) || !eq(bottom, 0) || !eq(right, 0) || !eq(left, expectedStart)) {
             return `expected marker-gutter left=${expectedStart}px, got ${top}/${right}/${bottom}/${left}`;
           }

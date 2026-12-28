@@ -109,106 +109,22 @@ export const theme = {
     rootCauses: ["メタデータの取捨選択は画面目的による。", "lift 量はブランドモーションに依存。"],
     realisticApproach: "寸法・リンク・比率を CI、情報設計はレビュー。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright", "axe"],
-      impossibleReason: "影の主観的な自然さ。",
-      guardrails: [
-        "stretched-link ::after と z-index 分離。",
-        "@media (hover: hover) で translateY(-2px)。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "Stretched Link",
-        source: `.card-stretched { position: relative; }
-.card-stretched a::after {
-  position: absolute; inset: 0; content: "";
-}
-.card-stretched .badge { position: relative; z-index: 1; }`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["Playwright 390px"],
-      impossibleReason: "グリッド列数は容器幅次第。",
-      guardrails: ["aspect-ratio on media", "単一 onClick ルート"],
-      codeExample: {
-        language: "css",
-        title: "メディア比率予約",
-        source: `.card__media { aspect-ratio: 4 / 3; width: 100%; object-fit: cover; }`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["SwiftUI Preview"],
-      impossibleReason: "shadow の層数は HIG とブランドの折衷。",
-      guardrails: ["innerRadius 引数", "NavigationLink で行全体"],
-      codeExample: {
-        language: "swift",
-        title: "同心角丸",
-        source: `let inner = max(0, outerRadius - padding)
-AsyncImage(...).clipShape(RoundedRectangle(cornerRadius: inner))`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test"],
-      impossibleReason: "グリッド最小幅の選択。",
-      guardrails: ["Card(onClick)", "Modifier.aspectRatio"],
-      codeExample: {
-        language: "kotlin",
-        title: "等高行",
-        source: `LazyVerticalGrid { items { Card(Modifier.fillMaxHeight()) { Column(Modifier.fillMaxHeight()) {
-  Text(title, maxLines = 2); Spacer(Modifier.weight(1f)); Text(price)
-} } } }`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: ["多層影と hover lift", "Stretched Link"],
-      constraints: ["focus-visible はカード外周"],
-      interactions: ["Enter でリンク起動"],
-      detectionNotes: "nested-interactive と hover メディアクエリ",
-      sourceIds: ["css-stretched-link", "material-3-cards", "wcag-focus-visible"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: ["active フィードバック", "aspect-ratio"],
-      constraints: ["hover なし"],
-      interactions: ["カード全体タップ"],
-      detectionNotes: "390px CLS",
-      sourceIds: ["web-vitals-cls", "wcag-target-size-minimum"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: ["inner clip", "lineLimit"],
-      constraints: ["Dynamic Type"],
-      interactions: ["VoiceOver 順序"],
-      detectionNotes: "Preview 角丸",
-      sourceIds: ["apple-hig-layout", "apple-hig-lists"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: ["Card onClick", "grid fillMaxHeight"],
-      constraints: ["ripple 全面"],
-      interactions: ["TalkBack heading"],
-      detectionNotes: "aspectRatio テスト",
-      sourceIds: ["material-3-cards", "material-3"],
     },
   },
   checklist: [

@@ -33,7 +33,7 @@ describe("quiet surfaces and proximity grouping", () => {
     expect(css).not.toMatch(/main h2\[data-salience\] \{[^}]*border-bottom:/s);
     expect(css).not.toMatch(/\.card \{[^}]*border-bottom:/s);
     expect(css).not.toMatch(/dl > div \{[^}]*border-bottom:/s);
-    expect(css).toMatch(/\.demo,\s*\.lane \{[^}]*border: 1px solid var\(--color-line\);/s);
+    expect(css).toMatch(/\.demo \{[^}]*border: 1px solid var\(--color-line\);/s);
     expect(css).toMatch(/article\.demo \{[^}]*padding: 0;/s);
     expect(css).toMatch(/\.site-header \{[^}]*padding-block: var\(--space-8\);/s);
     expect(css).toMatch(/\.site-footer \{[^}]*padding-block: var\(--space-24\);/s);

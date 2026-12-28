@@ -1,1 +1,0 @@
-iOS では Asset Catalog に Background・SurfaceTinted・BrandPrimary・状態色を登録し、SwiftUI は Color("Role") と .tint のみ使う。ライト／ダークそれぞれで 50〜950 の swatch を Preview 一覧し、Dynamic Type 最大でも on-brand 文字が読めるか確かめる。Accessibility Inspector で各段階のコントラストを測る。

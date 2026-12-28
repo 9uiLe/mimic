@@ -90,165 +90,22 @@ export const theme = {
     realisticApproach:
       "既定値 false と拒否コピー Lint で下限を守り、画面全体の倫理はデザインレビューと利用者説明テストで確認する。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["axe-core", "ESLint", "Playwright 計測"],
-      impossibleReason: "マウス hover で隠していた選択肢の意図までは読めない。",
-      guardrails: [
-        "checkbox defaultChecked をマーケ同意に使わない。",
-        "拒否リンクを 12px のみのテキストにしない。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "対等な選択肢",
-        source: `<div role="group" aria-labelledby="email-opt">
-  <p id="email-opt">情報メールを受け取りますか？</p>
-  <button type="button" class="cta-secondary">受け取る</button>
-  <button type="button" class="cta-secondary">受け取らない</button>
-</div>`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright", "文字列 Lint"],
-      impossibleReason: "狭い画面で縦積みにしたときの印象は文脈次第。",
-      guardrails: [
-        "拒否を画面外フッターのみに置かない。",
-        "タップ領域 44px を承諾・拒否で揃える。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "同等サイズの選択ボタン",
-        source: `.choice-row button {
-  flex: 1 1 8rem;
-  min-height: 44px;
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["SwiftLint", "スナップショット", "文字列カタログ"],
-      impossibleReason: "SwiftUI の buttonStyle 差が意図的ナッジかは文脈判断。",
-      guardrails: [
-        "同意状態を enum で未選択から始める。",
-        "borderedProminent を拒否側だけに使わない。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "ConsentChoice と対等ボタン",
-        source: `enum ConsentChoice: Equatable { case accept, decline }
-
-@State private var choice: ConsentChoice? = nil
-
-Button("受け取る") { choice = .accept }
-  .frame(maxWidth: .infinity, minHeight: 44)
-Button("受け取らない") { choice = .decline }
-  .frame(maxWidth: .infinity, minHeight: 44)`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Lint", "Compose UI Test", "リソース検査"],
-      impossibleReason: "Material の強調色の使い分けがダークパターンかは判断が必要。",
-      guardrails: [
-        "CheckedState を利用者利益に寄せた初期値だけに使う。",
-        "TextButton だけを拒否に使い Filled を承諾だけにしない。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "未選択から始める購読選択",
-        source: `var choice by remember { mutableStateOf<Boolean?>(null) }
-
-OutlinedButton(onClick = { choice = true }, modifier = Modifier.fillMaxWidth()) {
-  Text("受け取る")
-}
-OutlinedButton(onClick = { choice = false }, modifier = Modifier.fillMaxWidth()) {
-  Text("受け取らない")
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "Web フォームの既定値は利用者が後から説明できるものに限定する。",
-        "hover でだけ現れるオプトアウトを作らない。",
-      ],
-      constraints: [
-        "Cookie バナーの「拒否すべて」は「同意」より遅く見つからないようにする（EU 指針）。",
-        "小さなモーダルでスクロール外に拒否を置かない。",
-      ],
-      interactions: [
-        "Tab 順で承諾・拒否の両方に到達できる。",
-        "confirm ダイアログのボタンラベルは中立にする。",
-      ],
-      detectionNotes: "DOM 計測と文字列 Lint で事前チェックと拒否サイズを検査する。",
-      sourceIds: ["ftc-dark-patterns", "nng-dark-patterns"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "片手操作でも拒否が親指ゾーンに入るよう配置する。",
-        "タイマー付き全画面広告の閉じるボタンを極小にしない。",
-      ],
-      constraints: [
-        "ソフトキーボード表示時に拒否ボタンが隠れない。",
-        "ダブルタップ誤操作を誘う重なった CTA を避ける。",
-      ],
-      interactions: [
-        "ボトムシートで同等高さの選択肢を並べる。",
-        "スワイプで誤同意しないよう確認を挟む。",
-      ],
-      detectionNotes: "390px Playwright でボタン寸法とコントラストを測る。",
-      sourceIds: ["deceptive-design", "wcag-target-size-minimum"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "App Store レビューガイドラインの欺瞞的な課金・同意 UI を避ける。",
-        "alert の破壊的ボタンを承諾側にだけ強調しない。",
-      ],
-      constraints: [
-        "StoreKit シートはシステム UI のため、前後のカスタム画面で誤解を生まない。",
-        "トライアル条件はカスタム画面で明示してからシートへ進む。",
-      ],
-      interactions: [
-        "同じ buttonStyle で受け入れと拒否を並べる。",
-        "Confirmshaming 文言を拒否ラベルに使わない。",
-      ],
-      detectionNotes: "スナップショットと文字列 Lint を組み合わせる。",
-      sourceIds: ["apple-hig-alerts", "ftc-dark-patterns"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "Play ポリシーの欺瞞的な行動誘導を避ける。",
-        "Material ダイアログで肯定・否定ボタンのコントラストを偏らせない。",
-      ],
-      constraints: [
-        "バックボタンで同意を迂回できない無限モーダルを積み重ねない。",
-        "通知チャンネル既定を販促オンにしない。",
-      ],
-      interactions: [
-        "Filled / Outlined を承諾だけに使わず、対等に使う。",
-        "スヌークバーで取り消しを同等に提示する。",
-      ],
-      detectionNotes: "Compose UI Test でボタン bounds と初期チェック状態を検証する。",
-      sourceIds: ["google-play-billing", "deceptive-design"],
     },
   },
   checklist: [

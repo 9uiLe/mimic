@@ -103,145 +103,22 @@ export const theme = {
     realisticApproach:
       "状態型と承認ゲートで保存漏れと誤保存を止め、出典リンクの存在は自動検査する。内容の正しさと表現の適切さはレビューと観察で守る。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright", "aria-live 検査", "ユニットテスト"],
-      impossibleReason: "提案文の事実確認と不確実性の伝わり方は人が判断する。",
-      guardrails: [
-        "生成中は `aria-live` で進捗を伝え、フォーカスは操作列に残す。",
-        "承認前のフォーム送信やミューテーションをブロックする。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "承認前は persist を呼ばない",
-        source: `type Phase = "generating" | "proposed" | "approved";
-
-async function onSave(phase: Phase, text: string) {
-  if (phase !== "approved") throw new Error("Save requires explicit approval");
-  return api.saveDraft(text);
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["Playwright 320px", "タップ領域検査"],
-      impossibleReason: "過信を招くコピーの妥当性は文脈判断。",
-      guardrails: [
-        "主要操作を画面下部に集め、生成中も中止を届く位置に置く。",
-        "ワンタップ保存を避け、確認ステップを挟む。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "操作列の折り返し",
-        source: `.ai-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
-.ai-actions .primary { order: -1; width: 100%; }`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["View テスト", "Preview で状態網羅"],
-      impossibleReason: "自然言語の正しさは画面外の事実確認が必要。",
-      guardrails: [
-        "SuggestionState で生成・提案・編集・失敗を分岐する。",
-        "保存ボタンは approved に入ったときだけ表示する。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "状態で UI を分岐",
-        source: `enum SuggestionState {
-  case generating(String)
-  case proposed(String)
-  case approved(String)
-  case failed(String)
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test", "状態ホイスティングのスナップショット"],
-      impossibleReason: "参照元が内容を支えているかは人が読んで判断する。",
-      guardrails: [
-        "UiState で生成・提案・編集・失敗を表現する。",
-        "副作用は承認イベントにだけ紐づける。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose の UiState",
-        source: `data class SuggestionUiState(
-  val phase: Phase,
-  val text: String,
-  val sources: List<Source>,
-  val canPersist: Boolean,
-)`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "提案ラベル、信頼の注記、参照リンクを同じカード内にまとめる。",
-        "キーボードだけで生成から承認まで完結させる。",
-      ],
-      constraints: ["長い生成文は読み物幅で折り返す。", "承認前のショートカット保存を置かない。"],
-      interactions: [
-        "Tab で Before / After と操作ボタンを移動できる。",
-        "編集後も承認なしでは保存されない。",
-      ],
-      detectionNotes: "Playwright で aria-live と承認前 API 未呼び出しを検査する。",
-      sourceIds: ["microsoft-hax-ai", "nng-ai-disclosure", "wcag-name-role-value"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "生成状態と中止を親指ゾーン付近に置く。",
-        "不確実性の注記は本文の直後に置き、スクロールせず読めるようにする。",
-      ],
-      constraints: ["320px で操作が縦積みになっても欠けない。", "片手操作で編集まで届く。"],
-      interactions: ["生成を中止しても前の画面文脈が失われない。", "参照リンクがタップ可能。"],
-      detectionNotes: "狭い幅のスクリーンショットとタップ領域を確認する。",
-      sourceIds: ["microsoft-hax-ai", "wcag-target-size-minimum", "nng-heuristics"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "Human Interface Guidelines に沿った確認ダイアログを影響度に応じて使う。",
-        "生成中もキャンセルを常に表示する。",
-      ],
-      constraints: ["Dynamic Type で注記とボタンが欠けない。", "リンクは標準の Link で開く。"],
-      interactions: [
-        "VoiceOver で「提案」「推測を含む」と聞き分けられる。",
-        "失敗後に再試行できる。",
-      ],
-      detectionNotes: "複数状態の Preview とスナップショットテストを使う。",
-      sourceIds: ["apple-hig-alerts", "apple-hig-buttons", "microsoft-hax-ai"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "Material のプログレスとスナックバーで生成と結果を伝える。",
-        "保存は確認付きの主ボタンに限定する。",
-      ],
-      constraints: [
-        "フォントスケール拡大時も操作列が重ならない。",
-        "外部リンクはカスタムタブで開く。",
-      ],
-      interactions: ["TalkBack で状態変化が通知される。", "編集フィールドにフォーカスが移る。"],
-      detectionNotes: "Compose UI Test で canPersist が false のとき副作用がないことを確認する。",
-      sourceIds: ["material-3-dialogs", "android-compose-a11y", "microsoft-hax-ai"],
     },
   },
   checklist: [

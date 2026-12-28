@@ -90,139 +90,22 @@ export const theme = {
     realisticApproach:
       "非同期状態と破壊操作の API を型で強制し、文言と導線の妥当性は複数人のヒューリスティック評価とテストで担保する。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["axe-core", "Playwright", "ESLint"],
-      impossibleReason: "業務用語がユーザーに通じるかはドメイン知識が必要。",
-      guardrails: [
-        "フォーム送信に aria-busy と進捗テキストを付ける。",
-        "primary / destructive ボタンをコンポーネントで分離する。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "Web で非同期状態を型で強制する",
-        source: `type AsyncState<T> =
-  | { status: "loading"; label: string }
-  | { status: "ready"; data: T }
-  | { status: "error"; message: string; recoveryLabel: string };`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Playwright 390px", "Lighthouse"],
-      impossibleReason: "狭い画面で何を残すかはタスク優先度による。",
-      guardrails: [
-        "ステップ進捗を上部に固定表示する。",
-        "破壊操作を親指ゾーンの主ボタン横に置かない。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "進捗と保存状態を見える化",
-        source: `<p aria-live="polite">ステップ 2 / 3（自動保存済み）</p>
-<button type="button" class="cta-primary">この住所に変更を保存する</button>`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["SwiftLint", "XCUITest", "Xcode Accessibility Audit"],
-      impossibleReason: "HIG の慣習と業務文脈の両立は人間が判断する。",
-      guardrails: [
-        "ProgressView とラベルで #1 状態視認性を満たす。",
-        "destructive ロールを ToolbarItem から分離する。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "SwiftUI で回復アクション付きエラー",
-        source: `enum ScreenState { case loading, ready(Address), failed(userMessage: String, recover: () -> Void) }`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Compose UI Test", "Android Lint"],
-      impossibleReason: "Material のパターンとドメイン用語の整合はレビューが必要。",
-      guardrails: [
-        "Snackbar で undo / 再試行を提示する（#9）。",
-        "FilledTonal と Error コンテナで破壊操作を隔離する。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose の sealed 状態",
-        source: `sealed class UiState {
-  data object Loading : UiState()
-  data class Error(val message: String, val onRetry: () -> Unit) : UiState()
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "キーボード操作でも状態変化が視認できる。",
-        "システム慣習（リンク・ボタン・フォーム）に沿う（#4）。",
-      ],
-      constraints: [
-        "長いウィザードは進捗と戻る導線を明示する。",
-        "エラーは技術コードだけにしない。",
-      ],
-      interactions: [
-        "hover 頼みの補足を避け、常時見える状態表示を使う。",
-        "Tab 順は論理順と一致させる。",
-      ],
-      detectionNotes: "Playwright と axe-core でフォーカス、aria-live、ボタン役割を検査する。",
-      sourceIds: ["nng-heuristics", "wcag-name-role-value"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "片手操作でも進捗と危険操作の距離を確保する。",
-        "登録済みデータはチップやリストで再認させる（#6）。",
-      ],
-      constraints: [
-        "アドレスバーで高さが変わっても進捗が隠れない。",
-        "誤タップしやすい並びを避ける。",
-      ],
-      interactions: ["タップ後のフィードバックを 150ms 以内に示す。", "破壊操作は確認シートへ。"],
-      detectionNotes: "390px Playwright で誤配置ボタンと状態ラベルを確認する。",
-      sourceIds: ["nng-heuristics", "wcag-target-size-minimum"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        "NavigationStack と progress で現在地を示す。",
-        "登録済み住所は List で選ばせる。",
-      ],
-      constraints: [
-        "アラート乱用で #8 最小限デザインを壊さない。",
-        "VoiceOver で状態が読めること。",
-      ],
-      interactions: ["スワイプ戻ると編集中警告を出す（#3）。", "destructive は赤ラベル＋確認。"],
-      detectionNotes: "Accessibility Audit と XCUITest で状態ラベルを検証する。",
-      sourceIds: ["nng-heuristics", "apple-hig"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "Material ウィザードと Stepper で進捗を表示。",
-        "過去住所は ExposedDropdown で再認。",
-      ],
-      constraints: ["TalkBack でステップが連続して読めること。", "Snackbar で軽い Undo を提供。"],
-      interactions: ["戻るキーで下書き保存を確認。", "危険操作は別画面へ。"],
-      detectionNotes: "Lint と Compose UI Test でボタン階層を検査する。",
-      sourceIds: ["nng-heuristics", "material-3"],
     },
   },
   checklist: [

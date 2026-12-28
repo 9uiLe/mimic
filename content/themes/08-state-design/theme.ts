@@ -91,138 +91,22 @@ export const theme = {
     realisticApproach:
       "Bool 組み合わせではなく LoadableState enum で loading / empty / error / partial を明示する。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright", "MSW"],
-      impossibleReason: "同じ空リストでも初回と検索0件で文言が変わる。",
-      guardrails: [
-        "route ごとに空・エラー用コンポーネントを登録する。",
-        "error.tsx / loading.tsx パターンを使う。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "LoadableState の分岐",
-        source: `type LoadableState<T> =
-  | { kind: "loading" }
-  | { kind: "empty"; message: string }
-  | { kind: "error"; title: string; retry?: () => void }
-  | { kind: "partial"; data: T; warning: string }
-  | { kind: "ready"; data: T };`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright 390px", "Lighthouse"],
-      impossibleReason: "回線不安定時の部分更新の優先度はモバイル文脈で変わる。",
-      guardrails: [
-        "pull-to-refresh と再試行ボタンを error に付ける。",
-        "スケルトンはチラつき防止で遅延表示を検討。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "aria-busy スケルトン",
-        source: `<section aria-busy="true" aria-live="polite">
-  <div class="skeleton skeleton-row"></div>
-</section>`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["XCUITest", "SwiftUI Preview"],
-      impossibleReason: "ContentUnavailableView の文言は画面目的ごとに変える必要がある。",
-      guardrails: [
-        "switch state で全ケースを網羅する。",
-        "URLError を UserFacingError に変換する。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "OrderHistoryView switch",
-        source: `switch state {
-case .loading: OrderSkeletonList()
-case .empty: ContentUnavailableView { Label("まだ注文はありません", systemImage: "bag") }
-case .partial(let orders, let warning): /* banner + list */
-case .failed(let error): /* retry */
-case .loaded(let orders): OrderList(orders: orders)
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test", "LeakCanary 以外の UI 回帰"],
-      impossibleReason: "Snackbar だけで partial を伝えるかは画面による。",
-      guardrails: [
-        "UiState sealed class で Loading / Empty / Error / Content を分ける。",
-        "古いデータ表示時はインラインバナーを載せる。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "UiState",
-        source: `sealed interface OrderUiState {
-  data object Loading : OrderUiState
-  data class Content(val orders: List<Order>, val banner: String? = null) : OrderUiState
-  data class Empty(val cta: String) : OrderUiState
-  data class Error(val message: String, val retry: () -> Unit) : OrderUiState
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "一覧・詳細それぞれに skeleton と empty を用意する。",
-        "エラーは toast だけでなくインライン回復手段を付ける。",
-      ],
-      constraints: ["広い表で partial は列単位の失敗表示を検討する。"],
-      interactions: ["再読み込み中もボタンを busy 状態にする。"],
-      detectionNotes: "MSW で error / empty フィクスチャの E2E。",
-      sourceIds: ["nng-heuristics", "apple-hig-alerts", "material-3-dialogs"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "初回 empty に大きな CTA を置く。",
-        "オフライン error はキャッシュ partial と組み合わせる。",
-      ],
-      constraints: ["スピナーだけの loading は避け skeleton を優先。"],
-      interactions: ["タップ可能な再試行は44px以上。"],
-      detectionNotes: "オフライン emulation の Playwright シナリオ。",
-      sourceIds: ["nng-heuristics", "material-3-dialogs", "wcag-name-role-value"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        "ContentUnavailableView と redacted skeleton を使う。",
-        "partial は toolbar 下バナー + リスト継続表示。",
-      ],
-      constraints: ["Pull to refresh 失敗時にリストを消さない。"],
-      interactions: ["VoiceOver で empty の actions を読めること。"],
-      detectionNotes: "Preview で全 enum ケースを並べる。",
-      sourceIds: ["apple-hig-alerts", "nng-heuristics", "apple-hig-layout"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "SwipeRefresh と UiState を組み合わせる。",
-        "Empty は illustration + CTA を検討。",
-      ],
-      constraints: ["エラー Snackbar だけで partial を誤解させない。"],
-      interactions: ["再試行の TalkBack ラベルが明確であること。"],
-      detectionNotes: "Compose の sealed class 網羅テスト。",
-      sourceIds: ["material-3-dialogs", "android-a11y-apps", "nng-heuristics"],
     },
   },
   checklist: [

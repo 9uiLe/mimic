@@ -91,159 +91,22 @@ export const theme = {
     realisticApproach:
       "共通のドメイン意図だけを抽象化し、確認ダイアログや戻る操作は各環境の標準部品に委ねる。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Playwright", "axe-core", "ESLint"],
-      impossibleReason: "ブラウザの戻るとアプリ内ナビのどちらを優先するかは情報設計による。",
-      guardrails: [
-        "ブラウザの戻るボタンと URL を壊す独自履歴操作をしない。",
-        "hover だけに依存する主要操作を置かない。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "Web ではリンクと履歴を標準のまま使う",
-        source: `<a href="/settings/notifications">通知設定</a>
-<dialog>
-  <form method="dialog">
-    <p>下書きを削除しますか？</p>
-    <button value="cancel">キャンセル</button>
-    <button value="delete">削除する</button>
-  </form>
-</dialog>`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Playwright 390px", "axe-core"],
-      impossibleReason: "モバイルブラウザの戻るジェスチャーとアプリ内 UI の干渉は実機確認が必要。",
-      guardrails: [
-        "ブラウザの戻るを奪う全画面独自ナビを避ける。",
-        "主要操作はタッチ可能なサイズで、hover 前提にしない。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "モバイル Web はブラウザ UI を前提にする",
-        source: `@media (hover: none) {
-  .tooltip { display: none; }
-  .nav-back { min-height: 44px; min-width: 44px; }
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["XCUITest", "SwiftLint", "Accessibility Audit"],
-      impossibleReason: "エッジスワイプと独自ジェスチャーの競合は実機でないと分からない。",
-      guardrails: [
-        "戻るは左端スワイプと前画面名を残す。",
-        "確認は自前モーダルではなく alert を使う。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "iOS 標準の alert に委ねる",
-        source: `content.alert("下書きを削除しますか？", isPresented: $isPresented) {
-  Button("削除する", role: .destructive, action: onDelete)
-  Button("キャンセル", role: .cancel) {}
-} message: {
-  Text("この操作は取り消せません。")
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Compose UI Test", "Android Lint", "detekt"],
-      impossibleReason: "Predictive Back と独自ナビの干渉は実機確認が必要。",
-      guardrails: [
-        "システムバックと Predictive Back を無効化しない。",
-        "主要作成操作は FAB など Material の位置に置く。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Material の AlertDialog に委ねる",
-        source: `AlertDialog(
-  onDismissRequest = onDismiss,
-  title = { Text("下書きを削除しますか？") },
-  text = { Text("この操作は取り消せません。") },
-  confirmButton = { TextButton(onClick = onDelete) { Text("削除する") } },
-  dismissButton = { TextButton(onClick = onDismiss) { Text("キャンセル") } },
-)`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "URL、ブラウザの戻る、キーボード操作を Web の慣習として守る。",
-        "アプリのタブバーをデスクトップ Web に無理に移植しない。",
-      ],
-      constraints: [
-        "広い画面では情報密度を上げられるが、モバイルアプリの下部タブをそのまま置くと間延びする。",
-        "hover は使えるが、それだけに依存しない。",
-      ],
-      interactions: [
-        "リンクは本物のリンクにする。",
-        "ダイアログはフォーカスを閉じ込め、Esc で閉じられる。",
-      ],
-      detectionNotes: "Playwright で history.back とキーボード操作を確認する。",
-      sourceIds: ["nng-heuristics", "mdn-hover", "wcag-focus-visible"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "モバイル Web はアプリのコピーではなく、ブラウザの戻るとタッチを前提にする。",
-        "iOS 風の大きなタイトルや Android 風 FAB を、ブラウザ内で無理に再現しない。",
-      ],
-      constraints: [
-        "ブラウザ UI が上下にあり、アプリのセーフエリアとは別物。",
-        "ホーム画面追加時以外は、OS のタブバーを持てない。",
-      ],
-      interactions: ["戻るはブラウザ操作を優先する。", "主要操作は画面内の明確なボタンにする。"],
-      detectionNotes: "390px の Playwright で戻る操作とタッチターゲットを確認する。",
-      sourceIds: ["mdn-hover", "wcag-target-size-minimum", "nng-heuristics"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "タイトルは中央寄せ、戻るは前画面名、確定は右上、が基本の文法。",
-        "主要作成操作はナビバー右上かツールバーに置き、FAB をタブバー上に浮かせない。",
-      ],
-      constraints: [
-        "エッジスワイプを独自ジェスチャーで奪わない。",
-        "アラートのボタン順は HIG に合わせる。",
-      ],
-      interactions: ["左端スワイプで戻れる。", "システムシートとピッカーを優先する。"],
-      detectionNotes: "XCUITest でエッジスワイプと標準 alert の有無を確認する。",
-      sourceIds: ["apple-hig", "apple-hig-alerts", "apple-hig-buttons"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "タイトルは左寄せ、戻るはシステムバック、主要作成は FAB が基本の文法。",
-        "ダイアログは左揃えテキストと右下のテキストボタンにする。",
-      ],
-      constraints: [
-        "Predictive Back を無効化しない。",
-        "iOS 風の中央タイトルと「‹ 設定」を自前描画しない。",
-      ],
-      interactions: [
-        "システムバックで前画面へ戻れる。",
-        "Material の Top App Bar と Navigation Bar を使う。",
-      ],
-      detectionNotes: "Compose UI Test と実機のシステムバック確認を使う。",
-      sourceIds: ["material-3", "material-3-fab", "material-3-dialogs"],
     },
   },
   checklist: [

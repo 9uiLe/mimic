@@ -114,102 +114,22 @@ export const theme = {
     rootCauses: ["縞模様の要否は横読み距離と列数次第。", "2行省略か1行かは内容の重要度次第。"],
     realisticApproach: "寸法と影・ズレを CI、縞と省略行数はレビュー。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright scroll"],
-      impossibleReason: "ゼブラの濃さは表の密度次第。",
-      guardrails: ["position: sticky + scroll-linked shadow", "tabular-nums"],
-      codeExample: {
-        language: "css",
-        title: "インセット区切り線",
-        source: `.row + .row::before {
-  content: "";
-  position: absolute;
-  left: 54px;
-  right: 0;
-  height: 1px;
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["Playwright 390px"],
-      impossibleReason: "ホバーなし環境では行末をスワイプか常時アイコンに置き換える判断が要る。",
-      guardrails: ["min-height 44px", "min-width: 0 と ellipsis", "横スクロール端フェード"],
-      codeExample: {
-        language: "css",
-        title: "省略",
-        source: `.title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["SwiftUI List"],
-      impossibleReason: "alignmentGuide の光学補正",
-      guardrails: [".alignmentGuide(.listRowSeparatorLeading)", ".monospacedDigit()"],
-      codeExample: {
-        language: "swift",
-        title: "区切り線の開始",
-        source: `Text(title).alignmentGuide(.listRowSeparatorLeading) { d in d[.leading] }`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test"],
-      impossibleReason: "Divider start padding はリスト密度次第。",
-      guardrails: ["swipeActions", "trailing アイコンは行タップと分離"],
-      codeExample: {
-        language: "kotlin",
-        title: "行高一致",
-        source: `SkeletonRow(Modifier.height(56.dp))`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: ["hover reveal は opacity", "sticky shadow"],
-      constraints: ["桁列は flex-shrink:0"],
-      interactions: ["行クリックと…は分離"],
-      detectionNotes: "hover 前後 x 座標",
-      sourceIds: ["mdn-font-variant-numeric"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: ["スワイプ行アクション", "触達44px"],
-      constraints: ["横スクロールフェード"],
-      interactions: ["行タップで詳細へ"],
-      detectionNotes: "390px 溢れなし",
-      sourceIds: ["wcag-target-size-minimum"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: ["List インセット標準", "swipeActions"],
-      constraints: ["contentShape(Rectangle())"],
-      interactions: ["Menu は行タップと別操作"],
-      detectionNotes: "separator leading",
-      sourceIds: ["apple-hig-modality"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: ["Divider start padding", "trailing 操作"],
-      constraints: ["48dp ターゲット"],
-      interactions: ["行クリックと trailing を別コンポーズ"],
-      detectionNotes: "LazyColumn height",
-      sourceIds: ["material-3"],
     },
   },
   checklist: [

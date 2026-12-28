@@ -114,137 +114,22 @@ export const theme = {
     realisticApproach:
       "ナビ項目数・重複リンク・名詞ルート形状を CI で止め、オブジェクト選定と動詞画面の例外は設計レビューとカードソートで確認する。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright", "ルート Lint", "axe-core"],
-      impossibleReason: "どの名詞をヘッダーに出すかは製品優先度の判断。",
-      guardrails: [
-        "pathname 重複リンクを E2E で検出する。",
-        "主要パスが /resource と /resource/:id のペアになっているか静的解析する。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "名詞ルートの例（Next.js App Router）",
-        source: `// app/books/page.tsx        → Collection
-// app/books/[id]/page.tsx   → Single
-// 「change-status」専用 segment は主要フローに置かない`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright 390px", "axe-core"],
-      impossibleReason: "狭い画面で折りたたむ名詞の優先順は文脈依存。",
-      guardrails: [
-        "トップとフッターで同一一覧 URL を二重に出さない。",
-        "動詞ボタングリッドが最上位 UI になっていないかスナップショット比較する。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "正準入口を1本にするマークアップ",
-        source: `<nav aria-label="主要オブジェクト">
-  <a href="/books" aria-current="page">本</a>
-  <a href="/authors">著者</a>
-</nav>`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["SwiftLint", "XCUITest", "Xcode Accessibility Audit"],
-      impossibleReason: "Tab に載せる名詞の優先度は事業判断。",
-      guardrails: [
-        "PrimaryObjectTab enum を名詞のみにし、ケース数 ≤ 5 をユニットテストする。",
-        "BookDetailView に操作を集約し、動詞専用 View の増殖を PR で止める。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "OOUI のルート設計",
-        source: `enum PrimaryObjectTab: Hashable {
-    case books
-    case authors
-    case readingLog
-}
-// ChangeBookStatusView を作らず BookDetailView にアクションを集約`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["detekt", "Compose UI Test", "Navigation Lint"],
-      impossibleReason: "drawer と bottom nav の役割分担は画面サイズ次第。",
-      guardrails: [
-        "BottomNavigation の項目ラベルを名詞 strings に固定し grep する。",
-        "ListDetailPaneScaffold で動詞 only destination を主要グラフに入れない。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "名詞ベースの NavGraph",
-        source: `composable("books") { BookListScreen() }
-composable("books/{bookId}") { BookDetailScreen() }`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "マスターディテールで Collection と Single を同時に見せ、動詞ハブをヘッダーに置かない。",
-        "RESTful 名詞パスとパンくずで現在地を固定する。",
-      ],
-      constraints: [
-        "同一 pathname へのカードとサイドバーリンクの二重表示を避ける。",
-        "詳細閲覧をモーダルに閉じ込めない。",
-      ],
-      interactions: [
-        "一覧行クリックで Single へ、戻るは一覧のみで完結。",
-        "破壊的操作も Single 上の確認 dialog に集約。",
-      ],
-      detectionNotes: "Playwright で重複 href と 1280px マスターディテールを検証。",
-      sourceIds: ["ooui-design-book", "nng-ia-basics", "wcag-name-role-value"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "390px では名詞タブまたは1つの一覧入口に集約する。",
-        "日本語名詞ラベルが単語途中で折れないよう短い表記を使う。",
-      ],
-      constraints: ["トップとフッターの二重導線を避ける。"],
-      interactions: ["一覧タップ → 詳細 → 戻るの3ステップで主要操作が完結する。"],
-      detectionNotes: "390px light/dark でデモ Before/After を axe 走査。",
-      sourceIds: ["ooui-design-book", "nng-heuristics", "wcag-target-size-minimum"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        "TabView は名詞 3〜5。各タブ内 NavigationStack で Collection → Single。",
-        "iPad は NavigationSplitView で2ペイン。",
-      ],
-      constraints: ["動詞専用 View を主要フローに増やさない。"],
-      interactions: ["Single 上でスワイプアクションより明示ボタンで破壊的操作を確認。"],
-      detectionNotes: "Tab ケース数テストと OOUI デモの操作パスを XCUITest 化。",
-      sourceIds: ["apple-hig", "apple-hig-navigation", "ooui-design-book"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "Bottom navigation に名詞タブ。ListDetailPaneScaffold で大画面2ペイン。",
-        "TopAppBar アクションに編集・削除を集約。",
-      ],
-      constraints: ["Navigation drawer だけに主要機能を隠さない。"],
-      interactions: ["システムバックは Single → Collection のみ。"],
-      detectionNotes: "NavHost depth と bottom item 数を Compose テストで検証。",
-      sourceIds: ["material-3-navigation", "material-3", "ooui-design-book"],
     },
   },
   checklist: [

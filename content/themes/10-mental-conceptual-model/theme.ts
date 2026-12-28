@@ -108,198 +108,22 @@ export const theme = {
     realisticApproach:
       "DTO を画面で直接表示せず、ユーザー向け表示モデルへ変換する層を1か所に置く。内部コードは enum で受け、未知の値でも内部文字列が漏れないようにする。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["ESLint", "Playwright", "axe-core"],
-      impossibleReason: "ラベルがユーザーの用事に合うかは DOM だけでは決まらない。",
-      guardrails: [
-        "API レスポンスのキー名をそのまま見出しにしない。",
-        "日付・通貨・容量は Intl とフォーマッタでロケール表示する。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "Web で DTO を表示モデルに変換する",
-        source: `type SettingsDto = { notification_flags: number; plan_tier: string; renewal_epoch: number };
-
-function toViewModel(dto: SettingsDto): { sections: { title: string; rows: { label: string; value: string }[] }[] } {
-  return {
-    sections: [
-      {
-        title: "プラン",
-        rows: [
-          { label: "現在のプラン", value: formatPlan(dto.plan_tier) },
-          { label: "次回の更新日", value: formatDate(dto.renewal_epoch) },
-        ],
-      },
-    ],
-  };
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["ESLint", "Playwright 390px"],
-      impossibleReason: "モバイルでも分類の正しさは利用文脈に依存する。",
-      guardrails: [
-        "設定一覧はタスク単位のセクション見出しで区切る。",
-        "タップ項目のラベルは verb + 対象の日常語にする。",
-      ],
-      codeExample: {
-        language: "javascript",
-        title: "レスポンスを画面用オブジェクトにマップする",
-        source: `export function orderSummary(dto) {
-  return {
-    title: formatOrderDate(dto.ordered_at),
-    deliveryLabel: mapFulfillment(dto.fulfillment_state),
-    arrivalText: formatDate(dto.estimated_arrival),
-    actions: [{ id: "reorder", label: "もう一度買う" }],
-  };
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["SwiftLint", "XCUITest"],
-      impossibleReason:
-        "View が DTO を直接 bind していないかは型では意味の一致までは保証できない。",
-      guardrails: [
-        "View は表示モデルだけを受け取り、Decodable DTO を Text に渡さない。",
-        "未知コードは内部文字列ではなくユーザ向けフォールバックを出す。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "実装モデルから概念モデルへの変換を集約する",
-        source: `struct OrderDTO: Decodable {
-    let fulfillmentState: String
-    let returnWindowEnd: Int
-}
-
-struct OrderSummary {
-    enum Delivery: String { case preparing = "準備中", shipped = "配送センターから出荷済み" }
-    let delivery: Delivery
-    let returnDeadlineText: String
-}
-
-extension OrderSummary {
-    init(dto: OrderDTO, now: Date = .now) {
-        switch dto.fulfillmentState {
-        case "PREPARING": delivery = .preparing
-        case "SHIPPED_1", "SHIPPED_2": delivery = .shipped
-        default: delivery = .preparing
-        }
-        returnDeadlineText = Date(timeIntervalSince1970: TimeInterval(dto.returnWindowEnd)).formatted()
-    }
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["detekt", "Compose UI Test"],
-      impossibleReason: "表示文字列がユーザーの言葉かはリソースとドメイン知識が必要。",
-      guardrails: [
-        "UiState はユーザー向け String を保持し、生の API 値を Composable に渡さない。",
-        " sealed class で状態を表し、when で網羅して未知値の漏洩を防ぐ。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "ViewModel で API モデルを UiState に変換する",
-        source: `data class OrderUiState(
-    val headline: String,
-    val deliveryLine: String,
-    val canReturn: Boolean,
-)
-
-fun OrderDto.toUiState(clock: Clock): OrderUiState = OrderUiState(
-    headline = orderDate.formatLocalized(),
-    deliveryLine = fulfillment.toUserLabel(),
-    canReturn = clock.now() <= returnDeadline,
-)`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "設定や管理画面でも、部署やテーブル構造ではなくユーザーの用事でグループ化する。",
-        "状態コードは人が読めるラベルとツールチップの補足に分離する。",
-      ],
-      constraints: [
-        "広い画面ほど内部フィールドを並べやすい。列の意味をユーザー語に直す。",
-        "キーボード操作でもラベルだけで目的が分かること。",
-      ],
-      interactions: [
-        "リンクとボタンのラベルは達成したい結果を動詞で示す。",
-        "エラーは内部 exception 名ではなく回復行動を示す。",
-      ],
-      detectionNotes:
-        "ESLint で API キーの直書き表示を禁じ、Playwright で表示文字列をスナップショットする。",
-      sourceIds: ["nng-mental-models", "nng-heuristics", "wcag-name-role-value"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "長い設定一覧はタスク単位に折りたたみ、見出しで現在地を示す。",
-        "数値は端末のロケールで整形し、生の ID を並べない。",
-      ],
-      constraints: [
-        "狭い幅では内部名が折り返してさらに読めなくなる。",
-        "タップ領域は十分に保ちつつ、ラベルは一文で意味が完結すること。",
-      ],
-      interactions: [
-        "次のアクションは画面下部の主ボタンに、目的動詞で書く。",
-        "通知やプラン変更などはユーザーの期待する語彙でまとめる。",
-      ],
-      detectionNotes: "390px 幅の E2E で snake_case や epoch 数値の露出を grep する。",
-      sourceIds: ["nng-mental-models", "material-3", "wcag-name-role-value"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        "Form の Section ヘッダはユーザーのメンタルモデルに沿ったカテゴリ名にする。",
-        "SF Symbols だけで意味を伝えず、accessibilityLabel は日常語で書く。",
-      ],
-      constraints: [
-        "Settings 風 UI でも Cupertino の慣習に沿いつつ、中身の分類は調査で決める。",
-        "Dynamic Type でも内部名が長いと崩れる。短いユーザー語にする。",
-      ],
-      interactions: [
-        "ナビゲーションタイトルは注文日やプラン名などユーザが認識する識別子にする。",
-        "確認ダイアログの文はシステム状態名ではなく結果を説明する。",
-      ],
-      detectionNotes: "XCUITest の accessibilityLabel 文字列に内部キーが含まれないか検査する。",
-      sourceIds: ["apple-hig", "nng-mental-models", "apple-hig-layout"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "設定画面は Preference のグループで用事単位にまとめる。",
-        "ステータスは Material の補助テキストとアイコンで、コード値を出さない。",
-      ],
-      constraints: [
-        "一覧が長いほど IA のずれが目立つ。検索と分類をセットで設計する。",
-        "トークンや ID を開発者向けに出すデバッグ画面は本番 UI と分離する。",
-      ],
-      interactions: [
-        "TalkBack では読み上げ順が論理的なタスクの流れになること。",
-        "破壊的操作のラベルは結果が想像できる日常語にする。",
-      ],
-      detectionNotes:
-        "Compose UI Test で表示テキストに SCREAMING_SNAKE や snake_case がないか確認する。",
-      sourceIds: ["material-3", "nng-mental-models", "android-a11y-apps"],
     },
   },
   checklist: [

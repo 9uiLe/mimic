@@ -35,11 +35,6 @@ export const codeExampleSchema = z.object({
 export const appliesLaneSchema = z.object({
   status: z.literal("applies"),
   role: z.enum(LANE_ROLES),
-  principles: z.array(nonEmpty).min(1),
-  constraints: z.array(nonEmpty).min(1),
-  interactions: z.array(nonEmpty).min(1),
-  detectionNotes: nonEmpty,
-  sourceIds: z.array(nonEmpty).min(1),
 });
 
 export const notApplicableLaneSchema = z.object({
@@ -69,22 +64,6 @@ export const engineeringCheckSchema = z.object({
   tools: z.array(nonEmpty).min(1),
   notes: nonEmpty,
 });
-
-export const platformEngineeringSchema = z.discriminatedUnion("status", [
-  z.object({
-    status: z.literal("applies"),
-    detect: detectabilitySchema,
-    autofix: autofixSchema,
-    tools: z.array(nonEmpty).min(1),
-    impossibleReason: nonEmpty,
-    guardrails: z.array(nonEmpty).min(1),
-    codeExample: codeExampleSchema,
-  }),
-  z.object({
-    status: z.literal("not-applicable"),
-    reason: nonEmpty.min(24),
-  }),
-]);
 
 export const designEngineeringLaneSchema = z.object({
   notes: nonEmpty,
@@ -153,12 +132,6 @@ export const completeThemeObjectSchema = z.object({
     rootCauses: z.array(nonEmpty).min(2),
     realisticApproach: nonEmpty,
   }),
-  platformEngineering: z.object({
-    "web-desktop": platformEngineeringSchema,
-    "web-mobile": platformEngineeringSchema,
-    ios: platformEngineeringSchema,
-    android: platformEngineeringSchema,
-  }),
   lanes: z.object({
     "web-desktop": laneSchema,
     "web-mobile": laneSchema,
@@ -220,5 +193,4 @@ export type CompleteTheme = z.infer<typeof completeThemeObjectSchema>;
 export type PlannedTheme = z.infer<typeof plannedThemeSchema>;
 export type CatalogThemeMeta = z.infer<typeof catalogThemeMetaSchema>;
 export type Lane = z.infer<typeof laneSchema>;
-export type PlatformEngineering = z.infer<typeof platformEngineeringSchema>;
 export type DesignEngineering = z.infer<typeof designEngineeringSchema>;

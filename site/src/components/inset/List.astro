@@ -5,14 +5,12 @@ import type { CouplingLevel } from "../../../../schema/crap";
 interface Props extends ForbiddenCallerProps {
   as?: "ul" | "ol";
   gap: CouplingLevel;
-  compact?: boolean;
 }
 
-const { as = "ul", gap, compact = false } = Astro.props;
+const { as = "ul", gap } = Astro.props;
 const Tag = as;
 ---
 <Tag
-  class={compact ? "lane-list" : undefined}
   data-component="List"
   data-kind="inset"
   data-coupling={gap}

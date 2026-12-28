@@ -62,7 +62,6 @@ describe("CRAP static invariants", () => {
     expect(css).toContain("var(--type-body-1-size)");
     expect(css).toContain("var(--type-body-2-size)");
     expect(css).toContain("var(--measure-body)");
-    expect(css).toContain('[data-axis="lane-matrix"]');
     expect(css).toContain("grid-template-columns: 1fr 1fr");
   });
 
@@ -180,9 +179,9 @@ describe("CRAP static invariants", () => {
       "site/src/components/OkPanel.tsx",
       `export function Ok({ items }: { items: string[] }) {
         return (
-          <div className="lane-grid" data-layout="grid" data-coupling="group">
+          <div className="item-grid" data-layout="grid" data-coupling="group">
             {items.map((item) => (
-              <div key={item} className="lane-block" data-coupling="pair">
+              <div key={item} className="item-block" data-coupling="pair">
                 <span>{item}</span>
               </div>
             ))}

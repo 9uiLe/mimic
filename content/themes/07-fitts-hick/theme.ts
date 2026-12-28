@@ -99,122 +99,22 @@ export const theme = {
     realisticApproach:
       "minimumHitTarget モディファイアで下限を保証し、UIテストでフレームを継続計測する。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["Playwright", "axe target-size"],
-      impossibleReason: "マウスでは距離の影響がタッチより小さく、主要操作の定義が変わる。",
-      guardrails: [
-        "pointer の細いアイコンは padding で 44px に拡張する。",
-        "画面端のメニューバーはフィッツの edge 効果を活かす。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "アイコンボタンのヒット領域",
-        source: `.icon-btn { width: 44px; height: 44px; display: inline-grid; place-items: center; }`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["Playwright 390px", "axe-core"],
-      impossibleReason: "親指の届く範囲は持ち方で変わる。",
-      guardrails: [
-        "主 CTA は下部 sticky・横幅いっぱい。",
-        "並列チップが12個を超えるなら段階的開示へ。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "下部固定の主操作",
-        source: `.bottom-cta { position: sticky; bottom: 0; padding: var(--space-16); }
-.bottom-cta button { width: 100%; min-height: 52px; }`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["hitRegion audit", "XCUITest"],
-      impossibleReason: "Reachability を前提に上部に置く慣習ある操作がある。",
-      guardrails: [
-        "minimumHitTarget(44) で当たり判定を拡張する。",
-        "主要確定は safeAreaInset(edge: .bottom)。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "minimumHitTarget",
-        source: `Button(action: close) { Image(systemName: "xmark") }
-  .minimumHitTarget() // 44×44pt`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test", "Android Lint"],
-      impossibleReason: "ジェスチャーナビと FAB の位置は画面によって最適が変わる。",
-      guardrails: [
-        "48.dp 以上のタッチターゲットを Modifier.minimumInteractiveComponentSize で確保。",
-        "BottomAppBar に主要操作を置く。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "48dp ターゲット",
-        source: `IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.Close, "閉じる") }`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "マウスでは隅と端が届きやすい。頻繁操作は F-pattern に沿って近くに置く。",
-        "小さなアイコンは padding で拡張する。",
-      ],
-      constraints: ["密集したツールバーは誤クリックを招く。"],
-      interactions: ["キーボードショートカットはヒックの負荷を下げるが、発見可能性も設計する。"],
-      detectionNotes: "bounding box と target-size ルール。",
-      sourceIds: ["wcag-target-size-minimum", "nng-heuristics", "material-3-layout"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "主操作は下部・横幅いっぱいで edge target に近づける。",
-        "カテゴリは3〜5のグループに chunk する。",
-      ],
-      constraints: ["キーボード表示時に下部 CTA が隠れないこと。"],
-      interactions: ["長い chip 群は progressive disclosure へ。"],
-      detectionNotes: "390px でボタン高さ・座標を継続計測。",
-      sourceIds: ["hoober-hold-mobile", "wcag-target-size-minimum", "nng-heuristics"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "44pt ヒット領域と下部 primary バー。",
-        "List の選択肢が多いときは Section で chunk。",
-      ],
-      constraints: ["上部戻るは慣習上 OK だが、主確定は下部へ。"],
-      interactions: ["確認ダイアログで破壊的操作をヒック負荷の高い選択から分離。"],
-      detectionNotes: "hitRegion とフレームテスト。",
-      sourceIds: ["apple-hig-buttons", "apple-hig-layout", "hoober-hold-mobile"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "48dp ターゲットと BottomAppBar / FAB の役割分担。",
-        "フィルタチップは横スクロールより段階開示を検討。",
-      ],
-      constraints: ["ナビゲーションバーと FAB が競合しない配置。"],
-      interactions: ["RadioGroup で選択肢を5±2に抑える設計を検討。"],
-      detectionNotes: "Compose bounds と spacedBy 8dp ルール。",
-      sourceIds: ["android-a11y-apps", "material-3-fab", "wcag-target-size-minimum"],
     },
   },
   checklist: [

@@ -112,105 +112,22 @@ export const theme = {
     ],
     realisticApproach: "幅・位置・キーボードを CI、アニメ気持ちよさはレビュー。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright", "axe"],
-      impossibleReason: "下線速度の心地よさは知覚。",
-      guardrails: [
-        ".tab-label::after { font-weight: 700; height: 0; }",
-        "grid-template-rows 0fr/1fr",
-      ],
-      codeExample: {
-        language: "css",
-        title: "ゴースト幅予約",
-        source: `.tab-label::after {
-  content: attr(data-label);
-  font-weight: 700;
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["390px Playwright"],
-      impossibleReason: "慣性スクロール中の開閉補正は端末差。",
-      guardrails: ["mask-image edge fade", "scrollLeft centering"],
-      codeExample: {
-        language: "css",
-        title: "端フェード",
-        source: `mask-image: linear-gradient(to right, transparent, black 32px);`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["SwiftUI Preview"],
-      impossibleReason: "matchedGeometry の速さはコンテンツ次第。",
-      guardrails: ["matchedGeometryEffect underline", "DisclosureGroup"],
-      codeExample: {
-        language: "swift",
-        title: "滑る下線",
-        source: `Capsule().matchedGeometryEffect(id: "line", in: ns)`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose"],
-      impossibleReason: "手順ステッパーは独自実装が多い。",
-      guardrails: ["ScrollableTabRow", "animateContentSize"],
-      codeExample: {
-        language: "kotlin",
-        title: "TabRow",
-        source: `TabRow(selectedTabIndex = idx) { }`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: ["ゴースト太字", "単一下線", "roving tabindex"],
-      constraints: ["prefers-reduced-motion"],
-      interactions: ["矢印でタブ移動"],
-      detectionNotes: "選択前後 outerWidth。",
-      sourceIds: ["mdn-grid-template-rows"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: ["端フェード", "中央寄せ", "行全体 disclosure"],
-      constraints: ["44px 行"],
-      interactions: ["横スクロールタブ"],
-      detectionNotes: "続きあり mask の有無。",
-      sourceIds: ["mdn-grid-template-rows"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: ["matchedGeometryEffect", "DisclosureGroup"],
-      constraints: ["reduceMotion"],
-      interactions: ["ScrollViewReader center"],
-      detectionNotes: "標準シェブロン利用。",
-      sourceIds: ["mdn-grid-template-rows"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: ["TabRow インジケータ", "animateContentSize"],
-      constraints: ["TalkBack"],
-      interactions: ["方向キー"],
-      detectionNotes: "ステッパー線の y 揃え。",
-      sourceIds: ["mdn-grid-template-rows"],
     },
   },
   checklist: [

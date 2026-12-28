@@ -88,116 +88,22 @@ export const theme = {
     ],
     realisticApproach: "寸法・桁揃え・リフロー閾値は CI で守り、列設計とコピーはレビューする。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["axe", "Playwright"],
-      impossibleReason: "どの列を主情報にするかはタスク依存。",
-      guardrails: ["tabular-nums を金額列に適用する。", "ホバー行はコントラストを過剰に上げない。"],
-      codeExample: {
-        language: "css",
-        title: "等幅数字と末尾揃え",
-        source: `.amount {
-  text-align: end;
-  font-variant-numeric: tabular-nums;
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["Playwright 390px"],
-      impossibleReason: "1行に載せる情報量の上限は文脈判断。",
-      guardrails: [
-        "sum(minColWidth) > viewport なら card-kv へリフロー。",
-        "行全体をタップターゲットにする。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "リフロー閾値",
-        source: `function resolveTablePresentation(required: number, available: number) {
-  return required <= available ? "table" : "card-kv";
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["SwiftUI Preview", "Accessibility Inspector"],
-      impossibleReason: "リスト vs 表の選択は画面目的による。",
-      guardrails: [
-        "listRowSeparatorLeading を dividerInset で揃える。",
-        "金額に monospacedDigit() を使う。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "インセット区切り",
-        source: `.alignmentGuide(.listRowSeparatorLeading) { _ in dividerInsetLeading }`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test"],
-      impossibleReason: "カード内 KV の項目選びは業務依存。",
-      guardrails: [
-        "HorizontalDivider の startIndent でインセット。",
-        "LazyColumn 行に heightIn(min = 48.dp)。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose リスト行",
-        source: `ListItem(headlineContent = { Text(title) }, supportingContent = { Text(sub) })`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "広い幅では表の列比較を活かし、行ホバーは控えめに。",
-        "金額列は tabular-nums と右揃え。",
-      ],
-      constraints: ["ゼブラは行追跡が難しいときだけ。", "全幅濃線の乱用を避ける。"],
-      interactions: ["キーボードで行フォーカスと Enter 起動。", "列ヘッダでソート可能なら示す。"],
-      detectionNotes: "axe と Playwright で行高・font-variant-numeric を確認。",
-      sourceIds: ["wcag-reflow", "mdn-font-variant-numeric", "material-3-lists"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "3スロット＋インセット罫線で縦軸を固定。",
-        "6列圧縮ではなくカード/KV リフロー。",
-      ],
-      constraints: ["360〜390px で折り返し崩れを出さない。", "44px 行高。"],
-      interactions: ["行タップで詳細へ。", "› は遷移行のみ。"],
-      detectionNotes: "390px スナップショットと target-size。",
-      sourceIds: ["wcag-target-size-minimum", "wcag-reflow", "material-3-lists"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: ["List セパレータ inset。", "monospacedDigit で金額。"],
-      constraints: ["Dynamic Type で2行タイトル。", "44pt 最小行高。"],
-      interactions: ["スワイプアクションは標準と整合。", "VoiceOver で trailing を読む。"],
-      detectionNotes: "alignmentGuide と frame 計測。",
-      sourceIds: ["apple-hig-layout", "apple-hig-typography"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: ["ListItem スロット固定。", "48dp タップ。"],
-      constraints: ["フォントスケール時の行高。", "表は狭い幅でカードへ。"],
-      interactions: ["Ripple で行反応。", "TalkBack で headline/trailing。"],
-      detectionNotes: "UI Test で semantics と高さ。",
-      sourceIds: ["material-3-lists", "material-3-layout"],
     },
   },
   checklist: [

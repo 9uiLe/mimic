@@ -66,6 +66,5 @@ describe("hub information architecture source", () => {
     expect(css).not.toMatch(/\.theme-toggle::after/);
     expect(css).not.toMatch(/\.nav-toggle::after/);
     expect(css).not.toMatch(/\.segmented button::after/);
-    expect(css).not.toMatch(/\.platform-tablist button::after/);
   });
 });

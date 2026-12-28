@@ -90,142 +90,22 @@ export const theme = {
     realisticApproach:
       "motion トークンと reduce ブランチをデザインシステムに組み込み、Playwright で reduced-motion エミュレーションを CI に含める。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Playwright", "stylelint", "Chrome DevTools emulation"],
-      impossibleReason: "イージング曲線の体験品質は数値だけでは決まらない。",
-      guardrails: [
-        "@media (prefers-reduced-motion: reduce) で transition を無効化。",
-        "dialog open 時にフォーカストラップと escape で interrupt。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "Reduce Motion で動きを止める",
-        source: `@media (prefers-reduced-motion: reduce) {
-  .sheet { transition: none; }
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["390px Playwright", "Lighthouse"],
-      impossibleReason: "片手でシートを閉じられる感触は実機評価が必要。",
-      guardrails: [
-        "ボトムシートは 220ms ease-out 前後をトークン化。",
-        "velocity ベース dismiss を reduce 時は無効化。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "matchMedia で reduce を読む",
-        source: `const reduce =
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["UITests", "Accessibility Inspector", "SwiftUI previews"],
-      impossibleReason: "Spring パラメータの気持ちよさは HIG 文脈の判断。",
-      guardrails: [
-        "accessibilityReduceMotion を View で読み reduceAnimation。",
-        "sheet は detent と drag indicator で中断可能に。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "Reduce Motion を SwiftUI で尊重",
-        source: `@Environment(\\.accessibilityReduceMotion) private var reduceMotion`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "impossible",
-      tools: ["Compose UI Test", "Animation duration lint"],
-      impossibleReason: "Material Motion のメタファー逸脱は批評が必要。",
-      guardrails: [
-        "LocalAccessibilityManager で reduce motion を確認。",
-        "ModalBottomSheet は swipe dismiss とキーボードを両立。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose でアニメーション短縮",
-        source: `val spec = if (reduceMotion) snap() else tween(220, easing = FastOutSlowInEasing)`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "フォーカス移動はアニメと同期し、見えない位置に飛ばさない。",
-        "hover メニューは delay と reduce を両立。",
-      ],
-      constraints: [
-        "キーボード Esc でモーダルを即閉じ reduce 時も同様。",
-        "自動再生ループ背景を置かない。",
-      ],
-      interactions: [
-        "保存成功は toast + 非ブロッキング。",
-        "ページ遷移は VIEW_TRANSITION を reduce で切替。",
-      ],
-      detectionNotes:
-        "Playwright で prefers-reduced-motion エミュレーションと tab フォーカスを検査する。",
-      sourceIds: ["mdn-prefers-reduced-motion", "apple-hig-motion", "wcag-focus-visible"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "ボトムシートは親指で閉じられ、展開中もスクロール領域を明確に。",
-        "タップフィードバックは 150ms 以内。",
-      ],
-      constraints: [
-        "viewport 変化でシート高さが跳ねない。",
-        "reduce 時はフルページ即時切替を許容。",
-      ],
-      interactions: [
-        "pull-to-refresh とシート drag のジェスチャ競合を避ける。",
-        "保存中ボタンはインライン progress。",
-      ],
-      detectionNotes: "390px で animation-duration と pointer-events をトレースする。",
-      sourceIds: ["mdn-prefers-reduced-motion", "material-motion", "wcag-target-size-minimum"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: ["HIG Motion: 意味のある短い遷移。", "matchedGeometry で空間連続性。"],
-      constraints: ["Reduce Motion ON で hero アニメを無効。", "VoiceOver で状態変化を announce。"],
-      interactions: [
-        "シート半展開は interrupt して再ドラッグ可能。",
-        "success haptic は reduce と独立に検討。",
-      ],
-      detectionNotes: "UITest で accessibilityReduceMotion シミュレーションを切替える。",
-      sourceIds: ["apple-hig-motion", "mdn-prefers-reduced-motion", "apple-hig-accessibility"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "Material Motion の container transform を濫用しない。",
-        "共有軸で階層を伝える。",
-      ],
-      constraints: [
-        "Predictive back とカスタムアニメの整合。",
-        "TalkBack で enter/exit を読める。",
-      ],
-      interactions: [
-        "ModalBottomSheet の animateTo はユーザー入力で中断。",
-        "ボタン ripple は reduce で抑制可。",
-      ],
-      detectionNotes: "Compose テストで reduce motion フラグ ON の duration を期待値比較する。",
-      sourceIds: ["material-motion", "mdn-prefers-reduced-motion", "android-compose-a11y"],
     },
   },
   checklist: [

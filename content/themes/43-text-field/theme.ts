@@ -89,130 +89,22 @@ export const theme = {
     ],
     realisticApproach: "ラベル・寸法・検証タイミングは自動化し、文言はレビューで守る。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["axe-core", "Playwright"],
-      impossibleReason: "エラー文案は人が書く。",
-      guardrails: [
-        "label[for] と id を対応させ、aria-describedby で helper/error を結ぶ。",
-        "invalid 時は aria-invalid とエラー文をセットで使う。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "ラベルと describedby",
-        source: `<label for="email">メールアドレス</label>
-<input id="email" type="email" aria-describedby="email-hint" autocomplete="email" />
-<p id="email-hint">確認メールを送ります。</p>`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["Playwright 390px", "axe"],
-      impossibleReason: "フローティングラベル採用かはデザイン判断。",
-      guardrails: [
-        "font-size 16px 以上で iOS のズームを抑える。",
-        "inputmode と autocomplete を適切に指定する。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "入力欄の最小高さ",
-        source: `.field-input {
-  min-height: 44px;
-  font-size: var(--type-body-1-size);
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Xcode Accessibility Audit"],
-      impossibleReason: "フローティングラベルの是非はチーム判断。",
-      guardrails: [
-        "TextField に .focused と onSubmit でキーボードを制御する。",
-        "検証は onChange(of: isFocused) で blur 時に実行する。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "LabeledField の blur 検証",
-        source: `.onChange(of: isFocused) { _, focused in
-  if !focused { error = validate(text) }
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test"],
-      impossibleReason: "Outlined vs Filled の選択はブランドによる。",
-      guardrails: [
-        "OutlinedTextField の supportingText に helper/error を載せる。",
-        "Modifier.heightIn(min = 48.dp) でタップ領域を確保する。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose のエラー表示",
-        source: `OutlinedTextField(
-  value = text,
-  onValueChange = onText,
-  label = { Text("メールアドレス") },
-  supportingText = { Text(error ?: helper) },
-  isError = error != null,
-)`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "トップラベルと outline の focus-visible を定義する。",
-        "エラーはアイコンと文章で示し色だけにしない。",
-      ],
-      constraints: ["autofill 時もラベルが見える。", "IME 変換中に誤検証しない。"],
-      interactions: ["Tab で欄間移動、Enter で次へまたは送信。"],
-      detectionNotes: "axe label と contrast を検査する。",
-      sourceIds: ["wcag-error-identification", "wcag-name-role-value", "wcag-focus-visible"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: ["16px 以上の入力文字。", "クリアボタンは 44px 当たり判定。"],
-      constraints: [
-        "キーボードで helper が隠れる場合がある。",
-        "type=tel/email で適切キーボード。",
-      ],
-      interactions: ["フォーカスでズームしないサイズを維持。"],
-      detectionNotes: "390px で高さと font-size を計測。",
-      sourceIds: ["wcag-target-size-minimum", "mdn-input-element"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "textContentType と keyboardType を内容に合わせる。",
-        "クリアは frame(minWidth: 44, minHeight: 44)。",
-      ],
-      constraints: ["Dynamic Type で欄高さが足りる。", "SecureField は別コンポーネント。"],
-      interactions: ["Focus で枠 2pt と accent 色。"],
-      detectionNotes: "Inspector で label と value を確認。",
-      sourceIds: ["apple-hig-accessibility", "wcag-error-identification"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: ["VisualTransformation でパスワード表示切替。", "Trailing icon に clear。"],
-      constraints: ["フォントスケールで複数行 TextArea は clamp。"],
-      interactions: ["Error で supportingText と isError。"],
-      detectionNotes: "semantics で error と description を確認。",
-      sourceIds: ["material-3-accessibility", "android-compose-a11y"],
     },
   },
   checklist: [

@@ -107,156 +107,22 @@ export const theme = {
     realisticApproach:
       "ラベルと入力欄を1つの部品にまとめ、内側と外側の余白をトークンで固定し、整列と反復をコンポーネント構造に埋め込む。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Stylelint", "Playwright", "spacing-check"],
-      impossibleReason: "フォームの意味的グループは DOM の座標だけでは推測できない。",
-      guardrails: [
-        "フォームフィールドは label + control を1コンポーネントにまとめる。",
-        "主ボタンと副ボタンの視覚的役割をクラスで固定する。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "ラベルと入力を1ブロックにまとめる",
-        source: `<div class="field" data-coupling="atom" data-inset="pair">
-  <label for="email">メールアドレス</label>
-  <input id="email" type="email" />
-</div>`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright 390px", "spacing-check"],
-      impossibleReason: "狭い幅での折り返し後も、どのラベルがどの欄かは文脈判断。",
-      guardrails: [
-        "タップ領域を損なわないよう、ラベルと欄の間隔は atom（4px）を守る。",
-        "ボタン幅は整列を崩さず100%に揃えられる。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "モバイルフォームの内外余白",
-        source: `.field { display: flex; flex-direction: column; gap: var(--space-4); }
-.form-stack { display: flex; flex-direction: column; gap: var(--space-16); }`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["SwiftUI Preview", "XCUITest"],
-      impossibleReason: "List と Form の見た目のグループが、データモデルと一致しないことがある。",
-      guardrails: [
-        "FormField で label と control の spacing を xs に固定する。",
-        "Section 見出しで近接グループを明示する。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "FormField で近接を構造に埋め込む",
-        source: `struct FormField<Content: View>: View {
-  let label: String
-  @ViewBuilder var content: Content
-  var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      Text(label).font(.caption).foregroundStyle(.secondary)
-      content
-    }
-  }
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test", "Layout Inspector"],
-      impossibleReason: "Row と Column の入れ子が、見た目のグループと一致しないことがある。",
-      guardrails: [
-        "TextField の label を Material の統合スロットで必ず付ける。",
-        "同じ役割のカードは同じ shape と padding を共有する。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose でフィールドの近接",
-        source: `Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-  Text("メールアドレス", style = MaterialTheme.typography.labelSmall)
-  OutlinedTextField(value = email, onValueChange = {})
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "広い画面でも整列の基準線は1〜2本に絞り、フォームは左揃えの reading-spine に乗せる。",
-        "hover は補助。構造は初期表示の近接と反復だけで読めること。",
-      ],
-      constraints: [
-        "マウスでは密なフォームでも誤クリックは少ないが、視線誘導はCRAPで担保する。",
-        "テーブルとフォームを同じ画面で混ぜるときは axis を混在させない。",
-      ],
-      interactions: [
-        "Tab 順はラベル→入力→次フィールドの近接構造と一致させる。",
-        "主副ボタンは対比で区別し、キーボードフォーカスも視覚と揃える。",
-      ],
-      detectionNotes: "spacing-check と DOM スナップショットで余白トークンと整列を検査する。",
-      sourceIds: ["nng-visual-hierarchy", "material-3-layout", "apple-hig-layout"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "縦積みフォームでは近接でラベルと欄を1塊にし、グループ間だけ広げる。",
-        "ボタンは幅を揃え、整列を崩さない。",
-      ],
-      constraints: [
-        "ソフトキーボードでビューポートが縮む。グループ見出しはスクロール後も意味が残ること。",
-        "タッチでは密すぎる行より、近接の誤読のほうが問題になりやすい。",
-      ],
-      interactions: [
-        "セグメントやチップの反復スタイルを一覧と揃える。",
-        "破壊的操作は近接だけで隣に置かず、対比と距離の両方で分ける。",
-      ],
-      detectionNotes: "390px Playwright でフォームの gap と inset がトークンどおりか確認する。",
-      sourceIds: ["material-3-layout", "wcag-reflow", "hoober-hold-mobile"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        "List Section と Form の spacing を HIG に揃え、反復する行スタイルを統一する。",
-        "chevron・Toggle など役割のシグニファイアを行タイプから自動付与する。",
-      ],
-      constraints: [
-        "Dynamic Type でラベルと欄の近接が崩れないよう VStack spacing を固定トークンにする。",
-        "Grouped List の角丸反復を画面間で揃える。",
-      ],
-      interactions: [
-        "NavigationLink 行は同じ反復パターンで、readOnly 行とは整列だけでなくシェブロンで区別する。",
-      ],
-      detectionNotes: "SwiftUI Preview のスナップショットとアクセシビリティ階層を確認する。",
-      sourceIds: ["apple-hig-layout", "apple-hig-typography"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "Material の ListItem・Card の padding を反復し、画面ごとに値を変えない。",
-        "カラムグリッドに乗せた整列でカード列表を揃える。",
-      ],
-      constraints: [
-        "ジェスチャーナビと下部バーに近接グループを押し込まない。",
-        "Ripple のある行とない行で反復を壊さない。",
-      ],
-      interactions: ["Switch 行と navigation 行で同じ行高さと整列を反復する。"],
-      detectionNotes: "Compose の Modifier.padding がトークン経由か Android Lint で確認する。",
-      sourceIds: ["material-3", "material-3-layout", "android-compose-a11y"],
     },
   },
   checklist: [

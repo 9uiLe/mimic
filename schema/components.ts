@@ -69,9 +69,6 @@ export const COMPONENTS = {
   Callout: { kind: "surface", inset: { on: "root", role: "group" }, gap: "pair" },
   PlatformOverview: { kind: "surface", inset: { on: "root", role: "group" }, gap: "pair" },
   PagerCard: { kind: "surface", inset: { on: "root", role: "group" }, gap: "atom" },
-  LanePanel: { kind: "surface", inset: { on: "root", role: "group" }, gap: "pair" },
-  LaneBlock: { kind: "surface", inset: { on: "root", role: "pair" }, gap: "pair" },
-  CodeBlock: { kind: "surface", inset: { on: "root", role: "group" }, gap: "none" },
   ActionButton: { kind: "surface", inset: { on: "root", role: "8/16" }, gap: "none" },
   SearchInput: { kind: "surface", inset: { on: "root", role: "8/16" }, gap: "none" },
   ChipLink: { kind: "surface", inset: { on: "root", role: "0/16" }, gap: "none" },
@@ -83,7 +80,6 @@ export const COMPONENTS = {
   TermEntry: { kind: "content", inset: { on: "none" }, gap: "atom" },
   MechanismBlock: { kind: "content", inset: { on: "none" }, gap: "pair" },
   GuardrailEntry: { kind: "content", inset: { on: "none" }, gap: "pair" },
-  LaneNotes: { kind: "content", inset: { on: "none" }, gap: "pair" },
 } as const satisfies Record<string, ComponentContract>;
 
 export type ComponentName = keyof typeof COMPONENTS;

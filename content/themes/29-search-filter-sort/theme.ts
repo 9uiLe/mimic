@@ -90,165 +90,22 @@ export const theme = {
     realisticApproach:
       "検索コーディネータで debounce・件数プレビュー・緩和サジェスト API を共通化し、画面はチップと空状態だけ実装する。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright", "axe-core", "検索ログ"],
-      impossibleReason:
-        "デスクトップではサイドバーにファセットを常時見せられるが、何を上に出すかは文脈依存。",
-      guardrails: [
-        "サイドバーのチェックボックスとチップの状態を同期する。",
-        "URL クエリにフィルター状態を映し、共有可能にする。",
-      ],
-      codeExample: {
-        language: "typescript",
-        title: "緩和サジェストの計算",
-        source: `function buildRelaxations(
-  current: SearchFilter,
-  countFor: (f: SearchFilter) => number,
-): RelaxationSuggestion[] {
-  /* 条件を1つ外したときの件数を降順で返す */
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright 390px", "Lighthouse", "axe target-size"],
-      impossibleReason: "チップを何個まで横スクロールにするかは情報密度の判断。",
-      guardrails: [
-        "フィルターシートを閉じたあともチップで現在有効条件を見せる。",
-        "緩和ボタンは 44px 以上のタップ領域を確保する。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "チップ列の折り返し",
-        source: `.filter-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-}
-.filter-chip {
-  min-height: 44px;
-  border-radius: 999px;
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["XCUITest", "SwiftUI .searchable", "os_log 検索計測"],
-      impossibleReason: "NavigationStack と sheet の組み合わせは画面ごとに異なる最適解がある。",
-      guardrails: [
-        "filterChip を一覧直上に置き、UIEditMenu と競合させない。",
-        "ゼロ件時は ContentUnavailableView に緩和アクションを載せる。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "Swift で緩和候補を組み立てる",
-        source: `struct SearchFilter: Equatable {
-  var area: String?
-  var maxPrice: Int?
-  var openNowOnly: Bool
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test", "Material SearchBar", "Firebase Analytics"],
-      impossibleReason: "ModalBottomSheet の階層は画面サイズとファセット数で変わる。",
-      guardrails: [
-        "FilterChip を LazyRow で横スクロール可能にしつつ、解除は 1 タップ。",
-        "EmptyStates に件数付きボタンを必ず含める。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose で件数プレビュー",
-        source: `@Composable
-fun FacetRow(count: Int, label: String, selected: Boolean, onToggle: () -> Unit) {
-  Text("$label ($count)")
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "左サイドにファセット、右に結果。キーボードでチップ解除まで到達できる。",
-        "Sort はテーブルヘッダーかツールバーに固定し Filter と混同しない。",
-      ],
-      constraints: [
-        "広い画面でも 0 件時の緩和は結果ペインの中央に置く。",
-        "URL 同期時にブラウザ戻るでフィルターが復元されること。",
-      ],
-      interactions: [
-        "hover で facet count を足すのはよいが、チップで状態が読めること。",
-        "Enter で検索実行、Esc でシートを閉じる。",
-      ],
-      detectionNotes: "Playwright で URL とチップ表示の一致、0 件 CTA を検査。",
-      sourceIds: ["nng-faceted-search", "nng-site-search", "nng-heuristics"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "検索バー直下にチップ列。シートは設定用、状態は常に見える。",
-        "Sort は結果件数の横にテキストボタン程度の視覚的重み。",
-      ],
-      constraints: [
-        "キーボード表示でチップが隠れないようスクロールコンテナを設計。",
-        "横スクロールチップにもフォーカス順を付ける。",
-      ],
-      interactions: [
-        "チップ × は親指ゾーン内で押しやすい大きさにする。",
-        "緩和ボタン押下後は結果リストへスクロールを戻す。",
-      ],
-      detectionNotes: "390px Playwright で 0 件→緩和→件数一致を E2E する。",
-      sourceIds: ["baymard-zero-results", "nng-faceted-search", "nng-site-search"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        ".searchable と navigationDestination で探索深度を浅く保つ。",
-        "SF Symbols の slider ではなく、適用中条件は言語化されたチップで見せる。",
-      ],
-      constraints: [
-        "Dynamic Type でチップが折り返してもタップ領域が潰れないこと。",
-        "VoiceOver で「適用中のフィルター」を先に読む。",
-      ],
-      interactions: [
-        "Pull to refresh は検索クエリを維持したまま再フェッチ。",
-        "シートの適用前にヒット件数をフッターに表示。",
-      ],
-      detectionNotes: "XCUITest でチップ解除と緩和後のセル数を検証。",
-      sourceIds: ["nng-faceted-search", "apple-hig-layout", "baymard-zero-results"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "SearchBar + FilterChip を Scaffold 上に固定。FAB は探索を妨げない位置に。",
-        "Material の menu だけに Sort を隠さず、結果ヘッダーに明示する。",
-      ],
-      constraints: [
-        "fontScale 拡大で緩和ボタンが折り返しても 44dp を下回らない。",
-        "TalkBack の軌跡が論理順（クエリ→チップ→結果）になること。",
-      ],
-      interactions: [
-        "バックキーでフィルターシートを閉じるが状態はチップに残す。",
-        "スワイプ削除はリスト項目のみ。チップは × ボタンで明示解除。",
-      ],
-      detectionNotes: "Compose UI Test で空状態ボタンと件数表示をアサート。",
-      sourceIds: ["material-3", "nng-faceted-search", "baymard-zero-results"],
     },
   },
   checklist: [

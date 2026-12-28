@@ -30,10 +30,6 @@ export async function loadCompleteThemes(): Promise<CompleteTheme[]> {
   return (await loadResolvedContent()).themes;
 }
 
-export async function loadPlatformMarkdown(themeSlug: string, platform: string): Promise<string> {
-  return readFile(join(CONTENT, "themes", themeSlug, "platforms", `${platform}.md`), "utf8");
-}
-
 export async function loadPlatformOverview(platform: string): Promise<string> {
   return readFile(join(CONTENT, "platforms", `${platform}.md`), "utf8");
 }

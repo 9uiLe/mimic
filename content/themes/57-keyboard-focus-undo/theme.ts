@@ -145,138 +145,22 @@ export const theme = {
     realisticApproach:
       "Stylelint・jsx-a11y・Playwright Tab/Esc で技術要件を固定し、Undo 深度と不可逆フローはチェックリストでレビューする。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Stylelint", "Playwright", "axe-core"],
-      impossibleReason: "どの操作を 1 Undo にまとめるかはプロダクト判断。",
-      guardrails: [
-        ":focus-visible で 3:1 以上のリングを定義する。",
-        "Radix / dialog + inert でトラップと背面スクロールを遮断する。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "フォーカスリングのトークン例",
-        source: `[data-theme="57-keyboard-focus-undo"] .kb-ring:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 4px var(--color-accent-soft);
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright 390px", "axe"],
-      impossibleReason: "外付けキーボード利用比率は計測しても閾値設計は人間判断。",
-      guardrails: [
-        "ソフトキーボード表示中も Undo スナックバーが 44px 以上で届く。",
-        "シート閉鎖後にトリガーへフォーカスを戻す。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "ロービング tabindex のツールバー",
-        source: `<div role="toolbar" aria-label="操作">
-  <button type="button" tabindex="0">検索</button>
-  <button type="button" tabindex="-1">フィルタ</button>
-</div>`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["SwiftUI @FocusState", "UndoManager", "XCUITest"],
-      impossibleReason: "シェイク取り消しを出すかは製品トーン次第。",
-      guardrails: [
-        "Full Keyboard Access で focusable と defaultFocus を揃える。",
-        "Environment(\\.undoManager) で編集と ⌘Z を連携する。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "UndoManager 連携",
-        source: `undoManager?.registerUndo(withTarget: self) { target in
-  target.restore(item, at: index)
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose focusOrder", "Snackbar", "Accessibility Scanner"],
-      impossibleReason: "D-pad 優先画面かタッチ優先かでフォーカス順が変わる。",
-      guardrails: [
-        "Modifier.focusable() と focusProperties でロービングを実装する。",
-        "Snackbar の Action で短時間 Undo を提供する。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose のフォーカス順",
-        source: `Row(Modifier.focusGroup()) {
-  items.forEach { … focusProperties { … } }
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "Tab / Shift+Tab で全操作に到達し、:focus-visible が 3:1 以上であること。",
-        "コマンドパレット（⌘K）で主要機能にキーボードだけで到達できること。",
-      ],
-      constraints: [
-        "ツールバー内は Tab 1 回で入り、矢印で項目移動すること。",
-        "モーダル中は背面リンクにフォーカスが当たらないこと。",
-      ],
-      interactions: [
-        "Esc でモーダルを閉じ、起動ボタンへ復帰する。",
-        "Undo トーストは aria-live で読み上げる。",
-      ],
-      detectionNotes:
-        "Playwright で Tab・Arrow・Esc と activeElement を検査。1280×800 light/dark。",
-      sourceIds: ["wcag-focus-visible", "wcag-name-role-value", "w3c-aria-practices-keyboard"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "390px 幅でラベルが不自然な位置で改行しないこと。",
-        "タッチ目標 44px を維持しつつ外付けキーボードで操作できること。",
-      ],
-      constraints: ["確認ダイアログの乱発で親指の流れを止めないこと。"],
-      interactions: ["スナックバー Undo は下部・親指圏に置く。"],
-      detectionNotes: "390×844 でデモの scrollWidth <= clientWidth と axe。",
-      sourceIds: ["wcag-target-size-minimum", "wcag-focus-visible"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        "@FocusState と keyboardShortcut で iPad 利用を想定する。",
-        "sheet 閉鎖後に起動元へフォーカスを戻す。",
-      ],
-      constraints: ["VoiceOver の読み上げ順が視覚順と一致すること。"],
-      interactions: ["3本指スワイプ Undo が設定画面と矛盾しないこと。"],
-      detectionNotes: "XCUITest でモーダル開閉とフォーカス復帰。",
-      sourceIds: ["apple-hig-accessibility", "apple-hig"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "D-pad / Tab ナビでリストとツールバーを操作できること。",
-        "Snackbar Action で元に戻す。",
-      ],
-      constraints: ["48dp タッチとフォーカスリングの共存。"],
-      interactions: ["Back でモーダルを閉じたときフォーカスを失わない。"],
-      detectionNotes: "Compose UI Test で focusOrder と Undo アクション。",
-      sourceIds: ["android-a11y-apps", "material-3-accessibility"],
     },
   },
   checklist: [

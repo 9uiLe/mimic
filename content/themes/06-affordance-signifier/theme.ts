@@ -98,128 +98,22 @@ export const theme = {
     realisticApproach:
       "SettingsRowRole のような enum で行の役割を型にし、手がかりを役割から自動決定する。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["axe-core", "eslint-plugin-jsx-a11y"],
-      impossibleReason: "リンクに見える span かどうかは文脈判断。",
-      guardrails: [
-        "button / a に意味のない div クリックハンドラを置かない。",
-        "disabled には aria-describedby で理由を結ぶ。",
-      ],
-      codeExample: {
-        language: "html",
-        title: "無効ボタンと説明",
-        source: `<button type="button" disabled aria-describedby="save-hint">保存</button>
-<p id="save-hint">ニックネームを入力すると保存できます</p>`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["axe-core", "Playwright touch"],
-      impossibleReason: "行全体タップとネイティブコントロールの見え方の差は文脈依存。",
-      guardrails: [
-        "min-height 44px と cursor:pointer を押せる要素に限定する。",
-        "擬似リンク色の span を禁止する。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "押せる行の手がかり",
-        source: `.settings-row--nav::after { content: "›"; color: var(--color-ink-tertiary); }
-.settings-row--readonly { cursor: default; }`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Accessibility Audit", "SwiftLint"],
-      impossibleReason: "plain ボタンスタイルの行が押せるかは形状とコピー次第。",
-      guardrails: [
-        "NavigationLink は chevron、Toggle はスイッチを必ず表示する。",
-        "destructive は role と confirmationDialog。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "SettingsRowRole",
-        source: `enum SettingsRowRole { case navigation, readOnly, toggle, destructive }
-// switch role で chevron / Toggle / plain を決定する`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test", "Accessibility Scanner"],
-      impossibleReason: "TextButton と本文 Text の見分けはテーマ次第。",
-      guardrails: [
-        "ListItem は onClick があるときだけ ripple を付ける。",
-        "TextButton ではなく Button を主操作に使う。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose の役割別行",
-        source: `when (role) {
-  Nav -> ListItem(headlineContent = { Text(title) }, trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) })
-  ToggleRole -> ListItem(headlineContent = { Text(title) }, trailingContent = { Switch(checked, onCheckedChange) })
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "applies",
-      principles: [
-        "hover と focus-visible で押せる要素を補強するが、初期表示だけで判別できること。",
-        "テーブル行のクリックはカーソルとキーボード focus で示す。",
-      ],
-      constraints: ["div onClick だけの行は keyboard 操作を失う。"],
-      interactions: ["disabled でもフォーカスさせるかどうかを設計し、理由を読み上げる。"],
-      detectionNotes: "axe name-role-value と tab 順の手動確認。",
-      sourceIds: ["wcag-name-role-value", "wcag-focus-visible", "nng-heuristics"],
     },
     "web-mobile": {
       status: "applies",
       role: "applies",
-      principles: [
-        "タップ領域 44px と、行末シェブロンで navigation を示す。",
-        "スイッチはネイティブ input か明確なトグル UI を使う。",
-      ],
-      constraints: ["hover が無いので色だけのリンク風テキストは禁止。"],
-      interactions: ["active 状態で pressed フィードバックを返す。"],
-      detectionNotes: "Playwright の pointer ターゲットサイズ計測。",
-      sourceIds: ["wcag-target-size-minimum", "apple-hig-buttons", "material-3"],
     },
     ios: {
       status: "applies",
       role: "applies",
-      principles: [
-        "HIG のリスト行パターン（disclosure・Toggle・value）を守る。",
-        "borderedProminent は主操作だけに使う。",
-      ],
-      constraints: ["onTapGesture だけの Text は hidden affordance になりやすい。"],
-      interactions: [
-        "UIKit の UITableViewCell.accessoryType と SwiftUI の disclosure を統一する。",
-      ],
-      detectionNotes: "VoiceOver でボタン・見出しの読み分けを確認。",
-      sourceIds: ["apple-hig-buttons", "apple-hig-layout", "nng-heuristics"],
     },
     android: {
       status: "applies",
       role: "applies",
-      principles: [
-        "Material の ListItem と Switch を設定行の標準にする。",
-        "Text だけの clickable は避け、Modifier.clickable は意味のある矩形に。",
-      ],
-      constraints: ["ripple 無しの clickable Text は false affordance の温床。"],
-      interactions: ["TalkBack で「ボタン」「切り替え」と読まれること。"],
-      detectionNotes: "Accessibility Scanner の clickable span 検出。",
-      sourceIds: ["android-a11y-apps", "material-3", "wcag-name-role-value"],
     },
   },
   checklist: [

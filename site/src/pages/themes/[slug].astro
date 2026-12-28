@@ -1,15 +1,9 @@
 ---
-import { platformOrder, platforms } from "../../../../content/taxonomy";
 import { flattenCategoryThemeIds } from "../../../../schema/curriculum";
-import {
-  loadCompleteThemes,
-  loadPlatformMarkdown,
-  loadStaticContent,
-} from "../../../../tools/load-content";
+import { loadCompleteThemes, loadStaticContent } from "../../../../tools/load-content";
 import * as Content from "../../components/content";
 import DemoHost from "../../components/DemoHost";
 import * as Inset from "../../components/inset";
-import LaneMatrix from "../../components/LaneMatrix";
 import * as Layout from "../../components/layout";
 import * as Surface from "../../components/surface";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -40,17 +34,11 @@ const nextTheme =
   themeIndex >= 0 && themeIndex < declaredOrder.length - 1
     ? curriculum.themes.find((item) => item.id === declaredOrder[themeIndex + 1])
     : undefined;
-const laneMarkdown = Object.fromEntries(
-  await Promise.all(
-    platformOrder.map(async (id) => [id, await loadPlatformMarkdown(theme.slug, id)]),
-  ),
-);
 const tocItems = [
   { href: "#tldr", label: "要点" },
   { href: "#terms", label: "専門用語" },
   { href: "#demos", label: "具体例" },
   { href: "#why", label: "課題とメカニズム" },
-  { href: "#lanes", label: "プラットフォーム別" },
   { href: "#engineering", label: "機械検知とガードレール" },
   { href: "#checklist", label: "チェックリスト" },
 ];
@@ -129,35 +117,6 @@ const tocItems = [
         </Layout.Stack>
       </Layout.Stack>
 
-      <Layout.Stack as="section" id="lanes" gap="group" data-crap-scope>
-        <h2 data-salience="primary">プラットフォーム別の原則・制約・インタラクション</h2>
-        <LaneMatrix
-          client:visible={{ rootMargin: "200px" }}
-          lanes={platformOrder.map((id) => {
-            const lane = theme.lanes[id];
-            return lane.status === "not-applicable"
-              ? {
-                  id,
-                  label: platforms[id].title,
-                  status: lane.status,
-                  reason: lane.reason,
-                  markdown: laneMarkdown[id] ?? "",
-                }
-              : {
-                  id,
-                  label: platforms[id].title,
-                  status: lane.status,
-                  role: lane.role,
-                  principles: lane.principles,
-                  constraints: lane.constraints,
-                  interactions: lane.interactions,
-                  detectionNotes: lane.detectionNotes,
-                  markdown: laneMarkdown[id] ?? "",
-                };
-          })}
-        />
-      </Layout.Stack>
-
       <Layout.Stack as="section" id="engineering" gap="group" data-crap-scope>
         <h2 data-salience="primary">エンジニアリングで機械的に検知・修正できるか</h2>
         <Layout.Stack gap="group" data-archetype="DesignEngineeringSpec">
@@ -201,72 +160,6 @@ const tocItems = [
             </Inset.List>
           </Layout.Stack>
           <p data-slot="approach" data-salience="secondary">{theme.engineering.realisticApproach}</p>
-        </Layout.Stack>
-
-        <Layout.Stack variant="eng-tabs" gap="pair" data-static-tabs>
-          <Layout.Row
-            variant="platform-tablist"
-            gap="pair"
-            role="tablist"
-            aria-label="プラットフォーム別の実装例"
-          >
-            {platformOrder.map((id, idx) => (
-              <button
-                type="button"
-                role="tab"
-                id={`eng-tab-${id}`}
-                aria-selected={idx === 0 ? "true" : "false"}
-                aria-controls={`eng-panel-${id}`}
-                tabindex={idx === 0 ? 0 : -1}
-              >
-                {platforms[id].title}
-              </button>
-            ))}
-          </Layout.Row>
-          {platformOrder.map((id, idx) => {
-            const engineering = theme.platformEngineering[id];
-            return (
-              <div
-                id={`eng-panel-${id}`}
-                role="tabpanel"
-                aria-labelledby={`eng-tab-${id}`}
-                hidden={idx !== 0}
-                tabindex="0"
-              >
-                <Surface.LanePanel engPanel>
-                  <Layout.Row variant="lane-header" gap="pair">
-                    <h3 data-salience="primary">{platforms[id].title}</h3>
-                    {engineering.status === "not-applicable" ? (
-                      <Surface.Badge variant="role" tone="not-applicable">対象外</Surface.Badge>
-                    ) : (
-                      <Layout.Row variant="eng-badge-row" gap="pair">
-                        <Surface.Badge variant="status" tone={statusTone(engineering.detect)}>
-                          検知: {detectLabel(engineering.detect)}
-                        </Surface.Badge>
-                        <Surface.Badge variant="status" tone={statusTone(engineering.autofix)}>
-                          自動修正: {autofixLabel(engineering.autofix)}
-                        </Surface.Badge>
-                      </Layout.Row>
-                    )}
-                  </Layout.Row>
-                  {engineering.status === "not-applicable" ? (
-                    <p data-salience="secondary" data-polarity="notApplicable">
-                      <strong>対象外。</strong>{engineering.reason}
-                    </p>
-                  ) : (
-                    <>
-                      <p data-salience="secondary">手段: {engineering.tools.join(" / ")}</p>
-                      <p data-salience="secondary">{engineering.impossibleReason}</p>
-                      <Inset.List as="ul" gap="atom">
-                        {engineering.guardrails.map((item) => <li data-salience="secondary">{item}</li>)}
-                      </Inset.List>
-                      <Surface.CodeBlock>{engineering.codeExample.source}</Surface.CodeBlock>
-                    </>
-                  )}
-                </Surface.LanePanel>
-              </div>
-            );
-          })}
         </Layout.Stack>
       </Layout.Stack>
 
@@ -354,9 +247,4 @@ const tocItems = [
       </Layout.Stack>
     </Inset.Rail>
   </Layout.Grid>
-
-  <script>
-    import { bindPlatformTabs } from "../../lib/platform-tabs";
-    bindPlatformTabs();
-  </script>
 </BaseLayout>

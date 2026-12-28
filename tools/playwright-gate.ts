@@ -316,13 +316,6 @@ async function checkThemeDesktopExtras(page: Page, path: string): Promise<void> 
     await applyColorMode(page, "light");
   }
   if (path.includes("09-mobile-touch-thumb-zone")) {
-    const lanes = page.locator("#lanes [data-archetype='PlatformLaneSpec']");
-    await waitForIslandHydration(page.locator("#lanes [role='tablist']"));
-    await expect(lanes).toHaveCount(4);
-    await expect(page.locator("#lanes [data-platform-tabs='ready']")).toBeVisible();
-    await expect(page.locator("#lanes").getByText("対象外。").first()).toBeVisible();
-    await page.locator("#lanes").getByRole("tab", { name: "iOS" }).click();
-    await expect(page.locator("#lanes").getByText("44×44 pt のヒット領域を守る。")).toBeVisible();
     await assertDemoTypographyBehavior(page);
   }
 }
@@ -455,8 +448,6 @@ try {
     waitUntil: "domcontentloaded",
   });
   await expect(page.locator("h1")).toHaveText("視覚的階層（Visual Hierarchy）");
-  await expect(page.locator("#lanes [data-platform-tabs='ready']")).toBeVisible();
-  await assertMinHitArea(page.locator("#lanes [role='tab']").first());
   await assertNoHitEncroachment(page);
 
   // JF-03 browser violation tests on desktop platform page (declared gap + box distance)
@@ -549,14 +540,13 @@ try {
   await clsPage.goto(new URL("./themes/01-visual-hierarchy/", BASE_URL).href, {
     waitUntil: "domcontentloaded",
   });
-  await expect(clsPage.locator("#lanes [role='tablist']")).toBeVisible();
-  await expect(clsPage.locator("#lanes").getByRole("tabpanel")).toHaveCount(1);
-  const lanesBefore = await clsPage.locator("#lanes").boundingBox();
+  await expect(clsPage.locator("#demos")).toBeVisible();
+  const demosBefore = await clsPage.locator("#demos").boundingBox();
   await clsPage.waitForLoadState("networkidle");
-  const lanesAfter = await clsPage.locator("#lanes").boundingBox();
+  const demosAfter = await clsPage.locator("#demos").boundingBox();
   const cls = await clsPage.evaluate(() => (window as Window & { __cls?: number }).__cls ?? 0);
   expect(cls).toBeLessThanOrEqual(0.1);
-  expect(Math.abs((lanesAfter?.height ?? 0) - (lanesBefore?.height ?? 0))).toBeLessThanOrEqual(1);
+  expect(Math.abs((demosAfter?.height ?? 0) - (demosBefore?.height ?? 0))).toBeLessThanOrEqual(1);
   await clsContext.close();
 
   for (const path of ["/mimic/agent/rules.json", "/mimic/agent/llms.txt", "/mimic/agent/ios.md"]) {

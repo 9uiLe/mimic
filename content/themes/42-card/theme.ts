@@ -90,149 +90,22 @@ export const theme = {
     ],
     realisticApproach: "寸法・角丸・入れ子は CI で検査し、情報量とリスト行の選択はレビューで守る。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright", "axe-core"],
-      impossibleReason: "載せるメタデータの選択は文脈判断。",
-      guardrails: [
-        "article またはリンクでカード全体をひとつのフォーカス対象にする。",
-        "border-radius と padding を CSS 変数で R_inner を計算する。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "同心円状の角丸トークン",
-        source: `.card {
-  --card-r-outer: 16px;
-  --card-padding: 16px;
-  --card-r-inner: max(0px, calc(var(--card-r-outer) - var(--card-padding)));
-  border-radius: var(--card-r-outer);
-  padding: var(--card-padding);
-}
-.card__media { border-radius: var(--card-r-inner); }`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["Playwright 390px", "axe target-size"],
-      impossibleReason: "画像主導か数値比較かは画面目的による。",
-      guardrails: [
-        "カード全体をタップ対象にし min-height 44px を満たす。",
-        "グリッド列数は min(cardWidth) と gutter から計算する。",
-      ],
-      codeExample: {
-        language: "css",
-        title: "カードグリッドの列数",
-        source: `.card-grid {
-  display: grid;
-  gap: var(--space-16);
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Xcode Preview", "Accessibility Inspector"],
-      impossibleReason: "HIG のリストとカードの使い分けは内容次第。",
-      guardrails: [
-        "Button + plain でカード全体をタップ対象にし contentShape を広げる。",
-        "CardRadius.inner = max(0, outer - padding) を enum で固定する。",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "SwiftUI のカード角丸",
-        source: `enum CardRadius {
-  static let outer: CGFloat = 16
-  static let padding: CGFloat = 16
-  static var inner: CGFloat { max(0, outer - padding) }
-}`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test", "Accessibility Scanner"],
-      impossibleReason: "Material Card と ListItem の選択は情報設計による。",
-      guardrails: [
-        "Card の onClick で全体をタップ対象にし、内部に IconButton を重ねない。",
-        "RoundedCornerShape(outer) と padding から内側 shape を計算する。",
-      ],
-      codeExample: {
-        language: "kotlin",
-        title: "Compose のカードクリック",
-        source: `Card(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
-  Column(Modifier.padding(16.dp)) { /* Media, title, meta */ }
-}`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: [
-        "カードは article + 単一のリンクまたは button で全体を操作可能にする。",
-        "hover で面の差を少し強め、focus-visible で位置を示す。",
-      ],
-      constraints: [
-        "ネストした button / a は HTML の対話モデルと衝突する。",
-        "画像に alt を付け、装飾は空 alt にする。",
-      ],
-      interactions: [
-        "Enter でカード全体が開き、Tab で次のカードへ移る。",
-        "Pressed は :active で返す。",
-      ],
-      detectionNotes: "axe と Playwright で nested-interactive と padding を検査する。",
-      sourceIds: ["material-3-cards", "wcag-name-role-value", "apple-hig-layout"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: [
-        "1〜2列のグリッドで Media の縦横比を揃える。",
-        "タップはカード全体、44px 以上の当たり判定。",
-      ],
-      constraints: ["狭い幅ではリスト行へ切り替える検討が必要。", "長いタイトルは2行で揃える。"],
-      interactions: ["カード全体が反応し、内側の小ボタンは使わない。"],
-      detectionNotes: "390px で bounding box と余白トークンを確認する。",
-      sourceIds: ["wcag-target-size-minimum", "material-3-cards"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: [
-        "List では行、画像で選ぶ一覧では LazyVGrid と Card を使い分ける。",
-        "accessibilityElement(children: .combine) でカードをひとまとめに読む。",
-      ],
-      constraints: [
-        "Dynamic Type でタイトル2行の高さを確保。",
-        "Safe Area 内でグリッド gutter を一定に。",
-      ],
-      interactions: ["VoiceOver で「レシピの詳細を開きます」など hint を付ける。"],
-      detectionNotes: "Preview で最大 Dynamic Type と角丸関係を確認。",
-      sourceIds: ["apple-hig-lists", "apple-hig-accessibility"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: [
-        "Elevated Card と ListItem を目的で使い分ける。",
-        "48dp タップと ripple で押下を返す。",
-      ],
-      constraints: [
-        "フォントスケール拡大時も Media 比を維持。",
-        "TalkBack でカード全体を1ノードに。",
-      ],
-      interactions: ["カード onClick で詳細へ、内部 IconButton は避ける。"],
-      detectionNotes: "Compose semantics と elevation を UI Test で確認。",
-      sourceIds: ["material-3-cards", "material-3-layout"],
     },
   },
   checklist: [

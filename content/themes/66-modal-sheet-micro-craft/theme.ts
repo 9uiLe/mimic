@@ -123,113 +123,22 @@ export const theme = {
     realisticApproach:
       "時間比・gutter・フォーカス復帰を CI に置き、幕と抵抗は実機で開閉レビューする。",
   },
-  platformEngineering: {
-    "web-desktop": {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Playwright", "axe"],
-      impossibleReason: "スクリムの適正濃度は背景次第。",
-      guardrails: [
-        "html { scrollbar-gutter: stable; }",
-        ".sheet-body { overscroll-behavior: contain; }",
-      ],
-      codeExample: {
-        language: "css",
-        title: "非対称トランジション",
-        source: `.dialog {
-  transition: opacity 220ms cubic-bezier(0.22, 1.15, 0.36, 1),
-    transform 220ms cubic-bezier(0.22, 1.15, 0.36, 1);
-}
-.dialog.is-closing {
-  transition-duration: 140ms;
-}`,
-      },
-    },
-    "web-mobile": {
-      status: "applies",
-      detect: "possible",
-      autofix: "partial",
-      tools: ["Playwright 390px"],
-      impossibleReason: "blur が重い端末では半径を下げる判断。",
-      guardrails: ["backdrop-filter は 8〜16px", "safe-area-inset-bottom on footer"],
-      codeExample: {
-        language: "css",
-        title: "シートフッター",
-        source: `.sheet-footer {
-  padding-bottom: calc(16px + env(safe-area-inset-bottom));
-}`,
-      },
-    },
-    ios: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["SwiftUI Preview"],
-      impossibleReason: "標準シートを遅い独自モーションで上書きしない。",
-      guardrails: [
-        "presentationDetents / presentationDragIndicator",
-        "interactiveDismissDisabled(isDirty)",
-      ],
-      codeExample: {
-        language: "swift",
-        title: "デテントと未保存ガード",
-        source: `SheetBody()
-  .presentationDetents([.medium, .large])
-  .presentationDragIndicator(.visible)
-  .interactiveDismissDisabled(isDirty)`,
-      },
-    },
-    android: {
-      status: "applies",
-      detect: "partial",
-      autofix: "partial",
-      tools: ["Compose UI Test"],
-      impossibleReason: "scrimColor の微調整はテーマ依存。",
-      guardrails: ["ModalBottomSheet の標準モーション", "velocity + offset で dismiss"],
-      codeExample: {
-        language: "kotlin",
-        title: "閉じる判定",
-        source: `val dismiss = offsetY > sheetHeight * 0.35f || velocityY > 500f`,
-      },
-    },
-  },
   lanes: {
     "web-desktop": {
       status: "applies",
       role: "core",
-      principles: ["Esc で閉じ、Tab トラップ、閉じたらトリガーへ focus。"],
-      constraints: ["横ズレゼロ", "二重モーダルを避ける"],
-      interactions: ["ライトディスミスは確認なし選択のみ"],
-      detectionNotes: "開閉時間と shift px を計測。",
-      sourceIds: ["mdn-focus-visible", "mdn-scrollbar-gutter"],
     },
     "web-mobile": {
       status: "applies",
       role: "core",
-      principles: ["ハーフシート + 44px グラバー", "貫通スクロール contain"],
-      constraints: ["safe-area", "heavy blur 回避"],
-      interactions: ["フリック dismiss", "先頭でドラッグ引き継ぎ"],
-      detectionNotes: "390px でシート内スクロールと背後の透過。",
-      sourceIds: ["mdn-overscroll-behavior"],
     },
     ios: {
       status: "applies",
       role: "core",
-      principles: ["システム sheet を基本", "未保存は interactiveDismissDisabled"],
-      constraints: ["VoiceOver が背後へ行かない"],
-      interactions: [".medium / .large デテント"],
-      detectionNotes: "標準アニメと独自遅延の差。",
-      sourceIds: ["apple-hig-modality"],
     },
     android: {
       status: "applies",
       role: "core",
-      principles: ["Material sheet と scrim", "partially expanded"],
-      constraints: ["TalkBack フォーカス"],
-      interactions: ["ドラッグハンドル標準"],
-      detectionNotes: "dismiss しきい値の一貫性。",
-      sourceIds: ["apple-hig-modality"],
     },
   },
   checklist: [
