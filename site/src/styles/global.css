@@ -799,6 +799,17 @@ html:not(.js) .ref-controls {
   white-space: nowrap;
 }
 
+/* Skip layout/paint for far-offscreen glossary and guardrail entries. */
+.ref-group-list > [data-component="TermEntry"][data-ref-item] {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 6rem;
+}
+
+.ref-group-cards > [data-component="GuardrailEntry"][data-ref-item] {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 13.5rem;
+}
+
 .hub-pillars:not([open]) > .hub-pillars-body,
 .ref-group:not([open]) > .ref-group-body,
 .ref-group-list > div[hidden],

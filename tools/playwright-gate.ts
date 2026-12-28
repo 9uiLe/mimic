@@ -95,7 +95,26 @@ async function waitForDemoHydration(page: Page): Promise<void> {
   await page.waitForLoadState("load");
   try {
     await page.waitForFunction(
-      () => document.querySelectorAll("astro-island[ssr]").length === 0,
+      () => {
+        // client:visible islands stay SSR until they near the viewport.
+        // astro-island uses display:contents, so observe hydrated children.
+        const margin = 200;
+        const viewportHeight = window.innerHeight;
+        const viewportWidth = window.innerWidth;
+        return Array.from(document.querySelectorAll("astro-island[ssr]")).every((island) => {
+          const targets = island.children.length > 0 ? Array.from(island.children) : [island];
+          return targets.every((el) => {
+            const rect = el.getBoundingClientRect();
+            if (rect.width === 0 && rect.height === 0) return true;
+            const nearViewport =
+              rect.bottom >= -margin &&
+              rect.top <= viewportHeight + margin &&
+              rect.right >= -margin &&
+              rect.left <= viewportWidth + margin;
+            return !nearViewport;
+          });
+        });
+      },
       undefined,
       { timeout: 1500 },
     );

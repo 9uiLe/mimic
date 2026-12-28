@@ -105,7 +105,11 @@ const tocItems = [
         <Layout.Stack gap="cluster">
           {theme.demos.map((demo) => (
             <Surface.DemoCard title={demo.title} caption={demo.caption}>
-              <DemoHost client:load themeSlug={theme.slug} demoFile={demo.file} />
+              <DemoHost
+                client:visible={{ rootMargin: "200px" }}
+                themeSlug={theme.slug}
+                demoFile={demo.file}
+              />
             </Surface.DemoCard>
           ))}
         </Layout.Stack>
@@ -128,7 +132,7 @@ const tocItems = [
       <Layout.Stack as="section" id="lanes" gap="group" data-crap-scope>
         <h2 data-salience="primary">プラットフォーム別の原則・制約・インタラクション</h2>
         <LaneMatrix
-          client:load
+          client:visible={{ rootMargin: "200px" }}
           lanes={platformOrder.map((id) => {
             const lane = theme.lanes[id];
             return lane.status === "not-applicable"
