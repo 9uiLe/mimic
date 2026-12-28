@@ -1,0 +1,23 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+
+interface Props extends ForbiddenCallerProps {
+  id?: string;
+  ja: string;
+  en: string;
+  definition: string;
+  refItem?: boolean;
+}
+
+const { id, ja, en, definition, refItem = false } = Astro.props;
+---
+<div
+  data-component="TermEntry"
+  data-kind="content"
+  data-archetype="TerminologyEntry"
+  data-coupling="atom"
+  data-ref-item={refItem ? "" : undefined}
+>
+  <dt id={id} data-slot="term" data-salience="primary">{ja}（{en}）</dt>
+  <dd data-slot="definition" data-salience="secondary">{definition}</dd>
+</div>

@@ -4,7 +4,8 @@ import { cpus } from "node:os";
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, chromium, expect, type Page } from "@playwright/test";
 import { CATEGORY_COUNT, THEME_COUNT } from "../schema/ids";
-import { assertCrapContrast, assertCrapInvariants } from "../tests/e2e/crap";
+import { assertComponentContracts } from "../tests/e2e/components";
+import { assertCrapContrast, assertCrapInvariants, collectCrapIssues } from "../tests/e2e/crap";
 import { collectOverflowAndDemoFrame } from "../tests/e2e/demo-frame";
 import {
   assertHeaderAndTabHitAreas,
@@ -12,7 +13,7 @@ import {
   assertMinHitArea,
   assertNoHitEncroachment,
 } from "../tests/e2e/hit-area";
-import { assertSpacingScale } from "../tests/e2e/spacing";
+import { assertSpacingScale, collectSpacingIssues } from "../tests/e2e/spacing";
 import {
   assertDemoTypographyBehavior,
   assertTypographyRoles,
@@ -27,7 +28,8 @@ import {
 } from "./demo-guardrails";
 import { installMountGuard, MOUNT_GUARD_CONFIG, type MountGuardState } from "./mount-guard";
 
-const BASE_URL = "http://127.0.0.1:4321/mimic/";
+const PREVIEW_PORT = Number(process.env.PREVIEW_PORT ?? 4321);
+const BASE_URL = `http://127.0.0.1:${PREVIEW_PORT}/mimic/`;
 const pages = await auditedPages();
 const viewports = [
   { name: "desktop", width: 1280, height: 800 },
@@ -202,6 +204,7 @@ async function checkRenderedPage(
   expect(pageScan.demoIssues, pageScan.demoIssues.join("\n")).toEqual([]);
   expect(await seriousViolations(page)).toEqual([]);
   await assertSpacingScale(page);
+  await assertComponentContracts(page);
   await assertTypographyRoles(page, viewport);
   await assertCrapInvariants(page, viewport);
   await assertNoHitEncroachment(page);
@@ -265,6 +268,28 @@ async function checkThemeDesktopExtras(page: Page, path: string): Promise<void> 
       const issues = await collectTypographyIssues(page, "desktop");
       expect(issues.length).toBeGreaterThan(0);
     }
+    for (const css of [
+      "#terms { padding: 16px !important; }",
+      "#terms > dl > div + div { margin-top: 8px !important; }",
+    ]) {
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await applyColorMode(page, "light");
+      await page.addStyleTag({ content: css });
+      const issues = await collectSpacingIssues(page);
+      expect(issues.length).toBeGreaterThan(0);
+    }
+    // Browser Rule 5 violation detection (including repeated items after an h2).
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await applyColorMode(page, "light");
+    await page.evaluate(() => {
+      const sec = document.createElement("section");
+      sec.setAttribute("data-coupling", "group");
+      sec.innerHTML =
+        '<h2>Injected</h2><div data-coupling="group"><p>A</p></div><div data-coupling="group"><p>B</p></div>';
+      document.querySelector("main")?.appendChild(sec);
+    });
+    const rule5Issues = await collectCrapIssues(page, "desktop", "all");
+    expect(rule5Issues.some((msg) => msg.includes("Rule 5"))).toBe(true);
     await page.reload({ waitUntil: "domcontentloaded" });
     await applyColorMode(page, "light");
   }
@@ -410,6 +435,39 @@ try {
   await expect(page.locator("#lanes [data-platform-tabs='ready']")).toBeVisible();
   await assertMinHitArea(page.locator("#lanes [role='tab']").first());
   await assertNoHitEncroachment(page);
+
+  // JF-03 browser violation tests on desktop platform page (declared gap + box distance)
+  await page.goto(new URL("./platforms/ios/", BASE_URL).href, { waitUntil: "domcontentloaded" });
+  await applyColorMode(page, "light");
+  await page.addStyleTag({
+    content:
+      '.ref-index.ref-index-links[data-layout="row"] { column-gap: var(--space-24) !important; }',
+  });
+  const jf03DeclaredIssues = await collectSpacingIssues(page);
+  expect(
+    jf03DeclaredIssues.some(
+      (msg) => msg.includes("JF-03 grid") && msg.includes("expects row=8px col=16px"),
+    ),
+    jf03DeclaredIssues.join("\n"),
+  ).toBe(true);
+
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await applyColorMode(page, "light");
+  await page.addStyleTag({
+    content:
+      '.ref-index.ref-index-links[data-layout="row"] > a:nth-child(2) { transform: translateX(6px) !important; }',
+  });
+  const jf03DistanceIssues = await collectSpacingIssues(page);
+  expect(
+    jf03DistanceIssues.some(
+      (msg) =>
+        msg.includes("Rule 1:") &&
+        msg.includes("grid column distance") &&
+        msg.includes("does not match declared column-gap 16px"),
+    ),
+    jf03DistanceIssues.join("\n"),
+  ).toBe(true);
+
   await interaction.close();
 
   const mobile = await launched.newContext({
@@ -479,7 +537,7 @@ try {
   await clsContext.close();
 
   for (const path of ["/mimic/agent/rules.json", "/mimic/agent/llms.txt", "/mimic/agent/ios.md"]) {
-    const response = await fetch(`http://127.0.0.1:4321${path}`);
+    const response = await fetch(`http://127.0.0.1:${PREVIEW_PORT}${path}`);
     expect(response.ok).toBeTruthy();
   }
 

@@ -1,0 +1,72 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+import type { Archetype, CouplingLevel } from "../../../../schema/crap";
+
+type TagName = "div" | "section" | "nav" | "dl" | "ol" | "article" | "header" | "aside";
+
+interface Props extends ForbiddenCallerProps {
+  as?: TagName;
+  gap: CouplingLevel;
+  id?: string;
+  role?: astroHTML.JSX.AriaRole;
+  "aria-label"?: string;
+  "data-crap-scope"?: boolean;
+  "data-archetype"?: Archetype;
+  "data-slot"?: string;
+  "data-static-tabs"?: boolean;
+  variant?:
+    | "hub-nav-group"
+    | "theme-hero-group"
+    | "theme-hero-head"
+    | "theme-article"
+    | "platform-themes"
+    | "ref-groups"
+    | "ref-group-list"
+    | "ref-group-cards"
+    | "ref-toolbar-group"
+    | "ref-role-group"
+    | "ref-jump-group"
+    | "eng-tabs"
+    | "hub-pillars-body"
+    | "toc";
+}
+
+const {
+  as = "div",
+  gap,
+  id,
+  role,
+  "aria-label": ariaLabel,
+  "data-crap-scope": crapScope,
+  "data-archetype": archetype,
+  "data-slot": slot,
+  "data-static-tabs": staticTabs,
+  variant,
+} = Astro.props;
+
+const variantClass =
+  variant === "ref-role-group"
+    ? "ref-toolbar-group ref-role-group"
+    : variant === "ref-jump-group"
+      ? "ref-toolbar-group ref-jump-group"
+      : variant === "eng-tabs"
+        ? "platform-tabs eng-tabs"
+        : variant;
+
+const Tag = as;
+---
+<Tag
+  id={id}
+  role={role}
+  aria-label={ariaLabel}
+  class={variantClass}
+  data-component="Stack"
+  data-kind="layout"
+  data-coupling={gap}
+  data-crap-scope={crapScope ? "" : undefined}
+  data-archetype={archetype}
+  data-slot={slot}
+  data-static-tabs={staticTabs ? "" : undefined}
+>
+  <slot />
+</Tag>

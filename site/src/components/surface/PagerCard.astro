@@ -1,0 +1,42 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+
+interface Props extends ForbiddenCallerProps {
+  direction: "prev" | "next";
+  href?: string;
+  dirLabel: string;
+  title: string;
+  disabled?: boolean;
+}
+
+const { direction, href, dirLabel, title, disabled = false } = Astro.props;
+const cardClass = disabled
+  ? "pager-card pager-card-disabled"
+  : direction === "next"
+    ? "pager-card pager-card-next"
+    : "pager-card";
+---
+{href && !disabled ? (
+  <a
+    class={cardClass}
+    href={href}
+    data-component="PagerCard"
+    data-kind="surface"
+    data-coupling="atom"
+    data-inset="group"
+  >
+    <span class="pager-dir" data-salience="supporting">{dirLabel}</span>
+    <span class="pager-title" data-salience="primary">{title}</span>
+  </a>
+) : (
+  <div
+    class={cardClass}
+    data-component="PagerCard"
+    data-kind="surface"
+    data-coupling="atom"
+    data-inset="group"
+  >
+    <span class="pager-dir" data-salience="supporting">{dirLabel}</span>
+    <span class="pager-title" data-salience="metadata">{title}</span>
+  </div>
+)}

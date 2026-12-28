@@ -1,0 +1,28 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+import type { CouplingLevel } from "../../../../schema/crap";
+
+interface Props extends ForbiddenCallerProps {
+  as?: "main" | "div";
+  gap: CouplingLevel;
+  width?: "hub" | "reading";
+  id?: string;
+  themeSlug?: string | undefined;
+}
+
+const { as = "main", gap, width = "reading", id, themeSlug } = Astro.props;
+const wrapClass = width === "hub" ? "wrap" : "wrap wrap-reading";
+const Tag = as;
+---
+<Tag
+  id={id}
+  class={wrapClass}
+  data-component="Page"
+  data-kind="inset"
+  data-crap-screen={as === "main" ? "" : undefined}
+  data-axis={as === "main" ? "reading-spine" : undefined}
+  data-coupling={gap}
+  data-theme={themeSlug}
+>
+  <slot />
+</Tag>

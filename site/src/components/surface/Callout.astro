@@ -1,0 +1,34 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+
+interface Props extends ForbiddenCallerProps {
+  as?: "section" | "div";
+  id?: string;
+  variant?: "default" | "tldr";
+  "data-slot"?: string;
+  "data-crap-scope"?: boolean;
+}
+
+const {
+  as = "div",
+  id,
+  variant = "default",
+  "data-slot": slot,
+  "data-crap-scope": crapScope,
+} = Astro.props;
+
+const Tag = as;
+const calloutClass = variant === "tldr" ? "callout tldr-callout" : "callout";
+---
+<Tag
+  id={id}
+  class={calloutClass}
+  data-component="Callout"
+  data-kind="surface"
+  data-slot={slot}
+  data-coupling="pair"
+  data-inset="group"
+  data-crap-scope={crapScope ? "" : undefined}
+>
+  <slot />
+</Tag>

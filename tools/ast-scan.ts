@@ -205,7 +205,11 @@ export function scanScriptStyles(
     if (ts.isJsxAttribute(node)) {
       collectJsxAttribute(sourceFile, node, kind, hits, analyzer);
     }
-    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+    if (
+      ts.isBinaryExpression(node) &&
+      (node.operatorToken.kind === ts.SyntaxKind.EqualsToken ||
+        node.operatorToken.kind === ts.SyntaxKind.PlusEqualsToken)
+    ) {
       collectStyleAssignment(sourceFile, node, kind, hits, analyzer);
     }
     if (ts.isCallExpression(node)) {
@@ -344,6 +348,18 @@ function collectJsxAttribute(
     return;
   }
 
+  if (kind === "spacing" && name === "gap") {
+    const jsxTag = node.parent?.parent;
+    if (
+      jsxTag &&
+      (ts.isJsxOpeningElement(jsxTag) || ts.isJsxSelfClosingElement(jsxTag)) &&
+      ts.isPropertyAccessExpression(jsxTag.tagName) &&
+      (jsxTag.tagName.expression.getText(sourceFile) === "Layout" ||
+        jsxTag.tagName.expression.getText(sourceFile) === "Inset")
+    ) {
+      return;
+    }
+  }
   const property = jsxAttrToCss(name, kind);
   if (!property) return;
   const value = jsxAttrValue(node, sourceFile);
@@ -438,6 +454,37 @@ function collectStyleAssignment(
   analyzer?: GuardrailAnalyzer,
 ): void {
   const left = node.left;
+  const isCssText =
+    (ts.isPropertyAccessExpression(left) &&
+      left.name.text === "cssText" &&
+      isStyleTarget(left.expression, sourceFile)) ||
+    (ts.isElementAccessExpression(left) &&
+      isStyleTarget(left.expression, sourceFile) &&
+      left.argumentExpression !== undefined &&
+      ts.isStringLiteral(left.argumentExpression) &&
+      left.argumentExpression.text === "cssText");
+  if (isCssText) {
+    const exempt = enclosingExempt(node, sourceFile, kind, analyzer);
+    if (ts.isStringLiteral(node.right) || ts.isNoSubstitutionTemplateLiteral(node.right)) {
+      collectCssText(
+        sourceFile,
+        node.right.text,
+        node.right.getStart(sourceFile),
+        kind,
+        hits,
+        exempt,
+      );
+    } else {
+      hits.push({
+        line: sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1,
+        property: "style",
+        value: node.right.getText(sourceFile),
+        exempt,
+      });
+    }
+    return;
+  }
+  if (node.operatorToken.kind !== ts.SyntaxKind.EqualsToken) return;
   let property: string | null = null;
   if (ts.isPropertyAccessExpression(left) && isStyleTarget(left.expression, sourceFile)) {
     property = jsxAttrToCss(left.name.text, kind) ?? camelToKebab(left.name.text);
@@ -477,7 +524,52 @@ function collectSetProperty(
   analyzer?: GuardrailAnalyzer,
 ): void {
   if (!ts.isPropertyAccessExpression(node.expression)) return;
-  if (node.expression.name.text !== "setProperty") return;
+  const methodName = node.expression.name.text;
+  if (methodName === "setAttribute") {
+    const [attrArg, valArg] = node.arguments;
+    if (
+      attrArg &&
+      ts.isStringLiteral(attrArg) &&
+      attrArg.text.toLowerCase() === "style" &&
+      valArg
+    ) {
+      const exempt = enclosingExempt(node, sourceFile, kind, analyzer);
+      if (ts.isStringLiteral(valArg) || ts.isNoSubstitutionTemplateLiteral(valArg)) {
+        collectCssText(sourceFile, valArg.text, valArg.getStart(sourceFile), kind, hits, exempt);
+      } else {
+        hits.push({
+          line: sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1,
+          property: "style",
+          value: valArg.getText(sourceFile),
+          exempt,
+        });
+      }
+    }
+    return;
+  }
+  if (
+    methodName === "assign" &&
+    node.expression.expression.getText(sourceFile) === "Object" &&
+    node.arguments.length >= 2 &&
+    node.arguments[0] &&
+    isStyleTarget(node.arguments[0], sourceFile)
+  ) {
+    const exempt = enclosingExempt(node, sourceFile, kind, analyzer);
+    for (const sourceArg of node.arguments.slice(1)) {
+      if (ts.isObjectLiteralExpression(sourceArg)) {
+        collectObjectLiteral(sourceFile, sourceArg, kind, hits, exempt);
+      } else {
+        hits.push({
+          line: sourceFile.getLineAndCharacterOfPosition(sourceArg.getStart(sourceFile)).line + 1,
+          property: "style",
+          value: sourceArg.getText(sourceFile),
+          exempt,
+        });
+      }
+    }
+    return;
+  }
+  if (methodName !== "setProperty") return;
   if (!isStyleTarget(node.expression.expression, sourceFile)) return;
   const [nameArg, valueArg] = node.arguments;
   const line = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;

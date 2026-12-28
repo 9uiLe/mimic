@@ -2,6 +2,10 @@
 import { platformOrder, platforms } from "../../../content/taxonomy";
 import { themesInDeclaredOrder } from "../../../schema/curriculum";
 import { loadStaticContent } from "../../../tools/load-content";
+import * as Content from "../components/content";
+import * as Inset from "../components/inset";
+import * as Layout from "../components/layout";
+import * as Surface from "../components/surface";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { withBase } from "../lib/paths";
 
@@ -18,69 +22,53 @@ const summaryLine =
     : `${complete.length} / ${curriculum.themes.length} テーマ公開中 · ${curriculum.categories.length}カテゴリ · 準備中 ${planned.length}。`;
 ---
 <BaseLayout title={curriculum.hub.title} description={curriculum.hub.summary} width="hub">
-  <section class="hero" data-archetype="ThemeHeader" data-coupling="pair">
-    <h1 data-slot="title" data-salience="focal">{curriculum.hub.title}</h1>
-    <p data-slot="summary" data-salience="secondary">{curriculum.hub.summary}</p>
-    <details class="hub-pillars">
+  <Content.ThemeHeader
+    as="section"
+    hero
+    title={curriculum.hub.title}
+    summary={curriculum.hub.summary}
+  >
+    <details class="hub-pillars" data-coupling="pair">
       <summary data-salience="metadata">学習構成（対象読者・4本柱）</summary>
-      <div class="hub-pillars-body" data-coupling="pair">
+      <Layout.Stack variant="hub-pillars-body" gap="pair">
         <p data-salience="secondary">{curriculum.hub.audience}向けです。各テーマでは4本柱を必ず扱います。</p>
-        <ul data-coupling="atom">
+        <Inset.List as="ul" gap="atom">
           {curriculum.hub.pillars.map((pillar) => <li data-salience="secondary">{pillar}</li>)}
-        </ul>
-      </div>
+        </Inset.List>
+      </Layout.Stack>
     </details>
-  </section>
+  </Content.ThemeHeader>
 
-  <div class="hub-nav-group" data-coupling="group">
+  <Layout.Stack variant="hub-nav-group" gap="group">
     <p class="hub-summary" data-salience="secondary">{summaryLine}</p>
 
-    <nav class="category-toc" data-layout="row" data-coupling="pair" aria-label="カテゴリへ移動">
+    <Inset.ScrollRow as="nav" variant="category-toc" gap="pair" aria-label="カテゴリへ移動">
       {curriculum.categories.map((category) => (
-        <a href={`#category-${category.id}`} data-salience="metadata">{category.title}</a>
+        <Surface.ChipLink href={`#category-${category.id}`}>{category.title}</Surface.ChipLink>
       ))}
-    </nav>
+    </Inset.ScrollRow>
 
-    <nav class="hub-aux" data-layout="row" data-coupling="pair" aria-label="プラットフォーム概要">
+    <Inset.ScrollRow as="nav" variant="hub-aux" gap="pair" aria-label="プラットフォーム概要">
       {platformOrder.map((id) => (
-        <a href={withBase(platforms[id].href)} data-salience="metadata">{platforms[id].title}</a>
+        <Surface.TapLink href={withBase(platforms[id].href)}>{platforms[id].title}</Surface.TapLink>
       ))}
-    </nav>
-  </div>
+    </Inset.ScrollRow>
+  </Layout.Stack>
 
   {themesByCategory.map(({ category, themes }) => (
-    <section id={`category-${category.id}`} data-coupling="cluster" data-crap-scope>
+    <Layout.Stack as="section" id={`category-${category.id}`} gap="group" data-crap-scope>
       <h2 data-salience="primary">{category.title}</h2>
       <p data-salience="secondary">{category.summary}</p>
-      <div data-layout="card-grid" data-coupling="group">
-        {themes.map((theme) =>
-          theme.status === "complete" ? (
-            <a
-              class="theme-card"
-              data-status={theme.status}
-              data-archetype="LearningHubCard"
-              data-coupling="pair"
-              data-inset="group"
-              href={withBase(`/themes/${theme.slug}/`)}
-            >
-              <h3 data-slot="title" data-salience="primary">{theme.title.ja}</h3>
-              <p data-slot="summary" data-salience="secondary">{theme.summary}</p>
-            </a>
-          ) : (
-            <article
-              class="theme-card"
-              data-status={theme.status}
-              data-archetype="LearningHubCard"
-              data-coupling="pair"
-              data-inset="group"
-            >
-              <span class="status-pill" data-slot="status" data-salience="metadata">準備中</span>
-              <h3 data-slot="title" data-salience="primary">{theme.title.ja}</h3>
-              <p data-slot="summary" data-salience="secondary">{theme.summary}</p>
-            </article>
-          ),
-        )}
-      </div>
-    </section>
+      <Layout.Grid kind="card-grid" gap="group">
+        {themes.map((theme) => (
+          <Surface.ThemeCard
+            href={theme.status === "complete" ? withBase(`/themes/${theme.slug}/`) : undefined}
+            status={theme.status}
+            title={theme.title.ja}
+            summary={theme.summary}
+          />
+        ))}
+      </Layout.Grid>
+    </Layout.Stack>
   ))}
 </BaseLayout>

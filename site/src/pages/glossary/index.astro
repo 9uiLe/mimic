@@ -1,5 +1,9 @@
 ---
 import { loadStaticContent } from "../../../../tools/load-content";
+import * as Content from "../../components/content";
+import * as Inset from "../../components/inset";
+import * as Layout from "../../components/layout";
+import * as Surface from "../../components/surface";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 const { curriculum, terms } = await loadStaticContent();
@@ -12,55 +16,54 @@ const groupedTerms = curriculum.categories
   .filter((group) => group.items.length > 0);
 ---
 <BaseLayout title="用語集" description="日本語と英語のデザイン用語">
-  <header data-archetype="ThemeHeader" data-coupling="pair">
-    <h1 data-slot="title" data-salience="focal">用語集</h1>
-    <p data-slot="summary" data-salience="secondary">
-      全{terms.length}語を{groupedTerms.length}カテゴリで収録。テーマ本文の用語は、この一覧の ID を参照します。
-    </p>
-  </header>
+  <Content.ThemeHeader
+    title="用語集"
+    summary={`全${terms.length}語を${groupedTerms.length}カテゴリで収録。テーマ本文の用語は、この一覧の ID を参照します。`}
+  />
 
-  <div class="ref-toolbar" data-coupling="group">
-    <div class="ref-controls" data-layout="row" data-coupling="pair">
-      <input
-        type="search"
-        class="ref-search"
-        data-ref-search
+  <Inset.StickyBar gap="group">
+    <Layout.Row variant="ref-controls" gap="pair">
+      <Surface.SearchInput
         placeholder="用語・英語・定義で絞り込み"
         aria-label="用語を絞り込む"
       />
-      <button type="button" class="ref-action" data-ref-expand data-salience="metadata">すべて展開</button>
-      <button type="button" class="ref-action" data-ref-collapse data-salience="metadata">すべて閉じる</button>
+      <Surface.ActionButton refExpand>すべて展開</Surface.ActionButton>
+      <Surface.ActionButton refCollapse>すべて閉じる</Surface.ActionButton>
       <span class="ref-count" data-ref-count data-ref-unit="語" data-salience="metadata" aria-live="polite">
         {terms.length}語
       </span>
-    </div>
-    <nav class="ref-index" data-layout="row" data-coupling="pair" aria-label="カテゴリ索引">
+    </Layout.Row>
+    <Inset.ScrollRow as="nav" variant="ref-index" gap="pair" aria-label="カテゴリ索引">
       {groupedTerms.map(({ category, items }) => (
-        <a href={`#group-${category.id}`} data-ref-jump={`group-${category.id}`} data-salience="metadata">
+        <Surface.ChipLink href={`#group-${category.id}`} refJump={`group-${category.id}`}>
           {category.title}（{items.length}）
-        </a>
+        </Surface.ChipLink>
       ))}
-    </nav>
-  </div>
+    </Inset.ScrollRow>
+  </Inset.StickyBar>
 
-  <div class="ref-groups" data-coupling="cluster">
+  <Layout.Stack variant="ref-groups" gap="cluster">
     {groupedTerms.map(({ category, items }, idx) => (
-      <details id={`group-${category.id}`} class="ref-group" data-ref-group open={idx === 0}>
-        <summary class="ref-group-summary" data-salience="primary">
-          <span>{category.title}</span>
-          <span class="ref-group-count" data-salience="metadata">{items.length}語</span>
-        </summary>
-        <dl class="ref-group-list" data-coupling="group">
+      <Surface.RefGroup
+        id={`group-${category.id}`}
+        title={category.title}
+        countLabel={`${items.length}語`}
+        open={idx === 0}
+      >
+        <Layout.Stack as="dl" variant="ref-group-list" gap="cluster">
           {items.map((term) => (
-            <div data-archetype="TerminologyEntry" data-coupling="atom" data-ref-item>
-              <dt id={term.id} data-slot="term" data-salience="primary">{term.ja}（{term.en}）</dt>
-              <dd data-slot="definition" data-salience="secondary">{term.definition}</dd>
-            </div>
+            <Content.TermEntry
+              id={term.id}
+              ja={term.ja}
+              en={term.en}
+              definition={term.definition}
+              refItem
+            />
           ))}
-        </dl>
-      </details>
+        </Layout.Stack>
+      </Surface.RefGroup>
     ))}
-  </div>
+  </Layout.Stack>
 
   <p class="ref-empty" data-ref-empty data-salience="secondary" hidden>一致する用語はありません。</p>
 

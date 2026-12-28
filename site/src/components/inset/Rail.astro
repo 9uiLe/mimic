@@ -1,0 +1,13 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+
+interface Props extends ForbiddenCallerProps {
+  side?: "start";
+  gap?: never;
+}
+
+const { side = "start" } = Astro.props;
+---
+<aside class="theme-toc-aside" data-component="Rail" data-kind="inset" data-rail-side={side}>
+  <slot />
+</aside>

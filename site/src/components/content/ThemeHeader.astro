@@ -1,0 +1,24 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+
+interface Props extends ForbiddenCallerProps {
+  as?: "header" | "section";
+  hero?: boolean;
+  title: string;
+  summary?: string;
+}
+
+const { as = "header", hero = false, title, summary } = Astro.props;
+const Tag = as;
+---
+<Tag
+  class={hero ? "hero" : undefined}
+  data-component="ThemeHeader"
+  data-kind="content"
+  data-archetype="ThemeHeader"
+  data-coupling="pair"
+>
+  <h1 data-slot="title" data-salience="focal">{title}</h1>
+  {summary ? <p data-slot="summary" data-salience="secondary">{summary}</p> : null}
+  <slot />
+</Tag>

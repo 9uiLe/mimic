@@ -107,7 +107,7 @@ describe("rendered typography role tuples", () => {
     (tuple) => tuple.fontSize === 15 && tuple.fontWeight === 400,
   );
   const mobileH1 = mobileTuples.find((tuple) => tuple.fontSize === 22);
-  const mobileH2 = mobileTuples.find((tuple) => tuple.fontSize === 18);
+  const mobileH2 = mobileTuples.find((tuple) => tuple.fontSize === 20);
 
   test("accepts exact role tuples and scoped emphasis at weight 600", () => {
     expect(h1 && typographyTupleAllowed(h1, { emphasis: false })).toBe(true);

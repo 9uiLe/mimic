@@ -41,7 +41,7 @@ export const AXIS_CONTRACTS = [
 ] as const;
 export type AxisContract = (typeof AXIS_CONTRACTS)[number];
 
-export const LAYOUT_KINDS = ["stack", "row", "card-grid"] as const;
+export const LAYOUT_KINDS = ["stack", "row", "card-grid", "grid"] as const;
 export type LayoutKind = (typeof LAYOUT_KINDS)[number];
 
 export const ARCHETYPES = [

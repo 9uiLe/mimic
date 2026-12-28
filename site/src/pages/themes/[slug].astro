@@ -6,8 +6,12 @@ import {
   loadPlatformMarkdown,
   loadStaticContent,
 } from "../../../../tools/load-content";
+import * as Content from "../../components/content";
 import DemoHost from "../../components/DemoHost";
+import * as Inset from "../../components/inset";
 import LaneMatrix from "../../components/LaneMatrix";
+import * as Layout from "../../components/layout";
+import * as Surface from "../../components/surface";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { assertDemoManifest } from "../../lib/demo-manifest";
 import { withBase } from "../../lib/paths";
@@ -52,9 +56,9 @@ const tocItems = [
 ];
 ---
 <BaseLayout title={theme.title.ja} description={theme.summary} themeSlug={theme.slug} width="hub">
-  <div class="theme-hero-group">
-    <div class="theme-hero-head">
-      <nav class="theme-breadcrumb" data-layout="row" data-coupling="pair" aria-label="パンくず">
+  <Layout.Stack variant="theme-hero-group" gap="group">
+    <Layout.Stack variant="theme-hero-head" gap="pair">
+      <Layout.Row as="nav" variant="theme-breadcrumb" gap="pair" aria-label="パンくず">
         <a href={withBase("/")} data-salience="metadata">学習ハブ</a>
         {category ? (
           <>
@@ -64,73 +68,64 @@ const tocItems = [
         ) : null}
         <span class="breadcrumb-sep" aria-hidden="true" data-salience="metadata">/</span>
         <span aria-current="page" data-salience="metadata">{theme.title.ja}</span>
-      </nav>
+      </Layout.Row>
 
-      <header data-archetype="ThemeHeader" data-coupling="pair">
-        <h1 data-slot="title" data-salience="focal">{theme.title.ja}（{theme.title.en}）</h1>
-        <p data-slot="summary" data-salience="secondary">{theme.summary}</p>
-      </header>
-    </div>
+      <Content.ThemeHeader title={`${theme.title.ja}（${theme.title.en}）`} summary={theme.summary} />
+    </Layout.Stack>
 
-    <nav class="toc-chips" data-layout="row" data-coupling="pair" aria-label="このページの目次（簡易）">
+    <Inset.ScrollRow as="nav" variant="toc-chips" gap="pair" aria-label="このページの目次（簡易）">
       {tocItems.map((item) => (
-        <a href={item.href} data-salience="metadata">{item.label}</a>
+        <Surface.ChipLink href={item.href}>{item.label}</Surface.ChipLink>
       ))}
-    </nav>
-  </div>
+    </Inset.ScrollRow>
+  </Layout.Stack>
 
-  <div class="theme-layout">
-    <div class="theme-article">
-      <section id="tldr" class="callout tldr-callout" data-coupling="pair" data-inset="group" data-crap-scope>
+  <Layout.Grid kind="theme-layout" gap="cluster">
+    <Layout.Stack variant="theme-article" gap="section">
+      <Surface.Callout as="section" id="tldr" variant="tldr" data-crap-scope>
         <h2 data-salience="primary">要点（TL;DR）</h2>
         <p class="tldr-lead" data-salience="secondary"><strong>{theme.tldr.lead}</strong></p>
         <p data-salience="secondary">{theme.tldr.body}</p>
-      </section>
+      </Surface.Callout>
 
-      <section id="terms" data-coupling="cluster" data-crap-scope>
+      <Layout.Stack as="section" id="terms" gap="group" data-crap-scope>
         <h2 data-salience="primary">専門用語で何と呼ばれているか</h2>
-        <dl data-coupling="group">
+        <Layout.Stack as="dl" gap="cluster">
           {theme.termIds.map((id) => {
             const term = termMap[id];
             return term ? (
-              <div data-archetype="TerminologyEntry" data-coupling="atom">
-                <dt data-slot="term" data-salience="primary">{term.ja}（{term.en}）</dt>
-                <dd data-slot="definition" data-salience="secondary">{term.definition}</dd>
-              </div>
+              <Content.TermEntry ja={term.ja} en={term.en} definition={term.definition} />
             ) : null;
           })}
-        </dl>
-      </section>
+        </Layout.Stack>
+      </Layout.Stack>
 
-      <section id="demos" data-coupling="cluster" data-crap-scope>
+      <Layout.Stack as="section" id="demos" gap="group" data-crap-scope>
         <h2 data-salience="primary">具体例（触って比較）</h2>
-        {theme.demos.map((demo) => (
-          <article data-archetype="BeforeAfterSpec" data-coupling="group" class="demo">
-            <h3 data-slot="title" data-salience="primary">{demo.title}</h3>
-            <p data-slot="caption" data-salience="supporting">{demo.caption}</p>
-            <div data-slot="demo">
+        <Layout.Stack gap="cluster">
+          {theme.demos.map((demo) => (
+            <Surface.DemoCard title={demo.title} caption={demo.caption}>
               <DemoHost client:load themeSlug={theme.slug} demoFile={demo.file} />
-            </div>
-          </article>
-        ))}
-      </section>
+            </Surface.DemoCard>
+          ))}
+        </Layout.Stack>
+      </Layout.Stack>
 
-      <section id="why" data-coupling="cluster" data-crap-scope>
+      <Layout.Stack as="section" id="why" gap="group" data-crap-scope>
         <h2 data-salience="primary">何を課題に感じて使い、なぜ解決できるのか</h2>
-        <h3 data-salience="primary">課題</h3>
-        <p data-salience="secondary">{theme.mechanism.problem}</p>
-        <h3 data-salience="primary">認知・構造のメカニズム</h3>
-        <p data-salience="secondary">{theme.mechanism.cognitiveOrStructural}</p>
-        <h3 data-salience="primary">解決する理由</h3>
-        <p data-salience="secondary">{theme.mechanism.whyItSolves}</p>
-        <h3 data-salience="primary">実務原則</h3>
-        <p data-salience="secondary">{theme.mechanism.practicalPrinciples}</p>
-        <ul data-coupling="atom">
-          {theme.sharedPrinciples.map((item) => <li data-salience="secondary">{item}</li>)}
-        </ul>
-      </section>
+        <Layout.Stack gap="cluster">
+          <Content.MechanismBlock heading="課題" body={theme.mechanism.problem} />
+          <Content.MechanismBlock heading="認知・構造のメカニズム" body={theme.mechanism.cognitiveOrStructural} />
+          <Content.MechanismBlock heading="解決する理由" body={theme.mechanism.whyItSolves} />
+          <Content.MechanismBlock heading="実務原則" body={theme.mechanism.practicalPrinciples}>
+            <Inset.List as="ul" gap="atom">
+              {theme.sharedPrinciples.map((item) => <li data-salience="secondary">{item}</li>)}
+            </Inset.List>
+          </Content.MechanismBlock>
+        </Layout.Stack>
+      </Layout.Stack>
 
-      <section id="lanes" data-coupling="cluster" data-crap-scope>
+      <Layout.Stack as="section" id="lanes" gap="group" data-crap-scope>
         <h2 data-salience="primary">プラットフォーム別の原則・制約・インタラクション</h2>
         <LaneMatrix
           client:load
@@ -157,14 +152,14 @@ const tocItems = [
                 };
           })}
         />
-      </section>
+      </Layout.Stack>
 
-      <section id="engineering" data-coupling="cluster" data-crap-scope>
+      <Layout.Stack as="section" id="engineering" gap="group" data-crap-scope>
         <h2 data-salience="primary">エンジニアリングで機械的に検知・修正できるか</h2>
-        <div data-archetype="DesignEngineeringSpec" data-coupling="group">
-          <div class="callout" data-slot="conclusion" data-inset="group">
+        <Layout.Stack gap="group" data-archetype="DesignEngineeringSpec">
+          <Surface.Callout data-slot="conclusion">
             <p data-salience="secondary">{theme.engineering.conclusion}</p>
-          </div>
+          </Surface.Callout>
           <div class="table-scroll" tabindex="0" data-slot="checks" data-axis="formula-table">
             <table class="eng-table">
               <thead>
@@ -180,20 +175,14 @@ const tocItems = [
                   <tr>
                     <td class="eng-cell-target" data-label="チェック対象">{check.target}</td>
                     <td class="col-status eng-cell-detect" data-label="機械的検知">
-                      <span
-                        class:list={["status-badge", `status-badge-${statusTone(check.detect)}`]}
-                        data-salience="metadata"
-                      >
+                      <Surface.Badge variant="status" tone={statusTone(check.detect)}>
                         {detectLabel(check.detect)}
-                      </span>
+                      </Surface.Badge>
                     </td>
                     <td class="col-status eng-cell-autofix" data-label="自動修正">
-                      <span
-                        class:list={["status-badge", `status-badge-${statusTone(check.autofix)}`]}
-                        data-salience="metadata"
-                      >
+                      <Surface.Badge variant="status" tone={statusTone(check.autofix)}>
                         {autofixLabel(check.autofix)}
-                      </span>
+                      </Surface.Badge>
                     </td>
                     <td class="eng-cell-tools" data-label="手段">{check.tools.join(" / ")}</td>
                   </tr>
@@ -201,22 +190,21 @@ const tocItems = [
               </tbody>
             </table>
           </div>
-          <div data-slot="causes" data-coupling="atom">
+          <Layout.Stack gap="atom" data-slot="causes">
             <h3 data-salience="primary">完全自動化できない根本原因</h3>
-            <ul>
+            <Inset.List as="ul" gap="atom">
               {theme.engineering.rootCauses.map((item) => <li data-salience="secondary">{item}</li>)}
-            </ul>
-          </div>
+            </Inset.List>
+          </Layout.Stack>
           <p data-slot="approach" data-salience="secondary">{theme.engineering.realisticApproach}</p>
-        </div>
+        </Layout.Stack>
 
-        <div class="platform-tabs eng-tabs" data-coupling="group" data-static-tabs>
-          <div
-            class="platform-tablist"
+        <Layout.Stack variant="eng-tabs" gap="pair" data-static-tabs>
+          <Layout.Row
+            variant="platform-tablist"
+            gap="pair"
             role="tablist"
             aria-label="プラットフォーム別の実装例"
-            data-layout="row"
-            data-coupling="pair"
           >
             {platformOrder.map((id, idx) => (
               <button
@@ -230,7 +218,7 @@ const tocItems = [
                 {platforms[id].title}
               </button>
             ))}
-          </div>
+          </Layout.Row>
           {platformOrder.map((id, idx) => {
             const engineering = theme.platformEngineering[id];
             return (
@@ -241,30 +229,22 @@ const tocItems = [
                 hidden={idx !== 0}
                 tabindex="0"
               >
-                <article class="lane eng-panel" data-coupling="pair" data-inset="group">
-                  <div class="lane-header" data-layout="row">
+                <Surface.LanePanel engPanel>
+                  <Layout.Row variant="lane-header" gap="pair">
                     <h3 data-salience="primary">{platforms[id].title}</h3>
                     {engineering.status === "not-applicable" ? (
-                      <span class="role-badge role-badge-not-applicable" data-salience="metadata">
-                        対象外
-                      </span>
+                      <Surface.Badge variant="role" tone="not-applicable">対象外</Surface.Badge>
                     ) : (
-                      <div class="eng-badge-row" data-layout="row">
-                        <span
-                          class:list={["status-badge", `status-badge-${statusTone(engineering.detect)}`]}
-                          data-salience="metadata"
-                        >
+                      <Layout.Row variant="eng-badge-row" gap="pair">
+                        <Surface.Badge variant="status" tone={statusTone(engineering.detect)}>
                           検知: {detectLabel(engineering.detect)}
-                        </span>
-                        <span
-                          class:list={["status-badge", `status-badge-${statusTone(engineering.autofix)}`]}
-                          data-salience="metadata"
-                        >
+                        </Surface.Badge>
+                        <Surface.Badge variant="status" tone={statusTone(engineering.autofix)}>
                           自動修正: {autofixLabel(engineering.autofix)}
-                        </span>
-                      </div>
+                        </Surface.Badge>
+                      </Layout.Row>
                     )}
-                  </div>
+                  </Layout.Row>
                   {engineering.status === "not-applicable" ? (
                     <p data-salience="secondary" data-polarity="notApplicable">
                       <strong>対象外。</strong>{engineering.reason}
@@ -273,37 +253,39 @@ const tocItems = [
                     <>
                       <p data-salience="secondary">手段: {engineering.tools.join(" / ")}</p>
                       <p data-salience="secondary">{engineering.impossibleReason}</p>
-                      <ul data-coupling="atom">
+                      <Inset.List as="ul" gap="atom">
                         {engineering.guardrails.map((item) => <li data-salience="secondary">{item}</li>)}
-                      </ul>
-                      <pre tabindex="0" data-inset="group"><code>{engineering.codeExample.source}</code></pre>
+                      </Inset.List>
+                      <Surface.CodeBlock>{engineering.codeExample.source}</Surface.CodeBlock>
                     </>
                   )}
-                </article>
+                </Surface.LanePanel>
               </div>
             );
           })}
-        </div>
-      </section>
+        </Layout.Stack>
+      </Layout.Stack>
 
-      <section id="checklist" data-coupling="cluster" data-crap-scope>
+      <Layout.Stack as="section" id="checklist" gap="group" data-crap-scope>
         <h2 data-salience="primary">明日からのUI・PRレビュー用チェックリスト</h2>
-        <ul data-coupling="atom">{theme.checklist.map((item) => <li data-salience="secondary">{item}</li>)}</ul>
-      </section>
+        <Inset.List as="ul" gap="atom">
+          {theme.checklist.map((item) => <li data-salience="secondary">{item}</li>)}
+        </Inset.List>
+      </Layout.Stack>
 
-      <section data-coupling="cluster" data-crap-scope>
+      <Layout.Stack as="section" gap="group" data-crap-scope>
         <h2 data-salience="primary">出典</h2>
-        <ul data-coupling="atom">
+        <Inset.List as="ul" gap="atom">
           {theme.sourceIds.map((id) => {
             const source = sourceMap[id];
             return source ? <li data-salience="secondary"><a href={source.url}>{source.title}</a>（{source.publisher}）</li> : null;
           })}
-        </ul>
-      </section>
+        </Inset.List>
+      </Layout.Stack>
 
-      <section data-coupling="cluster" data-crap-scope>
+      <Layout.Stack as="section" gap="group" data-crap-scope>
         <h2 data-salience="primary">関連テーマ</h2>
-        <ul data-coupling="atom">
+        <Inset.List as="ul" gap="atom">
           {related.map((item) => (
             <li data-salience="secondary">
               {item.status === "complete" ? (
@@ -313,60 +295,61 @@ const tocItems = [
               )}
             </li>
           ))}
-        </ul>
-      </section>
+        </Inset.List>
+      </Layout.Stack>
 
-      <nav class="theme-pager" aria-label="前後のテーマ">
-        {previousTheme ? (
-          previousTheme.status === "complete" ? (
-            <a
-              class="pager-card pager-card-prev"
-              href={withBase(`/themes/${previousTheme.slug}/`) }
-              data-coupling="atom"
-              data-inset="group"
-            >
-              <span class="pager-dir" data-salience="supporting">← 前のテーマ</span>
-              <span class="pager-title" data-salience="primary">前: {previousTheme.title.ja}</span>
-            </a>
-          ) : (
-            <div class="pager-card pager-card-disabled" data-coupling="atom" data-inset="group">
-              <span class="pager-dir" data-salience="supporting">← 前のテーマ</span>
-              <span class="pager-title" data-salience="metadata">{previousTheme.title.ja}（準備中）</span>
-            </div>
-          )
-        ) : <div aria-hidden="true" />}
-        {nextTheme ? (
-          nextTheme.status === "complete" ? (
-            <a
-              class="pager-card pager-card-next"
-              href={withBase(`/themes/${nextTheme.slug}/`) }
-              data-coupling="atom"
-              data-inset="group"
-            >
-              <span class="pager-dir" data-salience="supporting">次のテーマ →</span>
-              <span class="pager-title" data-salience="primary">次: {nextTheme.title.ja}</span>
-            </a>
-          ) : (
-            <div class="pager-card pager-card-disabled" data-coupling="atom" data-inset="group">
-              <span class="pager-dir" data-salience="supporting">次のテーマ →</span>
-              <span class="pager-title" data-salience="metadata">{nextTheme.title.ja}（準備中）</span>
-            </div>
-          )
-        ) : null}
-      </nav>
-    </div>
+      <Layout.Stack gap="group">
+        <Layout.Divider />
+        <Layout.Grid as="nav" kind="pager" gap="group" aria-label="前後のテーマ">
+          {previousTheme ? (
+            previousTheme.status === "complete" ? (
+              <Surface.PagerCard
+                direction="prev"
+                href={withBase(`/themes/${previousTheme.slug}/`) }
+                dirLabel="← 前のテーマ"
+                title={`前: ${previousTheme.title.ja}`}
+              />
+            ) : (
+              <Surface.PagerCard
+                direction="prev"
+                disabled
+                dirLabel="← 前のテーマ"
+                title={`${previousTheme.title.ja}（準備中）`}
+              />
+            )
+          ) : <div aria-hidden="true" />}
+          {nextTheme ? (
+            nextTheme.status === "complete" ? (
+              <Surface.PagerCard
+                direction="next"
+                href={withBase(`/themes/${nextTheme.slug}/`) }
+                dirLabel="次のテーマ →"
+                title={`次: ${nextTheme.title.ja}`}
+              />
+            ) : (
+              <Surface.PagerCard
+                direction="next"
+                disabled
+                dirLabel="次のテーマ →"
+                title={`${nextTheme.title.ja}（準備中）`}
+              />
+            )
+          ) : null}
+        </Layout.Grid>
+      </Layout.Stack>
+    </Layout.Stack>
 
-    <aside class="theme-toc-aside">
-      <nav class="toc" data-coupling="pair" aria-label="このページの目次">
+    <Inset.Rail side="start">
+      <Layout.Stack as="nav" variant="toc" gap="pair" aria-label="このページの目次">
         <strong data-salience="metadata">このページの目次</strong>
-        <ol data-coupling="atom">
+        <Layout.Stack as="ol" gap="atom">
           {tocItems.map((item) => (
             <li data-salience="metadata"><a href={item.href}>{item.label}</a></li>
           ))}
-        </ol>
-      </nav>
-    </aside>
-  </div>
+        </Layout.Stack>
+      </Layout.Stack>
+    </Inset.Rail>
+  </Layout.Grid>
 
   <script>
     import { bindPlatformTabs } from "../../lib/platform-tabs";
