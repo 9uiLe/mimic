@@ -86,7 +86,7 @@ export default function ClsSkeletonDemo() {
             setLoaded(false);
           }}
         >
-          After（高さ予約）
+          After（高さ予約スケルトン）
         </button>
       </div>
 

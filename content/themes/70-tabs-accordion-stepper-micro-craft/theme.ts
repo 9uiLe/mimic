@@ -43,7 +43,7 @@ export const theme = {
   demos: [
     {
       id: "weight-shift",
-      title: "具体例① Bold化による横ズレと滑る下線",
+      title: "デモ1：Bold化による横ズレ＆スライディング下線",
       caption:
         "太字だけの Before と、ゴースト幅＋滑る下線の After を上下に並べ、切り替えで動いたタブの最大移動量を測れます。",
       file: "demos/WeightShiftDemo.tsx",
@@ -53,7 +53,7 @@ export const theme = {
     },
     {
       id: "accordion",
-      title: "具体例② アコーディオンの滑らかな開閉",
+      title: "デモ2：アコーディオンの滑らかな開閉＆シェブロン回転",
       caption: "Before の2種類と After を並べ、開閉にかかった時間（ms）を測りながら比べられます。",
       file: "demos/AccordionDemo.tsx",
       hasBeforeAfter: true,
@@ -62,7 +62,7 @@ export const theme = {
     },
     {
       id: "scroll-tabs",
-      title: "具体例③ 横スクロールタブのフェードと中央寄せ",
+      title: "デモ3：横スクロールタブの端フェード＆自動センタリング",
       caption:
         "10個のタブで端フェードと自動センタリングをトグルし、「左に続き / 右に続き」を確認できます。",
       file: "demos/ScrollTabsDemo.tsx",

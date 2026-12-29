@@ -29,9 +29,9 @@ export const theme = {
   demos: [
     {
       id: "nav-primitives",
-      title: "具体例① 遷移プリミティブ（触って確かめる）",
+      title: "具体例（触って比較できるデモ）",
       caption:
-        "Tab・Stack・Modal を切り替え、タブバー・戻る・モーダルの完了/破棄を実際に操作して確かめます。",
+        "まず3つの遷移プリミティブのメンタルモデルを操作して確かめましょう。それぞれ「何のために存在し、どう閉じるか」が異なります。",
       file: "demos/NavigationPrimitivesDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -41,7 +41,7 @@ export const theme = {
       id: "nav-compare",
       title: "具体例② 迷子構造 vs 役割分離",
       caption:
-        "ハンバーガーと多重モーダルの Before と、Tab + Stack + 単層 Modal の After を比較します。",
+        "次に、実務で頻発する「ハンバーガー＋多重モーダル」の迷子設計（Before）と、役割を整理した構造（After）を比較します。",
       file: "demos/NavigationCompareDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
