@@ -1,0 +1,13 @@
+[data-theme="11-navigation-design"] .nav-modal-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+[data-theme="11-navigation-design"] .sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}

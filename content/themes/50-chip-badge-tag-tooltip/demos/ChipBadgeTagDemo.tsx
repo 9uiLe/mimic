@@ -38,7 +38,7 @@ export default function ChipBadgeTagDemo() {
           aria-selected={version === "before"}
           onClick={() => setVersion("before")}
         >
-          Before（よくある崩れ）
+          Before（破綻例）
         </button>
         <button
           type="button"
@@ -46,7 +46,7 @@ export default function ChipBadgeTagDemo() {
           aria-selected={version === "after"}
           onClick={() => setVersion("after")}
         >
-          After（整理された設計）
+          After（設計済み）
         </button>
       </div>
       <div className="phone-frame" data-inset="group">

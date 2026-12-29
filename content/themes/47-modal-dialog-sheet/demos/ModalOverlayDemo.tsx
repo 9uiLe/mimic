@@ -68,7 +68,7 @@ export default function ModalOverlayDemo() {
               setOpen(false);
             }}
           >
-            Before（よくある崩れ）
+            Before（破綻例）
           </button>
           <button
             type="button"
@@ -79,7 +79,7 @@ export default function ModalOverlayDemo() {
               setOpen(false);
             }}
           >
-            After（整理された設計）
+            After（設計済み）
           </button>
         </div>
         <div

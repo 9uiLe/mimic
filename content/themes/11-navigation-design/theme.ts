@@ -30,7 +30,8 @@ export const theme = {
     {
       id: "nav-primitives",
       title: "具体例① 遷移プリミティブ（触って確かめる）",
-      caption: "Tab・Stack・Modal を切り替え、それぞれの開き方と閉じ方の違いを操作で確認できます。",
+      caption:
+        "Tab・Stack・Modal を切り替え、タブバー・戻る・モーダルの完了/破棄を実際に操作して確かめます。",
       file: "demos/NavigationPrimitivesDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

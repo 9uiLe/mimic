@@ -23,7 +23,7 @@ export default function NavigationCompareDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="group"
+        data-coupling="pair"
         role="tablist"
         aria-label="ナビゲーション構造の比較"
       >

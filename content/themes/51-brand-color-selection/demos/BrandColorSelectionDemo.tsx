@@ -2,42 +2,38 @@ import { useState } from "react";
 
 type Version = "before" | "after";
 type Taste = "yellow" | "red";
-type Scenario = "finance" | "recipe" | "creative";
 type BrandPalette = "yellow-taste" | "red-taste" | "calibrated";
 type StatusBadgeId = "error" | "warning" | "success";
-
-const CHECKLIST = [
-  "人格を形容詞3語に言語化したか",
-  "競合のメイン色相を並べ、同系か空白かを決めたか",
-  "白ラベルとのコントラストが 4.5:1 以上か",
-  "エラー・警告・成功との色相差が 25° 以上か",
-  "L 0.48〜0.62・C 0.12〜0.19 に収まるか",
-  "60pt 前後のアイコンで埋もれないか",
-];
-
-type Rgb = { r: number; g: number; b: number };
 
 function linearize(channel: number): number {
   return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
 }
 
-function relativeLuminanceFromRgb({ r, g, b }: Rgb): number {
-  const rs = linearize(r / 255);
-  const gs = linearize(g / 255);
-  const bs = linearize(b / 255);
-  return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+function oklchToSrgb(L: number, C: number, H: number): { r: number; g: number; b: number } {
+  const hr = (H * Math.PI) / 180;
+  const a = C * Math.cos(hr);
+  const b = C * Math.sin(hr);
+  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = L - 0.0894841775 * a - 1.291485548 * b;
+  const l = l_ * l_ * l_;
+  const m = m_ * m_ * m_;
+  const s = s_ * s_ * s_;
+  return {
+    r: Math.min(1, Math.max(0, 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s)),
+    g: Math.min(1, Math.max(0, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s)),
+    b: Math.min(1, Math.max(0, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)),
+  };
 }
 
-function rgbToHex({ r, g, b }: Rgb): string {
-  const byte = (value: number) => value.toString(16).padStart(2, "0");
-  return `#${byte(r)}${byte(g)}${byte(b)}`;
+function luminanceFromOklch(L: number, C: number, H: number): number {
+  const { r, g, b } = oklchToSrgb(L, C, H);
+  return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b);
 }
 
-function contrastFromRgb(bg: Rgb, fg: Rgb): number {
-  const yBg = relativeLuminanceFromRgb(bg);
-  const yFg = relativeLuminanceFromRgb(fg);
-  const hi = Math.max(yBg, yFg);
-  const lo = Math.min(yBg, yFg);
+function contrastRatio(y1: number, y2: number): number {
+  const hi = Math.max(y1, y2);
+  const lo = Math.min(y1, y2);
   return (hi + 0.05) / (lo + 0.05);
 }
 
@@ -51,9 +47,11 @@ type BrandCandidate = {
   C: number;
   H: number;
   palette: BrandPalette;
-  swatch: Rgb;
-  cta: { bg: Rgb; fg: Rgb };
 };
+
+const WHITE_Y = 1;
+const LIGHT_SURFACE_Y = luminanceFromOklch(0.985, 0, 0);
+const DARK_SURFACE_Y = luminanceFromOklch(0.2, 0, 0);
 
 const YELLOW_TASTE: BrandCandidate = {
   name: "好みの純黄",
@@ -61,8 +59,6 @@ const YELLOW_TASTE: BrandCandidate = {
   C: 0.19,
   H: 102,
   palette: "yellow-taste",
-  swatch: { r: 250, g: 204, b: 21 },
-  cta: { bg: { r: 250, g: 204, b: 21 }, fg: { r: 17, g: 24, b: 39 } },
 };
 
 const RED_TASTE: BrandCandidate = {
@@ -71,8 +67,6 @@ const RED_TASTE: BrandCandidate = {
   C: 0.23,
   H: 27,
   palette: "red-taste",
-  swatch: { r: 185, g: 28, b: 28 },
-  cta: { bg: { r: 185, g: 28, b: 28 }, fg: { r: 255, g: 255, b: 255 } },
 };
 
 const CALIBRATED: BrandCandidate = {
@@ -81,8 +75,6 @@ const CALIBRATED: BrandCandidate = {
   C: 0.15,
   H: 258,
   palette: "calibrated",
-  swatch: { r: 61, g: 90, b: 154 },
-  cta: { bg: { r: 61, g: 90, b: 154 }, fg: { r: 255, g: 255, b: 255 } },
 };
 
 const STATUS_BADGES: { label: string; status: StatusBadgeId }[] = [
@@ -94,21 +86,14 @@ const STATUS_BADGES: { label: string; status: StatusBadgeId }[] = [
 export default function BrandColorSelectionDemo() {
   const [version, setVersion] = useState<Version>("before");
   const [taste, setTaste] = useState<Taste>("yellow");
-  const [scenario, setScenario] = useState<Scenario>("finance");
-  const [checks, setChecks] = useState<boolean[]>(() => CHECKLIST.map(() => false));
-
   const before = version === "before";
-
-  const toggleCheck = (index: number) => {
-    setChecks((current) => current.map((value, i) => (i === index ? !value : value)));
-  };
 
   return (
     <div className="demo" data-demo-id="brand-color-selection" data-demo-state={version}>
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="group"
+        data-coupling="pair"
         role="tablist"
         aria-label="ブランド候補の比較"
       >
@@ -133,7 +118,7 @@ export default function BrandColorSelectionDemo() {
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="group"
+          data-coupling="pair"
           role="tablist"
           aria-label="好みの色相"
         >
@@ -156,121 +141,46 @@ export default function BrandColorSelectionDemo() {
         </div>
       ) : null}
       <BrandSimulator before={before} taste={taste} />
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="シナリオ"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={scenario === "finance"}
-          onClick={() => setScenario("finance")}
-        >
-          金融・B2B
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={scenario === "recipe"}
-          onClick={() => setScenario("recipe")}
-        >
-          レシピ・日常
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={scenario === "creative"}
-          onClick={() => setScenario("creative")}
-        >
-          創作・AI
-        </button>
-      </div>
-      <ScenarioBoard scenario={scenario} />
-      {!before ? (
-        <fieldset data-coupling="pair" data-inset="group" className="brand-check-fieldset">
-          <legend data-salience="primary">制約チェックリスト（候補を落とす門）</legend>
-          <ul className="plain-list" data-coupling="atom">
-            {CHECKLIST.map((label, index) => (
-              <li
-                key={label}
-                data-layout="row"
-                style={{ alignItems: "center", gap: "var(--space-8)" }}
-              >
-                <input
-                  id={`check-${index}`}
-                  type="checkbox"
-                  checked={checks[index]}
-                  onChange={() => toggleCheck(index)}
-                />
-                <label htmlFor={`check-${index}`} data-salience="secondary">
-                  {label}
-                </label>
-              </li>
-            ))}
-          </ul>
-        </fieldset>
-      ) : null}
     </div>
   );
 }
 
 function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
   const candidate = before ? (taste === "yellow" ? YELLOW_TASTE : RED_TASTE) : CALIBRATED;
-
-  const bgHex = rgbToHex(candidate.cta.bg);
-  const fgHex = rgbToHex(candidate.cta.fg);
-  const ctaRatio = contrastFromRgb(candidate.cta.bg, candidate.cta.fg);
-  const labelOk = ctaRatio >= 4.5;
+  const brandY = luminanceFromOklch(candidate.L, candidate.C, candidate.H);
+  const whiteOn = contrastRatio(WHITE_Y, brandY);
+  const onLight = contrastRatio(LIGHT_SURFACE_Y, brandY);
+  const onDark = contrastRatio(DARK_SURFACE_Y, brandY);
+  const labelOk = whiteOn >= 4.5;
 
   const note = before
     ? taste === "yellow"
-      ? `CTA（${bgHex} / ${fgHex}）のコントラストは ${fmt(ctaRatio)}。警告の黄とも色相が重なりやすい候補です。`
-      : `CTA（${bgHex} / ${fgHex}）のコントラストは ${fmt(ctaRatio)}。主要ボタンがエラー表示と同系に見える候補です。`
-    : `手順後の CTA は ${fmt(ctaRatio)}。状態バッジと分離し、L ${candidate.L.toFixed(2)}・C ${candidate.C.toFixed(2)} に収めています。`;
+      ? `Before：好みの純黄です。白いラベルとのコントラストは約 ${fmt(whiteOn)} で、ボタンの文字が読めません。明るいホーム画面ではアイコン自体も背景に溶けます。警告の黄とも色相が重なります。`
+      : labelOk
+        ? `Before：好みの純赤です。白いラベルとのコントラストは約 ${fmt(whiteOn)} です。主要ボタンがエラー表示と同じ赤なので、失敗の知らせと押してほしい操作が区別できません。`
+        : `Before：好みの純赤です。白いラベルとのコントラストは約 ${fmt(whiteOn)} で 4.5:1 を下回ります。主要ボタンがエラー表示と同じ赤なので、失敗の知らせと押してほしい操作が区別できません。`
+    : `After：色相を状態色から離し、L 0.52・C 0.15 に落ち着かせています。白いラベルとのコントラストは約 ${fmt(whiteOn)}。明るい面でも暗い面でもボタンが読め、エラー・警告・成功のバッジとも分かれます。`;
 
   const badges = [...STATUS_BADGES, { label: "ブランド", status: "brand" as const }];
 
-  return (
-    <div
-      data-coupling="group"
-      data-inset="group"
-      data-spacing-exempt={before ? "before-demo" : undefined}
-      data-typography-exempt={before ? "before-demo" : undefined}
-      data-crap-exempt={before ? "before-demo" : undefined}
-    >
-      <div data-layout="stack" data-coupling="pair">
-        <div data-layout="row" data-coupling="atom" style={{ alignItems: "center" }}>
-          <span
-            aria-hidden="true"
-            className="brand-swatch"
-            data-brand-palette={candidate.palette}
-          />
-          <span data-salience="secondary">{candidate.name}</span>
-        </div>
-        <span className="muted" data-salience="metadata" style={{ fontFamily: "var(--font-mono)" }}>
+  const body = (
+    <>
+      <div className="brand-candidate" data-layout="row" data-coupling="atom">
+        <span aria-hidden="true" className="brand-swatch" data-brand-palette={candidate.palette} />
+        <span data-salience="secondary">{candidate.name}</span>
+        <span className="muted brand-oklch" data-salience="metadata">
           L {candidate.L.toFixed(2)} · C {candidate.C.toFixed(2)} · H {candidate.H}°
         </span>
       </div>
-      <div
-        className="preview-card"
-        data-coupling="pair"
-        data-inset="pair"
-        style={{ background: "var(--color-bg-elevated)" }}
-      >
+
+      <div className="preview-card brand-light-panel" data-coupling="pair" data-inset="pair">
         <p className="muted" data-salience="metadata">
           明るい面の CTA
         </p>
-        <span
-          className="cta-primary brand-cta"
-          data-brand-palette={candidate.palette}
-          style={{ width: "100%" }}
-        >
+        <span className="cta-primary brand-cta" data-brand-palette={candidate.palette}>
           はじめる
         </span>
-        <div data-layout="row" style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-8)" }}>
+        <div className="brand-badge-row" data-layout="row" data-coupling="atom">
           {badges.map((badge) => (
             <span
               key={badge.label}
@@ -284,76 +194,62 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
           ))}
         </div>
       </div>
+
+      <div className="preview-card brand-dark-panel" data-coupling="pair" data-inset="pair">
+        <p data-salience="metadata">暗い面の CTA</p>
+        <span className="cta-primary brand-cta" data-brand-palette={candidate.palette}>
+          はじめる
+        </span>
+      </div>
+
+      <div className="preview-card" data-coupling="pair" data-inset="pair">
+        <p className="muted" data-salience="metadata">
+          ホーム画面の 60×60 アイコン
+        </p>
+        <div className="brand-icon-row" data-layout="row" data-coupling="atom">
+          <span className="brand-home-icon neighbor-a" aria-hidden="true" />
+          <span className="brand-home-icon neighbor-b" aria-hidden="true" />
+          <span
+            className="brand-home-icon brand-app-icon"
+            data-brand-palette={candidate.palette}
+            data-label-ok={labelOk ? "true" : "false"}
+          >
+            <span className="brand-app-glyph" aria-hidden="true" />
+          </span>
+          <span className="brand-home-icon neighbor-c" aria-hidden="true" />
+          <span className="brand-home-icon neighbor-d" aria-hidden="true" />
+        </div>
+      </div>
+
       <p className="demo-note" data-salience="supporting">
-        <strong>
-          {labelOk ? "コントラスト 4.5:1 以上" : "コントラスト 4.5:1 未満 — 候補から外す"}
-        </strong>
+        白いラベルとのコントラスト {fmt(whiteOn)} ／ 明るい面との差 {fmt(onLight)} ／ 暗い面との差{" "}
+        {fmt(onDark)}
+        {labelOk ? "　ラベルは 4.5:1 以上" : "　ラベルは 4.5:1 未満"}
+      </p>
+      <p className="demo-note" data-salience="supporting">
         {note}
       </p>
-    </div>
+    </>
   );
-}
 
-type StepCard = { title: string; body: string };
+  if (before) {
+    return (
+      <div
+        data-demo-panel="before"
+        data-coupling="group"
+        data-inset="group"
+        data-spacing-exempt="before-demo"
+        data-typography-exempt="before-demo"
+        data-crap-exempt="before-demo"
+      >
+        {body}
+      </div>
+    );
+  }
 
-const SCENARIOS: Record<Scenario, { steps: StepCard[]; result: string }> = {
-  finance: {
-    steps: [
-      {
-        title: "1. ブランドパーソナリティ",
-        body: "誠実・知的・堅実。冷たい紫や鋭い赤はこの3語と合いにくい。",
-      },
-      {
-        title: "2. 競合カラー監査",
-        body: "同カテゴリは青・紺が密集。信頼の期待に乗るため藍系を残す。",
-      },
-      { title: "3. UI実用性テスト", body: "状態色との色相差と白文字 4.5:1 を確認する。" },
-      { title: "4. OKLCH の調整", body: "H 258°・L 0.52・C 0.15 に落ち着かせる。" },
-    ],
-    result: "金融・B2B の確定候補は藍 H 258°。カテゴリの安心感に乗りつつ状態色と分離できます。",
-  },
-  recipe: {
-    steps: [
-      {
-        title: "1. ブランドパーソナリティ",
-        body: "温かみ・親しみ・日常。冷たい青はこの3語と合いにくい。",
-      },
-      {
-        title: "2. 競合カラー監査",
-        body: "料理系は赤と橙が密集。テラコッタへずらして温かみを残す。",
-      },
-      { title: "3. UI実用性テスト", body: "純赤はエラーと衝突するため色相を離す。" },
-      { title: "4. OKLCH の調整", body: "H 52°・L 0.55・C 0.14。" },
-    ],
-    result:
-      "レシピ・日常の確定候補はテラコッタ H 52°。親しみを保ちエラーの赤とは役割が分かれます。",
-  },
-  creative: {
-    steps: [
-      { title: "1. ブランドパーソナリティ", body: "先進・シャープ・個性。紫寄りが合いやすい。" },
-      { title: "2. 競合カラー監査", body: "創作ツールは青と紫が多い。紫へ振って記憶に残す。" },
-      { title: "3. UI実用性テスト", body: "長時間画面での疲労と状態色との差を確認する。" },
-      { title: "4. OKLCH の調整", body: "H 305°・L 0.56・C 0.16。" },
-    ],
-    result: "創作・AI の確定候補は紫 H 305°。青の密集から離れボタンとしても読めます。",
-  },
-};
-
-function ScenarioBoard({ scenario }: { scenario: Scenario }) {
-  const current = SCENARIOS[scenario];
   return (
-    <div data-coupling="pair" data-inset="group">
-      {current.steps.map((step) => (
-        <article key={step.title} className="metric" data-inset="group">
-          <p data-salience="primary">{step.title}</p>
-          <p className="muted" data-salience="secondary">
-            {step.body}
-          </p>
-        </article>
-      ))}
-      <p className="muted" data-salience="supporting">
-        {current.result}
-      </p>
+    <div data-demo-panel="after" data-coupling="group" data-inset="group">
+      {body}
     </div>
   );
 }

@@ -117,38 +117,36 @@ export default function PopoverDropdownDemo() {
             </button>
           ))}
         </div>
-        {!before ? (
-          <div
-            className="segmented"
-            data-layout="row"
-            data-coupling="group"
-            role="tablist"
-            aria-label="画面モード"
+        <div
+          className="segmented"
+          data-layout="row"
+          data-coupling="group"
+          role="tablist"
+          aria-label="画面モード"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={surface === "desktop"}
+            onClick={() => {
+              setSurface("desktop");
+              setOpen(true);
+            }}
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={surface === "desktop"}
-              onClick={() => {
-                setSurface("desktop");
-                setOpen(true);
-              }}
-            >
-              Web PC
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={surface === "mobile"}
-              onClick={() => {
-                setSurface("mobile");
-                setOpen(true);
-              }}
-            >
-              モバイル適応
-            </button>
-          </div>
-        ) : null}
+            Web PC
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={surface === "mobile"}
+            onClick={() => {
+              setSurface("mobile");
+              setOpen(true);
+            }}
+          >
+            モバイル適応
+          </button>
+        </div>
 
         <div
           className="phone-frame pdc-stage"

@@ -31,8 +31,18 @@ export const theme = {
       id: "card-layout",
       title: "具体例：Before / After のカード",
       caption:
-        "Before と After を切り替えて、同じレシピのカードを比べてください。カードの中の要素は実際に押せます。",
+        "Before と After を切り替えて、同じレシピのカードを比べられます。カードの中の要素は実際に押せます。",
       file: "demos/CardLayoutDemo.tsx",
+      hasBeforeAfter: true,
+      keyboardOperable: true,
+      respectsReducedMotion: true,
+    },
+    {
+      id: "card-or-row",
+      title: "同心円状の角丸と、カードかリスト行か",
+      caption:
+        "角丸の一致と不一致を見比べ、同じ4件をカードとリスト行で切り替えて、画像で選ぶ場面と属性を比べる場面の向きを確かめられます。",
+      file: "demos/CardOrRowDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
       respectsReducedMotion: true,

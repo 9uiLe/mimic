@@ -26,7 +26,7 @@ export default function OpticalAlignDemo() {
           aria-selected={mode === "before"}
           onClick={() => setMode("before")}
         >
-          Before（数値通り中央）
+          Before（数値通り）
         </button>
         <button
           type="button"

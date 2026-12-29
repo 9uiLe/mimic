@@ -1,114 +1,121 @@
 import { useEffect, useRef, useState } from "react";
 
-type DemoMode = "before" | "after";
 type PatternKind = "tab" | "stack" | "modal";
+type DemoMode = "before" | "after";
 
 const TABS = ["ホーム", "検索", "通知", "マイページ"] as const;
 const STACK_TITLES = ["ホーム", "記事一覧", "記事詳細"] as const;
 const STACK_MAX_DEPTH = STACK_TITLES.length - 1;
 
+const PATTERN_TITLE: Record<PatternKind, string> = {
+  tab: "Tab（並列の切り替え・状態保持）",
+  stack: "Stack（階層の深掘り・戻る保証）",
+  modal: "Modal（一時タスクの隔離・完了/破棄）",
+};
+
 export default function NavigationPrimitivesDemo() {
-  const [mode, setMode] = useState<DemoMode>("before");
   const [pattern, setPattern] = useState<PatternKind>("tab");
+  const [mode, setMode] = useState<DemoMode>("after");
+  const [activeTab, setActiveTab] = useState<(typeof TABS)[number]>("ホーム");
+  const [stackDepth, setStackDepth] = useState(0);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const status =
+    pattern === "tab"
+      ? `現在地: ${activeTab}`
+      : pattern === "stack"
+        ? `階層: ${stackDepth + 1} / ${STACK_TITLES.length}`
+        : modalOpen
+          ? "シート表示中"
+          : "親画面で待機";
 
   return (
-    <div className="demo" data-demo-id="nav-primitives" data-demo-state={mode}>
+    <div
+      className="demo"
+      data-demo-id="nav-primitives"
+      data-demo-state={pattern}
+      data-nav-mode={mode}
+    >
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="group"
+        data-coupling="pair"
         role="tablist"
-        aria-label="Before と After の切替"
+        aria-label="遷移プリミティブの種類"
       >
         <button
           type="button"
           role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
+          aria-selected={pattern === "tab"}
+          onClick={() => {
+            setPattern("tab");
+            setMode("before");
+          }}
         >
-          Before（役割混在）
+          Tab（並列）
         </button>
         <button
           type="button"
           role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
+          aria-selected={pattern === "stack"}
+          onClick={() => {
+            setPattern("stack");
+            setMode("after");
+          }}
         >
-          After（プリミティブ練習）
+          Stack（深掘り）
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={pattern === "modal"}
+          onClick={() => {
+            setPattern("modal");
+            setMode("after");
+          }}
+        >
+          Modal（一時タスク）
         </button>
       </div>
 
-      {mode === "before" ? (
-        <div className="preview-card" data-coupling="pair" data-inset="group">
-          <p className="text-danger" data-salience="supporting">
-            Before: Tab も Stack も Modal
-            も同じハンバーガーから開き、戻ると閉じるの意味が文脈ごとに変わる
-          </p>
-          <p data-salience="secondary">
-            詳細閲覧を下からのシートに入れ、設定は別モーダル、その上からさらに確認ダイアログ——空間モデルが壊れています。
-          </p>
+      <div className="preview-card" data-coupling="group" data-inset="group">
+        <div data-layout="row" data-coupling="atom">
+          <strong data-salience="primary">{PATTERN_TITLE[pattern]}</strong>
+          <span className="muted" data-salience="metadata">
+            {status}
+          </span>
         </div>
-      ) : (
-        <>
-          <div
-            className="segmented"
-            data-layout="row"
-            data-coupling="group"
-            role="tablist"
-            aria-label="遷移プリミティブの種類"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={pattern === "tab"}
-              onClick={() => setPattern("tab")}
-            >
-              Tab（並列）
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={pattern === "stack"}
-              onClick={() => setPattern("stack")}
-            >
-              Stack（深掘り）
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={pattern === "modal"}
-              onClick={() => setPattern("modal")}
-            >
-              Modal（一時タスク）
-            </button>
-          </div>
 
-          {pattern === "tab" ? <TabPatternDemo /> : null}
-          {pattern === "stack" ? <StackPatternDemo /> : null}
-          {pattern === "modal" ? <ModalPatternDemo /> : null}
-        </>
-      )}
+        {pattern === "tab" ? (
+          <TabPatternDemo activeTab={activeTab} onSelect={setActiveTab} />
+        ) : null}
+        {pattern === "stack" ? (
+          <StackPatternDemo depth={stackDepth} onDepth={setStackDepth} />
+        ) : null}
+        {pattern === "modal" ? (
+          <ModalPatternDemo open={modalOpen} onOpenChange={setModalOpen} />
+        ) : null}
+      </div>
 
       <p className="demo-note" data-salience="supporting">
-        After では Tab・Stack・Modal の役割を分けて練習します。迷子構造の全体比較は nav-compare
-        デモでも確認できます。
+        Tab・Stack・Modal
+        を切り替え、それぞれの開き方と閉じ方を操作で確かめます。迷子構造との比較は次のデモです。
       </p>
     </div>
   );
 }
 
-function TabPatternDemo() {
-  const [activeTab, setActiveTab] = useState<(typeof TABS)[number]>("ホーム");
-
+function TabPatternDemo({
+  activeTab,
+  onSelect,
+}: {
+  activeTab: (typeof TABS)[number];
+  onSelect: (tab: (typeof TABS)[number]) => void;
+}) {
   return (
     <div className="phone-frame" data-coupling="group" data-inset="group">
       <div className="phone-body" data-coupling="pair" data-inset="group">
-        <div data-layout="row" data-coupling="atom">
-          <strong data-salience="primary">{activeTab} タブの画面</strong>
-          <span className="muted" data-salience="metadata">
-            現在地: {activeTab}
-          </span>
-        </div>
+        <strong data-salience="primary">{activeTab} タブの画面</strong>
         <p data-salience="secondary">
           タブを切り替えても各タブ内の閲覧状態が独立して維持されます。並列なトップ階層は3〜5個に限定します。
         </p>
@@ -119,7 +126,7 @@ function TabPatternDemo() {
             key={tab}
             type="button"
             className={activeTab === tab ? "cta-primary" : undefined}
-            onClick={() => setActiveTab(tab)}
+            onClick={() => onSelect(tab)}
             aria-current={activeTab === tab ? "page" : undefined}
           >
             {tab}
@@ -130,16 +137,14 @@ function TabPatternDemo() {
   );
 }
 
-function StackPatternDemo() {
-  const [depth, setDepth] = useState(0);
-
+function StackPatternDemo({ depth, onDepth }: { depth: number; onDepth: (depth: number) => void }) {
   return (
     <div className="preview-card" data-coupling="group" data-inset="group">
       <div data-layout="row" data-coupling="pair">
         <button
           type="button"
           disabled={depth === 0}
-          onClick={() => setDepth((value) => Math.max(0, value - 1))}
+          onClick={() => onDepth(Math.max(0, depth - 1))}
         >
           ← 戻る
         </button>
@@ -148,14 +153,13 @@ function StackPatternDemo() {
           type="button"
           disabled={depth === STACK_MAX_DEPTH}
           className={depth === STACK_MAX_DEPTH ? undefined : "cta-primary"}
-          onClick={() => setDepth((value) => Math.min(STACK_MAX_DEPTH, value + 1))}
+          onClick={() => onDepth(Math.min(STACK_MAX_DEPTH, depth + 1))}
         >
           詳細へ →
         </button>
       </div>
       <p className="muted" data-salience="secondary">
-        階層: {depth + 1} / {STACK_TITLES.length} ・ パンくず:{" "}
-        {STACK_TITLES.slice(0, depth + 1).join(" > ")}
+        パンくず: {STACK_TITLES.slice(0, depth + 1).join(" > ")}
       </p>
       <p data-salience="supporting">
         横スライドの戻ると一対一で対応し、親子関係が空間的に理解できます。
@@ -164,14 +168,20 @@ function StackPatternDemo() {
   );
 }
 
-function ModalPatternDemo() {
-  const [open, setOpen] = useState(false);
+function ModalPatternDemo({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
   const wasOpenRef = useRef(false);
 
   const closeModal = () => {
-    setOpen(false);
+    onOpenChange(false);
   };
 
   useEffect(() => {
@@ -192,13 +202,33 @@ function ModalPatternDemo() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        setOpen(false);
+        onOpenChange(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const focusable = [
+        ...dialog.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      ].filter((element) => !element.hasAttribute("disabled"));
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus({ preventScroll: true });
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus({ preventScroll: true });
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [open, onOpenChange]);
 
   return (
     <div className="phone-frame" data-coupling="group" data-inset="group">
@@ -211,7 +241,8 @@ function ModalPatternDemo() {
           type="button"
           className="cta-primary"
           aria-expanded={open}
-          onClick={() => setOpen(true)}
+          aria-haspopup="dialog"
+          onClick={() => onOpenChange(true)}
         >
           新規作成モーダルを開く
         </button>
@@ -223,22 +254,25 @@ function ModalPatternDemo() {
       </div>
       {open ? (
         <section
+          ref={dialogRef}
           className="sheet"
           data-coupling="pair"
           data-inset="group"
-          aria-label="新規タスク作成"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-primitive-title"
         >
-          <div data-layout="row" data-coupling="atom">
+          <div className="nav-modal-bar" data-layout="row" data-coupling="atom">
             <button ref={cancelRef} type="button" onClick={closeModal}>
               キャンセル
             </button>
-            <strong id="modal-primitive-title" data-salience="primary">
-              新規タスク作成
-            </strong>
             <button type="button" className="cta-primary" onClick={closeModal}>
               保存
             </button>
           </div>
+          <strong id="modal-primitive-title" data-salience="primary">
+            新規タスク作成
+          </strong>
           <p data-salience="supporting">
             完了か破棄の二択で閉じるため、元の画面状態が壊れません。モーダルの上に別モーダルを重ねません。Escape
             で閉じ、フォーカスは開くボタンへ戻ります。

@@ -267,7 +267,6 @@ export async function assertDemoTypographyBehavior(page: Page): Promise<void> {
   await page.goto("./themes/17-accessibility/", { waitUntil: "domcontentloaded" });
   const typeDemo = page.locator('[data-demo-id="dynamic-type"]');
   await waitForIslandHydration(typeDemo);
-  await typeDemo.getByRole("tab", { name: /After/ }).click();
   const sizes: number[] = [];
   for (const label of ["標準 100%", "大 135%", "特大 175%"]) {
     await typeDemo.getByRole("tab", { name: label }).click();

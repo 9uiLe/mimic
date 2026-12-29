@@ -34,8 +34,18 @@ export const theme = {
       id: "brand-color-selection",
       title: "具体例：ブランドカラー決定シミュレーター",
       caption:
-        "好みの純色 Before と手順で調整した After、シナリオ別の4ステップ、制約チェックリストで選色の門を体験できます。",
+        "Before は好みで純黄か純赤を選んだ状態、After は手順で色相を決め、明度と彩度を調整した状態です。同じボタン、状態バッジ、ホーム画面のアイコンで比べられます。",
       file: "demos/BrandColorSelectionDemo.tsx",
+      hasBeforeAfter: true,
+      keyboardOperable: true,
+      respectsReducedMotion: true,
+    },
+    {
+      id: "brand-color-scenarios",
+      title: "具体例：4ステップのシナリオ切り替え",
+      caption:
+        "同じ4ステップでも、人格と競合が違えば残る色は変わります。シナリオを切り替えて、絞り込みの理由を比べられます。",
+      file: "demos/BrandColorScenarioDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
       respectsReducedMotion: true,

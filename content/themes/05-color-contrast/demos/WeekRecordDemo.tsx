@@ -11,7 +11,7 @@ const DAYS = [
 ] as const;
 
 export default function WeekRecordDemo() {
-  const [cue, setCue] = useState<CueMode>("colorOnly");
+  const [cue, setCue] = useState<CueMode>("colorAndLabel");
   const [simulate, setSimulate] = useState(false);
 
   return (
