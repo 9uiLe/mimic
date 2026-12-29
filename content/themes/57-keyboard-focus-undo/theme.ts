@@ -145,24 +145,6 @@ export const theme = {
     realisticApproach:
       "Stylelint・jsx-a11y・Playwright Tab/Esc で技術要件を固定し、Undo 深度と不可逆フローはチェックリストでレビューする。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "Tab / Shift+Tab / Enter / Esc だけで主要フロー（モーダル含む）を完走でき、閉じたあと元のボタンへフォーカスが戻るか。",
     "日常的な削除に毎回確認を出さず、Undo トーストまたは soft-delete で設計できないか検討したか。",

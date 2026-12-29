@@ -517,7 +517,7 @@ try {
   expect(Math.abs((demosAfter?.height ?? 0) - (demosBefore?.height ?? 0))).toBeLessThanOrEqual(1);
   await clsContext.close();
 
-  for (const path of ["/mimic/agent/rules.json", "/mimic/agent/llms.txt", "/mimic/agent/ios.md"]) {
+  for (const path of ["/mimic/agent/rules.json", "/mimic/agent/llms.txt"]) {
     const response = await fetch(`http://127.0.0.1:${PREVIEW_PORT}${path}`);
     expect(response.ok).toBeTruthy();
   }

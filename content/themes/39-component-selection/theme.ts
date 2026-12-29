@@ -101,24 +101,6 @@ export const theme = {
     realisticApproach:
       "静的検査で形の不一致を止め、反映タイミングと選択肢の数は仕様とレビューで守る。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "スイッチを使う設定は切り替えた瞬間に反映されるか。同画面の保存ボタンと約束が食い違っていないか。",
     "排他選択の数に対し部品が合っているか。2〜4択がドロップダウンに隠れていないか。",

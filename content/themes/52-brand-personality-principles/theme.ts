@@ -119,24 +119,6 @@ export const theme = {
     realisticApproach:
       "BrandPersonalitySpectrum で baselineTokens を生成し、角丸・chroma・motion の逸脱を CI で止める。人格の正しさはヒューリスティック評価と対話で確認する。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "人格が「おしゃれ」「使いやすい」「モダン」で止まっていないか。This-Not-That が3組あるか。",
     "4軸の位置が利用の瞬間の感情から説明できるか。全軸が0に集まっていないか。",

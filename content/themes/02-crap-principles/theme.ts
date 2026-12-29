@@ -107,24 +107,6 @@ export const theme = {
     realisticApproach:
       "ラベルと入力欄を1つの部品にまとめ、内側と外側の余白をトークンで固定し、整列と反復をコンポーネント構造に埋め込む。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "各ラベルは、自分の入力欄よりも隣の入力欄に近くなっていないか。",
     "画面内の左端の線は何本あるか。理由のないずれや、中央揃えと左揃えの混在がないか。",

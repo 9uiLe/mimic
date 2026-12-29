@@ -89,24 +89,6 @@ export const theme = {
     ],
     realisticApproach: "ラベル・寸法・検証タイミングは自動化し、文言はレビューで守る。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "すべての欄に消えないラベルがあり、プレースホルダーは入力例だけか。必須・任意が分かるか。",
     "エラーは最初の一文字ではなく blur で出て、何が問題でどう直すかが書かれているか。",

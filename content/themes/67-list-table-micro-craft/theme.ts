@@ -114,24 +114,6 @@ export const theme = {
     rootCauses: ["縞模様の要否は横読み距離と列数次第。", "2行省略か1行かは内容の重要度次第。"],
     realisticApproach: "寸法と影・ズレを CI、縞と省略行数はレビュー。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "区切り線はテキスト開始から、最終行に線がなく、金額は右揃え tabular-nums で桁が揃っているか。",
     "先頭ではヘッダー影がなくスクロール後のみ影が出て、行末アクションで金額が横移動していないか。",

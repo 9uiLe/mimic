@@ -128,24 +128,6 @@ export const theme = {
     realisticApproach:
       "CLS・寸法 Lint・rollback ユニットテストを CI に入れ、楽観対象リストとスケルトン形状は設計レビューで管理する。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "いいね・保存など軽いトグルが通信完了まで全画面ブロックしていないか（楽観更新＋失敗ロールバックがあるか）。",
     "遅延読み込みメディアに寸法またはスケルトンがあり、CLS が悪化していないか。",

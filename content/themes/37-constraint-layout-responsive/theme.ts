@@ -103,24 +103,6 @@ export const theme = {
     realisticApproach:
       "複数幅の描画検査ではみ出しを止め、要素ごとの Hug / Fill / Fixed は仕様とコードレビューで守る。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "各要素が Hug・Fill・Fixed のどれかが説明できるか。",
     "最小幅、標準、広い画面、最大文字サイズのプレビューがあり、欠けや不自然な空白がないか。",

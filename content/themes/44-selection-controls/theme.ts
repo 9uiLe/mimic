@@ -84,24 +84,6 @@ export const theme = {
     ],
     realisticApproach: "寸法と indeterminate を自動化し、部品選択はレビューで守る。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "即時設定にスイッチ、保留する複数選択にチェックボックス、排他にラジオかセグメンテッドか。不要な保存ボタンはないか。",
     "行全体が 44pt 以上で、ラベルタップでも反応するか。",

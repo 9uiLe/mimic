@@ -106,24 +106,6 @@ export const theme = {
     realisticApproach:
       "色を役割名で呼び出し、状態表示コンポーネントがアイコンと文言を必ず持つ構造にする。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "アクセントカラーは、本当に目立たせたい操作や状態だけに使われているか。",
     "成功・警告・エラーの色は、画面をまたいで同じ意味で使われているか。",

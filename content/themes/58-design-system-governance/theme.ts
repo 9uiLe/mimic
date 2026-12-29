@@ -127,24 +127,6 @@ export const theme = {
     realisticApproach:
       "Lint ラチェットと採用率ダッシュボードで劣化を止め、Codemod とラッパーで移行を安くする。昇格は 3 回ルールで合議。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "API 変更に @deprecated・移行ガイド・可能なら Codemod を添えたか。",
     "標準に収まらない UI を無断コピペせず Escape Hatch として明示したか。",

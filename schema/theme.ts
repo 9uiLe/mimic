@@ -4,7 +4,6 @@ import {
   CATEGORY_IDS,
   DETECTABILITY,
   isThemeId,
-  LANE_ROLES,
   PLATFORM_IDS,
   requiresDesignEngineering,
   THEME_COUNT,
@@ -31,21 +30,6 @@ export const codeExampleSchema = z.object({
   title: nonEmpty,
   source: nonEmpty,
 });
-
-export const appliesLaneSchema = z.object({
-  status: z.literal("applies"),
-  role: z.enum(LANE_ROLES),
-});
-
-export const notApplicableLaneSchema = z.object({
-  status: z.literal("not-applicable"),
-  reason: nonEmpty.min(24),
-});
-
-export const laneSchema = z.discriminatedUnion("status", [
-  appliesLaneSchema,
-  notApplicableLaneSchema,
-]);
 
 export const demoRefSchema = z.object({
   id: nonEmpty,
@@ -132,12 +116,6 @@ export const completeThemeObjectSchema = z.object({
     rootCauses: z.array(nonEmpty).min(2),
     realisticApproach: nonEmpty,
   }),
-  lanes: z.object({
-    "web-desktop": laneSchema,
-    "web-mobile": laneSchema,
-    ios: laneSchema,
-    android: laneSchema,
-  }),
   checklist: z.array(nonEmpty).min(3),
   relatedThemeIds: z.array(themeIdSchema).min(1),
   sourceIds: z.array(nonEmpty).min(2),
@@ -192,5 +170,4 @@ export const catalogThemeSchema = z.discriminatedUnion("status", [
 export type CompleteTheme = z.infer<typeof completeThemeObjectSchema>;
 export type PlannedTheme = z.infer<typeof plannedThemeSchema>;
 export type CatalogThemeMeta = z.infer<typeof catalogThemeMetaSchema>;
-export type Lane = z.infer<typeof laneSchema>;
 export type DesignEngineering = z.infer<typeof designEngineeringSchema>;

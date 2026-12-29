@@ -92,24 +92,6 @@ export const theme = {
     realisticApproach:
       "起動直後権限を Lint で禁止し、ファネルで離脱ステップを計測する。Aha Moment と登録タイミングは定性テストで決める。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "初回起動からコア価値を1回体験するまでに、削れるスライドや不要入力が残っていないか。",
     "OS 権限ダイアログをユーザーの明示操作より前（起動直後など）に出していないか。",

@@ -91,24 +91,6 @@ export const theme = {
     realisticApproach:
       "チャートコンポーネントで 0 起点と色数上限を強制し、分析者はどの 1 点を focal にするかだけを選ぶ。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "棒グラフの軸が 0 から始まっているか。差分だけ見せるなら折れ線や差分表示に切り替えたか。",
     "色が 4 色以上に散らかっていないか。注目 1 系列だけアクセントにしているか。",

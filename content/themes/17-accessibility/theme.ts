@@ -93,24 +93,6 @@ export const theme = {
     realisticApproach:
       "下限ルールは CI で守り、意味と順序は実機の読み上げと最大文字サイズで確認する。固定 height ではなく min-height を使う。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "文字サイズを特大にしたとき、固定高さや1行切り捨てで重要な情報が欠損していないか。",
     "エラー・選択中・リンクなどの状態変化が色だけに依存していないか。",

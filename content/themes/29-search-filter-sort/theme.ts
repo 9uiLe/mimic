@@ -90,24 +90,6 @@ export const theme = {
     realisticApproach:
       "検索コーディネータで debounce・件数プレビュー・緩和サジェスト API を共通化し、画面はチップと空状態だけ実装する。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "絞り込み適用後も有効条件が一目で分かり、1 タップで個別解除できるか。",
     "0 件時に緩和やリセットの具体的次アクションが提示されているか。",

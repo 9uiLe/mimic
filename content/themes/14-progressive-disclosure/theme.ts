@@ -92,24 +92,6 @@ export const theme = {
     realisticApproach:
       "表示中のコントロール密度と Disclosure ネストは CI で警告し、優先度付けとデフォルト値はログとレビューで決める。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "最初から並んでいる設定のうち、8割のユーザーが触らない低頻度項目が混ざっていないか。",
     "スマートデフォルトを設定し、判断しなくてもそのまま進める状態になっているか。",

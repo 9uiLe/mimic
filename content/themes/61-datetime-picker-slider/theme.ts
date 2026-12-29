@@ -90,24 +90,6 @@ export const theme = {
     ],
     realisticApproach: "物理サイズと ARIA を CI で守り、ピッカー型はレビューで用途適合を見る。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "生年月日など遠い日付に月間カレンダーを強制していないか。",
     "スライダーに 44pt 以上の当たり判定と刻み吸着・常時数値があるか。",

@@ -88,24 +88,6 @@ export const theme = {
     ],
     realisticApproach: "寸法・桁揃え・リフロー閾値は CI で守り、列設計とコピーはレビューする。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "金額・件数に tabular-nums と右揃えがあるか。",
     "区切り線がテキスト起点にインセットされているか。",

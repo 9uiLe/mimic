@@ -543,6 +543,4 @@ test("agent outputs are served under /mimic/agent", async ({ request }) => {
   expect(rules.ok()).toBeTruthy();
   const llms = await request.get("/mimic/agent/llms.txt");
   expect(llms.ok()).toBeTruthy();
-  const ios = await request.get("/mimic/agent/ios.md");
-  expect(ios.ok()).toBeTruthy();
 });

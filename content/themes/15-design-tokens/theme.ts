@@ -92,24 +92,6 @@ export const theme = {
     realisticApproach:
       "直書きと Primitive 漏洩は Lint でビルド失敗にし、Semantic の命名とマッピングはデザインシステムレビューで決める。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "View のコード内に生のカラーコードや Primitive トークン名が直接書かれていないか。",
     "surface / text / border / fill をまたいだトークンの使い回しをしていないか。",

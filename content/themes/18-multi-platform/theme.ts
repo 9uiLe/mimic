@@ -91,24 +91,6 @@ export const theme = {
     realisticApproach:
       "共通のドメイン意図だけを抽象化し、確認ダイアログや戻る操作は各環境の標準部品に委ねる。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "iOS の左端スワイプバックや Android のシステムバック、Web のブラウザ戻るが無効化されていないか。",
     "アラート・日付ピッカー・共有シートを自前 UI で作ろうとしていないか。",

@@ -110,24 +110,6 @@ export const theme = {
     rootCauses: ["サム弾みの倍率はブランド判断。", "checkbox vs switch の選択は用途判断。"],
     realisticApproach: "寸法と属性を CI、弾みと部品選択は標準部品比較レビュー。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "ラベルと隙間を押して切り替わり、行高 44px 以上で複数行は 1 行目中央に揃っているか。",
     "Switch は押下反応と滑る移動、Segmented はピル移動で幅が揺れないか。",

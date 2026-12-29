@@ -112,24 +112,6 @@ export const theme = {
     ],
     realisticApproach: "幅・位置・キーボードを CI、アニメ気持ちよさはレビュー。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "タブ切替で隣が横に動かず、下線が1本のまま滑るか。横スクロールは続き側フェードと中央寄せがあるか。",
     "アコーディオンは中身の高さに沿って開閉し、行全体が押せてシェブロンが回るか。",

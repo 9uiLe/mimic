@@ -91,24 +91,6 @@ export const theme = {
     realisticApproach:
       "textlint と型付き UserFacingError、破壊的確認 API で下限を CI に載せ、トーンと最適な動詞はライティングガイドとレビューで守る。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "ダイアログの本文を隠してボタンのラベルだけ見たとき、押した結果が100%予測できる動詞になっているか。",
     "エラーに内部コードや英語例外が露出せず、「何が起きたか・理由・次のボタン」が揃っているか。",

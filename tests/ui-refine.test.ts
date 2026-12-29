@@ -91,3 +91,14 @@ describe("sharpened type hierarchy tokens", () => {
     );
   });
 });
+
+describe("root pull-to-refresh", () => {
+  test("html and body disable vertical overscroll without locking overflow or horizontal rows", async () => {
+    const css = await readFile(join(ROOT, "site/src/styles/global.css"), "utf8");
+    expect(css).toMatch(/html,\s*body\s*\{[^}]*overscroll-behavior-y:\s*none;/s);
+    expect(css).not.toMatch(/html,\s*body\s*\{[^}]*overflow(?:-y)?:\s*hidden/s);
+    expect(css).not.toMatch(/html,\s*body\s*\{[^}]*overscroll-behavior(?:-x)?:\s*none/s);
+    expect(css).toMatch(/\.category-toc\[data-layout="row"\],[\s\S]*overflow-x:\s*auto;/);
+    expect(css).toMatch(/\.table-scroll\s*\{[^}]*overflow-x:\s*auto;/s);
+  });
+});

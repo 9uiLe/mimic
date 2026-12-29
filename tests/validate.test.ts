@@ -115,7 +115,9 @@ describe("generated outputs", () => {
       expect(a["rules.json"]).toContain("crap-proximity-nesting");
       expect(a["rules.json"]).toContain("plannedThemes");
       expect(a["llms.txt"]).toContain("51 ブランドカラーの決め方");
-      expect(a["web-desktop.md"]).toContain("対象外");
+      expect(a["llms.txt"]).not.toContain("/mimic/agent/web-desktop.md");
+      expect(a["llms.txt"]).not.toContain("platform file");
+      expect(Object.keys(a).sort()).toEqual(["llms.txt", "rules.json"]);
     } finally {
       await rm(dirA, { recursive: true, force: true });
       await rm(dirB, { recursive: true, force: true });

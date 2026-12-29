@@ -4,9 +4,6 @@ export type PlatformId = (typeof PLATFORM_IDS)[number];
 export const THEME_STATUSES = ["complete", "planned"] as const;
 export type ThemeStatus = (typeof THEME_STATUSES)[number];
 
-export const LANE_ROLES = ["core", "applies"] as const;
-export type LaneRole = (typeof LANE_ROLES)[number];
-
 export const DETECTABILITY = ["possible", "partial", "impossible"] as const;
 export type Detectability = (typeof DETECTABILITY)[number];
 

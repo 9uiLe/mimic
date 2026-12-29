@@ -101,24 +101,6 @@ export const theme = {
     realisticApproach:
       "ストレスフィクスチャと複数幅の描画検査ではみ出しを止め、代替文言と RTL はレビューとチェックリストで守る。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "最長訳文・空データ・0件・RTL・最大文字サイズのプレビューまたはスクショが PR に含まれているか。",
     "固定幅と nowrap で本文を切り詰めていないか。収まらないときの縦積みか全文表示があるか。",

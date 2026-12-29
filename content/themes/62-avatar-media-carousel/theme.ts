@@ -87,24 +87,6 @@ export const theme = {
     rootCauses: ["object-position は写真ごとの判断。", "カルーセル vs 縦一覧は情報設計。"],
     realisticApproach: "比率とフォールバックをコンポーネントで固定し、焦点と構成はレビューする。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "アバターは 1:1 と 3 段フォールバックを持つか。",
     "画像コンテナに aspect-ratio があり cover で歪んでいないか。",

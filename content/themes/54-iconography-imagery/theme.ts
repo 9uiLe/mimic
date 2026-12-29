@@ -119,24 +119,6 @@ export const theme = {
     realisticApproach:
       "ラッパーコンポーネントと import 禁止で幾何と名前を CI に載せ、比喩と構図は UX レビューと少数ユーザーテストで確認する。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "すべてのアイコンが1ファミリー・同じ stroke・24px 基準で揃っているか。",
     "検索・閉じる・戻る以外に日本語ラベルまたは明確な文脈があるか。",

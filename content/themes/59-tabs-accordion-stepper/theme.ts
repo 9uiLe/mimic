@@ -91,24 +91,6 @@ export const theme = {
     realisticApproach:
       "レイアウト・ヒット領域・ARIA・遷移ガードを CI で守り、情報構造はレビューする。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "Tabs が狭い画面で2段折り返されておらず、項目が多い場合は1行横スクロール＋44pt 以上か。",
     "Accordion は見出し行全体がタップでき、別項目を開いても既読が勝手に閉じないか。",

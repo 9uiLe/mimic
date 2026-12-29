@@ -90,24 +90,6 @@ export const theme = {
     realisticApproach:
       "Lint とトークン CI で直書き色とコントラスト下限を守り、3段階の面輝度差はダーク専用スナップショットと実機でレビューする。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "ダークでモーダル・シート・カードが背面と分離し、面輝度差または1pxボーダーで境界が分かるか。",
     "画面コードに .white / .black / Hex 直書きがなく、役割ベースのセマンティックトークンだけか。",

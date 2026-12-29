@@ -92,24 +92,6 @@ export const theme = {
     realisticApproach:
       "ラベル・キーボード・aria は CI で強制し、文言品質はチェックリストと定性テストで守る。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "入力を開始してもフィールド名（ラベル）と入力ルールが消えずに読み取れるか。",
     "エラー文言は「不正な値です」で終わらず、何がダメでどう直せば通るかが該当欄の直下にあるか。",

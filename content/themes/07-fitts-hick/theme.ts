@@ -99,24 +99,6 @@ export const theme = {
     realisticApproach:
       "minimumHitTarget モディファイアで下限を保証し、UIテストでフレームを継続計測する。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "アイコンボタンや閉じるボタンのタップ領域が44×44pt以上あるか。見た目が小さくても当たり判定は広がっているか。",
     "主要な操作が親指の届く位置にあり、隣の破壊的操作と十分な間隔が空いているか。",

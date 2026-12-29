@@ -92,24 +92,6 @@ export const theme = {
     realisticApproach:
       "API 表面は型で不正状態を排除し、スナップショットで許可バリアントを固定する。境界の見極めはレビューで行う。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "新しい Bool 引数は既存引数と同時 ON で矛盾する見た目を生まないか（enum に統合できないか）。",
     "引数名が色や形ではなく意味・役割になっているか。",

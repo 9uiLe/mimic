@@ -109,24 +109,6 @@ export const theme = {
     rootCauses: ["メタデータの取捨選択は画面目的による。", "lift 量はブランドモーションに依存。"],
     realisticApproach: "寸法・リンク・比率を CI、情報設計はレビュー。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "R_inner 公式と多層影がトークン化されているか。",
     "Stretched Link 一枚で入れ子 interactive がないか。",

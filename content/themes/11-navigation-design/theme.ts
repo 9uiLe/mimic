@@ -100,24 +100,6 @@ export const theme = {
     realisticApproach:
       "Router の状態を Tab + 各タブの NavigationPath + 単一 Modal に制限し、レビューで遷移タイプの説明を必須にする。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "その画面遷移は「並列（Tab）」「親子詳細（Stack）」「完了/破棄のある一時タスク（Modal）」のどれに該当するか説明できるか。",
     "Modal の上からさらに別の Modal やフルスクリーンカバーを開いていないか。",

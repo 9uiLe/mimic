@@ -101,24 +101,6 @@ export const theme = {
     realisticApproach:
       "テンプレートで案数・点数・理由の欠落を止め、構造の違いと重みの妥当性はファシリテーションとレビューで守る。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "構造の異なる比較案が3つ以上あるか。ない場合、なぜこの構造か説明できるか。",
     "評価軸と重みが案を見る前に、利用者とプロダクト目的から決まっているか。",
