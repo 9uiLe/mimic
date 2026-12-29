@@ -1,22 +1,20 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
-type DemoMode = "before" | "after";
 type Scenario = "archive" | "delete";
 
 const INITIAL_NOTES = ["買い物メモ", "旅行の計画", "読書リスト"];
 
 export default function TrustDestructiveDemo() {
-  const [mode, setMode] = useState<DemoMode>("before");
   const [scenario, setScenario] = useState<Scenario>("archive");
-  const isAfter = mode === "after";
+  const isAfter = true;
 
   return (
-    <div className="demo" data-demo-id="trust-destructive" data-demo-state={mode}>
+    <div className="demo" data-demo-id="trust-destructive" data-demo-state="after">
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="操作シナリオ"
       >
@@ -35,30 +33,6 @@ export default function TrustDestructiveDemo() {
           onClick={() => setScenario("delete")}
         >
           戻せない：アカウント削除
-        </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="確認設計の比較"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
-        >
-          Before（確認が過剰／過小）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（重大さに比例した安全策）
         </button>
       </div>
       {scenario === "archive" ? (

@@ -9,7 +9,7 @@ type TaskId = (typeof INITIAL_TASKS)[number];
 type Snapshot = readonly TaskId[];
 
 export default function UndoCommandDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const isAfter = mode === "after";
 
   return (
@@ -22,7 +22,7 @@ export default function UndoCommandDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="Undo 設計の比較"
       >

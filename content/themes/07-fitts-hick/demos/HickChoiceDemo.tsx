@@ -27,7 +27,7 @@ const GROUPS = [
 ];
 
 export default function HickChoiceDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const [group, setGroup] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
 
@@ -36,7 +36,7 @@ export default function HickChoiceDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="ヒックデモの表示切替"
       >

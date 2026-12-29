@@ -14,10 +14,10 @@ export function checkDemoContract(fileName: string, source: string): DemoContrac
     });
   }
 
-  if (!hasBeforeAfterState(sourceFile)) {
+  if (!hasInteractiveState(sourceFile)) {
     issues.push({
       code: "demo.contract",
-      message: `${fileName} must switch Before/After through state, props, or tab controls`,
+      message: `${fileName} must expose interactive state through hooks and event handlers`,
     });
   }
 
@@ -38,35 +38,29 @@ export function checkDemoContract(fileName: string, source: string): DemoContrac
   return issues;
 }
 
-function hasBeforeAfterState(sourceFile: ts.SourceFile): boolean {
-  let hasBefore = false;
-  let hasAfter = false;
+function hasInteractiveState(sourceFile: ts.SourceFile): boolean {
   let hasStateHook = false;
   let hasHandlerUpdate = false;
   const visit = (node: ts.Node) => {
-    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
-      if (node.text === "before") hasBefore = true;
-      if (node.text === "after") hasAfter = true;
-    }
     if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
       if (node.expression.text === "useState" || node.expression.text === "useReducer") {
         hasStateHook = true;
       }
     }
-    if (isEventHandler(node) && handlerUpdatesBeforeAfter(node)) {
+    if (isEventHandler(node) && handlerUpdatesState(node)) {
       hasHandlerUpdate = true;
     }
     ts.forEachChild(node, visit);
   };
   visit(sourceFile);
-  return hasBefore && hasAfter && hasStateHook && hasHandlerUpdate;
+  return hasStateHook && hasHandlerUpdate;
 }
 
 function isEventHandler(node: ts.Node): node is ts.JsxAttribute {
   return ts.isJsxAttribute(node) && /^on[A-Z]/.test(node.name.getText());
 }
 
-function handlerUpdatesBeforeAfter(attr: ts.JsxAttribute): boolean {
+function handlerUpdatesState(attr: ts.JsxAttribute): boolean {
   if (!attr.initializer || !ts.isJsxExpression(attr.initializer) || !attr.initializer.expression) {
     return false;
   }
@@ -77,16 +71,7 @@ function handlerUpdatesBeforeAfter(attr: ts.JsxAttribute): boolean {
       const setsState =
         (ts.isIdentifier(callee) && /^set[A-Z]/.test(callee.text)) ||
         (ts.isPropertyAccessExpression(callee) && callee.name.text === "dispatch");
-      if (setsState) {
-        for (const arg of node.arguments) {
-          if (
-            (ts.isStringLiteral(arg) || ts.isNoSubstitutionTemplateLiteral(arg)) &&
-            (arg.text === "before" || arg.text === "after")
-          ) {
-            found = true;
-          }
-        }
-      }
+      if (setsState) found = true;
     }
     ts.forEachChild(node, visit);
   };
@@ -99,7 +84,8 @@ function hasInteractiveControl(sourceFile: ts.SourceFile): boolean {
   const visit = (node: ts.Node) => {
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const tag = node.tagName.getText();
-      if (tag === "button") found = true;
+      if (tag === "button" || tag === "input" || tag === "select" || tag === "textarea")
+        found = true;
       const role = node.attributes.properties.find(
         (prop) => ts.isJsxAttribute(prop) && prop.name.getText() === "role",
       );

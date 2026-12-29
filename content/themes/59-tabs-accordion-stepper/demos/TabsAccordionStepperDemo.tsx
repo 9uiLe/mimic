@@ -37,7 +37,7 @@ const FAQ_ITEMS = [
 const STEP_LABELS = ["配送先", "支払い", "確認", "完了"] as const;
 
 export default function TabsAccordionStepperDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [kind, setKind] = useState<DemoKind>("tabs");
   const [activeTab, setActiveTab] = useState<string>("overview");
   const [openAccBefore, setOpenAccBefore] = useState<string | null>("q1");
@@ -96,7 +96,7 @@ export default function TabsAccordionStepperDemo() {
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="部品種別"
         >
@@ -121,7 +121,7 @@ export default function TabsAccordionStepperDemo() {
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="表示バージョン"
         >
@@ -131,7 +131,7 @@ export default function TabsAccordionStepperDemo() {
             aria-selected={version === "before"}
             onClick={() => setVersion("before")}
           >
-            Before（破綻例）
+            Before（よくある崩れ）
           </button>
           <button
             type="button"
@@ -139,7 +139,7 @@ export default function TabsAccordionStepperDemo() {
             aria-selected={version === "after"}
             onClick={() => setVersion("after")}
           >
-            After（設計済み）
+            After（整理された設計）
           </button>
         </div>
       </div>

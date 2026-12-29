@@ -37,7 +37,7 @@ const TX = [
 ] as const;
 
 export default function ListRowDataTableDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [view, setView] = useState<ViewKind>("list");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [log, setLog] = useState("");
@@ -52,7 +52,7 @@ export default function ListRowDataTableDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >
@@ -62,7 +62,7 @@ export default function ListRowDataTableDemo() {
           aria-selected={version === "before"}
           onClick={() => setVersion("before")}
         >
-          Before（破綻例）
+          Before（よくある崩れ）
         </button>
         <button
           type="button"
@@ -70,13 +70,13 @@ export default function ListRowDataTableDemo() {
           aria-selected={version === "after"}
           onClick={() => setVersion("after")}
         >
-          After（設計済み）
+          After（整理された設計）
         </button>
       </div>
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示モード"
       >
@@ -86,7 +86,7 @@ export default function ListRowDataTableDemo() {
           aria-selected={view === "list"}
           onClick={() => setView("list")}
         >
-          リスト行
+          リスト行（List Row）
         </button>
         <button
           type="button"
@@ -94,7 +94,7 @@ export default function ListRowDataTableDemo() {
           aria-selected={view === "table"}
           onClick={() => setView("table")}
         >
-          データテーブル
+          データテーブル（Data Table）
         </button>
       </div>
       <div className="phone-frame" data-inset="group">

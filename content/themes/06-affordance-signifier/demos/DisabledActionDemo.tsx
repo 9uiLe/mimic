@@ -4,7 +4,7 @@ type DemoMode = "before" | "after";
 type InputState = "incomplete" | "complete";
 
 export default function DisabledActionDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const [inputState, setInputState] = useState<InputState>("incomplete");
   const [note, setNote] = useState("「保存」をタップして反応を確かめてください。");
   const nickname = inputState === "complete" ? "たつや" : "";
@@ -14,7 +14,7 @@ export default function DisabledActionDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="無効ボタンの表示切替"
       >
@@ -38,7 +38,7 @@ export default function DisabledActionDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="入力状態"
       >

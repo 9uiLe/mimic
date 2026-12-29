@@ -20,7 +20,7 @@ const PERIOD_OPTIONS = [
 ] as const satisfies readonly (readonly [Period, string])[];
 
 export default function SelectionControlsDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
 
   return (
     <div
@@ -32,7 +32,7 @@ export default function SelectionControlsDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >

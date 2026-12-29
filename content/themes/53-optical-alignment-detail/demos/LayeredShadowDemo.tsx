@@ -16,7 +16,7 @@ export default function LayeredShadowDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="単一シャドウと多層シャドウ"
       >

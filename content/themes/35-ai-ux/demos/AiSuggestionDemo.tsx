@@ -29,7 +29,7 @@ export default function AiSuggestionDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="AI 提案 UI の比較"
       >

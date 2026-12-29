@@ -10,7 +10,7 @@ const ORDERS = [
 ];
 
 export default function OrderHistoryDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const [state, setState] = useState<LoadState>("loading");
   const [note, setNote] = useState("状態を切り替えて、表示の違いを比べてください。");
 
@@ -19,7 +19,7 @@ export default function OrderHistoryDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="注文履歴の表示切替"
       >
@@ -43,7 +43,7 @@ export default function OrderHistoryDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="読み込み状態"
       >

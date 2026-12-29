@@ -50,7 +50,7 @@ export default function RecipeCardDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="レシピカードの表示切替"
       >
@@ -76,7 +76,7 @@ export default function RecipeCardDemo() {
           <div
             className="segmented"
             data-layout="row"
-            data-coupling="pair"
+            data-coupling="group"
             role="tablist"
             aria-label="余白スケール"
           >

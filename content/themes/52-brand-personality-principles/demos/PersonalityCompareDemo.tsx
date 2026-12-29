@@ -5,14 +5,14 @@ import { PROFILES } from "./personalityProfiles";
 type DemoMode = "before" | "after";
 
 export default function PersonalityCompareDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
 
   return (
     <div className="demo" data-demo-id="personality-compare" data-demo-state={mode}>
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="曖昧な形容詞と This-Not-That の比較"
       >

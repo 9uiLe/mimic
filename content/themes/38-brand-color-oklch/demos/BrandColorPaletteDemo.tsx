@@ -29,7 +29,7 @@ export default function BrandColorPaletteDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="配色の比較"
       >
@@ -37,14 +37,14 @@ export default function BrandColorPaletteDemo() {
           Before（彩度過多・均等配分）
         </button>
         <button type="button" role="tab" aria-selected={!before} onClick={() => setMode("after")}>
-          After（60-30-10・トークン）
+          After（60-30-10・Tinted Neutrals）
         </button>
       </div>
       {!before ? (
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="役割のハイライト"
         >

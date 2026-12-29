@@ -5,7 +5,7 @@ type Version = "before" | "after";
 const FILTERS = ["未対応", "高優先度", "担当のみ"] as const;
 
 export default function ChipBadgeTagDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [selected, setSelected] = useState<string[]>(["未対応"]);
   const [helpOpen, setHelpOpen] = useState(false);
   const [log, setLog] = useState("");
@@ -28,7 +28,7 @@ export default function ChipBadgeTagDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >
@@ -38,7 +38,7 @@ export default function ChipBadgeTagDemo() {
           aria-selected={version === "before"}
           onClick={() => setVersion("before")}
         >
-          Before（破綻例）
+          Before（よくある崩れ）
         </button>
         <button
           type="button"
@@ -46,7 +46,7 @@ export default function ChipBadgeTagDemo() {
           aria-selected={version === "after"}
           onClick={() => setVersion("after")}
         >
-          After（設計済み）
+          After（整理された設計）
         </button>
       </div>
       <div className="phone-frame" data-inset="group">

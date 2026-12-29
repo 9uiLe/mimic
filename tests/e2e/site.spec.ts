@@ -183,20 +183,22 @@ test("theme pages use 32px section spacing and a centered reading measure", asyn
   expect(headingGap).toBeGreaterThanOrEqual(7.5);
   expect(headingGap).toBeLessThanOrEqual(8.5);
   const demoPad = await page
-    .locator("article.demo")
+    .locator("[data-demo-section]")
     .first()
     .evaluate((el) => {
-      const outer = getComputedStyle(el);
-      const inner = el.querySelector("[data-demo-id]");
-      const innerStyle = inner ? getComputedStyle(inner) : null;
+      const heading = el.querySelector("h2");
+      const intro = el.querySelector(".demo-intro");
       return {
-        outer: Number.parseFloat(outer.paddingTop),
-        inner: innerStyle ? Number.parseFloat(innerStyle.paddingTop) : Number.NaN,
+        heading: heading ? Number.parseFloat(getComputedStyle(heading).fontSize) : Number.NaN,
+        intro: intro ? Number.parseFloat(getComputedStyle(intro).fontSize) : Number.NaN,
+        cards: document.querySelectorAll("article.demo").length,
       };
     });
-  expect(demoPad.outer).toBeLessThanOrEqual(0.5);
-  expect(demoPad.inner).toBeGreaterThanOrEqual(15.5);
-  expect(demoPad.inner).toBeLessThanOrEqual(16.5);
+  expect(demoPad.heading).toBeGreaterThanOrEqual(23.5);
+  expect(demoPad.heading).toBeLessThanOrEqual(24.5);
+  expect(demoPad.intro).toBeGreaterThanOrEqual(15.5);
+  expect(demoPad.intro).toBeLessThanOrEqual(16.5);
+  expect(demoPad.cards).toBe(0);
   await page.goto("./", { waitUntil: "domcontentloaded" });
   const hubWidth = await page.locator("main").evaluate((el) => el.getBoundingClientRect().width);
   expect(hubWidth).toBeGreaterThan(768);

@@ -3,7 +3,7 @@ import { useState } from "react";
 type DemoMode = "before" | "after";
 
 export default function SettingsRowDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const [showHints, setShowHints] = useState(false);
   const [note, setNote] = useState("各行をタップして、反応の違いを確かめてください。");
   const [pushOn, setPushOn] = useState(true);
@@ -13,7 +13,7 @@ export default function SettingsRowDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="設定行の表示切替"
       >
@@ -95,7 +95,7 @@ function SettingsTable({
         after={after}
         showHints={showHints}
         label="龍弥"
-        meta="編集"
+        meta=""
         onPress={() => onNote("「龍弥」の詳細画面へ移動します。右端のシェブロンが手がかりでした。")}
       />
       <SettingsReadRow
@@ -103,7 +103,7 @@ function SettingsTable({
         after={after}
         showHints={showHints}
         label="メールアドレス"
-        value="tatsuya@example.com"
+        value="tatsu@example.com"
         onMispress={() =>
           onNote(
             before

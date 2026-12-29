@@ -47,6 +47,16 @@ export const theme = {
       keyboardOperable: true,
       respectsReducedMotion: true,
     },
+    {
+      id: "week-record",
+      title: "具体例③ 週間記録（色だけに頼らない）",
+      caption:
+        "色覚シミュレーションは、2型色覚（緑が見分けにくい型）のおおよその見え方です。正確な再現ではありません。",
+      file: "demos/WeekRecordDemo.tsx",
+      hasBeforeAfter: true,
+      keyboardOperable: true,
+      respectsReducedMotion: true,
+    },
   ],
   mechanism: {
     problem:

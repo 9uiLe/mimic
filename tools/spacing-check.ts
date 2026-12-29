@@ -393,11 +393,11 @@ function hitsToIssues(file: string, hits: ReturnType<typeof scanScriptStyles>): 
         line: hit.line,
         property: hit.property,
         value: hit.value,
-        message: "data-spacing-exempt must be before-demo",
+        message: "data-spacing-exempt must be before-demo or preview-demo",
       });
       continue;
     }
-    if (hit.exempt === "before-demo") continue;
+    if (hit.exempt === "before-demo" || hit.exempt === "preview-demo") continue;
     if (hit.exempt === "unresolved" || hit.exempt === "invalid-before-demo") {
       issues.push({
         file,
@@ -417,7 +417,7 @@ function hitsToIssues(file: string, hits: ReturnType<typeof scanScriptStyles>): 
         line: hit.line,
         property: "data-spacing-exempt",
         value: hit.exempt,
-        message: "data-spacing-exempt must be before-demo",
+        message: "data-spacing-exempt must be before-demo or preview-demo",
       });
       continue;
     }

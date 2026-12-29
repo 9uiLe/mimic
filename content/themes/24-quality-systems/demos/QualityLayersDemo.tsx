@@ -3,15 +3,35 @@ import { useState } from "react";
 type DemoMode = "before" | "after";
 
 const LAYERS = [
-  { id: "tokens", label: "L1 トークン", leak: "直書き色・謎余白" },
-  { id: "lint", label: "L2 Lint/A11y", leak: "コントラスト・ラベル欠落" },
-  { id: "vrt", label: "L3 視覚回帰", leak: "Dark/XL で崩壊" },
-  { id: "critique", label: "L4 批評", leak: "AIスロップ・目的ズレ" },
-  { id: "telemetry", label: "L5 計測", leak: "離脱・レイジタップ悪化" },
+  {
+    id: "tokens",
+    label: "Layer 1: Design Tokens（直書き色・余白を型で禁止）",
+    leak: "直書き色・謎余白",
+  },
+  {
+    id: "lint",
+    label: "Layer 2: Lint / A11y CI（コントラスト・ラベル検査）",
+    leak: "コントラスト・ラベル欠落",
+  },
+  {
+    id: "vrt",
+    label: "Layer 3: Visual Regression（Dark/XL文字スナップショット）",
+    leak: "Dark/XL で崩壊",
+  },
+  {
+    id: "critique",
+    label: "Layer 4: Design Critique（目的整合・AIスロップ排除）",
+    leak: "AIスロップ・目的ズレ",
+  },
+  {
+    id: "telemetry",
+    label: "Layer 5: Telemetry（本番の離脱・ガードレール監視）",
+    leak: "離脱・レイジタップ悪化",
+  },
 ] as const;
 
 export default function QualityLayersDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const [enabled, setEnabled] = useState<Record<string, boolean>>({
     tokens: true,
     lint: true,
@@ -30,7 +50,7 @@ export default function QualityLayersDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="品質システムの切替"
       >
@@ -48,7 +68,7 @@ export default function QualityLayersDemo() {
           aria-selected={!humanOnly}
           onClick={() => setMode("after")}
         >
-          After（5層防御）
+          After（5層品質システム）
         </button>
       </div>
       {!humanOnly ? (

@@ -22,7 +22,7 @@ const ESCAPE_RESTORE_MESSAGE =
   "Esc で閉じました → 起動元（詳細モーダルを開く）へフォーカスを復帰しました。";
 
 export default function FocusNavigationDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const isAfter = mode === "after";
 
   return (
@@ -35,7 +35,7 @@ export default function FocusNavigationDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="フォーカス設計の比較"
       >

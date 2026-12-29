@@ -3,7 +3,7 @@ import { useState } from "react";
 const LEVELS = ["100", "75", "50", "25", "0"] as const;
 
 export default function TimerDemo() {
-  const [version, setVersion] = useState<"before" | "after">("after");
+  const [version, setVersion] = useState<"before" | "after">("before");
   const [visible, setVisible] = useState(false);
   const [level, setLevel] = useState<(typeof LEVELS)[number]>("100");
   const [paused, setPaused] = useState(false);
@@ -36,7 +36,7 @@ export default function TimerDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >

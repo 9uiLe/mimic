@@ -16,7 +16,7 @@ export default function NavigationPrimitivesDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="Before と After の切替"
       >
@@ -53,7 +53,7 @@ export default function NavigationPrimitivesDemo() {
           <div
             className="segmented"
             data-layout="row"
-            data-coupling="pair"
+            data-coupling="group"
             role="tablist"
             aria-label="遷移プリミティブの種類"
           >

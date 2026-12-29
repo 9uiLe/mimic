@@ -5,7 +5,7 @@ type DemoMode = "before" | "after";
 const DEPRECATION_WEEKS_MIN = 8;
 
 export default function GovernanceMigrationDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const isAfter = mode === "after";
 
   return (
@@ -18,7 +18,7 @@ export default function GovernanceMigrationDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="ガバナンス設計の比較"
       >

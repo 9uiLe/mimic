@@ -92,13 +92,13 @@ const tocItems = [
         <h2 data-salience="primary">具体例（触って比較）</h2>
         <Layout.Stack gap="cluster">
           {theme.demos.map((demo) => (
-            <Surface.DemoCard title={demo.title} caption={demo.caption}>
+            <Content.DemoSection title={demo.title} caption={demo.caption}>
               <DemoHost
                 client:visible={{ rootMargin: "200px" }}
                 themeSlug={theme.slug}
                 demoFile={demo.file}
               />
-            </Surface.DemoCard>
+            </Content.DemoSection>
           ))}
         </Layout.Stack>
       </Layout.Stack>

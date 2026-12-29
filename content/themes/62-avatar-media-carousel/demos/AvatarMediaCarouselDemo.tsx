@@ -11,7 +11,7 @@ const SLIDES = [
 ] as const;
 
 export default function AvatarMediaCarouselDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [kind, setKind] = useState<DemoKind>("avatar");
 
   return (
@@ -26,7 +26,7 @@ export default function AvatarMediaCarouselDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="デモ種別"
       >
@@ -51,7 +51,7 @@ export default function AvatarMediaCarouselDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >

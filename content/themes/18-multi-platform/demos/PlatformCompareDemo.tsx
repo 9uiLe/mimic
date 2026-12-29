@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-type PlatformKind = "web" | "ios" | "android";
+type PlatformKind = "ios" | "android";
 type AdaptationMode = "before" | "after";
 type PatternTab = "nav" | "action" | "dialog";
 
@@ -15,13 +15,12 @@ export default function PlatformCompareDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="実行環境"
       >
         {(
           [
-            ["web", "Web"],
             ["ios", "iOS 端末"],
             ["android", "Android 端末"],
           ] as const
@@ -40,7 +39,7 @@ export default function PlatformCompareDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="適応の切替"
       >
@@ -58,13 +57,13 @@ export default function PlatformCompareDemo() {
           aria-selected={mode === "after"}
           onClick={() => setMode("after")}
         >
-          After（環境の慣習に適応）
+          After（OS準拠）
         </button>
       </div>
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="比較するパターン"
       >
@@ -94,8 +93,7 @@ export default function PlatformCompareDemo() {
         data-spacing-exempt={isAfter ? undefined : "before-demo"}
       >
         <p className="demo-kicker" data-salience="metadata">
-          実行環境:{" "}
-          {platform === "web" ? "Web" : platform === "ios" ? "iOS (iPhone)" : "Android (Pixel)"} ／{" "}
+          実行環境: {platform === "ios" ? "iOS (iPhone)" : "Android (Pixel)"} ／{" "}
           {isAfter ? "慣習に適応" : "他環境の流儀を移植"}
         </p>
         {tab === "nav" ? <NavPreview platform={platform} after={isAfter} /> : null}
@@ -118,21 +116,6 @@ function NavPreview({ platform, after }: { platform: PlatformKind; after: boolea
         <p data-salience="secondary">
           どの環境でも iOS 風の「‹ 設定」と中央タイトルを移植しています。Web の戻る、Android
           のシステムバックと食い違います。
-        </p>
-      </div>
-    );
-  }
-  if (platform === "web") {
-    return (
-      <div className="preview-card" data-coupling="atom" data-inset="group">
-        <div className="preview-nav web-like">
-          <a href="#settings" data-salience="secondary">
-            設定へ戻る
-          </a>
-          <strong data-salience="primary">通知設定</strong>
-        </div>
-        <p data-salience="secondary">
-          Web では本物のリンクとブラウザの戻るを使います。アプリの「‹ 設定」を無理に再現しません。
         </p>
       </div>
     );
@@ -246,9 +229,7 @@ function DialogPreview({ platform, after }: { platform: PlatformKind; after: boo
           ? "OS やブラウザの標準ダイアログ規約を無視した配置は、筋肉記憶と衝突して誤削除の原因になります。"
           : platform === "ios"
             ? "iOS アラートは中央揃えと均等幅の左右ボタンが基本です。"
-            : platform === "android"
-              ? "Material ダイアログは左揃えテキストと右下のテキストボタンが基本です。"
-              : "Web では dialog 要素とキーボード操作、Esc で閉じられることを優先します。"}
+            : "Material ダイアログは左揃えテキストと右下のテキストボタンが基本です。"}
       </p>
     </div>
   );

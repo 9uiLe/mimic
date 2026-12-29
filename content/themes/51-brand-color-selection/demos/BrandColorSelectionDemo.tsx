@@ -108,7 +108,7 @@ export default function BrandColorSelectionDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="ブランド候補の比較"
       >
@@ -133,7 +133,7 @@ export default function BrandColorSelectionDemo() {
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="好みの色相"
         >
@@ -159,7 +159,7 @@ export default function BrandColorSelectionDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="シナリオ"
       >

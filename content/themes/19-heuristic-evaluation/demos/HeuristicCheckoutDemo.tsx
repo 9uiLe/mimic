@@ -3,7 +3,7 @@ import { useState } from "react";
 type DemoMode = "before" | "after";
 
 export default function HeuristicCheckoutDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const [fixStatus, setFixStatus] = useState(true);
   const [fixErrorPrev, setFixErrorPrev] = useState(true);
   const [fixRecognition, setFixRecognition] = useState(true);
@@ -29,7 +29,7 @@ export default function HeuristicCheckoutDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="ヒューリスティックデモの表示切替"
       >
@@ -66,7 +66,7 @@ export default function HeuristicCheckoutDemo() {
                 checked={fixStatus}
                 onChange={(e) => setFixStatus(e.target.checked)}
               />
-              #1 状態の視認性
+              #1 システム状態の視認性（進捗と保存状態を表示）
             </label>
             <label className="toggle">
               <input
@@ -74,7 +74,7 @@ export default function HeuristicCheckoutDemo() {
                 checked={fixRecognition}
                 onChange={(e) => setFixRecognition(e.target.checked)}
               />
-              #6 記憶より再認
+              #6 記憶より再認（登録済み住所を候補表示）
             </label>
             <label className="toggle">
               <input
@@ -82,7 +82,7 @@ export default function HeuristicCheckoutDemo() {
                 checked={fixErrorPrev}
                 onChange={(e) => setFixErrorPrev(e.target.checked)}
               />
-              #5 エラーの防止
+              #5 エラーの防止（危険な解約ボタンを分離）
             </label>
             <label className="toggle">
               <input
@@ -90,7 +90,7 @@ export default function HeuristicCheckoutDemo() {
                 checked={fixConsistency}
                 onChange={(e) => setFixConsistency(e.target.checked)}
               />
-              #4 一貫性
+              #4 一貫性と標準（動詞ラベルを具体化）
             </label>
           </div>
         </fieldset>

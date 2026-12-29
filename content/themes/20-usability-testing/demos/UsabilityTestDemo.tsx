@@ -4,7 +4,7 @@ type DemoMode = "before" | "after";
 type Panel = "task" | "log";
 
 export default function UsabilityTestDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const [panel, setPanel] = useState<Panel>("task");
   const before = mode === "before";
 
@@ -13,7 +13,7 @@ export default function UsabilityTestDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="テスト設計の切替"
       >
@@ -28,7 +28,7 @@ export default function UsabilityTestDemo() {
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="記録パネル"
         >
@@ -38,7 +38,7 @@ export default function UsabilityTestDemo() {
             aria-selected={panel === "task"}
             onClick={() => setPanel("task")}
           >
-            1. タスク指示
+            1. タスク指示の言葉
           </button>
           <button
             type="button"
@@ -46,7 +46,7 @@ export default function UsabilityTestDemo() {
             aria-selected={panel === "log"}
             onClick={() => setPanel("log")}
           >
-            2. 観察ログ
+            2. 観察ログと結論
           </button>
         </div>
       )}

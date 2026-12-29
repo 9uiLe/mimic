@@ -83,6 +83,9 @@ export async function collectTypographyIssues(
         if (reason === "hierarchy-demo") {
           return demo.getAttribute("data-demo-id") === "plan-card";
         }
+        if (reason === "typography-demo") {
+          return demo.getAttribute("data-demo-id") === "recipe-article";
+        }
         return false;
       };
 

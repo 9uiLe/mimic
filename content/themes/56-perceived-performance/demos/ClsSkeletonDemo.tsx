@@ -20,7 +20,7 @@ export default function ClsSkeletonDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="CLS とスケルトンの比較"
       >

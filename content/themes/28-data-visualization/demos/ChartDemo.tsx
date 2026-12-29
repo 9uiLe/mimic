@@ -169,7 +169,7 @@ export default function ChartDemo() {
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="データ可視化の Before / After"
         >

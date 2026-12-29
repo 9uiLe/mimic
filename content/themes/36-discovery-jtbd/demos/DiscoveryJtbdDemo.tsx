@@ -21,7 +21,7 @@ export default function DiscoveryJtbdDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="仕様の書き方"
       >
@@ -53,7 +53,7 @@ export default function DiscoveryJtbdDemo() {
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="試作の忠実度"
         >

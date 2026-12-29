@@ -44,7 +44,7 @@ export default function OrderGoalDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="注文詳細の表示切替"
       >
@@ -78,7 +78,7 @@ export default function OrderGoalDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="ユーザーの目的"
       >

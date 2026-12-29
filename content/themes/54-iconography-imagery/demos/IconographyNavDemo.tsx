@@ -26,7 +26,7 @@ export default function IconographyNavDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="アイコンの線幅とラベル"
       >
@@ -36,7 +36,7 @@ export default function IconographyNavDemo() {
           aria-selected={mode === "before"}
           onClick={() => setMode("before")}
         >
-          Before（線幅バラバラ・ラベルなし）
+          Before（不揃い・ラベルなし）
         </button>
         <button
           type="button"

@@ -337,7 +337,7 @@ function collectJsxAttribute(
   }
   if (kind === "spacing" && name === "data-spacing-exempt") {
     const value = jsxAttrLiteral(node, sourceFile);
-    if (value && value !== "before-demo") {
+    if (value && value !== "before-demo" && value !== "preview-demo") {
       hits.push({ line, property: name, value, exempt: null });
     }
     return;

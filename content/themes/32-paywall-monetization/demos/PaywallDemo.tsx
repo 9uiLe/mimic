@@ -27,7 +27,7 @@ export default function PaywallDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="ペイウォールの Before / After"
       >

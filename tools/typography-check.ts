@@ -144,7 +144,7 @@ function hitsToIssues(file: string, hits: ReturnType<typeof scanScriptStyles>): 
         line: hit.line,
         property: hit.property,
         value: hit.value,
-        message: `data-typography-exempt must be one of before-demo, dynamic-type-demo, hierarchy-demo`,
+        message: `data-typography-exempt must be one of before-demo, dynamic-type-demo, hierarchy-demo, typography-demo`,
       });
       continue;
     }
@@ -168,7 +168,7 @@ function hitsToIssues(file: string, hits: ReturnType<typeof scanScriptStyles>): 
           line: hit.line,
           property: "data-typography-exempt",
           value: hit.exempt,
-          message: `data-typography-exempt must be one of before-demo, dynamic-type-demo, hierarchy-demo`,
+          message: `data-typography-exempt must be one of before-demo, dynamic-type-demo, hierarchy-demo, typography-demo`,
         });
       }
       continue;

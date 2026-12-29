@@ -3,7 +3,7 @@ import { type MouseEvent, useState } from "react";
 type DemoMode = "before" | "after";
 
 export default function FittsTapDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const [showArea, setShowArea] = useState(false);
   const [hits, setHits] = useState(0);
   const [misses, setMisses] = useState(0);
@@ -22,7 +22,7 @@ export default function FittsTapDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="フィッツデモの表示切替"
       >

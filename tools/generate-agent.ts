@@ -102,7 +102,7 @@ async function buildAgentOutputs(): Promise<Record<string, string>> {
     "- Non-zero padding, margin, gap, row-gap, column-gap, and inter-component whitespace must be 4, 8, 16, 24, 32, 40, 48, or 64 px.",
     "- 0 is allowed for resets. auto is allowed only for horizontal centering such as margin-inline: auto.",
     "- Use tokens --space-4, --space-8, --space-16, --space-24, --space-32, --space-40, --space-48, --space-64. Section gaps use 48px on desktop / 40px on mobile.",
-    "- Card and demo inset padding stays 16px. Outer article.demo padding is 0 so demo chrome uses a single 16px inset.",
+    "- Demo sections keep heading and controls in the page flow. Only the preview frame uses a 20px inset.",
     "- Guardrail id: spacing-scale. See /mimic/agent/rules.json and /mimic/guardrails/.",
     "",
     "## Compact typography",

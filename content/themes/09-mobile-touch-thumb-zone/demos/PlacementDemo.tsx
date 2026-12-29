@@ -30,7 +30,7 @@ export default function PlacementDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="メモ編集画面の配置切替"
       >

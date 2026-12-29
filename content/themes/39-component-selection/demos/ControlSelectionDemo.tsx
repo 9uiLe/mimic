@@ -146,7 +146,7 @@ export default function ControlSelectionDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="場面"
       >
@@ -174,7 +174,7 @@ export default function ControlSelectionDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="Before / After"
       >

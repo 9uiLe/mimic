@@ -23,20 +23,6 @@ export function collectOverflowAndDemoFrame(): { overflow: number; demoIssues: s
     return rect.width > 0 || rect.height > 0;
   };
 
-  const hasVisibleBorder = (el: Element) => {
-    const style = getComputedStyle(el);
-    const sides: Array<[string, string]> = [
-      [style.borderTopWidth, style.borderTopStyle],
-      [style.borderRightWidth, style.borderRightStyle],
-      [style.borderBottomWidth, style.borderBottomStyle],
-      [style.borderLeftWidth, style.borderLeftStyle],
-    ];
-    return sides.some(([width, borderStyle]) => {
-      if (borderStyle === "none" || borderStyle === "hidden") return false;
-      return parsePx(width) > TOLERANCE;
-    });
-  };
-
   const visibleBlockChildren = (parent: Element) =>
     Array.from(parent.children).filter((child) => {
       if (!isVisible(child)) return false;
@@ -50,8 +36,10 @@ export function collectOverflowAndDemoFrame(): { overflow: number; demoIssues: s
 
   for (const demo of Array.from(document.querySelectorAll("[data-demo-id]"))) {
     if (!isVisible(demo)) continue;
-    const outer = demo.closest("article.demo");
-    const frame = outer ?? demo;
+    const preview = demo.querySelector(
+      "[data-preview-frame], .preview-frame, .preview-card, .plan-card, .phone-frame",
+    );
+    const frame = preview ?? demo;
     const demoStyle = getComputedStyle(demo);
     const frameStyle = getComputedStyle(frame);
     const frameRect = frame.getBoundingClientRect();
@@ -62,8 +50,8 @@ export function collectOverflowAndDemoFrame(): { overflow: number; demoIssues: s
       bottom: frameRect.bottom - parsePx(frameStyle.borderBottomWidth),
     };
 
-    if (outer && hasVisibleBorder(outer) && hasVisibleBorder(demo)) {
-      found.push(`${describe(demo)} has a double border with outer article.demo`);
+    if (demo.closest("article.demo")) {
+      found.push(`${describe(demo)} still sits inside article.demo`);
     }
 
     const totalInset = Math.min(
@@ -73,7 +61,7 @@ export function collectOverflowAndDemoFrame(): { overflow: number; demoIssues: s
       parsePx(frameStyle.paddingLeft) + (frame === demo ? 0 : parsePx(demoStyle.paddingLeft)),
     );
 
-    const children = visibleBlockChildren(demo);
+    const children = visibleBlockChildren(frame);
     for (const child of children) {
       const rect = child.getBoundingClientRect();
       const distance = Math.min(

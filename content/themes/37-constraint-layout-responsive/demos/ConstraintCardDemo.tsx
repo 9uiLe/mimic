@@ -33,7 +33,7 @@ export default function ConstraintCardDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="画面幅"
       >
@@ -52,7 +52,7 @@ export default function ConstraintCardDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="レイアウト切替"
       >

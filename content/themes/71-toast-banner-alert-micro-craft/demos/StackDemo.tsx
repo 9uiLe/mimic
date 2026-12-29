@@ -11,7 +11,7 @@ const PICKS = [
 const MAX = 3;
 
 export default function StackDemo() {
-  const [version, setVersion] = useState<"before" | "after">("after");
+  const [version, setVersion] = useState<"before" | "after">("before");
   const [items, setItems] = useState<Item[]>([]);
   const [expanded, setExpanded] = useState(false);
   const [note, setNote] = useState("通知を追加して比べてください。");
@@ -52,7 +52,7 @@ export default function StackDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >

@@ -4,7 +4,7 @@ type Version = "before" | "after";
 type AfterSurface = "toast" | "banner" | "inline";
 
 export default function ToastBannerAlertDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [surface, setSurface] = useState<AfterSurface>("inline");
   const [toastVisible, setToastVisible] = useState(false);
   const [undoToast, setUndoToast] = useState(false);
@@ -63,7 +63,7 @@ export default function ToastBannerAlertDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >
@@ -73,7 +73,7 @@ export default function ToastBannerAlertDemo() {
           aria-selected={version === "before"}
           onClick={() => setVersion("before")}
         >
-          Before（破綻例）
+          Before（よくある崩れ）
         </button>
         <button
           type="button"
@@ -81,14 +81,14 @@ export default function ToastBannerAlertDemo() {
           aria-selected={version === "after"}
           onClick={() => setVersion("after")}
         >
-          After（設計済み）
+          After（整理された設計）
         </button>
       </div>
       {!before ? (
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="After の部品"
         >

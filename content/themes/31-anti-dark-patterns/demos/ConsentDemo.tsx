@@ -11,7 +11,7 @@ export default function ConsentDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="無料トライアル同意画面の Before / After"
       >

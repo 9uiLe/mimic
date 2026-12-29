@@ -34,7 +34,7 @@ export default function MicrocopyDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="マイクロコピーのシナリオ"
       >
@@ -53,7 +53,7 @@ export default function MicrocopyDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="マイクロコピーの品質"
       >

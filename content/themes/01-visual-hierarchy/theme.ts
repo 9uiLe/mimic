@@ -31,7 +31,8 @@ export const theme = {
     {
       id: "plan-card",
       title: "具体例① プラン確認カード（触って比較）",
-      caption: "Before / After を切り替え、スクイントテストと4変数の個別トグルで差を体感できます。",
+      caption:
+        "Before と After を切り替えたり、スクイントテスト（ぼかし）をオンにして見え方の差を体感できます。",
       file: "demos/PlanCardDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -40,7 +41,8 @@ export const theme = {
     {
       id: "activity-list",
       title: "具体例② 通知リスト（流し読みの差）",
-      caption: "Primary・Secondary・Tertiary の3段階だけでスキャン速度が変わります。",
+      caption:
+        "Primary（タイトル）・Secondary（本文）・Tertiary（日時）の3段階だけでスキャン速度が変わります。",
       file: "demos/ActivityListDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

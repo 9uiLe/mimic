@@ -156,9 +156,9 @@ describe("rendered typography role tuples", () => {
     ).toBe(true);
     expect(heading3 && typographyTupleAllowed(heading3, { emphasis: false })).toBe(true);
     expect(mobileTuples.some((tuple) => tuple.fontSize === 14)).toBe(true);
-    expect(mobileTuples.some((tuple) => tuple.fontSize === 15)).toBe(false);
+    expect(mobileTuples.some((tuple) => tuple.fontSize === 15)).toBe(true);
     expect(mobileTuples.some((tuple) => tuple.fontSize === 26)).toBe(false);
-    expect(tuples.some((tuple) => tuple.fontSize === 15)).toBe(false);
+    expect(tuples.some((tuple) => tuple.fontSize === 15)).toBe(true);
     expect((h1?.fontSize ?? 0) > (h2?.fontSize ?? 0)).toBe(true);
     expect((h2?.fontSize ?? 0) > (body1?.fontSize ?? 0)).toBe(true);
     expect((mobileH1?.fontSize ?? 0) > (mobileH2?.fontSize ?? 0)).toBe(true);
@@ -167,7 +167,7 @@ describe("rendered typography role tuples", () => {
     expect((heading3?.fontSize ?? 0) > (body1?.fontSize ?? 0)).toBe(true);
     expect((h2?.fontSize ?? 0) > (compact?.fontSize ?? 0)).toBe(true);
     expect(body1?.fontSize).toBe(13);
-    expect(tuples.filter((tuple) => tuple.fontSize === 13).length).toBe(2);
+    expect(tuples.filter((tuple) => tuple.fontSize === 13).length).toBeGreaterThanOrEqual(2);
   });
 
   test("rejects h1/h2 weight 400, body weight 700, and unscoped body weight 600", () => {

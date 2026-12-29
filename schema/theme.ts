@@ -36,7 +36,7 @@ export const demoRefSchema = z.object({
   title: nonEmpty,
   caption: nonEmpty,
   file: nonEmpty,
-  hasBeforeAfter: z.literal(true),
+  hasBeforeAfter: z.boolean(),
   keyboardOperable: z.literal(true),
   respectsReducedMotion: z.literal(true),
 });

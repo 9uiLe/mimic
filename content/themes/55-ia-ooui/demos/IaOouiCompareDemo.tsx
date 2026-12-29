@@ -16,7 +16,7 @@ export default function IaOouiCompareDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="タスク指向メニューと OOUI の比較"
       >
@@ -30,7 +30,7 @@ export default function IaOouiCompareDemo() {
             setTaskMessage("メニューからやりたい操作を選んでください");
           }}
         >
-          Before（タスク指向）
+          Before（タスク指向・導線重複）
         </button>
         <button
           type="button"
@@ -41,7 +41,7 @@ export default function IaOouiCompareDemo() {
             setTaskMessage("本を選ぶと詳細で操作をまとめられます");
           }}
         >
-          After（OOUI）
+          After（OOUI・Collection→Single）
         </button>
       </div>
 

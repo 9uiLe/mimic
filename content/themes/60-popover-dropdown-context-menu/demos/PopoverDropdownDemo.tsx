@@ -8,7 +8,7 @@ const LIGHT_DISMISS_SKIP =
   ".pdc-menu, .pdc-trigger, .pdc-sheet, .pdc-sheet-scrim, .pdc-stage-scrim";
 
 export default function PopoverDropdownDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [edge, setEdge] = useState<EdgePos>("right");
   const [surface, setSurface] = useState<SurfaceMode>("desktop");
   const [open, setOpen] = useState(true);
@@ -62,7 +62,7 @@ export default function PopoverDropdownDemo() {
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="表示バージョン"
         >
@@ -75,7 +75,7 @@ export default function PopoverDropdownDemo() {
               setOpen(true);
             }}
           >
-            Before（見切れ）
+            Before（見切れ＆危険配置）
           </button>
           <button
             type="button"
@@ -86,21 +86,21 @@ export default function PopoverDropdownDemo() {
               setOpen(true);
             }}
           >
-            After（衝突回避）
+            After（衝突回避＆分離）
           </button>
         </div>
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="トリガー位置"
         >
           {(
             [
-              ["right", "右端"],
-              ["bottom", "下端"],
-              ["left", "左端"],
+              ["right", "右端トリガー"],
+              ["bottom", "下端トリガー"],
+              ["left", "左端トリガー"],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -121,7 +121,7 @@ export default function PopoverDropdownDemo() {
           <div
             className="segmented"
             data-layout="row"
-            data-coupling="pair"
+            data-coupling="group"
             role="tablist"
             aria-label="画面モード"
           >

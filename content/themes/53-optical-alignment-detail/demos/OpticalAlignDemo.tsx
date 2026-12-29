@@ -16,7 +16,7 @@ export default function OpticalAlignDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="光学補正とオーバーシュート"
       >

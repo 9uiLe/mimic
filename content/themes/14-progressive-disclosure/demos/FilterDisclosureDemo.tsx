@@ -32,7 +32,7 @@ export default function FilterDisclosureDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="フィルタ画面の表示切替"
       >

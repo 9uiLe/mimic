@@ -11,7 +11,7 @@ const RECIPES = [
 ];
 
 export default function CardLayoutDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [layout, setLayout] = useState<Layout>("card");
 
   return (
@@ -19,7 +19,7 @@ export default function CardLayoutDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >
@@ -43,7 +43,7 @@ export default function CardLayoutDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="一覧の形"
       >

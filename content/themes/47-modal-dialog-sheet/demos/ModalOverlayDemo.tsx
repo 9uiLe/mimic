@@ -4,7 +4,7 @@ type Version = "before" | "after";
 type OverlayKind = "dialog" | "sheet" | "fullscreen";
 
 export default function ModalOverlayDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [kind, setKind] = useState<OverlayKind>("dialog");
   const [open, setOpen] = useState(false);
   const [detent, setDetent] = useState<"medium" | "large">("medium");
@@ -55,7 +55,7 @@ export default function ModalOverlayDemo() {
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="表示バージョン"
         >
@@ -68,7 +68,7 @@ export default function ModalOverlayDemo() {
               setOpen(false);
             }}
           >
-            Before（破綻例）
+            Before（よくある崩れ）
           </button>
           <button
             type="button"
@@ -79,13 +79,13 @@ export default function ModalOverlayDemo() {
               setOpen(false);
             }}
           >
-            After（設計済み）
+            After（整理された設計）
           </button>
         </div>
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="オーバーレイ種別"
         >

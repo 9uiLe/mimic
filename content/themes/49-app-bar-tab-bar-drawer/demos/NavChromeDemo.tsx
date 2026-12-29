@@ -12,7 +12,7 @@ const TABS_AFTER = [
 ] as const;
 
 export default function NavChromeDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [scroll, setScroll] = useState<ScrollMode>("top");
   const [activeTab, setActiveTab] = useState("home");
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -29,7 +29,7 @@ export default function NavChromeDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >
@@ -39,7 +39,7 @@ export default function NavChromeDemo() {
           aria-selected={version === "before"}
           onClick={() => setVersion("before")}
         >
-          Before（破綻例）
+          Before（よくある崩れ）
         </button>
         <button
           type="button"
@@ -47,14 +47,14 @@ export default function NavChromeDemo() {
           aria-selected={version === "after"}
           onClick={() => setVersion("after")}
         >
-          After（設計済み）
+          After（整理された設計）
         </button>
       </div>
       {!before ? (
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="スクロール状態"
         >
