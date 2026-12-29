@@ -114,24 +114,6 @@ export const theme = {
     realisticApproach:
       "ナビ項目数・重複リンク・名詞ルート形状を CI で止め、オブジェクト選定と動詞画面の例外は設計レビューとカードソートで確認する。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "最上位ナビやトップの入口が動詞ではなく主要な名詞で整理されているか。",
     "同じ一覧・同じ詳細への導線が1画面に二重に並んでいないか。",

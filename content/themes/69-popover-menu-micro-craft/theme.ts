@@ -123,24 +123,6 @@ export const theme = {
     ],
     realisticApproach: "はみ出し・時間比・フォーカスを CI、意図と猶予は実操作レビュー。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "斜め移動でサブメニューが途中で閉じず、画面端でも見切れず矢印がトリガーを指しているか。",
     "トリガー側の角から開き、閉じる方が速く、overflow で切れていないか。",

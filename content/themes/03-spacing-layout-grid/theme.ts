@@ -107,24 +107,6 @@ export const theme = {
     realisticApproach:
       "余白を数値リテラルで書かせず、名前付き段階だけを使わせる。内側と外側をコンポーネント側で固定する。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "余白の値は、決められたスペーシングスケールの段階から選ばれているか。",
     "カードやグループの内側の余白より、外側の間隔のほうが広くなっているか。",

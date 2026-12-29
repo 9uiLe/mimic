@@ -90,24 +90,6 @@ export const theme = {
     ],
     realisticApproach: "四隅 E2E と Portal・Divider を CI で守り、メニュー構成はレビューする。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "右端・下端トリガーから開いてもメニューが見切れず自動反転・クランプされるか。",
     "削除など破壊的操作が安全な操作から区切り線で離され、赤系トーンと確認があるか。",

@@ -1,8 +1,5 @@
 import type { CompleteTheme } from "../../../schema/theme";
 
-const desktopNa =
-  "Web PC はマウスとキーボードが主入力で、片手持ちの親指到達範囲という身体制約が主題にならない。hover と広い画面での配置はテーマ01や07で扱う。";
-
 export const theme = {
   id: "09",
   slug: "09-mobile-touch-thumb-zone",
@@ -112,21 +109,6 @@ export const theme = {
     ],
     realisticApproach:
       "主要操作をセーフエリア内の下部に固定し、破壊的操作は意図して開くシートと確認ダイアログの後にだけ出す。",
-  },
-  lanes: {
-    "web-desktop": { status: "not-applicable", reason: desktopNa },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
   },
   checklist: [
     "保存・完了・次へなど、頻繁に使う主要操作が画面下部の親指が届く範囲にあるか。",

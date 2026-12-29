@@ -123,24 +123,6 @@ export const theme = {
     realisticApproach:
       "時間比・gutter・フォーカス復帰を CI に置き、幕と抵抗は実機で開閉レビューする。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "閉じるアニメは開くより速く、開いた瞬間に背景が横へずれず、シート内スクロールが背後へ抜けていないか。",
     "シートは距離35%超または速度500px/s超で閉じ、上方向はラバーバンド、一覧先頭でのみドラッグへ引き継がれるか。",

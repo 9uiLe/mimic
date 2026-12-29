@@ -114,24 +114,6 @@ export const theme = {
     realisticApproach:
       "完全自動化を目指す代わりに、デザインシステムの API 側で役割（Primary / Secondary / Tertiary）を型として強制し、エンジニアは「この要素はどの役割か」だけを決める。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "画面をぼかして見たとき、最初に目が止まる場所と押すべきボタンが1秒でわかるか。",
     "画面内のテキストの強さが Primary / Secondary / Tertiary の3段階に収まっているか。",

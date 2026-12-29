@@ -78,24 +78,6 @@ export const theme = {
     ],
     realisticApproach: "型と時間を CI で守り、コピーと重大度はレビューする。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "修正必須エラーが Toast ではなく Inline か。",
     "Toast が4秒以上でタブ/CTA と重ならないか。",

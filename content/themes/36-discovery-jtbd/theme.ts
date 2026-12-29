@@ -103,24 +103,6 @@ export const theme = {
     realisticApproach:
       "テンプレートと bot で欄の有無を守り、観察メモと成功指標を同じチケットに残す。重要性と忠実度の判断はファシリテーションで行う。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "PR や仕様が、追加する機能ではなく、誰がどんな状況で片付けたい用事から説明されているか。",
     "最も危うい仮定と、何が観測できれば成功かが、作る前に書かれているか。",

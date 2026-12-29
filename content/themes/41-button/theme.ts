@@ -89,24 +89,6 @@ export const theme = {
     realisticApproach:
       "寸法・コントラスト・Primary 重複は CI で検査し、ラベルと役割はレビューで守る。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "ひとつの操作グループで塗りつぶし Primary がひとつで、ラベルが動詞で結果を述べているか。",
     "Default・Pressed・Loading・Disabled がそろい、読み込み中に幅が変わらないか。",

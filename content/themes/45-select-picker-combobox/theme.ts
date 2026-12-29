@@ -82,24 +82,6 @@ export const theme = {
     ],
     realisticApproach: "件数・検索・行高は自動化し、並びと例外はレビューで守る。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "選択肢の数に合った提示か。4 以下は全体表示、10 超は検索付きか。",
     "閉じた状態で値が読め、複数はチップか件数か。",

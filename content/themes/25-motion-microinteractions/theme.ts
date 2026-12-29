@@ -90,24 +90,6 @@ export const theme = {
     realisticApproach:
       "motion トークンと reduce ブランチをデザインシステムに組み込み、Playwright で reduced-motion エミュレーションを CI に含める。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "主要遷移が 150〜300ms（または reduce 時は即時）になっているか。",
     "prefers-reduced-motion / accessibilityReduceMotion を尊重しているか。",

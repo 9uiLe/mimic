@@ -75,24 +75,6 @@ export const theme = {
     rootCauses: ["通知の重要度はプロダクト判断。", "タグ過多はレイアウト文脈。"],
     realisticApproach: "型と Lint で守り、バッジとタグ数はレビューする。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "Chip と Tag が見た目と型で分離されているか。",
     "数値バッジが要対応のみで 99+ か。",

@@ -127,24 +127,6 @@ export const theme = {
     realisticApproach:
       "計算で一意のルールはコンポーネント API と CI に閉じ込め、独自アイコンとタイポの微調整だけデザインレビューで 200% 確認する。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "角丸カード内の画像・ボタンの角丸が R_out − padding 付近になっているか。",
     "再生・矢印など非対称アイコンが丸ボタンで偏って見えていないか。",

@@ -91,24 +91,6 @@ export const theme = {
     realisticApproach:
       "起動時呼び出しを Lint で禁止し、配信基盤で頻度上限を守る。プレプロンプトの文言とタイミングは実験と UX 設計で最適化する。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "初回起動直後に OS の権限ダイアログを直接呼んでいないか？",
     "OS ダイアログの前に目的・頻度を伝えるプレプロンプトがあり、「今はしない」で OS 権限を消費せず保留できるか？",

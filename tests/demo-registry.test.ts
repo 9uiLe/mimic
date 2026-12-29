@@ -134,15 +134,6 @@ async function writeFixture(
         rootCauses: ["cause one", "cause two"],
         realisticApproach: "fixture approach",
       },
-      lanes: {
-        "web-desktop": {
-          status: "applies",
-          role: "applies",
-        },
-        "web-mobile": { status: "not-applicable", reason: "このフィクスチャではモバイル幅を対象外とします。" },
-        ios: { status: "not-applicable", reason: "このフィクスチャでは iOS レーンを対象外とします。" },
-        android: { status: "not-applicable", reason: "このフィクスチャでは Android を対象外とします。" },
-      },
       checklist: ["one", "two", "three"],
       relatedThemeIds: ["01"],
       sourceIds: ["nng-visual-hierarchy", "wcag-contrast-minimum"],

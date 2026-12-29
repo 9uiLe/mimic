@@ -89,24 +89,6 @@ export const theme = {
     realisticApproach:
       "本番でタスク完了率を計測し、定期的に moderated テストで発話と録画を取り、誘導の有無をレビューする。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "タスク文が誘導せず、現実の動機と成功基準が書かれているか。",
     "司会者が「ここを押して」など正解を言わない運用になっているか。",

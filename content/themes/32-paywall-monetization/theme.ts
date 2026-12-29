@@ -90,24 +90,6 @@ export const theme = {
     realisticApproach:
       "ストア商品から条件文案を生成し、解約フローの深さを E2E で上限監視する。説明の質はレビューとテストで守る。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "トライアル開始ボタンの近くに、更新日・更新後金額・解約すれば請求されないことが書かれているか。",
     "解約の入口は登録した場所から迷わずたどり着け、確認は必要な回数に収まっているか。",

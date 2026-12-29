@@ -90,24 +90,6 @@ export const theme = {
     realisticApproach:
       "一方通行ラベル付き PR には DDR を必須にし、flag で reversible リリース、撤回条件はアラート ID と紐づける。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "争点ごとに採用案・不採用案・捨てた価値が DDR に書かれているか。",
     "一方通行の変更に撤回条件と担当・見直し日があるか。",

@@ -108,24 +108,6 @@ export const theme = {
     realisticApproach:
       "DTO を画面で直接表示せず、ユーザー向け表示モデルへ変換する層を1か所に置く。内部コードは enum で受け、未知の値でも内部文字列が漏れないようにする。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "ラベルや見出しに、テーブル名・フィールド名・ステータスコードなど内部の用語が出ていないか。",
     "項目のまとまりや並びが、データの保存単位ではなくユーザーがやりたい用事の単位になっているか。",

@@ -90,24 +90,6 @@ export const theme = {
     ],
     realisticApproach: "寸法・角丸・入れ子は CI で検査し、情報量とリスト行の選択はレビューで守る。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "中身が Media → Title → Metadata → ひとつの行動の順で、補助情報が2〜3項目に絞られているか。",
     "カード全体がひとつのタップ対象で、内側に小さなボタンが重なっていないか。内側余白は十分か。",

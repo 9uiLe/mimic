@@ -91,24 +91,6 @@ export const theme = {
     realisticApproach:
       "Bool 組み合わせではなく LoadableState enum で loading / empty / error / partial を明示する。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "この画面の Loading / Empty / Error / Partial の表示が、デザインまたは実装として用意されているか。",
     "Empty と Error に、状況の説明と次に取れる行動（探す、再読み込み、条件を変える）があるか。",

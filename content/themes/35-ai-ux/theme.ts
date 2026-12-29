@@ -103,24 +103,6 @@ export const theme = {
     realisticApproach:
       "状態型と承認ゲートで保存漏れと誤保存を止め、出典リンクの存在は自動検査する。内容の正しさと表現の適切さはレビューと観察で守る。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "AI の出力が「提案」として示され、根拠や参照元を利用者が確かめられるか。",
     "生成中、失敗、中止の状態があり、出力を編集・作り直し・取り消せるか。",

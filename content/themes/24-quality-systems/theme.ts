@@ -90,24 +90,6 @@ export const theme = {
     realisticApproach:
       "CI で token/a11y/VRT を必須化し、失敗はデザインデットチケット化。批評と telemetry でリリース後を監視する。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "色・余白・タイポがトークン経由のみで、直書き例外がチケット化されているか。",
     "PR で a11y Lint と視覚回帰がグリーンで、ベースライン更新がレビューされているか。",

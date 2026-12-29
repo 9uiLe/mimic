@@ -121,24 +121,6 @@ export const theme = {
     rootCauses: ["キャレット復元はマスク仕様に依存。", "readonly の見た目はブランド次第。"],
     realisticApproach: "寸法・検証タイミングを自動化、コピーはレビュー。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "メッセージスロットが予約され、エラーでフォームが跳ねないか。",
     "blur 先・エラー後入力解除と 16px・focus-within があるか。",

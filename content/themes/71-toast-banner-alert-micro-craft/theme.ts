@@ -114,24 +114,6 @@ export const theme = {
     rootCauses: ["再表示してよいバナー変化は意味判断。", "圧縮の奥行き感は知覚。"],
     realisticApproach: "秒数・件数・重なりを CI、読みやすさは実機確認。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "トーストは読み中に止まり、文字数に応じた4〜10秒、連打で最大3枚圧縮・同ID更新か。",
     "Undo は8秒以上、下端はタブと Safe Area を避け、案内は polite・緊急のみ assertive か。",

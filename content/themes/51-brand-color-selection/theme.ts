@@ -108,24 +108,6 @@ export const theme = {
     realisticApproach:
       "候補が決まったらコントラスト・L/C・|ΔH| を CI に載せ、人格と競合戦略はドキュメントとレビューで残す。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "決定理由が好みではなく、人格3語・競合色相・実用性テストに結びついているか。",
     "エラー・警告・成功と |ΔH|≥25°、白ラベル 4.5:1 以上を満たすか。",

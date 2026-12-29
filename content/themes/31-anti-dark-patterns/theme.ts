@@ -90,24 +90,6 @@ export const theme = {
     realisticApproach:
       "既定値 false と拒否コピー Lint で下限を守り、画面全体の倫理はデザインレビューと利用者説明テストで確認する。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "同意・購読・通知許可の初期値が、利用者ではなく事業者の利益に寄っていないか。",
     "「やめる」「受け取らない」「閉じる」が進む選択肢と同じくらい見つけやすく、中立な言葉か。",

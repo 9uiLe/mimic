@@ -10,10 +10,6 @@ mimic の単一の正本（SSOT）は `content/` です。人向け GitHub Pages
 
 - `/mimic/agent/llms.txt`
 - `/mimic/agent/rules.json`
-- `/mimic/agent/web-desktop.md`
-- `/mimic/agent/web-mobile.md`
-- `/mimic/agent/ios.md`
-- `/mimic/agent/android.md`
 
 ローカルではビルド後に `site/dist/agent/` に同じファイルが出ます。
 

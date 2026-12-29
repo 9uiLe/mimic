@@ -78,24 +78,6 @@ export const theme = {
     ],
     realisticApproach: "制約を型で守り、IAはレビューする。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "タブ3〜5・全ラベル・Active差があるか。",
     "右上アクション2以内か。",

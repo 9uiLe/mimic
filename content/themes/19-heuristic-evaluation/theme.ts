@@ -90,24 +90,6 @@ export const theme = {
     realisticApproach:
       "非同期状態と破壊操作の API を型で強制し、文言と導線の妥当性は複数人のヒューリスティック評価とテストで担保する。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "保存・送信・削除など非同期操作に進行中・成功・失敗＋回復導線があるか。",
     "ユーザーに別画面の数値や ID を覚えて入力させていないか。",

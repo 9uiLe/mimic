@@ -90,24 +90,6 @@ export const theme = {
     realisticApproach:
       "GSM テンプレを PR と実験設計に必須化し、計測パイプラインはスキーマで検証、指標の意味は四半期レビューで更新する。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "今四半期の Goal に対応する Signal と Metric が GSM で一枚に書かれているか。",
     "CTR や PV だけが表彰されていないか、Task success と満足度が並んでいるか。",

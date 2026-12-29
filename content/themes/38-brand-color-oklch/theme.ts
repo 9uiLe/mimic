@@ -107,24 +107,6 @@ export const theme = {
     realisticApproach:
       "静的解析と axe でトークンとコントラストを止め、塗りボタン数と面積比率はスクリーンショットレビューで守る。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "1画面でブランド色の塗りが主要行動ひとつに絞られているか。背景・カード・バッジに同時に広がっていないか。",
     "色が役割トークンで指定され、生の値や無関係なグレー直書きがないか。",

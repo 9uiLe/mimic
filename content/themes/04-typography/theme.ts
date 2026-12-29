@@ -107,24 +107,6 @@ export const theme = {
     realisticApproach:
       "Text の役割を型で渡し、lineHeight と fontVariantNumeric をコンポーネント内で固定する。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "日本語の本文の行間は、文字サイズの 1.6 倍以上あるか。見出しの行間が本文と同じ広さになっていないか。",
     "文字サイズは、決められた文字スタイルの段階から選ばれているか。本文が小さすぎないか。",

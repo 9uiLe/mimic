@@ -102,24 +102,6 @@ export const theme = {
     realisticApproach:
       "destructive ロールと不可逆フローの入力確認は静的・E2E で守り、Undo の要否と文言は設計レビューで決める。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "元に戻せる操作に確認ダイアログを出していないか。代わりに直後の取り消しがあるか。",
     "元に戻せない操作で、失うものと別途必要な手続きを実行前に具体的に示しているか。",

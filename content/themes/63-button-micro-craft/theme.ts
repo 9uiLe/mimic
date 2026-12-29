@@ -129,24 +129,6 @@ export const theme = {
     realisticApproach:
       "幅・ヒット・フォーカスを CI で検査し、表面ハイライトと破壊的コピーはレビューで統一する。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "光学 padX/padY 比と表面ハイライトがトークン化されているか。",
     "Loading で幅が idle と同じか、ヒットが 44 以上か。",

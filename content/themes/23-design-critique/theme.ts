@@ -90,24 +90,6 @@ export const theme = {
     realisticApproach:
       "批評テンプレを Figma と PR に置き、ファシリテータをローテし、新人には SBI の例文ライブラリを配る。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "セッション冒頭でゴール・制約・成功指標が読み上げられたか。",
     "フィードバックが Observation→Impact→Question の順を守っているか。",

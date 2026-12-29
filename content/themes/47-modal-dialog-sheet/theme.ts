@@ -80,24 +80,6 @@ export const theme = {
     ],
     realisticApproach: "深度と a11y を CI で守り、割り込み要否はレビューする。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "core",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "core",
-    },
-    ios: {
-      status: "applies",
-      role: "core",
-    },
-    android: {
-      status: "applies",
-      role: "core",
-    },
-  },
   checklist: [
     "完了通知に中央 dialog を使っていないか。",
     "シートにグラバーと閉じる手段があり、未保存時だけ誤スワイプ防止があるか。",

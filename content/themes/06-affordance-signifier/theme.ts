@@ -98,24 +98,6 @@ export const theme = {
     realisticApproach:
       "SettingsRowRole のような enum で行の役割を型にし、手がかりを役割から自動決定する。",
   },
-  lanes: {
-    "web-desktop": {
-      status: "applies",
-      role: "applies",
-    },
-    "web-mobile": {
-      status: "applies",
-      role: "applies",
-    },
-    ios: {
-      status: "applies",
-      role: "applies",
-    },
-    android: {
-      status: "applies",
-      role: "applies",
-    },
-  },
   checklist: [
     "画面内で押せる要素と押せない要素が、初見で見分けられるか。同じ見た目の行が違う挙動をしていないか。",
     "詳細画面へ移動する行にシェブロンがあり、切り替える設定にスイッチがあるなど、役割ごとに手がかりが揃っているか。",
