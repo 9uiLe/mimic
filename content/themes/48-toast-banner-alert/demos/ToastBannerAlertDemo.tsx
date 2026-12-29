@@ -94,9 +94,9 @@ export default function ToastBannerAlertDemo() {
         >
           {(
             [
-              ["inline", "インライン"],
-              ["banner", "バナー"],
-              ["toast", "トースト"],
+              ["inline", "Inline Alert"],
+              ["banner", "Top Banner"],
+              ["toast", "Toast + Undo"],
             ] as const
           ).map(([key, label]) => (
             <button

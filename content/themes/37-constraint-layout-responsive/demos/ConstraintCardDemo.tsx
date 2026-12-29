@@ -6,7 +6,7 @@ type Viewport = "se" | "std" | "wide";
 const VIEWPORTS: Record<Viewport, { width: number; label: string }> = {
   se: { width: 320, label: "SE 320px相当" },
   std: { width: 390, label: "標準 390px相当" },
-  wide: { width: 640, label: "広い画面 640px相当" },
+  wide: { width: 640, label: "iPad・横向き 640px相当" },
 };
 
 export default function ConstraintCardDemo() {

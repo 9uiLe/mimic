@@ -73,18 +73,6 @@ function buildRelaxations(
       });
     }
   }
-  if (current.openNowOnly) {
-    const next = { ...current, openNowOnly: false };
-    const c = countFor(next);
-    if (c > 0) {
-      list.push({
-        id: "open",
-        label: "営業中のみを外す",
-        expectedCount: c,
-        apply: () => apply(next),
-      });
-    }
-  }
   return list.sort((a, b) => b.expectedCount - a.expectedCount);
 }
 

@@ -50,7 +50,7 @@ export default function IconographyNavDemo() {
       <div className="icon-nav-stage" data-inset="group" data-coupling="cluster">
         <p className="icon-nav-lead" data-salience="supporting">
           {isAfter
-            ? "24px 光学グリッド・線幅 1.75px 相当・選択時は塗りとラベルで状態を伝えます。"
+            ? "24px 光学グリッド・線幅 1.8px 統一・選択時は塗りとラベルで状態を伝えます。"
             : "別ソースのアイコンを混ぜると線幅が 1.2〜2.8px とばらつき、ラベルがないため意味が推測頼みになります。"}
         </p>
         <div className="icon-nav-bar" role="tablist" aria-label="下部ナビゲーション（デモ）">

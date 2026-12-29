@@ -17,12 +17,11 @@ const RATIO_PARTS_AFTER = [
 
 export default function BrandColorPaletteDemo() {
   const [mode, setMode] = useState<Mode>("before");
-  const [roleFocus, setRoleFocus] = useState<RoleFocus>("none");
   const before = mode === "before";
 
   const note = before
     ? "Before では背景・ヘッダー・カード・バッジ・操作にブランド色が均等に広がり、「調理を始める」が他から浮かび上がりません。"
-    : "After では土台 60%・ティント面 30%・ブランド強調 10% に抑え、状態色は別トークンです。下のトグルで surface / accent / destructive の役割を強調表示できます。";
+    : "After では土台 60%・ティント面 30%・ブランド強調 10% に抑え、状態色は別トークンです。";
 
   return (
     <div className="demo" data-demo-id="brand-color-palette" data-demo-state={mode}>
@@ -40,35 +39,7 @@ export default function BrandColorPaletteDemo() {
           After（60-30-10・Tinted Neutrals）
         </button>
       </div>
-      {!before ? (
-        <div
-          className="segmented"
-          data-layout="row"
-          data-coupling="group"
-          role="tablist"
-          aria-label="役割のハイライト"
-        >
-          {(
-            [
-              { id: "none" as const, label: "なし" },
-              { id: "surface" as const, label: "surface" },
-              { id: "accent" as const, label: "accent" },
-              { id: "destructive" as const, label: "destructive" },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={roleFocus === item.id}
-              onClick={() => setRoleFocus(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      <RecipeScreen before={before} roleFocus={before ? "none" : roleFocus} />
+      <RecipeScreen before={before} roleFocus="none" />
       <RatioBar before={before} />
       {!before ? <TonalStrip /> : null}
       <p className="demo-note" data-salience="supporting">

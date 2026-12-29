@@ -54,30 +54,6 @@ export default function ListRowDataTableDemo() {
         data-layout="row"
         data-coupling="group"
         role="tablist"
-        aria-label="表示バージョン"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "before"}
-          onClick={() => setVersion("before")}
-        >
-          Before（よくある崩れ）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "after"}
-          onClick={() => setVersion("after")}
-        >
-          After（整理された設計）
-        </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
         aria-label="表示モード"
       >
         <button
@@ -95,6 +71,30 @@ export default function ListRowDataTableDemo() {
           onClick={() => setView("table")}
         >
           データテーブル（Data Table）
+        </button>
+      </div>
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="group"
+        role="tablist"
+        aria-label="表示バージョン"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={version === "before"}
+          onClick={() => setVersion("before")}
+        >
+          Before（破綻例）
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={version === "after"}
+          onClick={() => setVersion("after")}
+        >
+          After（設計済み）
         </button>
       </div>
       <div className="phone-frame" data-inset="group">

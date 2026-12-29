@@ -21,30 +21,6 @@ export default function OrderHistoryDemo() {
         data-layout="row"
         data-coupling="group"
         role="tablist"
-        aria-label="注文履歴の表示切替"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
-        >
-          Before（素朴な実装）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（状態を設計）
-        </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
         aria-label="読み込み状態"
       >
         {(
@@ -65,6 +41,30 @@ export default function OrderHistoryDemo() {
             {label}
           </button>
         ))}
+      </div>
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="group"
+        role="tablist"
+        aria-label="注文履歴の表示切替"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "before"}
+          onClick={() => setMode("before")}
+        >
+          Before（素朴な実装）
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "after"}
+          onClick={() => setMode("after")}
+        >
+          After（状態を設計）
+        </button>
       </div>
       <StatePanel panel={mode} state={state} onNote={setNote} />
       <p

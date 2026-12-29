@@ -5,8 +5,8 @@ type OverlayKind = "dialog" | "sheet" | "fullscreen";
 
 export default function ModalOverlayDemo() {
   const [version, setVersion] = useState<Version>("before");
-  const [kind, setKind] = useState<OverlayKind>("dialog");
-  const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState<OverlayKind>("sheet");
+  const [open, setOpen] = useState(true);
   const [detent, setDetent] = useState<"medium" | "large">("medium");
   const [log, setLog] = useState("");
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -91,7 +91,7 @@ export default function ModalOverlayDemo() {
         >
           {(
             [
-              ["dialog", "アラート"],
+              ["dialog", "アラートダイアログ"],
               ["sheet", "ハーフシート"],
               ["fullscreen", "フルスクリーン"],
             ] as const
