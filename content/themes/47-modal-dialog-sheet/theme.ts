@@ -27,9 +27,9 @@ export const theme = {
   demos: [
     {
       id: "modal-overlay",
-      title: "具体例：ダイアログ・シート・フルスクリーンの Before / After",
+      title: "具体例（Before / After デモ）",
       caption:
-        "3種のオーバーレイを切り替え、割り込み設計・inert・Escape とフォーカス復帰の差を比較できます。",
+        "3種類のオーバーレイ（アラートダイアログ / ハーフシート / フルスクリーンモーダル）を切り替え、Before の破綻と After の適切な割り込み設計を比較してください。",
       file: "demos/ModalOverlayDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

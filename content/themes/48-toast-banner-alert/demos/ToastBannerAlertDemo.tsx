@@ -4,7 +4,7 @@ type Version = "before" | "after";
 type AfterSurface = "toast" | "banner" | "inline";
 
 export default function ToastBannerAlertDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [surface, setSurface] = useState<AfterSurface>("inline");
   const [toastVisible, setToastVisible] = useState(false);
   const [undoToast, setUndoToast] = useState(false);
@@ -63,7 +63,7 @@ export default function ToastBannerAlertDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >
@@ -88,15 +88,15 @@ export default function ToastBannerAlertDemo() {
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="After の部品"
         >
           {(
             [
-              ["inline", "インライン"],
-              ["banner", "バナー"],
-              ["toast", "トースト"],
+              ["inline", "Inline Alert"],
+              ["banner", "Top Banner"],
+              ["toast", "Toast + Undo"],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -164,6 +164,10 @@ export default function ToastBannerAlertDemo() {
         {before
           ? "Before：対応必須エラーを自動消滅トーストに出し、読み切る前に消えます。"
           : "After：修正必須＝Inline、継続状態＝Banner、軽微完了＝Undo付きToast（4秒以上）。"}
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        Before では決済エラーが2秒で消えてしまう危険なトーストを再現しています。After に切り替えて
+        Toast / Banner / Inline Alert の役割分担を比較してください。
       </p>
     </div>
   );

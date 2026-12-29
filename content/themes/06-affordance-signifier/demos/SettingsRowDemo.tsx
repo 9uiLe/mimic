@@ -3,7 +3,7 @@ import { useState } from "react";
 type DemoMode = "before" | "after";
 
 export default function SettingsRowDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const [showHints, setShowHints] = useState(false);
   const [note, setNote] = useState("各行をタップして、反応の違いを確かめてください。");
   const [pushOn, setPushOn] = useState(true);
@@ -13,7 +13,7 @@ export default function SettingsRowDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="設定行の表示切替"
       >
@@ -38,6 +38,8 @@ export default function SettingsRowDemo() {
         <label className="toggle">
           <input
             type="checkbox"
+            role="switch"
+            aria-checked={showHints}
             checked={showHints}
             onChange={(event) => setShowHints(event.target.checked)}
           />
@@ -59,6 +61,12 @@ export default function SettingsRowDemo() {
         aria-live="polite"
       >
         {note}
+      </p>
+
+      <p className="demo-note" data-salience="supporting">
+        Before
+        は5行すべてが同じ見た目の文字なので、詳細へ移動する行、表示だけの行、切り替える行、削除する行の区別がつきません。After
+        は、移動する行にシェブロン、切り替える行にスイッチ、表示だけの行に補足文を付け、削除は離れた位置に危険色で置いています。見た目だけで「何が起きるか」を予測できるようになります。
       </p>
     </div>
   );
@@ -95,7 +103,7 @@ function SettingsTable({
         after={after}
         showHints={showHints}
         label="龍弥"
-        meta="編集"
+        meta=""
         onPress={() => onNote("「龍弥」の詳細画面へ移動します。右端のシェブロンが手がかりでした。")}
       />
       <SettingsReadRow
@@ -103,7 +111,7 @@ function SettingsTable({
         after={after}
         showHints={showHints}
         label="メールアドレス"
-        value="tatsuya@example.com"
+        value="tatsu@example.com"
         onMispress={() =>
           onNote(
             before

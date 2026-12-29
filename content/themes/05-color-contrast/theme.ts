@@ -32,7 +32,7 @@ export const theme = {
       id: "menu-home",
       title: "具体例① 献立ホーム（60-30-10の配分）",
       caption:
-        "3つの配分を切り替え、アクセント面積が印象と操作の見つけやすさをどう変えるか比べられます。",
+        "3つの配分を切り替えて、アクセントの面積が画面の印象と操作の見つけやすさをどう変えるかを比べられます。",
       file: "demos/MenuHomeDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -41,8 +41,18 @@ export const theme = {
     {
       id: "status-color",
       title: "具体例② ステータス表示（意味を持つ色）",
-      caption: "意味を持つ色と飾りの色で、状態が色とアイコンから読めるか比べられます。",
+      caption: "同じ3つのメッセージで、色の役割が意味と一致しているかを比べます。",
       file: "demos/StatusColorDemo.tsx",
+      hasBeforeAfter: true,
+      keyboardOperable: true,
+      respectsReducedMotion: true,
+    },
+    {
+      id: "week-record",
+      title: "具体例③ 週間記録（色だけに頼らない）",
+      caption:
+        "色覚シミュレーションは、2型色覚（緑が見分けにくい型）のおおよその見え方です。正確な再現ではありません。",
+      file: "demos/WeekRecordDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
       respectsReducedMotion: true,

@@ -31,7 +31,7 @@ const SCENES = {
 } satisfies Record<Scene, SceneSpec>;
 
 export default function CritiqueDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const [scene, setScene] = useState<Scene>("filter");
   const ng = mode === "before";
   const spec = SCENES[scene];
@@ -41,12 +41,12 @@ export default function CritiqueDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="批評スタイルの切替"
       >
         <button type="button" role="tab" aria-selected={ng} onClick={() => setMode("before")}>
-          Before（処方箋押し付け）
+          Before（NGフィードバック）
         </button>
         <button type="button" role="tab" aria-selected={!ng} onClick={() => setMode("after")}>
           After（構造化 Critique）
@@ -55,7 +55,7 @@ export default function CritiqueDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="シーン"
       >
@@ -88,6 +88,10 @@ export default function CritiqueDemo() {
           </ul>
         )}
       </div>
+      <p className="demo-note" data-salience="supporting">
+        Before（曖昧なダメ出し＋処方箋押し付け）と After（4段階の構造化
+        Critique）を2つの実務シーンで切り替えて比較してください。
+      </p>
     </div>
   );
 }

@@ -52,9 +52,9 @@ export const theme = {
   demos: [
     {
       id: "governance-migration",
-      title: "具体例：シャドーフォーク vs 段階的廃止と移行シミュレータ",
+      title: "具体例：破壊的変更とシャドーフォーク vs 段階的移行",
       caption:
-        "Before / After と Step 1〜3 を切り替え、採用率・破壊半径・Sunset 判定の式を確認できます。",
+        "Before と After を切り替え、After では Step 1〜3 を押して段階的廃止の流れを確認してください。",
       file: "demos/GovernanceMigrationDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

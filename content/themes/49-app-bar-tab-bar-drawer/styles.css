@@ -2,7 +2,6 @@
   display: flex;
   flex-direction: column;
   min-height: 360px;
-  padding: 0;
 }
 
 [data-theme="49-app-bar-tab-bar-drawer"] .nav-app-bar {

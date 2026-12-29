@@ -21,7 +21,7 @@ export default function DiscoveryJtbdDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="仕様の書き方"
       >
@@ -53,7 +53,7 @@ export default function DiscoveryJtbdDemo() {
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="試作の忠実度"
         >
@@ -226,6 +226,10 @@ export default function DiscoveryJtbdDemo() {
           : fidelity === "lofi"
             ? "方向がまだ不確かなときは Lo-fi で早く安く確かめます。作り込みが少ないほど案を捨てやすくなります。"
             : "方向が決まり操作の細部を確かめたいときは Hi-fi で、読みやすさと決める流れを観察します。"}
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        レシピアプリの改善案を例にします。機能から始まる仕様と、用事から始まる課題定義を切り替えてください。After
+        では、試作の忠実度も切り替えられます。
       </p>
     </div>
   );

@@ -34,6 +34,8 @@ const nextTheme =
   themeIndex >= 0 && themeIndex < declaredOrder.length - 1
     ? curriculum.themes.find((item) => item.id === declaredOrder[themeIndex + 1])
     : undefined;
+const demoSections = theme.demos.filter((demo) => demo.placement !== "followup");
+const followupSections = theme.demos.filter((demo) => demo.placement === "followup");
 const tocItems = [
   { href: "#tldr", label: "要点" },
   { href: "#terms", label: "専門用語" },
@@ -88,20 +90,31 @@ const tocItems = [
         </Layout.Stack>
       </Layout.Stack>
 
-      <Layout.Stack as="section" id="demos" gap="group" data-crap-scope>
-        <h2 data-salience="primary">具体例（触って比較）</h2>
+      <Layout.Stack as="section" id="demos" gap="cluster" data-crap-scope>
         <Layout.Stack gap="cluster">
-          {theme.demos.map((demo) => (
-            <Surface.DemoCard title={demo.title} caption={demo.caption}>
+          {demoSections.map((demo) => (
+            <Content.DemoSection title={demo.title} caption={demo.caption}>
               <DemoHost
                 client:visible={{ rootMargin: "200px" }}
                 themeSlug={theme.slug}
                 demoFile={demo.file}
               />
-            </Surface.DemoCard>
+            </Content.DemoSection>
           ))}
         </Layout.Stack>
       </Layout.Stack>
+
+      {followupSections.map((demo) => (
+        <Layout.Stack as="section" id={demo.id} gap="group" data-crap-scope>
+          <Content.DemoSection title={demo.title} caption={demo.caption}>
+            <DemoHost
+              client:visible={{ rootMargin: "200px" }}
+              themeSlug={theme.slug}
+              demoFile={demo.file}
+            />
+          </Content.DemoSection>
+        </Layout.Stack>
+      ))}
 
       <Layout.Stack as="section" id="why" gap="group" data-crap-scope>
         <h2 data-salience="primary">何を課題に感じて使い、なぜ解決できるのか</h2>

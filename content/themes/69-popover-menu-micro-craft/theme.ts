@@ -51,7 +51,7 @@ export const theme = {
   demos: [
     {
       id: "safe-triangle",
-      title: "具体例① Safe Triangle（Hover Intent）",
+      title: "デモ1：Safe Triangle（Hover Intent）",
       caption:
         "「移動」からサブメニューへ斜めに動かし、Before の即閉じと After の三角形維持を比べられます。",
       file: "demos/SafeTriangleDemo.tsx",
@@ -61,8 +61,9 @@ export const theme = {
     },
     {
       id: "collision",
-      title: "具体例② ビューポート衝突の Flip / Shift",
-      caption: "トリガー位置をスライダーで動かし、見切れと反転・ずらし・矢印の差を確認できます。",
+      title: "デモ2：ビューポート衝突の Flip / Shift / 矢印クランプ",
+      caption:
+        "トリガー位置をスライダーで動かし、Before と After の枠を同時に見ながら、はみ出し量と Flip / Shift の判断を確認できます。",
       file: "demos/CollisionDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -70,7 +71,7 @@ export const theme = {
     },
     {
       id: "origin-keyboard",
-      title: "具体例③ 出現起点とキーボード操作",
+      title: "デモ3：出現起点とキーボード操作",
       caption:
         "中央拡大とトリガー角起点、矢印・頭文字・Esc とフォーカス復帰を画面キーまたはキーボードで試せます。",
       file: "demos/OriginKeyboardDemo.tsx",

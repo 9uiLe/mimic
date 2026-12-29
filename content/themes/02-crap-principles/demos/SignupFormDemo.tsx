@@ -27,7 +27,7 @@ export default function SignupFormDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="登録フォームの表示切替"
       >
@@ -63,6 +63,8 @@ export default function SignupFormDemo() {
           <label className="toggle">
             <input
               type="checkbox"
+              role="switch"
+              aria-checked={flags.proximity}
               checked={flags.proximity}
               onChange={(event) => {
                 const proximity = event.target.checked;
@@ -79,6 +81,8 @@ export default function SignupFormDemo() {
           <label className="toggle">
             <input
               type="checkbox"
+              role="switch"
+              aria-checked={flags.alignment}
               checked={flags.alignment}
               onChange={(event) => {
                 const alignment = event.target.checked;
@@ -95,6 +99,8 @@ export default function SignupFormDemo() {
           <label className="toggle">
             <input
               type="checkbox"
+              role="switch"
+              aria-checked={flags.repetition}
               checked={flags.repetition}
               onChange={(event) => {
                 const repetition = event.target.checked;
@@ -111,6 +117,8 @@ export default function SignupFormDemo() {
           <label className="toggle">
             <input
               type="checkbox"
+              role="switch"
+              aria-checked={flags.contrast}
               checked={flags.contrast}
               onChange={(event) => {
                 const contrast = event.target.checked;

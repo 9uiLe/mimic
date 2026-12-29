@@ -12,7 +12,7 @@ const TABS_AFTER = [
 ] as const;
 
 export default function NavChromeDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [scroll, setScroll] = useState<ScrollMode>("top");
   const [activeTab, setActiveTab] = useState("home");
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -29,7 +29,7 @@ export default function NavChromeDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >
@@ -54,7 +54,7 @@ export default function NavChromeDemo() {
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="スクロール状態"
         >
@@ -64,7 +64,7 @@ export default function NavChromeDemo() {
             aria-selected={scroll === "top"}
             onClick={() => setScroll("top")}
           >
-            Large Title
+            スクロール前（Large Title）
           </button>
           <button
             type="button"
@@ -72,7 +72,7 @@ export default function NavChromeDemo() {
             aria-selected={scroll === "scrolled"}
             onClick={() => setScroll("scrolled")}
           >
-            Inline Title
+            スクロール後（Inline）
           </button>
         </div>
       ) : null}
@@ -196,6 +196,11 @@ export default function NavChromeDemo() {
           {log}
         </p>
       ) : null}
+      <p className="demo-note" data-salience="supporting">
+        Before（6アイコンのみタブ＋右上4ボタン＋ドロワー隠蔽）と
+        After（4ラベル付きタブ＋右上2アクション＋Large
+        Title折りたたみ）を切り替えて操作性を比較してください。
+      </p>
     </div>
   );
 }

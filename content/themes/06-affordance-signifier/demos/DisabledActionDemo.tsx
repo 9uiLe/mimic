@@ -4,7 +4,7 @@ type DemoMode = "before" | "after";
 type InputState = "incomplete" | "complete";
 
 export default function DisabledActionDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const [inputState, setInputState] = useState<InputState>("incomplete");
   const [note, setNote] = useState("「保存」をタップして反応を確かめてください。");
   const nickname = inputState === "complete" ? "たつや" : "";
@@ -14,7 +14,7 @@ export default function DisabledActionDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="無効ボタンの表示切替"
       >
@@ -38,7 +38,7 @@ export default function DisabledActionDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="入力状態"
       >
@@ -73,6 +73,10 @@ export default function DisabledActionDemo() {
         aria-live="polite"
       >
         {note}
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        Before では、有効でも無効でも同じ青い文字なので、押せない理由がわかりません。After
+        では、ボタンの形で「押すもの」だと示し、無効時は塗りを弱め、すぐ下に「ニックネームを入力すると保存できます」と理由を添えています。
       </p>
     </div>
   );

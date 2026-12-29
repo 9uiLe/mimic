@@ -30,9 +30,9 @@ export const theme = {
   demos: [
     {
       id: "popover-dropdown",
-      title: "具体例：Popover / Dropdown の Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "トリガー位置と PC / モバイル適応を切り替え、見切れ回避・破壊的操作分離・ボトムシート化を比較できます。",
+        "トリガーの位置（右端・下端・左端）と画面モード（PC / モバイル）を切り替えて、画面端でのはみ出し回避とボトムシート適応を確認してください。",
       file: "demos/PopoverDropdownDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

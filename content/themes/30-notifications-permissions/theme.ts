@@ -29,9 +29,9 @@ export const theme = {
   demos: [
     {
       id: "permission-flow",
-      title: "具体例：Before / After 権限フロー",
+      title: "具体例：Before / After デモ",
       caption:
-        "初回起動直後の3連打（Before）と、注文完了後の文脈型プレプロンプト（After）を切り替えて体験できます。",
+        "初回起動直後の連続リクエスト（Before）と、注文完了後の文脈型プレプロンプト（After）を切り替えて、ボタン操作による状態の違いを体験してみてください。",
       file: "demos/PermissionFlowDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

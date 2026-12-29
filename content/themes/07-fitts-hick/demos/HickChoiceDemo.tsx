@@ -27,7 +27,7 @@ const GROUPS = [
 ];
 
 export default function HickChoiceDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const [group, setGroup] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
 
@@ -36,7 +36,7 @@ export default function HickChoiceDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="ヒックデモの表示切替"
       >
@@ -66,6 +66,11 @@ export default function HickChoiceDemo() {
       <p className="demo-note" data-salience="supporting">
         選択中：{picked ?? "まだ選んでいません"}。After
         では比較する数を段階的に減らし、迷う時間を短くできます。
+      </p>
+
+      <p className="demo-note" data-salience="supporting">
+        Before は一度に12個を見比べる必要があり、どこから読むか迷います。After
+        は最初に3グループだけを見せ、選んだグループの中から絞り込みます。タップは1回増えますが、1回ごとに比べる数が減るので、迷う時間は短くなります。ただし、よく使う項目が決まっているなら、それを先頭に出すほうが速い場合もあります。グループ化は常に正解ではありません。
       </p>
     </div>
   );

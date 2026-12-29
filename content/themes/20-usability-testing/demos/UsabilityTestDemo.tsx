@@ -4,7 +4,7 @@ type DemoMode = "before" | "after";
 type Panel = "task" | "log";
 
 export default function UsabilityTestDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const [panel, setPanel] = useState<Panel>("task");
   const before = mode === "before";
 
@@ -13,7 +13,7 @@ export default function UsabilityTestDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="テスト設計の切替"
       >
@@ -24,32 +24,30 @@ export default function UsabilityTestDemo() {
           After（シナリオ観察）
         </button>
       </div>
-      {before ? null : (
-        <div
-          className="segmented"
-          data-layout="row"
-          data-coupling="pair"
-          role="tablist"
-          aria-label="記録パネル"
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="group"
+        role="tablist"
+        aria-label="記録パネル"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={panel === "task"}
+          onClick={() => setPanel("task")}
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={panel === "task"}
-            onClick={() => setPanel("task")}
-          >
-            1. タスク指示
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={panel === "log"}
-            onClick={() => setPanel("log")}
-          >
-            2. 観察ログ
-          </button>
-        </div>
-      )}
+          1. タスク指示の言葉
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={panel === "log"}
+          onClick={() => setPanel("log")}
+        >
+          2. 観察ログと結論
+        </button>
+      </div>
       <div
         className="a11y-panel"
         data-coupling="group"
@@ -95,6 +93,10 @@ export default function UsabilityTestDemo() {
           </>
         )}
       </div>
+      <p className="demo-note" data-salience="supporting">
+        Before（誘導質問）と
+        After（シナリオタスク）を切り替え、さらに「タスク指示」と「観察ログ」タブを見比べて、得られる発見の質がどう激変するか確認してください。
+      </p>
     </div>
   );
 }

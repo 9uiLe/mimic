@@ -30,9 +30,9 @@ export const theme = {
   demos: [
     {
       id: "form-recovery",
-      title: "具体例：送信時アラート vs インライン回復ガイド",
+      title: "具体例（触って比較できるデモ）",
       caption:
-        "メールとパスワード欄を編集し、Before と After のエラー回復のしやすさを比較できます。",
+        "入力欄を実際に書き換えてみてください。After では「あと何文字足りないか」「ドメインが必要か」がフィールド直下で即座に分かり、直した瞬間にエラーが消えます。",
       file: "demos/FormRecoveryDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

@@ -26,7 +26,7 @@ export default function IconographyNavDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="アイコンの線幅とラベル"
       >
@@ -36,7 +36,7 @@ export default function IconographyNavDemo() {
           aria-selected={mode === "before"}
           onClick={() => setMode("before")}
         >
-          Before（線幅バラバラ・ラベルなし）
+          Before（不揃い・ラベルなし）
         </button>
         <button
           type="button"
@@ -44,13 +44,13 @@ export default function IconographyNavDemo() {
           aria-selected={mode === "after"}
           onClick={() => setMode("after")}
         >
-          After（統一・ラベル併記）
+          After（統一・ラベルあり）
         </button>
       </div>
       <div className="icon-nav-stage" data-inset="group" data-coupling="cluster">
         <p className="icon-nav-lead" data-salience="supporting">
           {isAfter
-            ? "24px 光学グリッド・線幅 1.75px 相当・選択時は塗りとラベルで状態を伝えます。"
+            ? "24px 光学グリッド・線幅 1.8px 統一・選択時は塗りとラベルで状態を伝えます。"
             : "別ソースのアイコンを混ぜると線幅が 1.2〜2.8px とばらつき、ラベルがないため意味が推測頼みになります。"}
         </p>
         <div className="icon-nav-bar" role="tablist" aria-label="下部ナビゲーション（デモ）">
@@ -91,6 +91,10 @@ export default function IconographyNavDemo() {
       <p className="demo-note" data-salience="supporting">
         光学ボックス 24×24px 内で strokeWidth
         を統一し、汎用記号以外は必ずテキストラベルを併記するルールの Before / After です。
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        タブを切り替えて、線幅の不揃い・アイコン単体の分かりにくさが After
+        でどう解消されるか確認してください。
       </p>
     </div>
   );

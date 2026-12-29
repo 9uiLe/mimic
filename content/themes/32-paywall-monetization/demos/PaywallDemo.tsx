@@ -27,7 +27,7 @@ export default function PaywallDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="ペイウォールの Before / After"
       >
@@ -70,6 +70,12 @@ export default function PaywallDemo() {
 
       <p className="demo-note" data-salience="supporting">
         価格は説明用の例です。Before は解約迷路、After は請求タイムラインと1回の確認で解約できます。
+      </p>
+
+      <p className="demo-note" data-salience="supporting">
+        レシピアプリのプレミアム登録を例にします。Before
+        では「サブスクリプションを管理」から解約迷路に入れます。After
+        では「プランを管理」から一時停止と解約を選べます。価格は説明用の例です。
       </p>
     </div>
   );

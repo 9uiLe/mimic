@@ -4,14 +4,15 @@ type Version = "before" | "after";
 type OverlayKind = "dialog" | "sheet" | "fullscreen";
 
 export default function ModalOverlayDemo() {
-  const [version, setVersion] = useState<Version>("after");
-  const [kind, setKind] = useState<OverlayKind>("dialog");
-  const [open, setOpen] = useState(false);
+  const [version, setVersion] = useState<Version>("before");
+  const [kind, setKind] = useState<OverlayKind>("sheet");
+  const [open, setOpen] = useState(true);
   const [detent, setDetent] = useState<"medium" | "large">("medium");
   const [log, setLog] = useState("");
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const wasOpenRef = useRef(false);
+  const skipMountFocusRef = useRef(true);
   const before = version === "before";
 
   useEffect(() => {
@@ -20,11 +21,15 @@ export default function ModalOverlayDemo() {
       return;
     }
     wasOpenRef.current = true;
-    const panel = dialogRef.current;
-    const focusable = panel?.querySelector<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-    );
-    focusable?.focus({ preventScroll: true });
+    if (skipMountFocusRef.current) {
+      skipMountFocusRef.current = false;
+    } else {
+      const panel = dialogRef.current;
+      const focusable = panel?.querySelector<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      );
+      focusable?.focus({ preventScroll: true });
+    }
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setOpen(false);
@@ -51,65 +56,63 @@ export default function ModalOverlayDemo() {
       data-demo-state={version}
       data-theme="47-modal-dialog-sheet"
     >
-      <div inert={open ? true : undefined} aria-hidden={open ? true : undefined}>
-        <div
-          className="segmented"
-          data-layout="row"
-          data-coupling="pair"
-          role="tablist"
-          aria-label="表示バージョン"
-        >
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="group"
+        role="tablist"
+        aria-label="オーバーレイ種別"
+      >
+        {(
+          [
+            ["dialog", "アラートダイアログ"],
+            ["sheet", "ハーフシート"],
+            ["fullscreen", "フルスクリーン"],
+          ] as const
+        ).map(([key, label]) => (
           <button
+            key={key}
             type="button"
             role="tab"
-            aria-selected={version === "before"}
+            aria-selected={kind === key}
             onClick={() => {
-              setVersion("before");
-              setOpen(false);
+              setKind(key);
+              setOpen(true);
             }}
           >
-            Before（破綻例）
+            {label}
           </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={version === "after"}
-            onClick={() => {
-              setVersion("after");
-              setOpen(false);
-            }}
-          >
-            After（設計済み）
-          </button>
-        </div>
-        <div
-          className="segmented"
-          data-layout="row"
-          data-coupling="pair"
-          role="tablist"
-          aria-label="オーバーレイ種別"
+        ))}
+      </div>
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="group"
+        role="tablist"
+        aria-label="表示バージョン"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={version === "before"}
+          onClick={() => {
+            setVersion("before");
+            setOpen(true);
+          }}
         >
-          {(
-            [
-              ["dialog", "アラート"],
-              ["sheet", "ハーフシート"],
-              ["fullscreen", "フルスクリーン"],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={kind === key}
-              onClick={() => {
-                setKind(key);
-                setOpen(false);
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+          Before（破綻例）
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={version === "after"}
+          onClick={() => {
+            setVersion("after");
+            setOpen(true);
+          }}
+        >
+          After（設計済み）
+        </button>
       </div>
       <div className="phone-frame md-overlay-stage">
         <div
@@ -165,6 +168,12 @@ export default function ModalOverlayDemo() {
         {before
           ? "Before：曖昧な OK・モーダル重ね・閉じる手段の欠如・上部に退いた操作。"
           : "After：割り込み強度に応じた部品、inert で背後を遮断、具体的動詞と Escape で閉じてトリガーへフォーカス復帰。"}
+      </p>
+
+      <p className="demo-note" data-salience="supporting">
+        3種類のオーバーレイ（アラートダイアログ / ハーフシート /
+        フルスクリーンモーダル）を切り替え、Before の破綻と After
+        の適切な割り込み設計を比較してください。
       </p>
     </div>
   );
@@ -247,23 +256,35 @@ const OverlayPanel = forwardRef<
         {!before ? <span className="md-grabber" aria-hidden="true" id="sheet-grabber" /> : null}
         <div className="md-sheet-head" data-layout="row" data-coupling="pair">
           <p id="md-sheet-title" data-salience="primary">
-            {before ? "並び替え（閉じるUIなし）" : "並び替え"}
+            {before
+              ? "並び替え（閉じるUIなし・グラバーなし）"
+              : `並び替え（Detent: ${detent === "medium" ? "45%" : "90%"}）`}
           </p>
           {!before ? (
-            <button type="button" onClick={() => onClose("閉じるを押しました。")}>
-              閉じる
-            </button>
+            <>
+              <button type="button" onClick={onToggleDetent}>
+                高さ切替
+              </button>
+              <button type="button" onClick={() => onClose("閉じるを押しました。")}>
+                閉じる
+              </button>
+            </>
           ) : null}
         </div>
         {before ? (
-          <p data-salience="supporting">
-            グラバーも閉じるボタンもなく、下スワイプできることも分かりません。
-          </p>
+          <>
+            <p data-salience="supporting">
+              角丸がなく全画面と見分けがつかず、下にスワイプできるアフォーダンスも閉じるボタンも見当たらない。
+            </p>
+            <button type="button" onClick={() => onClose("適用（閉じる）を押しました。")}>
+              適用（閉じる）
+            </button>
+          </>
         ) : (
           <>
-            <button type="button" onClick={onToggleDetent}>
-              高さ切替（{detent === "medium" ? "medium" : "large"}）
-            </button>
+            <p data-salience="supporting">
+              背景コンテキストが見えたまま親指の届く下部に選択肢を配置。
+            </p>
             <button type="button" onClick={() => onClose("更新日順で適用しました。")}>
               更新日順で適用
             </button>

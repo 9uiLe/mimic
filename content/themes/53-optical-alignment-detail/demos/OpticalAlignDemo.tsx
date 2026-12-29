@@ -16,7 +16,7 @@ export default function OpticalAlignDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="光学補正とオーバーシュート"
       >
@@ -26,7 +26,7 @@ export default function OpticalAlignDemo() {
           aria-selected={mode === "before"}
           onClick={() => setMode("before")}
         >
-          Before（数値通り中央）
+          Before（数値通り）
         </button>
         <button
           type="button"
@@ -87,6 +87,10 @@ export default function OpticalAlignDemo() {
       <p className="demo-note" data-salience="supporting">
         非対称図形の重心オフセット Δx ≈ k × W（再生三角形は k ≈ 0.12）と、丸形オーバーシュート
         S_circle ≈ S_square × (1 + α)（α ≈ 0.01〜0.03）をデモで比較しています。
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        Before と After
+        を切り替えて、再生ボタンの三角形の位置と、四角・円の見た目の大きさを見比べてください。
       </p>
     </div>
   );

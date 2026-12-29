@@ -8,7 +8,7 @@ const LIGHT_DISMISS_SKIP =
   ".pdc-menu, .pdc-trigger, .pdc-sheet, .pdc-sheet-scrim, .pdc-stage-scrim";
 
 export default function PopoverDropdownDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [edge, setEdge] = useState<EdgePos>("right");
   const [surface, setSurface] = useState<SurfaceMode>("desktop");
   const [open, setOpen] = useState(true);
@@ -58,11 +58,11 @@ export default function PopoverDropdownDemo() {
       onKeyDown={onDemoKeyDown}
       onMouseDown={onDemoMouseDown}
     >
-      <div data-layout="stack" data-coupling="group">
+      <div data-layout="stack" data-coupling="cluster">
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="表示バージョン"
         >
@@ -75,7 +75,7 @@ export default function PopoverDropdownDemo() {
               setOpen(true);
             }}
           >
-            Before（見切れ）
+            Before（見切れ＆危険配置）
           </button>
           <button
             type="button"
@@ -86,21 +86,21 @@ export default function PopoverDropdownDemo() {
               setOpen(true);
             }}
           >
-            After（衝突回避）
+            After（衝突回避＆分離）
           </button>
         </div>
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="トリガー位置"
         >
           {(
             [
-              ["right", "右端"],
-              ["bottom", "下端"],
-              ["left", "左端"],
+              ["right", "右端トリガー"],
+              ["bottom", "下端トリガー"],
+              ["left", "左端トリガー"],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -117,38 +117,36 @@ export default function PopoverDropdownDemo() {
             </button>
           ))}
         </div>
-        {!before ? (
-          <div
-            className="segmented"
-            data-layout="row"
-            data-coupling="pair"
-            role="tablist"
-            aria-label="画面モード"
+        <div
+          className="segmented"
+          data-layout="row"
+          data-coupling="group"
+          role="tablist"
+          aria-label="画面モード"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={surface === "desktop"}
+            onClick={() => {
+              setSurface("desktop");
+              setOpen(true);
+            }}
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={surface === "desktop"}
-              onClick={() => {
-                setSurface("desktop");
-                setOpen(true);
-              }}
-            >
-              Web PC
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={surface === "mobile"}
-              onClick={() => {
-                setSurface("mobile");
-                setOpen(true);
-              }}
-            >
-              モバイル適応
-            </button>
-          </div>
-        ) : null}
+            Web PC
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={surface === "mobile"}
+            onClick={() => {
+              setSurface("mobile");
+              setOpen(true);
+            }}
+          >
+            モバイル適応
+          </button>
+        </div>
 
         <div
           className="phone-frame pdc-stage"
@@ -280,6 +278,10 @@ export default function PopoverDropdownDemo() {
         </p>
       ) : null}
       <p data-salience="supporting">{note}</p>
+      <p className="demo-note" data-salience="supporting">
+        トリガーの位置（右端・下端・左端）と画面モード（PC /
+        モバイル）を切り替えて、画面端でのはみ出し回避とボトムシート適応を確認してください。
+      </p>
     </div>
   );
 }

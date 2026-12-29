@@ -59,10 +59,6 @@ function MiniPreview({ direction, accent }: { direction: Direction | "single"; a
           レシピ詳細
         </p>
         <div className="preview-media" aria-hidden />
-        <p data-salience="secondary">週末の豚汁</p>
-        <p className="muted" data-salience="supporting">
-          根菜たっぷりの定番スープ
-        </p>
         <button
           type="button"
           className={`cta-primary diverge-save ${accentClass}`}
@@ -156,7 +152,7 @@ export default function DivergeConvergeDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="Before / After"
       >
@@ -201,7 +197,7 @@ export default function DivergeConvergeDemo() {
           <div
             className="segmented"
             data-layout="row"
-            data-coupling="pair"
+            data-coupling="group"
             role="tablist"
             aria-label="ボタンの色"
           >
@@ -324,6 +320,11 @@ export default function DivergeConvergeDemo() {
           </table>
         </>
       )}
+      <p className="demo-note" data-salience="supporting">
+        Before / After を切り替えてください。Before
+        ではボタンの色を変えられますが、画面の構造は変わりません。After
+        では3つの構造案をタップして、評価の内訳を比べられます。最初は Before を表示しています。
+      </p>
     </div>
   );
 }

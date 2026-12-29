@@ -31,7 +31,8 @@ export const theme = {
     {
       id: "recipe-card",
       title: "具体例① レシピカード（余白スケールと内側・外側）",
-      caption: "8ptスケールとグリッド表示を切り替え、内外の関係がどう読めるか比べられます。",
+      caption:
+        "After では余白スケールを切り替えられます。グリッド表示をオンにすると、8px ごとの線に余白が乗っているかを確認できます。",
       file: "demos/RecipeCardDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -40,9 +41,10 @@ export const theme = {
     {
       id: "spacing-scale",
       title: "具体例② 8ptスペーシングスケール",
-      caption: "段階を5つに絞った After と、値が乱立する Before を並べて比較します。",
+      caption:
+        "段階の数を5つ前後に絞ると、余白を選ぶ判断が「どの関係か」だけになります。段階が多すぎると、隣り合う値の差が見分けられず、スケールを作った意味が薄れます。",
       file: "demos/SpacingScaleDemo.tsx",
-      hasBeforeAfter: true,
+      hasBeforeAfter: false,
       keyboardOperable: true,
       respectsReducedMotion: true,
     },

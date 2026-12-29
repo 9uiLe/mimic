@@ -137,8 +137,8 @@ export default function ChartDemo() {
   })();
 
   return (
-    <div className="demo" data-demo-id="chart-viz" data-demo-state={mode} data-coupling="cluster">
-      <form data-coupling="group" onSubmit={(event) => event.preventDefault()}>
+    <div className="demo" data-demo-id="chart-viz" data-demo-state={mode} data-coupling="section">
+      <form data-coupling="cluster" onSubmit={(event) => event.preventDefault()}>
         <fieldset className="demo-vars" data-coupling="pair" data-inset="pair">
           <legend data-salience="supporting">チャートの比較ケース</legend>
           <div
@@ -169,7 +169,7 @@ export default function ChartDemo() {
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="データ可視化の Before / After"
         >
@@ -305,6 +305,10 @@ export default function ChartDemo() {
           </ChartPanel>
         )}
       </div>
+      <p className="demo-note" data-salience="supporting">
+        「Y軸の切り取り」と「7カテゴリ円グラフ」の2つの典型的な失敗パターンを、Before / After
+        で切り替えて見やすさと誤認の起きやすさを比べてみてください。
+      </p>
     </div>
   );
 }

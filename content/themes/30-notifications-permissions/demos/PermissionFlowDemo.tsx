@@ -106,7 +106,7 @@ export default function PermissionFlowDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="権限フローの表示切替"
       >
@@ -204,6 +204,9 @@ export default function PermissionFlowDemo() {
       ) : (
         <AfterFlow key={afterKey} onReset={resetAfter} />
       )}
+      <p className="demo-note" data-salience="supporting">
+        初回起動直後の連続リクエスト（Before）と、注文完了後の文脈型プレプロンプト（After）を切り替えて、ボタン操作による状態の違いを体験してみてください。
+      </p>
     </div>
   );
 }

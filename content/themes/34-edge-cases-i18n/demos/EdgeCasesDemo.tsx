@@ -15,7 +15,7 @@ const CASES: Record<
     rtl: false,
   },
   long: {
-    label: "超長文",
+    label: "超長文（ドイツ語・長い日本語）",
     title:
       "Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz 風ローストビーフと季節野菜のごちそうプレート",
     author: "Donaudampfschifffahrtsgesellschaftskapitän",
@@ -23,14 +23,14 @@ const CASES: Record<
     rtl: false,
   },
   empty: {
-    label: "空・ゼロ",
+    label: "数値ゼロ・空データ",
     title: "",
     author: "",
     savedCount: 0,
     rtl: false,
   },
   rtl: {
-    label: "RTL",
+    label: "RTL（右から左）",
     title: "وصفة الدجاج بالخضار المشوية",
     author: "سارة الأحمد",
     savedCount: 42,
@@ -50,7 +50,7 @@ export default function EdgeCasesDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="データの極端な例"
       >
@@ -69,7 +69,7 @@ export default function EdgeCasesDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="レイアウト切替"
       >
@@ -81,6 +81,10 @@ export default function EdgeCasesDemo() {
         </button>
       </div>
       <RecipeCard key={`${dataCase}-${mode}`} dataCase={dataCase} before={before} />
+
+      <p className="demo-note" data-salience="supporting">
+        レシピカードに入れるデータを切り替え、固定レイアウトと、内容に合わせて変わるレイアウトを比べてください。最初は長い訳文を表示しています。
+      </p>
     </div>
   );
 }
@@ -124,6 +128,8 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
 
   return (
     <article
+      className="preview-frame"
+      data-preview-frame=""
       data-coupling="group"
       data-inset="group"
       data-spacing-exempt={before ? "before-demo" : undefined}

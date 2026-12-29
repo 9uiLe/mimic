@@ -29,9 +29,9 @@ export const theme = {
   demos: [
     {
       id: "consent-trial",
-      title: "具体例：無料トライアルの Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "ダークパターンの同意画面（Before）と、倫理的ナッジ（After）を切り替え、ボタン操作の差を比べられます。",
+        "無料トライアル登録の画面です。Before と After を切り替え、ボタンやチェックを実際に押して、それぞれの選択がどう扱われるかを比べてください。",
       file: "demos/ConsentDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

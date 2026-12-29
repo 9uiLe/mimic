@@ -183,20 +183,22 @@ test("theme pages use 32px section spacing and a centered reading measure", asyn
   expect(headingGap).toBeGreaterThanOrEqual(7.5);
   expect(headingGap).toBeLessThanOrEqual(8.5);
   const demoPad = await page
-    .locator("article.demo")
+    .locator("[data-demo-section]")
     .first()
     .evaluate((el) => {
-      const outer = getComputedStyle(el);
-      const inner = el.querySelector("[data-demo-id]");
-      const innerStyle = inner ? getComputedStyle(inner) : null;
+      const heading = el.querySelector("h2");
+      const intro = el.querySelector(".demo-intro");
       return {
-        outer: Number.parseFloat(outer.paddingTop),
-        inner: innerStyle ? Number.parseFloat(innerStyle.paddingTop) : Number.NaN,
+        heading: heading ? Number.parseFloat(getComputedStyle(heading).fontSize) : Number.NaN,
+        intro: intro ? Number.parseFloat(getComputedStyle(intro).fontSize) : Number.NaN,
+        cards: document.querySelectorAll("article.demo").length,
       };
     });
-  expect(demoPad.outer).toBeLessThanOrEqual(0.5);
-  expect(demoPad.inner).toBeGreaterThanOrEqual(15.5);
-  expect(demoPad.inner).toBeLessThanOrEqual(16.5);
+  expect(demoPad.heading).toBeGreaterThanOrEqual(23.5);
+  expect(demoPad.heading).toBeLessThanOrEqual(24.5);
+  expect(demoPad.intro).toBeGreaterThanOrEqual(15.5);
+  expect(demoPad.intro).toBeLessThanOrEqual(16.5);
+  expect(demoPad.cards).toBe(0);
   await page.goto("./", { waitUntil: "domcontentloaded" });
   const hubWidth = await page.locator("main").evaluate((el) => el.getBoundingClientRect().width);
   expect(hubWidth).toBeGreaterThan(768);
@@ -396,7 +398,9 @@ test("theme pages keep a quiet callout and whitespace grouping", async ({ page }
   }
 });
 
-test("theme type hierarchy uses bold h2, compact h3/dt, and 13px captions", async ({ page }) => {
+test("theme type hierarchy uses bold h2, compact h3/dt, and 16px demo captions", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
   const desktop = await page.evaluate(() => {
@@ -417,7 +421,7 @@ test("theme type hierarchy uses bold h2, compact h3/dt, and 13px captions", asyn
       h3: metrics("#why h3[data-salience='primary']"),
       dt: metrics("#terms dt"),
       body: metrics("#why p[data-salience='secondary']"),
-      caption: metrics("[data-salience='supporting']"),
+      caption: metrics(".demo-intro, .demo-note"),
       tldr: metrics(".tldr-callout > h2"),
     };
   });
@@ -437,8 +441,8 @@ test("theme type hierarchy uses bold h2, compact h3/dt, and 13px captions", asyn
   expect(desktop.dt?.weight).toBe(600);
   expect(desktop.body?.size).toBeGreaterThan(12.4);
   expect(desktop.body?.size).toBeLessThan(13.6);
-  expect(desktop.caption?.size).toBeGreaterThan(12.4);
-  expect(desktop.caption?.size).toBeLessThan(13.6);
+  expect(desktop.caption?.size).toBeGreaterThan(15.5);
+  expect(desktop.caption?.size).toBeLessThan(16.5);
   expect(desktop.tldr?.size).toBeGreaterThan(12.4);
   expect(desktop.tldr?.size).toBeLessThan(13.6);
 

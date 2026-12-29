@@ -1,208 +1,238 @@
-[data-theme="63-button-micro-craft"] .btn-craft-stage {
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-elevated);
-  padding: var(--space-16);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-}
-
-[data-theme="63-button-micro-craft"] .btn-craft-before {
-  width: 100%;
-  min-height: 36px;
-  padding: var(--space-4) var(--space-8);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-line);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-size: var(--type-body-2-size);
-}
-
-[data-theme="63-button-micro-craft"] .btn-craft-after {
-  position: relative;
-  width: 100%;
-  min-height: 44px;
-  padding: var(--space-8) var(--space-16);
-  border: none;
-  border-radius: var(--radius-md);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-on-accent) 12%, var(--color-accent)) 0%,
-    var(--color-accent) 40%
-  );
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 18%, transparent),
-    0 1px 2px color-mix(in srgb, var(--color-ink-primary) 12%, transparent);
-  color: var(--color-on-accent);
-  font-size: var(--type-body-1-size);
-  transition:
-    transform var(--duration-fast) ease,
-    box-shadow var(--duration-fast) ease;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-theme="63-button-micro-craft"] .btn-craft-after:active:not(:disabled) {
-    transform: scale(0.98);
+@keyframes \36 3-button-micro-craft-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-[data-theme="63-button-micro-craft"] .btn-craft-after:focus {
-  outline: none;
-}
-
-[data-theme="63-button-micro-craft"] .btn-craft-after:focus-visible {
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 18%, transparent),
-    0 1px 2px color-mix(in srgb, var(--color-ink-primary) 12%, transparent),
-    0 0 0 2px var(--color-bg),
-    0 0 0 4px var(--color-focus);
-}
-
-[data-theme="63-button-micro-craft"] .btn-destruct-before {
-  width: 100%;
-  min-height: 36px;
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-danger);
-  background: var(--color-danger);
-  color: var(--color-on-accent);
-}
-
-[data-theme="63-button-micro-craft"] .btn-destruct-armed {
-  width: 100%;
-  min-height: 44px;
-  padding: var(--space-8);
-  border-radius: var(--radius-md);
-  border: 2px solid var(--color-danger);
-  background: transparent;
-  color: var(--color-danger);
-}
-
-[data-theme="63-button-micro-craft"] .btn-destruct-confirm {
-  width: 100%;
-  min-height: 44px;
-  padding: var(--space-8);
-  border-radius: var(--radius-md);
-  border: none;
-  background: var(--color-danger);
-  color: var(--color-on-accent);
-}
-
-[data-theme="63-button-micro-craft"] .btn-load-before {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-8);
-  min-height: 36px;
-  padding: var(--space-4) var(--space-16);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-line);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  width: fit-content;
-}
-
-[data-theme="63-button-micro-craft"] .btn-load-after {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-8);
-  min-height: 44px;
-  padding: var(--space-8) var(--space-16);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-line);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
-[data-theme="63-button-micro-craft"] .btn-load-after[data-loading="true"] {
-  pointer-events: none;
-}
-
-[data-theme="63-button-micro-craft"] .btn-load-track {
-  border: 1px dashed var(--color-line-strong);
-  border-radius: var(--radius-md);
-  padding: var(--space-16);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+[data-theme="63-button-micro-craft"] .btn-mc-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-16);
 }
 
-[data-theme="63-button-micro-craft"] .btn-load-ruler {
-  flex: 1;
-  min-width: 120px;
-  height: 8px;
-  border-radius: 4px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--color-line) 0,
-    var(--color-line) 8px,
-    transparent 8px,
-    transparent 16px
-  );
+@media (max-width: 640px) {
+  [data-theme="63-button-micro-craft"] .btn-mc-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-[data-theme="63-button-micro-craft"] .btn-hit-visual {
-  display: inline-flex;
+[data-theme="63-button-micro-craft"] .btn-mc-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-kicker {
+  font-family: var(--font-mono);
+  color: var(--color-ink-secondary);
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-head {
+  color: var(--color-ink);
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-row {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  min-height: 28px;
-  padding: var(--space-4) var(--space-8);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-accent);
-  background: var(--color-bg);
-  color: var(--color-accent);
-  font-size: var(--type-body-2-size);
+  gap: var(--space-8);
 }
 
-[data-theme="63-button-micro-craft"] .btn-hit-slop {
+[data-theme="63-button-micro-craft"] .btn-mc-plain,
+[data-theme="63-button-micro-craft"] .btn-mc-craft,
+[data-theme="63-button-micro-craft"] .btn-mc-secondary {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-8);
   min-height: 44px;
-  min-width: 44px;
-  padding: var(--space-8) var(--space-16);
+  padding: 0 var(--space-16);
   border-radius: var(--radius-md);
-  border: none;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-on-accent) 10%, var(--color-accent)),
-    var(--color-accent)
-  );
-  color: var(--color-on-accent);
+  cursor: pointer;
 }
 
-[data-theme="63-button-micro-craft"] .btn-hit-overlay-wrap {
-  position: relative;
-  display: inline-block;
+[data-theme="63-button-micro-craft"] .btn-mc-plain {
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-ink);
+  color: var(--color-bg);
 }
 
-[data-theme="63-button-micro-craft"] .btn-hit-overlay {
+[data-theme="63-button-micro-craft"] .btn-mc-craft {
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-craft[data-optical="true"] {
+  padding-inline-start: var(--space-8);
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-craft[data-surface="true"] {
+  border-color: color-mix(in oklch, var(--color-ink) 14%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--color-bg) 28%, transparent),
+    0 1px 2px color-mix(in oklch, var(--color-ink) 16%, transparent),
+    0 4px 10px color-mix(in oklch, var(--color-ink) 10%, transparent);
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-craft[data-pressed="true"] {
+  transform: scale(0.97);
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-craft[data-press="true"] {
+  transition: transform var(--duration-fast) ease;
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-secondary {
+  border: 1px solid var(--color-line);
+  background: var(--color-bg-elevated);
+  color: var(--color-ink);
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-label[data-hidden="true"] {
+  visibility: hidden;
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-overlay {
   position: absolute;
-  inset: -8px;
-  border: 2px dashed var(--color-focus);
-  border-radius: var(--radius-lg);
-  pointer-events: none;
-  opacity: 0.7;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
 }
 
-[data-theme="63-button-micro-craft"] .btn-spinner {
-  width: 14px;
-  height: 14px;
+[data-theme="63-button-micro-craft"] .btn-mc-busy {
+  font-size: var(--type-body-2-size);
+  font-weight: var(--type-body-2-weight);
+  line-height: var(--type-body-2-leading);
+  letter-spacing: var(--type-body-2-tracking);
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-play {
+  display: block;
+  flex-shrink: 0;
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-play[data-optical="true"] {
+  margin-inline-end: 0;
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-check {
+  display: block;
+  flex-shrink: 0;
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
   border-radius: 9999px;
   border: 2px solid currentColor;
   border-top-color: transparent;
   box-sizing: border-box;
+  flex-shrink: 0;
+  animation: \36 3-button-micro-craft-spin var(--duration-slow) linear infinite;
 }
 
-[data-theme="63-button-micro-craft"] .btn-craft-tag {
-  font-family: var(--font-mono);
-  font-size: var(--type-body-2-size);
-  border: 1px dashed var(--color-line-strong);
-  border-radius: var(--space-4);
-  padding: 0 var(--space-4);
-  align-self: flex-start;
+[data-theme="63-button-micro-craft"] .btn-mc-craft:focus {
+  outline: none;
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-craft:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--color-bg),
+    0 0 0 4px var(--color-accent);
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-save[aria-disabled="true"] {
+  cursor: default;
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-hit-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  padding-block: var(--space-32);
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-hit-stage[data-gap="16"] {
+  gap: var(--space-16);
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-hit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-8) 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-visual {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-line);
+  background: var(--color-bg-elevated);
+  color: var(--color-ink);
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-hit[data-primary="true"] .btn-mc-visual {
+  border-color: transparent;
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-slop {
+  display: none;
+  position: absolute;
+  inset-block: 0;
+  inset-inline: -2px;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed var(--color-accent);
+  background: color-mix(in oklch, var(--color-accent) 14%, transparent);
+  pointer-events: none;
+}
+
+[data-theme="63-button-micro-craft"] .btn-mc-slop[data-show="true"] {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="63-button-micro-craft"] .btn-mc-craft[data-press="true"] {
+    transition: none;
+  }
+
+  [data-theme="63-button-micro-craft"] .btn-mc-craft[data-pressed="true"] {
+    transform: none;
+  }
+
+  [data-theme="63-button-micro-craft"] .btn-mc-spinner {
+    animation: none;
+  }
 }

@@ -28,9 +28,9 @@ export const theme = {
   demos: [
     {
       id: "tradeoff-ddr",
-      title: "具体例：合意形成の Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "主観バトルと DDR による構造化を切り替え、得る／捨てる／撤回条件の書き方の差を確認できます。",
+        "Before（主観のぶつけ合い）と After（DDR によるトレードオフの構造化）を切り替えて、議論の解像度と合意しやすさの違いを比較してください。",
       file: "demos/TradeoffDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

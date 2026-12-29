@@ -21,7 +21,7 @@ export default function ButtonVariantDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="ボタン API の切替"
       >
@@ -54,7 +54,6 @@ export default function ButtonVariantDemo() {
             Before: Boolean フラグ爆発（2^4 = 16通り・矛盾状態が発生）
           </p>
           <fieldset className="demo-vars" data-coupling="atom" data-inset="group">
-            <legend data-salience="secondary">Props シミュレータ</legend>
             <BoolToggle label="isLarge" value={isLarge} onChange={setIsLarge} />
             <BoolToggle label="isOutline" value={isOutline} onChange={setIsOutline} />
             <BoolToggle label="isFilled" value={isFilled} onChange={setIsFilled} />
@@ -148,6 +147,11 @@ export default function ButtonVariantDemo() {
           </div>
         </div>
       )}
+      <p className="demo-note" data-salience="supporting">
+        Before で isOutline と isFilled を同時に ON
+        にしてみてください。デザイン仕様にない矛盾した見た目が簡単に作れてしまいます。After では
+        enum による排他制御で安全なパターンのみ許可されます。
+      </p>
     </div>
   );
 }
@@ -163,7 +167,13 @@ function BoolToggle({
 }) {
   return (
     <label className="toggle">
-      <input type="checkbox" checked={value} onChange={(event) => onChange(event.target.checked)} />
+      <input
+        type="checkbox"
+        role="switch"
+        aria-checked={value}
+        checked={value}
+        onChange={(event) => onChange(event.target.checked)}
+      />
       {label}
     </label>
   );

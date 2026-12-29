@@ -31,7 +31,8 @@ export const theme = {
     {
       id: "signup-form",
       title: "具体例① 登録フォーム（4原則を個別に切り替え）",
-      caption: "After で4つの原則を1つずつオフにし、どの崩れを防いでいるかを体感できます。",
+      caption:
+        "After にした状態で、4つの原則を1つずつオフにすると、どの原則がどの崩れを防いでいるかがわかります。",
       file: "demos/SignupFormDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -40,7 +41,7 @@ export const theme = {
     {
       id: "settings-list",
       title: "具体例② 設定リスト（近接だけでグループが変わる）",
-      caption: "項目の中身は同じで、間隔と見出しだけを変え、近接の強みを比べられます。",
+      caption: "項目の中身は同じで、間隔と見出しだけを変えています。",
       file: "demos/SettingsListDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

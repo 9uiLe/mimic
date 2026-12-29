@@ -29,13 +29,24 @@ export const theme = {
   demos: [
     {
       id: "card-layout",
-      title: "具体例：カードの Before / After とカード・リストの比較",
+      title: "具体例：Before / After のカード",
       caption:
-        "Before / After とカードグリッド・リスト行を切り替え、余白・階層・タップ対象・角丸の差を比べられます。",
+        "Before と After を切り替えて、同じレシピのカードを比べられます。カードの中の要素は実際に押せます。",
       file: "demos/CardLayoutDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
       respectsReducedMotion: true,
+    },
+    {
+      id: "card-or-row",
+      title: "同心円状の角丸と、カードかリスト行か",
+      caption:
+        "外側の角丸 20px、内側の余白 12px のとき、内側の角丸を 8px にすると、外側と内側の曲線の間隔が一定になり、角が自然にそろいます。",
+      file: "demos/CardOrRowDemo.tsx",
+      hasBeforeAfter: false,
+      keyboardOperable: true,
+      respectsReducedMotion: true,
+      placement: "followup",
     },
   ],
   mechanism: {

@@ -37,7 +37,7 @@ const FAQ_ITEMS = [
 const STEP_LABELS = ["配送先", "支払い", "確認", "完了"] as const;
 
 export default function TabsAccordionStepperDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [kind, setKind] = useState<DemoKind>("tabs");
   const [activeTab, setActiveTab] = useState<string>("overview");
   const [openAccBefore, setOpenAccBefore] = useState<string | null>("q1");
@@ -92,11 +92,11 @@ export default function TabsAccordionStepperDemo() {
       data-demo-state={version}
       data-theme="59-tabs-accordion-stepper"
     >
-      <div data-layout="stack" data-coupling="group">
+      <div data-layout="stack" data-coupling="cluster">
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="部品種別"
         >
@@ -121,7 +121,7 @@ export default function TabsAccordionStepperDemo() {
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="表示バージョン"
         >
@@ -131,7 +131,7 @@ export default function TabsAccordionStepperDemo() {
             aria-selected={version === "before"}
             onClick={() => setVersion("before")}
           >
-            Before（破綻例）
+            Before（よくある崩れ）
           </button>
           <button
             type="button"
@@ -139,7 +139,7 @@ export default function TabsAccordionStepperDemo() {
             aria-selected={version === "after"}
             onClick={() => setVersion("after")}
           >
-            After（設計済み）
+            After（整理された設計）
           </button>
         </div>
       </div>
@@ -336,7 +336,7 @@ export default function TabsAccordionStepperDemo() {
             </div>
           ) : (
             <div data-layout="stack" data-coupling="group">
-              <div className="tas-stepper" data-layout="row" data-coupling="group">
+              <div className="tas-stepper" data-layout="row" data-coupling="pair">
                 {STEP_LABELS.map((label, idx) => {
                   const isDone = idx < stepIdx;
                   const isCurrent = idx === stepIdx;
@@ -454,6 +454,10 @@ export default function TabsAccordionStepperDemo() {
                 : before
                   ? "Before：完了/現在/未到達が区別できず、完了ステップへ戻れません。"
                   : "After：3状態とコネクタ線で道のりが一目で分かり、完了済みへ戻れます。"}
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        部品と Before / After
+        を切り替えて、タップ領域・折り返し・開閉状態・進捗表現の違いを触って確認してください。
       </p>
     </div>
   );

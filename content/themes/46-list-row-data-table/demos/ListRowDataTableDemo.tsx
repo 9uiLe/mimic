@@ -37,7 +37,7 @@ const TX = [
 ] as const;
 
 export default function ListRowDataTableDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [view, setView] = useState<ViewKind>("list");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [log, setLog] = useState("");
@@ -52,7 +52,31 @@ export default function ListRowDataTableDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
+        role="tablist"
+        aria-label="表示モード"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "list"}
+          onClick={() => setView("list")}
+        >
+          リスト行（List Row）
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "table"}
+          onClick={() => setView("table")}
+        >
+          データテーブル（Data Table）
+        </button>
+      </div>
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >
@@ -71,30 +95,6 @@ export default function ListRowDataTableDemo() {
           onClick={() => setVersion("after")}
         >
           After（設計済み）
-        </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="表示モード"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={view === "list"}
-          onClick={() => setView("list")}
-        >
-          リスト行
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={view === "table"}
-          onClick={() => setView("table")}
-        >
-          データテーブル
         </button>
       </div>
       <div className="phone-frame" data-inset="group">
@@ -132,6 +132,11 @@ export default function ListRowDataTableDemo() {
           : view === "list"
             ? "After：60pt相当の領域・インセット罫線・tabular-nums・› で走査しやすくなります。"
             : "After：狭い幅ではカード/KVへリフローし、横スクロール地獄を避けます。"}
+      </p>
+
+      <p className="demo-note" data-salience="supporting">
+        リスト行（List Row）とデータテーブル（Data Table）それぞれについて、Before と After
+        を切り替えてタップ領域・罫線ノイズ・数値の揃い方・モバイル幅での崩れ方を確認してください。
       </p>
     </div>
   );

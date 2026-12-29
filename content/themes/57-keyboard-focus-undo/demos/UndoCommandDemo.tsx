@@ -9,7 +9,7 @@ type TaskId = (typeof INITIAL_TASKS)[number];
 type Snapshot = readonly TaskId[];
 
 export default function UndoCommandDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const isAfter = mode === "after";
 
   return (
@@ -22,7 +22,7 @@ export default function UndoCommandDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="Undo 設計の比較"
       >
@@ -40,10 +40,15 @@ export default function UndoCommandDemo() {
           aria-selected={mode === "after"}
           onClick={() => setMode("after")}
         >
-          After（即実行＋Undo / Redo）
+          After（即削除＋Undo）
         </button>
       </div>
       <UndoPanel isAfter={isAfter} />
+
+      <p className="demo-note" data-salience="supporting">
+        タスクを削除してみてください。確認ダイアログは慣れると「読まずにOKを押す癖（確認慣れ）」を生むため、元に戻せる操作は
+        Undo 設計が安全かつ快適です。
+      </p>
     </div>
   );
 }
@@ -51,7 +56,6 @@ export default function UndoCommandDemo() {
 function UndoPanel({ isAfter }: { isAfter: boolean }) {
   const [tasks, setTasks] = useState<TaskId[]>([...INITIAL_TASKS]);
   const [past, setPast] = useState<Snapshot[]>([]);
-  const [future, setFuture] = useState<Snapshot[]>([]);
   const [confirmTarget, setConfirmTarget] = useState<TaskId | null>(null);
   const [toastTask, setToastTask] = useState<TaskId | null>(null);
   const [status, setStatus] = useState("");
@@ -59,7 +63,6 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
 
   const pushHistory = (nextTasks: TaskId[]) => {
     setPast((current) => [...current, tasks]);
-    setFuture([]);
     setTasks(nextTasks);
   };
 
@@ -89,29 +92,15 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
       setStatus("これ以上元に戻せません。");
       return;
     }
-    setFuture((current) => [...current, tasks]);
     setPast((current) => current.slice(0, -1));
     setTasks([...previous]);
     setToastTask(null);
     setStatus("元に戻しました（Undo）。");
   };
 
-  const redo = () => {
-    const next = future.at(-1);
-    if (!next) {
-      setStatus("やり直せる操作がありません。");
-      return;
-    }
-    setPast((current) => [...current, tasks]);
-    setFuture((current) => current.slice(0, -1));
-    setTasks([...next]);
-    setStatus("やり直しました（Redo）。");
-  };
-
   const reset = () => {
     setTasks([...INITIAL_TASKS]);
     setPast([]);
-    setFuture([]);
     setConfirmTarget(null);
     setToastTask(null);
     setStatus("一覧を初期状態に戻しました。");
@@ -126,11 +115,6 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
       event.preventDefault();
       undo();
     }
-    if ((key === "z" && event.shiftKey) || key === "y") {
-      if (!isAfter) return;
-      event.preventDefault();
-      redo();
-    }
   };
 
   const stageProps = {
@@ -140,7 +124,7 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
     "data-inset": "group" as const,
     tabIndex: 0,
     onKeyDown: onPanelKeyDown,
-    "aria-label": "タスク一覧。After では Ctrl+Z と Ctrl+Shift+Z が使えます。",
+    "aria-label": "タスク一覧。After では Ctrl+Z で元に戻せます。",
   };
 
   const body = (
@@ -195,12 +179,6 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
             元に戻す（⌘Z）
           </button>
         </div>
-      ) : null}
-
-      {isAfter ? (
-        <p className="muted" data-salience="metadata">
-          履歴：Undo {past.length} 段 / Redo {future.length} 段
-        </p>
       ) : null}
 
       {status ? (

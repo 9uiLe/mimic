@@ -41,7 +41,7 @@ const INGREDIENTS = [
 ];
 
 export default function SelectPickerDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
 
   return (
     <div
@@ -53,7 +53,7 @@ export default function SelectPickerDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >
@@ -75,6 +75,11 @@ export default function SelectPickerDemo() {
         </button>
       </div>
       <PickerPanel version={version} />
+
+      <p className="demo-note" data-salience="supporting">
+        Before と After
+        を切り替えて、選択の場面を比べてください。一覧を開き、検索し、項目を選び、チップで外せます。
+      </p>
     </div>
   );
 }

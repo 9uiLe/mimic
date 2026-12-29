@@ -73,18 +73,6 @@ function buildRelaxations(
       });
     }
   }
-  if (current.openNowOnly) {
-    const next = { ...current, openNowOnly: false };
-    const c = countFor(next);
-    if (c > 0) {
-      list.push({
-        id: "open",
-        label: "営業中のみを外す",
-        expectedCount: c,
-        apply: () => apply(next),
-      });
-    }
-  }
   return list.sort((a, b) => b.expectedCount - a.expectedCount);
 }
 
@@ -131,7 +119,7 @@ export default function SearchFilterDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="検索 UX の Before / After"
       >
@@ -258,6 +246,10 @@ export default function SearchFilterDemo() {
       <p className="demo-note" data-salience="supporting">
         After ではチップの ×
         と件数付き緩和ボタンが同じフィルター状態を更新します。リスト件数とボタン表示の件数が一致するか確認してください。
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        3つの条件が重なって 0 件になっている検索画面です。After
+        に切り替えて、チップの「×」や条件緩和ボタンを実際にタップして回復体験を確かめてみてください。
       </p>
     </div>
   );

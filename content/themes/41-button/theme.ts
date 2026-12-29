@@ -27,9 +27,9 @@ export const theme = {
   demos: [
     {
       id: "button-hierarchy",
-      title: "具体例：階層と状態の Before / After デモ",
+      title: "具体例：Before / After と状態の切り替え",
       caption:
-        "Before / After と Default・Loading・Disabled を切り替え、同じ保存確認の場面で階層・状態・当たり判定の差を比べられます。",
+        "Before と After、そして状態を切り替えて、同じ「変更内容を保存しますか？」の場面を比べてください。ボタンは実際に押せます。",
       file: "demos/ButtonHierarchyDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

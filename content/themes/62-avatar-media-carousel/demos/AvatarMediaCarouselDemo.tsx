@@ -11,7 +11,7 @@ const SLIDES = [
 ] as const;
 
 export default function AvatarMediaCarouselDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [kind, setKind] = useState<DemoKind>("avatar");
 
   return (
@@ -26,7 +26,7 @@ export default function AvatarMediaCarouselDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="デモ種別"
       >
@@ -51,7 +51,7 @@ export default function AvatarMediaCarouselDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >
@@ -73,6 +73,11 @@ export default function AvatarMediaCarouselDemo() {
         </button>
       </div>
       <MediaPanel version={version} kind={kind} />
+
+      <p className="demo-note" data-salience="supporting">
+        アバター・画像コンテナ・カルーセルそれぞれの Before / After
+        を切り替えて、フォールバック・比率予約・Peek 表示の違いを確認してください。
+      </p>
     </div>
   );
 }
@@ -100,7 +105,7 @@ function MediaPanel({ version, kind }: { version: Version; kind: DemoKind }) {
         <div data-layout="stack" data-coupling="group">
           <div className="amc-row">
             <div className="amc-avatar-bad" aria-hidden="true">
-              {imgBroken ? "壊れ" : "歪み"}
+              {imgBroken ? "壊れ画像" : "縦横歪み"}
             </div>
             <div data-layout="stack" data-coupling="atom">
               <span data-salience="primary">小林 龍弥</span>

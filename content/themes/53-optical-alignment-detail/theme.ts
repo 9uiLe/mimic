@@ -32,9 +32,9 @@ export const theme = {
   demos: [
     {
       id: "optical-align-overshoot",
-      title: "具体例① 光学アライメントとオーバーシュート",
+      title: "具体例1：光学アライメントとオーバーシュート",
       caption:
-        "Before / After で再生三角形の位置と、四角・円の見た目の大きさの違いを比較できます。",
+        "Before と After を切り替えて、再生ボタンの三角形の位置と、四角・円の見た目の大きさを見比べてください。",
       file: "demos/OpticalAlignDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -42,9 +42,9 @@ export const theme = {
     },
     {
       id: "nested-radius",
-      title: "具体例② 入れ子角丸（同心角丸）",
+      title: "具体例2：入れ子角丸（同心角丸）スライダー",
       caption:
-        "外側半径と余白を変え、内外同じ角丸による四隅の膨らみと、R_in = R_out − padding の差を見比べられます。",
+        "外側の角丸（R_out）と内側余白（padding）を動かしてみてください。Before（内外同じ角丸）では四隅の隙間が不自然に太くなることが分かります。",
       file: "demos/NestedRadiusDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -52,8 +52,9 @@ export const theme = {
     },
     {
       id: "layered-shadow",
-      title: "具体例③ 単一シャドウと多層シャドウ",
-      caption: "同じカードでも、影の重ね方で汚れに見えるか自然な高さに見えるかが変わります。",
+      title: "具体例3：単一シャドウ vs 多層シャドウ",
+      caption:
+        "同じカードでも、影の重ね方で「汚れ」に見えるか「自然な高さ」に見えるかが変わります。",
       file: "demos/LayeredShadowDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

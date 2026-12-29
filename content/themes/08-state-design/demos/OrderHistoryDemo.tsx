@@ -10,7 +10,7 @@ const ORDERS = [
 ];
 
 export default function OrderHistoryDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const [state, setState] = useState<LoadState>("loading");
   const [note, setNote] = useState("状態を切り替えて、表示の違いを比べてください。");
 
@@ -19,31 +19,7 @@ export default function OrderHistoryDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="注文履歴の表示切替"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
-        >
-          Before（素朴な実装）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（状態を設計）
-        </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="読み込み状態"
       >
@@ -66,6 +42,30 @@ export default function OrderHistoryDemo() {
           </button>
         ))}
       </div>
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="group"
+        role="tablist"
+        aria-label="注文履歴の表示切替"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "before"}
+          onClick={() => setMode("before")}
+        >
+          Before（素朴な実装）
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "after"}
+          onClick={() => setMode("after")}
+        >
+          After（状態を設計）
+        </button>
+      </div>
       <StatePanel panel={mode} state={state} onNote={setNote} />
       <p
         className="status"
@@ -75,6 +75,19 @@ export default function OrderHistoryDemo() {
         aria-live="polite"
       >
         {note}
+      </p>
+
+      <p className="demo-note" data-salience="supporting">
+        Loading では、Before は中央のスピナーだけで、何がどれくらいで出るのかわかりません。After
+        は完成形と同じ並びのスケルトンを見せるので、待っている内容と画面の構造が先に伝わります。Empty
+        では、Before は白い空白で、壊れたのか0件なのか区別できません。After
+        は「まだ注文はありません」と理由を伝え、「お店を探す」という次の行動を示します。
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        Error では、Before は開発者向けのエラーコードをそのまま出し、回復手段がありません。After
+        は日常の言葉で原因を説明し、再読み込みとサポートへの逃げ道を用意します。Partial では、Before
+        は取得できた履歴まで巻き添えにしてエラー表示を混ぜ、状態欄が「—」になります。After
+        は履歴を表示したまま、更新できなかった部分だけを知らせ、再取得の手段を添えます。
       </p>
     </div>
   );

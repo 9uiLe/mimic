@@ -1,0 +1,24 @@
+---
+import type { ForbiddenCallerProps } from "../../../../schema/components";
+
+interface Props extends ForbiddenCallerProps {
+  title: string;
+  caption: string;
+}
+
+const { title, caption } = Astro.props;
+---
+<section
+  class="demo-section"
+  data-component="DemoSection"
+  data-kind="content"
+  data-demo-section=""
+  data-coupling="group"
+  data-archetype="BeforeAfterSpec"
+>
+  <h2 data-slot="title">{title}</h2>
+  <p class="demo-intro" data-slot="caption">{caption}</p>
+  <div data-slot="demo">
+    <slot />
+  </div>
+</section>

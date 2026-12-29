@@ -48,8 +48,9 @@ export const theme = {
   demos: [
     {
       id: "timer",
-      title: "具体例① ホバー・フォーカスで止まるタイマー",
-      caption: "6秒バーが Before では止まらず、After ではホバーと focus-within で pause します。",
+      title: "デモ1：ホバー・フォーカスで止まるタイマー",
+      caption:
+        "残り時間が自動で減り、After ではホバー・フォーカス・押下で止まり、「残り 〜 秒」「一時停止中」「停止の理由」を表示します。",
       file: "demos/TimerDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -57,7 +58,7 @@ export const theme = {
     },
     {
       id: "stack",
-      title: "具体例② スタックの圧縮と重複集約",
+      title: "デモ2：スタックの圧縮・展開と重複の集約",
       caption: "連打での積み上げと、同一「保存しました」の id 更新を Before/After で比べられます。",
       file: "demos/StackDemo.tsx",
       hasBeforeAfter: true,
@@ -66,8 +67,9 @@ export const theme = {
     },
     {
       id: "safe-area",
-      title: "具体例③ Safe Area とタブバー回避",
-      caption: "下端固定の Before と tab+safe+gap の After、キーボード表示を模型で比較できます。",
+      title: "デモ3：Safe Area と下部タブバーの回避",
+      caption:
+        "下端固定の Before と tab+safe+gap の After、「下端に出す / 上端に出す」、キーボード表示を模型で比較できます。",
       file: "demos/SafeAreaDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

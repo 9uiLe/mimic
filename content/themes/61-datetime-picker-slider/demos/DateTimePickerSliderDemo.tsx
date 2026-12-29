@@ -14,7 +14,7 @@ const CAL_LEADING_SLOTS = Array.from(
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 export default function DateTimePickerSliderDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [kind, setKind] = useState<DemoKind>("date");
 
   return (
@@ -29,7 +29,7 @@ export default function DateTimePickerSliderDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="デモ種別"
       >
@@ -39,7 +39,7 @@ export default function DateTimePickerSliderDemo() {
           aria-selected={kind === "date"}
           onClick={() => setKind("date")}
         >
-          日時入力
+          日時入力（生年月日 vs 予約）
         </button>
         <button
           type="button"
@@ -47,13 +47,13 @@ export default function DateTimePickerSliderDemo() {
           aria-selected={kind === "slider"}
           onClick={() => setKind("slider")}
         >
-          スライダー
+          スライダー・範囲入力
         </button>
       </div>
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >
@@ -75,6 +75,11 @@ export default function DateTimePickerSliderDemo() {
         </button>
       </div>
       <PickerPanel version={version} kind={kind} />
+
+      <p className="demo-note" data-salience="supporting">
+        日時入力とスライダーそれぞれの Before / After
+        を触って、操作回数と指での止めやすさの違いを体験してください。
+      </p>
     </div>
   );
 }

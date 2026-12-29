@@ -44,7 +44,7 @@ export default function OrderGoalDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="注文詳細の表示切替"
       >
@@ -78,7 +78,7 @@ export default function OrderGoalDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="ユーザーの目的"
       >
@@ -194,6 +194,11 @@ export default function OrderGoalDemo() {
       <p className="demo-note" data-salience="supporting">
         Before は注文レコードの列をそのまま見せ、After
         は配達・再購入・返品の目的に直結する言葉と操作に組み直しています。
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        Before は注文レコードの列をそのまま表示しています。配達状況を知りたいユーザーは SHIPPED_2
+        を解読できず、返品したいユーザーは期限を UNIX時刻から計算しなければなりません。After
+        は、配達状況と到着予定、返品期限を言葉と日付で示し、「もう一度買う」「返品を申し込む」という目的に直結する操作を用意しています。内部の状態は同じでも、見せ方をユーザーの目的に合わせることで、実行の淵と評価の淵が狭まります。
       </p>
     </div>
   );

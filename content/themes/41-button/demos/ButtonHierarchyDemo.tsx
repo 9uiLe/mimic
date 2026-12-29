@@ -1,18 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 
 type Version = "before" | "after";
-type BtnScene = "default" | "loading" | "disabled";
+type BtnScene = "default" | "pressed" | "loading" | "disabled";
 
-const SCENE_KEYS = ["default", "loading", "disabled"] as const satisfies readonly BtnScene[];
+const SCENE_KEYS = [
+  "default",
+  "pressed",
+  "loading",
+  "disabled",
+] as const satisfies readonly BtnScene[];
 
 const SCENE_LABELS: Record<BtnScene, string> = {
   default: "Default",
+  pressed: "Pressed",
   loading: "Loading",
   disabled: "Disabled",
 };
 
 export default function ButtonHierarchyDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [scene, setScene] = useState<BtnScene>("default");
 
   return (
@@ -25,7 +31,7 @@ export default function ButtonHierarchyDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >
@@ -49,7 +55,7 @@ export default function ButtonHierarchyDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="ボタン状態"
       >
@@ -66,6 +72,11 @@ export default function ButtonHierarchyDemo() {
         ))}
       </div>
       <SaveDialogPanel version={version} scene={scene} />
+
+      <p className="demo-note" data-salience="supporting">
+        Before と
+        After、そして状態を切り替えて、同じ「変更内容を保存しますか？」の場面を比べてください。ボタンは実際に押せます。
+      </p>
     </div>
   );
 }
@@ -74,6 +85,7 @@ function SaveDialogPanel({ version, scene }: { version: Version; scene: BtnScene
   const before = version === "before";
   const loading = scene === "loading";
   const disabled = scene === "disabled";
+  const pressed = scene === "pressed";
   const [log, setLog] = useState("");
   const [pressCount, setPressCount] = useState(0);
   const [localLoading, setLocalLoading] = useState(false);
@@ -96,7 +108,9 @@ function SaveDialogPanel({ version, scene }: { version: Version; scene: BtnScene
       ? "After：スピナーと文言を出し、幅は通常時と同じまま。処理中はタップを受け付けません。"
       : disabled
         ? "After：無効時は全体を薄くし、直下に理由を表示します。"
-        : "After：Primary・Secondary・Tertiary で視線が主要行動へ向かいます。";
+        : pressed
+          ? "After：Pressed では塗りを一段暗くし、わずかに縮めて操作を受け付けたことを返します。"
+          : "After：Primary・Secondary・Tertiary で視線が主要行動へ向かいます。";
 
   const triggerSave = () => {
     if (before) {
@@ -154,7 +168,7 @@ function SaveDialogPanel({ version, scene }: { version: Version; scene: BtnScene
               <button
                 ref={primaryRef}
                 type="button"
-                className="cta-primary btn-primary"
+                className={`cta-primary btn-primary${pressed ? " btn-pressed" : ""}`}
                 disabled={disabled || showLoading}
                 data-demo-intentional={disabled ? "preview" : undefined}
                 aria-busy={showLoading}

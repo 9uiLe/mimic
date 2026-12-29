@@ -15,7 +15,7 @@ export default function PlanCardDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="プラン確認カードの表示切替"
       >
@@ -39,35 +39,29 @@ export default function PlanCardDemo() {
       <label className="toggle">
         <input
           type="checkbox"
+          role="switch"
+          aria-checked={squint}
           checked={squint}
           onChange={(event) => setSquint(event.target.checked)}
         />
         スクイントテスト（画面をぼかして確認）
       </label>
-      <div data-axis="twin-comparison" data-coupling="pair">
-        <PlanCardPanel
-          panel="before"
-          squint={squint}
-          sizeOn={false}
-          weightOn={false}
-          contrastOn={false}
-          spacingOn={false}
-        />
-        <PlanCardPanel
-          panel="after"
-          squint={squint}
-          sizeOn={useSize}
-          weightOn={useWeight}
-          contrastOn={useContrast}
-          spacingOn={useSpacing}
-        />
-      </div>
+      <PlanCardPanel
+        panel={mode}
+        squint={squint}
+        sizeOn={mode === "after" && useSize}
+        weightOn={mode === "after" && useWeight}
+        contrastOn={mode === "after" && useContrast}
+        spacingOn={mode === "after" && useSpacing}
+      />
       {mode === "after" ? (
         <fieldset className="demo-vars" data-coupling="pair" data-inset="group">
           <legend>4つの変数を個別にオン・オフして試す</legend>
           <label className="toggle">
             <input
               type="checkbox"
+              role="switch"
+              aria-checked={useSize}
               checked={useSize}
               onChange={(event) => setUseSize(event.target.checked)}
             />
@@ -76,6 +70,8 @@ export default function PlanCardDemo() {
           <label className="toggle">
             <input
               type="checkbox"
+              role="switch"
+              aria-checked={useWeight}
               checked={useWeight}
               onChange={(event) => setUseWeight(event.target.checked)}
             />
@@ -84,6 +80,8 @@ export default function PlanCardDemo() {
           <label className="toggle">
             <input
               type="checkbox"
+              role="switch"
+              aria-checked={useContrast}
               checked={useContrast}
               onChange={(event) => setUseContrast(event.target.checked)}
             />
@@ -92,6 +90,8 @@ export default function PlanCardDemo() {
           <label className="toggle">
             <input
               type="checkbox"
+              role="switch"
+              aria-checked={useSpacing}
               checked={useSpacing}
               onChange={(event) => setUseSpacing(event.target.checked)}
             />

@@ -33,9 +33,9 @@ export const theme = {
   demos: [
     {
       id: "edge-cases",
-      title: "具体例：レシピカードのストレスデータ Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "通常・長文・空・RTL のデータを切り替え、固定レイアウトと適応レイアウトの差を比べられます。",
+        "レシピカードに入れるデータを切り替え、固定レイアウトと、内容に合わせて変わるレイアウトを比べてください。最初は長い訳文を表示しています。",
       file: "demos/EdgeCasesDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

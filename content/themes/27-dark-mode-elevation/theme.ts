@@ -29,9 +29,9 @@ export const theme = {
   demos: [
     {
       id: "dark-elevation",
-      title: "具体例：3層サーフェスの Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "単純反転・同輝度と段階的エレベーションを切り替え、カードが手前にあるか比較できます。",
+        "3重のレイヤー（背景 → グループ → 浮き上がるカード）を、単純なフラット反転と、段階的エレベーション設計で切り替えて比較してください。",
       file: "demos/DarkElevationDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

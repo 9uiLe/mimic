@@ -33,7 +33,8 @@ export const theme = {
     {
       id: "thumb-heatmap",
       title: "具体例① 親指ゾーンのヒートマップ",
-      caption: "持つ手と強調ゾーンを切り替え、到達しやすさの模式図を確認できます。",
+      caption:
+        "持つ手を切り替え、強調したいゾーンを選んでください。色が濃いほど親指が自然に届く範囲です。図は一般的な傾向を示す模式図です。",
       file: "demos/ThumbZoneDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -42,7 +43,8 @@ export const theme = {
     {
       id: "placement",
       title: "具体例② 上部の隅 vs 下部バー（触って比較）",
-      caption: "Before と After を切り替え、ボタンをタップして位置の違いを確かめられます。",
+      caption:
+        "メモ編集画面です。Before と After を切り替え、ボタンをタップして位置の違いを確かめてください。",
       file: "demos/PlacementDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

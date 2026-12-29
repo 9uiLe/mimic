@@ -5,33 +5,33 @@
 }
 
 [data-theme="04-typography"] p[data-recipe-body][data-body-size="sm"] {
-  font-size: var(--type-body-2-size);
+  font-size: var(--type-recipe-size-sm);
 }
 
 [data-theme="04-typography"] p[data-recipe-body][data-body-size="md"] {
-  font-size: var(--type-body-1-size);
+  font-size: var(--type-recipe-size-md);
 }
 
 [data-theme="04-typography"] p[data-recipe-body][data-body-size="lg"] {
-  font-size: var(--type-h2-size);
+  font-size: var(--type-recipe-size-lg);
 }
 
 [data-theme="04-typography"] p[data-recipe-body][data-body-leading="tight"] {
-  line-height: var(--type-h2-leading);
+  line-height: var(--type-recipe-leading-tight);
 }
 
 [data-theme="04-typography"] p[data-recipe-body][data-body-leading="comfortable"] {
-  line-height: var(--type-body-1-leading);
+  line-height: var(--type-recipe-leading-loose);
 }
 
 [data-theme="04-typography"] p[data-recipe-body][data-body-tracking="tight"] {
-  letter-spacing: var(--type-h1-tracking);
+  letter-spacing: var(--type-recipe-tracking-tight);
 }
 
 [data-theme="04-typography"] p[data-recipe-body][data-body-tracking="normal"] {
-  letter-spacing: var(--type-body-1-tracking);
+  letter-spacing: var(--type-recipe-tracking-normal);
 }
 
 [data-theme="04-typography"] p[data-recipe-body][data-body-tracking="wide"] {
-  letter-spacing: var(--type-body-2-tracking);
+  letter-spacing: var(--type-recipe-tracking-wide);
 }

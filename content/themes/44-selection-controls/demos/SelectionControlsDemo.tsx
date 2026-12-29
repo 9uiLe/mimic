@@ -20,7 +20,7 @@ const PERIOD_OPTIONS = [
 ] as const satisfies readonly (readonly [Period, string])[];
 
 export default function SelectionControlsDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
 
   return (
     <div
@@ -32,7 +32,7 @@ export default function SelectionControlsDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >
@@ -54,6 +54,11 @@ export default function SelectionControlsDemo() {
         </button>
       </div>
       <SettingsPanel version={version} />
+
+      <p className="demo-note" data-salience="supporting">
+        Before と After
+        を切り替えて、同じ通知設定の画面を比べてください。各コントロールは実際に操作できます。
+      </p>
     </div>
   );
 }

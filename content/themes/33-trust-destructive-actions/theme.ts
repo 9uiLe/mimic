@@ -33,9 +33,9 @@ export const theme = {
   demos: [
     {
       id: "trust-destructive",
-      title: "具体例：アーカイブとアカウント削除の Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "戻せるアーカイブと戻せないアカウント削除を切り替え、確認の過剰さと不足を Before / After で比べられます。",
+        "切り替えて、2種類の操作を試してください。アーカイブでは、毎回の確認と、実行後の「取り消す」を比べられます。アカウント削除では、影響の説明と入力による確認を体験できます。",
       file: "demos/TrustDestructiveDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

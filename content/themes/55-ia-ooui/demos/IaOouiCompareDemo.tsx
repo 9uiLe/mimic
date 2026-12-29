@@ -16,7 +16,7 @@ export default function IaOouiCompareDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="タスク指向メニューと OOUI の比較"
       >
@@ -30,7 +30,7 @@ export default function IaOouiCompareDemo() {
             setTaskMessage("メニューからやりたい操作を選んでください");
           }}
         >
-          Before（タスク指向）
+          Before（タスク指向・導線重複）
         </button>
         <button
           type="button"
@@ -41,7 +41,7 @@ export default function IaOouiCompareDemo() {
             setTaskMessage("本を選ぶと詳細で操作をまとめられます");
           }}
         >
-          After（OOUI）
+          After（OOUI・Collection→Single）
         </button>
       </div>
 
@@ -126,6 +126,10 @@ export default function IaOouiCompareDemo() {
       <p className="demo-note" data-salience="supporting">
         Before は動詞ごとに画面が増え、同じ『本』を何度も選び直します。After は Collection → Single
         だけで往復し、操作はオブジェクト選択のあとに紐づけます。
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        Before（動詞メニュー）と After（名詞ベース）を切り替えて操作してみてください。After
+        では本をタップするだけで詳細に入り、一覧への往復だけで完結します。
       </p>
     </div>
   );

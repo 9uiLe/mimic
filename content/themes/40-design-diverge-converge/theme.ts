@@ -34,7 +34,7 @@ export const theme = {
       id: "diverge-converge",
       title: "具体例：発散 → 収束ワークショップデモ",
       caption:
-        "Before では保存ボタンの色だけを変え、After ではリスト・カレンダー・買い物の3構造案と評価行列を比べられます。",
+        "Before / After を切り替えてください。Before ではボタンの色を変えられますが、画面の構造は変わりません。After では3つの構造案をタップして、評価の内訳を比べられます。最初は Before を表示しています。",
       file: "demos/DivergeConvergeDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

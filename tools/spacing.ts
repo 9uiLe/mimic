@@ -6,6 +6,7 @@ export const ALLOWED_SPACE_VARS = new Set(ALLOWED_SPACING_PX.map((value) => `--s
 
 export const SPACING_EXEMPT_ATTR = "data-spacing-exempt";
 export const SPACING_EXEMPT_VALUE = "before-demo";
+export const SPACING_PREVIEW_EXEMPT_VALUE = "preview-demo";
 
 const PHYSICAL_AND_LOGICAL = [
   "padding",
@@ -210,6 +211,13 @@ export function checkSpacingCssValue(property: SpacingProperty, rawValue: string
 
     const variable = parseVarToken(token);
     if (variable) {
+      if (
+        variable === "--demo-preview-inset" &&
+        !isMarginProperty(property) &&
+        !isGapProperty(property)
+      ) {
+        continue;
+      }
       if (!ALLOWED_SPACE_VARS.has(variable)) {
         return `${property}: ${token} is not one of ${ALLOWED_SPACING_PX.map((v) => `--space-${v}`).join(", ")}`;
       }

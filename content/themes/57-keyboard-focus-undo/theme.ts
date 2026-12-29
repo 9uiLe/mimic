@@ -60,9 +60,9 @@ export const theme = {
   demos: [
     {
       id: "keyboard-focus-navigation",
-      title: "具体例① フォーカスリング・トラップ・復帰とロービング tabindex",
+      title: "具体例1：フォーカスリング・トラップ・復帰",
       caption:
-        "Before / After を切り替え、Tab シミュレーション・モーダル・←→・Esc でフォーカス挙動を比べられます。",
+        "『次の要素へ Tab 移動』と『モーダルを開く』を押して、Before と After でフォーカスの現在地とモーダル終了後の挙動がどう違うか確認してください。",
       file: "demos/FocusNavigationDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -70,9 +70,9 @@ export const theme = {
     },
     {
       id: "keyboard-undo-command",
-      title: "具体例② 確認モーダル vs 即実行＋Undo / Redo スタック",
+      title: "具体例2：毎回確認モーダル vs 即実行＋Undoトースト",
       caption:
-        "タスク削除の Before / After と、After の ⌘Z / Ctrl+Z・Ctrl+Shift+Z をデモ内で試せます。",
+        "タスクを削除してみてください。確認ダイアログは慣れると「読まずにOKを押す癖（確認慣れ）」を生むため、元に戻せる操作は Undo 設計が安全かつ快適です。",
       file: "demos/UndoCommandDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

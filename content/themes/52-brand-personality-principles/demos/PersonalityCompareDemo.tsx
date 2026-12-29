@@ -5,14 +5,14 @@ import { PROFILES } from "./personalityProfiles";
 type DemoMode = "before" | "after";
 
 export default function PersonalityCompareDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
 
   return (
     <div className="demo" data-demo-id="personality-compare" data-demo-state={mode}>
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="曖昧な形容詞と This-Not-That の比較"
       >
@@ -33,12 +33,24 @@ export default function PersonalityCompareDemo() {
           After（This-Not-That）
         </button>
       </div>
-      <div data-coupling="cluster" data-inset="group" data-crap-scope="">
+      <div
+        className="preview-frame"
+        data-preview-frame=""
+        data-coupling="cluster"
+        data-inset="group"
+        data-crap-scope=""
+      >
         {mode === "before" ? <BeforePanel /> : <AfterPanel />}
       </div>
       <p className="demo-note" data-salience="supporting">
         Before は「おしゃれで使いやすい・モダン」だけで人格が割れた状態です。After は This-Not-That
         と4軸から、角丸・枠・コピーが同じ人格に揃った確認画面です。
+      </p>
+
+      <p className="demo-note" data-salience="supporting">
+        Before は「おしゃれで使いやすい・モダン」だけで人格を決めた状態です。After
+        は、同じ確認画面を This-Not-That
+        と4軸で決めた状態です。切り替えて、角丸、色、コピーが揃うかを見てください。
       </p>
     </div>
   );

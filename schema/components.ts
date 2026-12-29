@@ -55,11 +55,6 @@ export const COMPONENTS = {
 
   // Surface: four-sided border or distinct background, controls, badges, tap-target links
   ThemeCard: { kind: "surface", inset: { on: "root", role: "group" }, gap: "pair" },
-  DemoCard: {
-    kind: "surface",
-    inset: { on: "regions", regions: { header: "group", demo: "none" } },
-    gap: "none",
-  },
   RefGroup: {
     kind: "surface",
     inset: { on: "regions", regions: { summary: "8/16", body: "group" } },
@@ -74,6 +69,7 @@ export const COMPONENTS = {
 
   // Content: borderless text groups, internal gap only, no padding
   ThemeHeader: { kind: "content", inset: { on: "none" }, gap: "pair" },
+  DemoSection: { kind: "content", inset: { on: "none" }, gap: "group" },
   TermEntry: { kind: "content", inset: { on: "none" }, gap: "atom" },
   MechanismBlock: { kind: "content", inset: { on: "none" }, gap: "pair" },
   GuardrailEntry: { kind: "content", inset: { on: "none" }, gap: "pair" },

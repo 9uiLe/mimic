@@ -5,7 +5,7 @@ type Version = "before" | "after";
 const FILTERS = ["未対応", "高優先度", "担当のみ"] as const;
 
 export default function ChipBadgeTagDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [selected, setSelected] = useState<string[]>(["未対応"]);
   const [helpOpen, setHelpOpen] = useState(false);
   const [log, setLog] = useState("");
@@ -28,7 +28,7 @@ export default function ChipBadgeTagDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >
@@ -96,18 +96,27 @@ export default function ChipBadgeTagDemo() {
           <div className="mc-badges" data-layout="row" data-coupling="pair">
             <TabBadge
               before={before}
-              label="受信箱"
-              count={before ? 999 : 3}
-              dot={!before}
-              onPress={() => setLog("受信箱を開きます。")}
+              label={before ? "受信箱" : "承認待ち"}
+              count={before ? 999 : 120}
+              dot={false}
+              onPress={() => setLog(before ? "受信箱を開きます。" : "承認待ちを開きます。")}
             />
             <TabBadge
               before={before}
               label="お知らせ"
-              count={before ? 120 : 0}
+              count={before ? 412 : 0}
               dot={!before}
               onPress={() => setLog("お知らせを開きます。")}
             />
+            {before ? (
+              <TabBadge
+                before={before}
+                label="更新"
+                count={128}
+                dot={false}
+                onPress={() => setLog("更新を開きます。")}
+              />
+            ) : null}
           </div>
           <div className="mc-fee-row" data-layout="stack" data-coupling="atom">
             <p data-salience="secondary">振込手数料: {before ? "無料" : "月3回まで無料"}</p>
@@ -148,6 +157,10 @@ export default function ChipBadgeTagDemo() {
           ? "Before：Chip と Tag が同じ見た目、赤バッジ乱用、重要条件が hover 専用。"
           : "After：ピル Chip と小角丸 Tag を分離、99+ とドット、タップで開くヘルプ。"}
       </p>
+      <p className="demo-note" data-salience="supporting">
+        Before と After を切り替え、Chip と Tag の視覚的区別・Badge
+        の使い分け・モバイルで開けるヘルプ展開の違いを触って確認してください。
+      </p>
     </div>
   );
 }
@@ -165,7 +178,17 @@ function TabBadge({
   dot: boolean;
   onPress: () => void;
 }) {
-  const display = count > 99 ? "99+" : count > 0 ? String(count) : null;
+  const display = before
+    ? count > 99
+      ? "999+"
+      : count > 0
+        ? String(count)
+        : null
+    : count > 99
+      ? "99+"
+      : count > 0
+        ? String(count)
+        : null;
   return (
     <button
       type="button"

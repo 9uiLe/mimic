@@ -28,7 +28,7 @@ export default function ActivityListDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="通知リストの表示切替"
       >
@@ -49,10 +49,7 @@ export default function ActivityListDemo() {
           After（3段階階層）
         </button>
       </div>
-      <div data-axis="twin-comparison" data-coupling="pair">
-        <ActivityPanel panel="before" hierarchical={false} />
-        <ActivityPanel panel="after" hierarchical={true} />
-      </div>
+      <ActivityPanel panel={mode} hierarchical={mode === "after"} />
       <p className="demo-note" data-salience="supporting">
         Before
         では1件のタイトル・本文・日時が同じ声量で並ぶため、上から順に文字を追う負荷がかかります。After

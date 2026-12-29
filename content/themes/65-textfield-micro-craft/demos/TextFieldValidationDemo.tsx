@@ -1,132 +1,165 @@
 import { useId, useState } from "react";
 
-type Version = "before" | "after";
+type Tone = "neutral" | "error" | "ok";
 
-function validateEmail(value: string): string | null {
-  if (!value) return "メールアドレスを入力してください。";
-  if (!value.includes("@")) return "「@」より後ろにドメイン（example.com など）を入れてください。";
-  const domain = value.split("@")[1];
-  if (!domain?.includes(".")) return "ドメインに「.」を含めてください。";
-  return null;
+function isEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
+function emailProblem(value: string): string {
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return "メールアドレスを入力してください。";
+  if (!trimmed.includes("@"))
+    return "「@」が入っていません。name@example.com の形で入力してください。";
+  if (!isEmail(trimmed)) return "「@」の後ろにドメイン（example.com など）を続けてください。";
+  return "";
+}
+
+function statusWord(tone: Tone) {
+  return tone === "error" ? "エラー" : tone === "ok" ? "OK" : "まだ判定しない";
 }
 
 export default function TextFieldValidationDemo() {
-  const [version, setVersion] = useState<Version>("after");
-  const [text, setText] = useState("");
-  const [touched, setTouched] = useState(false);
-  const labelId = useId();
-  const inputId = useId();
-  const slotId = useId();
-  const before = version === "before";
+  const [lane, setLane] = useState<"before" | "after">("after");
+  const [bValue, setBValue] = useState("");
+  const [aValue, setAValue] = useState("");
+  const [aBlurred, setABlurred] = useState(false);
+  const [aHadError, setAHadError] = useState(false);
+  const bId = useId();
+  const aId = useId();
 
-  const error = before
-    ? text.length > 0
-      ? "エラー：E-1023"
-      : null
-    : touched
-      ? validateEmail(text)
-      : null;
+  const bTone: Tone = bValue.length === 0 ? "neutral" : isEmail(bValue) ? "ok" : "error";
+  const bMessage =
+    bValue.length === 0
+      ? "入力例：name@example.com"
+      : bTone === "ok"
+        ? "使える形式です。"
+        : "メールアドレスの形式が正しくありません。";
 
-  const showError = before ? Boolean(error) : Boolean(error);
+  let aTone: Tone = "neutral";
+  let aMessage = "入力例：name@example.com";
+  const aValid = isEmail(aValue);
+  if (aHadError) {
+    if (aValid) {
+      aTone = "ok";
+      aMessage = "直りました。使える形式です。";
+    } else {
+      aTone = "error";
+      aMessage = emailProblem(aValue);
+    }
+  } else if (aBlurred && aValue.trim().length > 0) {
+    if (aValid) {
+      aTone = "ok";
+      aMessage = "使える形式です。";
+    } else {
+      aTone = "error";
+      aMessage = emailProblem(aValue);
+    }
+  }
+
+  const reset = () => {
+    setLane("after");
+    setBValue("");
+    setAValue("");
+    setABlurred(false);
+    setAHadError(false);
+  };
 
   return (
     <div
       className="demo"
       data-demo-id="text-field-validation"
-      data-demo-state={version}
+      data-demo-state={lane}
       data-theme="65-textfield-micro-craft"
     >
       <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="表示バージョン"
+        className="preview-frame tf-mc-panel"
+        data-preview-frame=""
+        data-demo-panel="before"
+        data-spacing-exempt="before-demo"
+        data-typography-exempt="before-demo"
+        data-coupling="group"
       >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={before}
-          onClick={() => {
-            setVersion("before");
-            setTouched(false);
-            setText("");
-          }}
-        >
-          Before（即叱り）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={!before}
-          onClick={() => {
-            setVersion("after");
-            setTouched(false);
-            setText("");
-          }}
-        >
-          After（blur 先）
-        </button>
-      </div>
-      <div className="tf-mc-panel" data-inset="group" data-coupling="cluster">
-        <div className="tf-mc-wrap">
-          <label id={labelId} htmlFor={inputId} data-salience="primary">
-            メールアドレス
-          </label>
-          {before ? (
-            <input
-              id={inputId}
-              className="tf-mc-before-input"
-              data-typography-exempt="before-demo"
-              data-spacing-exempt="before-demo"
-              type="email"
-              value={text}
-              aria-invalid={showError}
-              aria-labelledby={labelId}
-              onChange={(event) => setText(event.target.value)}
-            />
-          ) : (
-            <div className="tf-mc-row">
-              <input
-                id={inputId}
-                className="tf-mc-input"
-                type="email"
-                value={text}
-                aria-invalid={showError}
-                aria-labelledby={labelId}
-                aria-describedby={slotId}
-                onChange={(event) => setText(event.target.value)}
-                onBlur={() => setTouched(true)}
-              />
-            </div>
-          )}
-          {before ? (
-            showError ? (
-              <p className="tf-mc-error" data-salience="supporting">
-                {error}
-              </p>
-            ) : null
-          ) : (
-            <div id={slotId} className="tf-mc-messages" aria-live="polite">
-              {showError ? (
-                <p className="tf-mc-error" data-salience="supporting">
-                  {error}
-                </p>
-              ) : (
-                <p className="tf-mc-hint" data-salience="supporting">
-                  {touched
-                    ? "入力でエラーを解除（reward early）。"
-                    : "blur まで検証しません（punish late）。"}
-                </p>
-              )}
-            </div>
-          )}
+        <p className="tf-mc-head" data-salience="primary">
+          Before：1文字目から毎回チェックする
+        </p>
+        <label htmlFor={bId} data-salience="primary">
+          メールアドレス
+        </label>
+        <div className="tf-mc-shell" data-tone={bTone}>
+          <input
+            id={bId}
+            className="tf-mc-input"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder="name@example.com"
+            value={bValue}
+            onChange={(event) => setBValue(event.target.value)}
+          />
         </div>
+        <p className="tf-mc-msg" data-tone={bTone} data-salience="secondary" aria-live="polite">
+          {statusWord(bTone)}：{bMessage}
+        </p>
       </div>
-      <p className="demo-note" data-salience="supporting">
-        {before
-          ? "Before：1 文字目からエラー。コード E-1023 は直し方を伝えません。"
-          : "After：blur で初回検証。エラー後は入力するたびに再検証して解除します。"}
+
+      <div
+        className="preview-frame tf-mc-panel"
+        data-preview-frame=""
+        data-demo-panel="after"
+        data-coupling="group"
+      >
+        <p className="tf-mc-head" data-salience="primary">
+          After：Reward Early, Punish Late
+        </p>
+        <label htmlFor={aId} data-salience="primary">
+          メールアドレス
+        </label>
+        <div className="tf-mc-shell" data-tone={aTone}>
+          <input
+            id={aId}
+            className="tf-mc-input"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder="name@example.com"
+            value={aValue}
+            onChange={(event) => {
+              const next = event.target.value;
+              setAValue(next);
+              if (aBlurred && next.trim().length > 0 && !isEmail(next)) setAHadError(true);
+            }}
+            onBlur={() => {
+              setABlurred(true);
+              if (aValue.trim().length > 0 && !isEmail(aValue)) setAHadError(true);
+            }}
+          />
+        </div>
+        <p className="tf-mc-msg" data-tone={aTone} data-salience="secondary" aria-live="polite">
+          {statusWord(aTone)}：{aMessage}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        className="cta-secondary"
+        onClick={() => {
+          setLane("after");
+          reset();
+        }}
+      >
+        両方を空に戻す
+      </button>
+      <p className="demo-note" data-salience="secondary">
+        試し方：両方に「t」と1文字だけ入れてください。Before はすぐ赤くなります。After
+        は入力中は何も言いません。続けて「taro@example」まで打ち、欄の外をタップしてフォーカスを外すと、After
+        も初めてエラーを出します。そのあと「.com」を足すと、フォーカスを外さなくても、条件を満たした瞬間に緑へ戻ります。
       </p>
     </div>
   );

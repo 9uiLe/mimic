@@ -52,9 +52,9 @@ export const theme = {
   demos: [
     {
       id: "text-field-validation",
-      title: "具体例① blur 先・入力後解除（reward early, punish late）",
+      title: "デモ1：Reward Early, Punish Late",
       caption:
-        "1文字で叱る Before と、blur まで待ちエラー後は入力で直す After を実際に入力して比べられます。",
+        "同じメールアドレス欄を、検証のタイミングだけ変えて並べています。入力欄の文字サイズは 16px にしてあるので、このデモ自体が iOS の自動拡大を起こしにくい設定です。",
       file: "demos/TextFieldValidationDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -62,9 +62,9 @@ export const theme = {
     },
     {
       id: "text-field-message-slot",
-      title: "具体例② メッセージスロットと領域予約",
+      title: "デモ2：エラー表示時の縦ガタつき",
       caption:
-        "エラー出現でフォームが跳ねる Before と、固定スロットの After を切り替えボタンで確認できます。",
+        "エラー文が出たり消えたりしたとき、下の「送信」ボタンが何 px 動いたかを、それぞれのカードの中で測っています。",
       file: "demos/TextFieldMessageSlotDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -72,9 +72,9 @@ export const theme = {
     },
     {
       id: "text-field-format",
-      title: "具体例③ 16px・数値書式・クリア・readonly/disabled",
+      title: "デモ3：ペースト時トリム・自動フォーマット・クリアボタン",
       caption:
-        "小さい字とズームリスクの Before と、16px・tabular nums・クリアフォーカス維持・状態分離の After です。",
+        "電話番号とカード番号を切り替えられます。サンプルには全角スペースと全角数字が入っています。下半分では、クリアボタンを押したあとに入力欄のフォーカスが残るかを比べます。",
       file: "demos/TextFieldFormatDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

@@ -33,7 +33,7 @@ export const theme = {
       id: "brand-color-palette",
       title: "具体例：ブランドカラーと配色比率のプレイグラウンド",
       caption:
-        "Before / After と surface・accent・destructive の役割ハイライトで、60-30-10 と OKLCH ランプの差を比べられます。",
+        "Before と After を切り替えて、同じレシピ一覧の画面を比べてください。ブランド色には、このページのアクセント色を使っています。",
       file: "demos/BrandColorPaletteDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

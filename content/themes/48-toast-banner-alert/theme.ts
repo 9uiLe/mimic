@@ -27,8 +27,9 @@ export const theme = {
   demos: [
     {
       id: "toast-banner-alert",
-      title: "具体例：Toast / Banner / Inline の Before / After",
-      caption: "Before の危険な2秒エラートーストと、After の3部品分担を切り替えて比較できます。",
+      title: "具体例（Before / After デモ）",
+      caption:
+        "Before では決済エラーが2秒で消えてしまう危険なトーストを再現しています。After に切り替えて Toast / Banner / Inline Alert の役割分担を比較してください。",
       file: "demos/ToastBannerAlertDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

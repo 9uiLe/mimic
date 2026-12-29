@@ -1,18 +1,8 @@
 [data-theme="67-list-table-micro-craft"] .list-mc-list {
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
   overflow: hidden;
-  background: var(--color-bg-elevated);
 }
 
-[data-theme="67-list-table-micro-craft"] .list-mc-row {
-  position: relative;
-}
-
-[data-theme="67-list-table-micro-craft"] .list-mc-row[data-hover="true"] {
-  background: var(--color-bg-subtle);
-}
-
+[data-theme="67-list-table-micro-craft"] .list-mc-head,
 [data-theme="67-list-table-micro-craft"] .list-mc-main {
   display: flex;
   align-items: center;
@@ -20,22 +10,47 @@
   width: 100%;
   min-height: 44px;
   padding: var(--space-8) var(--space-16);
+}
+
+[data-theme="67-list-table-micro-craft"] .list-mc-head {
+  color: var(--color-ink-tertiary);
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
+}
+
+[data-theme="67-list-table-micro-craft"] .list-mc-row {
+  position: relative;
+}
+
+[data-theme="67-list-table-micro-craft"] .list-mc-row[data-hover="soft"] {
+  background: var(--color-bg-subtle);
+}
+
+[data-theme="67-list-table-micro-craft"] .list-mc-row[data-hover="strong"] {
+  background: color-mix(in srgb, var(--color-ink) 18%, transparent);
+}
+
+[data-theme="67-list-table-micro-craft"] .list-mc-main {
   border: none;
   background: transparent;
   text-align: left;
-  color: var(--color-ink-primary);
-  font: inherit;
+  color: var(--color-ink);
   cursor: pointer;
 }
 
-[data-theme="67-list-table-micro-craft"] .list-mc-avatar {
+[data-theme="67-list-table-micro-craft"] .list-mc-avatar,
+[data-theme="67-list-table-micro-craft"] .list-mc-avatar-slot {
   width: 32px;
   height: 32px;
+  flex-shrink: 0;
+}
+
+[data-theme="67-list-table-micro-craft"] .list-mc-avatar {
   border-radius: 9999px;
   display: grid;
   place-items: center;
-  flex-shrink: 0;
-  background: var(--color-bg-subtle);
+  background: var(--color-bg-elevated);
+  color: var(--color-ink-secondary);
 }
 
 [data-theme="67-list-table-micro-craft"] .list-mc-text {
@@ -45,21 +60,43 @@
   flex-direction: column;
 }
 
-[data-theme="67-list-table-micro-craft"] .list-mc-title {
+[data-theme="67-list-table-micro-craft"] .list-mc-title,
+[data-theme="67-list-table-micro-craft"] .list-mc-sub {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-[data-theme="67-list-table-micro-craft"] .list-mc-amount[data-nums="true"] {
+[data-theme="67-list-table-micro-craft"] .list-mc-amount {
+  min-width: 72px;
+  flex-shrink: 0;
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
+}
+
+[data-theme="67-list-table-micro-craft"] .list-mc-list[data-nums="true"] .list-mc-amount {
   text-align: right;
   font-variant-numeric: tabular-nums;
-  min-width: 72px;
+}
+
+[data-theme="67-list-table-micro-craft"] .list-mc-yen {
+  margin-left: var(--space-4);
+}
+
+[data-theme="67-list-table-micro-craft"] .list-mc-list[data-nums="true"] .list-mc-yen {
+  color: var(--color-ink-tertiary);
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
+}
+
+[data-theme="67-list-table-micro-craft"] .list-mc-slot {
+  width: 0;
+  height: 28px;
+  flex-shrink: 0;
 }
 
 [data-theme="67-list-table-micro-craft"] .list-mc-slot[data-reserved="true"] {
   width: 28px;
-  flex-shrink: 0;
 }
 
 [data-theme="67-list-table-micro-craft"] .list-mc-more {
@@ -67,11 +104,14 @@
   right: var(--space-16);
   top: 50%;
   transform: translateY(-50%);
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
+  color: var(--color-ink-secondary);
   opacity: 0;
   pointer-events: none;
 }
@@ -83,10 +123,29 @@
 
 [data-theme="67-list-table-micro-craft"] .list-mc-divider {
   position: absolute;
+  left: 0;
   right: 0;
   bottom: 0;
   height: 1px;
-  background: var(--color-line-subtle);
+  background: var(--color-line-strong);
+}
+
+[data-theme="67-list-table-micro-craft"] .list-mc-list[data-inset-line="true"] .list-mc-divider {
+  left: calc(var(--space-16) + 32px + var(--space-8));
+  background: var(--color-line);
+}
+
+[data-theme="67-list-table-micro-craft"] .table-mc-pane,
+[data-theme="67-list-table-micro-craft"] .table-mc-switch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+[data-theme="67-list-table-micro-craft"] .table-mc-wrap {
+  position: relative;
+  overflow: hidden;
 }
 
 [data-theme="67-list-table-micro-craft"] .table-mc-scroll {
@@ -97,33 +156,154 @@
 [data-theme="67-list-table-micro-craft"] .table-mc-grid {
   min-width: 520px;
   width: 100%;
-  border-collapse: collapse;
-  font: inherit;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--color-ink);
+}
+
+[data-theme="67-list-table-micro-craft"] .table-mc-th,
+[data-theme="67-list-table-micro-craft"] .table-mc-grid td {
+  padding: var(--space-8);
+  white-space: nowrap;
+  text-align: left;
+}
+
+[data-theme="67-list-table-micro-craft"] .table-mc-grid td {
+  border-bottom: 1px solid var(--color-line);
+}
+
+[data-theme="67-list-table-micro-craft"] .table-mc-grid th:nth-child(n + 4),
+[data-theme="67-list-table-micro-craft"] .table-mc-grid td:nth-child(n + 4) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 [data-theme="67-list-table-micro-craft"] .table-mc-th {
   position: sticky;
   top: 0;
   background: var(--color-bg-elevated);
-  padding: var(--space-8) var(--space-8);
+  color: var(--color-ink-secondary);
 }
 
 [data-theme="67-list-table-micro-craft"] .table-mc-th[data-heavy="true"] {
-  border-bottom: 2px solid var(--color-line);
+  border-bottom: 2px solid var(--color-line-strong);
 }
 
 [data-theme="67-list-table-micro-craft"] .table-mc-th[data-stuck="true"] {
-  box-shadow: 0 8px 12px -8px color-mix(in srgb, var(--color-ink-primary) 28%, transparent);
+  box-shadow: 0 8px 12px -8px color-mix(in srgb, var(--color-ink) 28%, transparent);
   border-bottom: 1px solid transparent;
+}
+
+[data-theme="67-list-table-micro-craft"] .table-mc-fade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, var(--color-bg-elevated));
+}
+
+[data-theme="67-list-table-micro-craft"] .skel-mc-panel {
+  overflow: hidden;
+}
+
+[data-theme="67-list-table-micro-craft"] .skel-mc-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-16);
+  border-bottom: 1px solid var(--color-line);
+  box-sizing: border-box;
 }
 
 [data-theme="67-list-table-micro-craft"] .skel-mc-row[data-variant="before"][data-loading="true"] {
   min-height: 36px;
-  padding: var(--space-8) var(--space-16);
+  padding: var(--space-4) var(--space-16);
 }
 
 [data-theme="67-list-table-micro-craft"] .skel-mc-row[data-variant="after"] {
   height: 56px;
-  box-sizing: border-box;
-  padding: var(--space-8) var(--space-16);
+}
+
+[data-theme="67-list-table-micro-craft"] .skel-mc-row:last-child {
+  border-bottom: 0;
+}
+
+[data-theme="67-list-table-micro-craft"] .skel-mc-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+[data-theme="67-list-table-micro-craft"] .skel-mc-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  background: var(--color-bg-elevated);
+  flex-shrink: 0;
+}
+
+[data-theme="67-list-table-micro-craft"] .skel-mc-title,
+[data-theme="67-list-table-micro-craft"] .skel-mc-meta,
+[data-theme="67-list-table-micro-craft"] .skel-mc-value {
+  display: block;
+}
+
+[data-theme="67-list-table-micro-craft"] .skel-mc-meta {
+  color: var(--color-ink-secondary);
+}
+
+[data-theme="67-list-table-micro-craft"] .skel-mc-value {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="67-list-table-micro-craft"] .skel-mc-bone {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+
+[data-theme="67-list-table-micro-craft"] .skel-mc-bone-sm {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+[data-theme="67-list-table-micro-craft"] .skel-mc-bone-md {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+[data-theme="67-list-table-micro-craft"] .skel-mc-bone-lg {
+  width: 62%;
+  height: 14px;
+}
+
+[data-theme="67-list-table-micro-craft"] .skel-mc-bone-sub {
+  width: 40%;
+  height: 12px;
+}
+
+[data-theme="67-list-table-micro-craft"] .skel-mc-bone-val {
+  width: 52px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="67-list-table-micro-craft"] .list-mc-row[data-hover="strong"] {
+    background: color-mix(in srgb, var(--color-ink) 28%, transparent);
+  }
+
+  [data-theme="67-list-table-micro-craft"] .skel-mc-bone {
+    background: color-mix(in srgb, var(--color-ink) 16%, transparent);
+  }
 }

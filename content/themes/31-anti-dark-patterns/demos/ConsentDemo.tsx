@@ -11,7 +11,7 @@ export default function ConsentDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="無料トライアル同意画面の Before / After"
       >
@@ -54,6 +54,11 @@ export default function ConsentDemo() {
 
       <p className="demo-note" data-salience="supporting">
         ボタンやチェックを押して、事前同意・コンファームシェイミングと、対等な選択の差を比べてください。
+      </p>
+
+      <p className="demo-note" data-salience="supporting">
+        無料トライアル登録の画面です。Before と After
+        を切り替え、ボタンやチェックを実際に押して、それぞれの選択がどう扱われるかを比べてください。
       </p>
     </div>
   );
@@ -155,7 +160,7 @@ function ConsentPanel({ variant }: { variant: DemoMode }) {
           </p>
         ) : null}
         <p data-salience="metadata">
-          問題点：既定値の悪用、拒否が小さなリンク（視覚的干渉）、コンファームシェイミング。
+          問題点：同意が事前にチェックされている（既定値の悪用）、拒否の選択肢が小さく目立たないリンクになっている（視覚的干渉）、拒否の文言が利用者を恥じさせる（コンファームシェイミング）。
         </p>
       </article>
     );

@@ -32,7 +32,7 @@ export const theme = {
       id: "order-history",
       title: "具体例 4つの状態を切り替えて比較",
       caption:
-        "Loading / Empty / Error / Partial を選び、Before と After の反応の差を確かめられます。",
+        "状態を選び、Before と After を切り替えてください。After のボタンはタップすると反応が表示されます。",
       file: "demos/OrderHistoryDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

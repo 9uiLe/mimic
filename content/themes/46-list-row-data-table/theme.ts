@@ -27,9 +27,9 @@ export const theme = {
   demos: [
     {
       id: "list-row-data-table",
-      title: "具体例：リスト行とデータテーブルの Before / After",
+      title: "具体例（Before / After デモ）",
       caption:
-        "リスト行とテーブルを切り替え、行高・罫線・桁揃え・モバイル幅でのリフローの差を比較できます。",
+        "リスト行（List Row）とデータテーブル（Data Table）それぞれについて、Before と After を切り替えてタップ領域・罫線ノイズ・数値の揃い方・モバイル幅での崩れ方を確認してください。",
       file: "demos/ListRowDataTableDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

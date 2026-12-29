@@ -28,7 +28,7 @@ export default function FormRecoveryDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="フォームエラー回復の比較"
       >
@@ -179,6 +179,11 @@ export default function FormRecoveryDemo() {
       <p className="demo-note" data-salience="supporting">
         After ではフィールド直下に修復手順を置き、値が通った瞬間に成功表示へ切り替えます。Before
         はプレースホルダーだけが項目名の代わりになり、送信後の一括エラーで原因が分かりません。
+      </p>
+
+      <p className="demo-note" data-salience="supporting">
+        入力欄を実際に書き換えてみてください。After
+        では「あと何文字足りないか」「ドメインが必要か」がフィールド直下で即座に分かり、直した瞬間にエラーが消えます。
       </p>
     </div>
   );

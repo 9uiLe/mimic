@@ -31,7 +31,8 @@ export const theme = {
     {
       id: "fitts-tap",
       title: "具体例① フィッツの法則（タップして比較）",
-      caption: "注文確認画面でボタンサイズと配置の差をタップして確かめられます。",
+      caption:
+        "注文確認の画面です。Before と After を切り替え、ボタンを押したり、わざと外したりして、当たりやすさの差を確かめてください。",
       file: "demos/FittsTapDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -40,7 +41,8 @@ export const theme = {
     {
       id: "hick-choice",
       title: "具体例② ヒックの法則（選択肢の数）",
-      caption: "12個並列の Before と3グループの After で決める迷いを比べられます。",
+      caption:
+        "お店のカテゴリを選ぶ画面です。12個が横並びの Before と、3グループに分けた After を比べてください。",
       file: "demos/HickChoiceDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

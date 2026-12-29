@@ -44,7 +44,7 @@ const AXIS_SPECS = {
 } satisfies Record<Axis, AxisSpec>;
 
 export default function HeartMetricsDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const [axis, setAxis] = useState<Axis>("t");
   const vanity = mode === "before";
   const spec = AXIS_SPECS[axis];
@@ -54,7 +54,7 @@ export default function HeartMetricsDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="指標設計の切替"
       >
@@ -62,14 +62,14 @@ export default function HeartMetricsDemo() {
           Before（PV・CTR単独追い）
         </button>
         <button type="button" role="tab" aria-selected={!vanity} onClick={() => setMode("after")}>
-          After（HEART + ガードレール）
+          After（HEART 設計）
         </button>
       </div>
       {!vanity ? (
         <div
           className="segmented"
           data-layout="row"
-          data-coupling="pair"
+          data-coupling="group"
           role="tablist"
           aria-label="HEART 軸"
         >
@@ -122,6 +122,10 @@ export default function HeartMetricsDemo() {
           </>
         )}
       </div>
+      <p className="demo-note" data-salience="supporting">
+        Before（虚栄の指標の罠）と After（HEART + ガードレール設計）を切り替え、5つの軸それぞれで
+        Goal → Signal → Metric → Guardrail がどう接続されるか確認してください。
+      </p>
     </div>
   );
 }

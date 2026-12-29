@@ -1,206 +1,133 @@
 import { useState } from "react";
 
-type DemoMode = "before" | "after";
 type Leading = "tight" | "comfortable";
 type BodySize = "sm" | "md" | "lg";
 type Tracking = "tight" | "normal" | "wide";
 
+const BODY =
+  "鍋に湯を沸かし、塩をひとつまみ入れます。パスタを表示時間より1分短く茹で、茹で汁を少し取り分けておきます。フライパンでにんにくとオリーブオイルを弱火で熱し、香りが立ったら茹でたパスタと茹で汁を加えて手早く和えます。";
+
 export default function RecipeArticleDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
   const [leading, setLeading] = useState<Leading>("comfortable");
   const [bodySize, setBodySize] = useState<BodySize>("md");
   const [tracking, setTracking] = useState<Tracking>("normal");
 
-  const body =
-    "鍋に湯を沸かし、塩をひとつまみ入れます。パスタを表示時間より1分短く茹で、茹で汁を少し取り分けておきます。フライパンでにんにくとオリーブオイルを弱火で熱し、香りが立ったら茹でたパスタと茹で汁を加えて手早く和えます。";
-
   return (
-    <div className="demo" data-demo-id="recipe-article" data-demo-state={mode}>
+    <div
+      className="demo"
+      data-demo-id="recipe-article"
+      data-demo-state="after"
+      data-theme="04-typography"
+    >
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
-        aria-label="レシピ記事の表示切替"
+        aria-label="行間"
       >
         <button
           type="button"
           role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
+          aria-selected={leading === "tight"}
+          onClick={() => setLeading("tight")}
         >
-          Before（窮屈な欧文寄り）
+          行間 1.2
         </button>
         <button
           type="button"
           role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
+          aria-selected={leading === "comfortable"}
+          onClick={() => setLeading("comfortable")}
         >
-          After（日本語向け）
+          行間 1.75
         </button>
       </div>
-      {mode === "after" ? (
-        <fieldset className="demo-vars" data-coupling="group" data-inset="group">
-          <legend>行間・サイズ・字間を切り替える</legend>
-          <div
-            className="segmented"
-            data-layout="row"
-            data-coupling="pair"
-            role="tablist"
-            aria-label="行間"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={leading === "tight"}
-              onClick={() => setLeading("tight")}
-            >
-              行間 1.35（詰め）
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={leading === "comfortable"}
-              onClick={() => setLeading("comfortable")}
-            >
-              行間 1.65（標準）
-            </button>
-          </div>
-          <div
-            className="segmented"
-            data-layout="row"
-            data-coupling="pair"
-            role="tablist"
-            aria-label="本文サイズ"
-          >
-            {(
-              [
-                ["sm", "本文 12px"],
-                ["md", "本文 15px"],
-                ["lg", "本文 18px"],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={bodySize === value}
-                onClick={() => setBodySize(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div
-            className="segmented"
-            data-layout="row"
-            data-coupling="pair"
-            role="tablist"
-            aria-label="字間"
-          >
-            {(
-              [
-                ["tight", "字間 詰め"],
-                ["normal", "字間 標準"],
-                ["wide", "字間 広げ"],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={tracking === value}
-                onClick={() => setTracking(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      ) : null}
-      <ArticlePanel
-        panel={mode}
-        body={body}
-        leading={mode === "before" ? "tight" : leading}
-        bodySize={mode === "before" ? "sm" : bodySize}
-        tracking={mode === "before" ? "tight" : tracking}
-      />
-      <p className="demo-note" data-salience="supporting">
-        行間 1.35 では漢字の塊が上下に近づき、同じ行への視線の戻りが速くなります。1.65
-        では行の通り道ができ、日本語の手順文が読み進めやすくなります。
-      </p>
-    </div>
-  );
-}
-
-function titleSalience(bodySize: BodySize): "focal" | "primary" {
-  return bodySize === "lg" ? "focal" : "primary";
-}
-
-function ArticlePanel({
-  panel,
-  body,
-  leading,
-  bodySize,
-  tracking,
-}: {
-  panel: DemoMode;
-  body: string;
-  leading: Leading;
-  bodySize: BodySize;
-  tracking: Tracking;
-}) {
-  const before = panel === "before";
-
-  const bodyCopy = before ? (
-    <div data-typography-exempt="before-demo" data-spacing-exempt="before-demo">
-      <p
-        data-salience="secondary"
-        style={{
-          fontSize: 13,
-          lineHeight: 1.2,
-          letterSpacing: "-0.02em",
-        }}
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="group"
+        role="tablist"
+        aria-label="本文サイズ"
       >
-        {body}
+        {(
+          [
+            ["sm", "本文 13px"],
+            ["md", "本文 16px"],
+            ["lg", "本文 19px"],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={bodySize === value}
+            onClick={() => setBodySize(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div
+        className="segmented"
+        data-layout="row"
+        data-coupling="group"
+        role="tablist"
+        aria-label="字間"
+      >
+        {(
+          [
+            ["tight", "字間 詰め"],
+            ["normal", "字間 標準"],
+            ["wide", "字間 広げ"],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={tracking === value}
+            onClick={() => setTracking(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <article
+        className="preview-card"
+        data-coupling="group"
+        data-inset="group"
+        data-typography-exempt="typography-demo"
+      >
+        <p data-salience="metadata">基本のレシピ · 15分</p>
+        <p data-salience="primary">にんにくとオリーブオイルのパスタ</p>
+        <p
+          data-recipe-body
+          data-body-size={bodySize}
+          data-body-leading={leading}
+          data-body-tracking={tracking}
+        >
+          {BODY}
+        </p>
+        <p className="muted" data-salience="metadata">
+          本文 {bodySize === "sm" ? "13" : bodySize === "lg" ? "19" : "16"}px ／ 行間{" "}
+          {leading === "tight" ? "1.2" : "1.75"} ／ 字間{" "}
+          {tracking === "tight" ? "詰め" : tracking === "wide" ? "広げ" : "標準"}
+        </p>
+      </article>
+      <p className="demo-note" data-salience="secondary">
+        行間 1.2 では、行と行の隙間がほとんどなく、漢字の塊が上下にくっついて見えます。1.75
+        にすると行の通り道ができ、目が自然に次の行へ進みます。
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        行間 1.2
+        では、行と行の隙間がほとんどなく、漢字の塊が上下にくっついて見えます。次の行へ視線を移すときに、同じ行を読み返したり行を飛ばしたりしやすくなります。1.75
+        にすると行の通り道ができ、目が自然に次の行へ進みます。
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        本文 13px
+        は一覧の補足なら使えますが、手順を読む文章としては小さく、行間を広げても疲れやすくなります。字間を詰めると漢字同士が窮屈になり、広げすぎると一文字ずつ拾う読み方になって、文章のまとまりが弱くなります。
       </p>
     </div>
-  ) : (
-    <p
-      data-recipe-body
-      data-body-size={bodySize}
-      data-body-leading={leading}
-      data-body-tracking={tracking}
-    >
-      {body}
-    </p>
-  );
-
-  return (
-    <article
-      className="preview-card"
-      data-demo-panel={panel}
-      data-spacing-exempt={before ? "before-demo" : undefined}
-      data-typography-exempt={before ? "before-demo" : undefined}
-      data-crap-scope={before ? undefined : ""}
-      data-coupling="group"
-      data-inset="group"
-    >
-      <p data-salience="metadata">基本のレシピ · 15分</p>
-      <p data-salience={before ? "primary" : titleSalience(bodySize)}>
-        にんにくとオリーブオイルのパスタ
-      </p>
-      {bodyCopy}
-      {!before ? (
-        <p className="muted" data-salience="metadata">
-          プレビュー：
-          {leading === "comfortable" ? "行間 1.65" : "行間 1.35"}／
-          {bodySize === "sm" ? "12px" : bodySize === "md" ? "15px" : "18px"}／
-          {tracking === "tight" ? "字間詰め" : tracking === "wide" ? "字間広げ" : "字間標準"}
-          （コンパイラの役割トークンのみ）
-        </p>
-      ) : null}
-    </article>
   );
 }

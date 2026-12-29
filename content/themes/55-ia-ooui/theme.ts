@@ -45,9 +45,9 @@ export const theme = {
   demos: [
     {
       id: "ia-ooui-compare",
-      title: "具体例：動詞メニュー vs 名詞ベース（OOUI）",
+      title: "具体例：動詞メニュー（タスク指向）vs 名詞ベース（OOUI）",
       caption:
-        "Before / After を切り替え、タスク指向メニューの迷子と、本（名詞）の Collection → Single の往復を比較できます。",
+        "Before（動詞メニュー）と After（名詞ベース）を切り替えて操作してみてください。After では本をタップするだけで詳細に入り、一覧への往復だけで完結します。",
       file: "demos/IaOouiCompareDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

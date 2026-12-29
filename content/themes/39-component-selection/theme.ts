@@ -34,7 +34,7 @@ export const theme = {
       id: "control-selection",
       title: "具体例：コントロール選択シミュレーター",
       caption:
-        "通知・並び順・都道府県の3場面で Before / After を切り替え、スイッチ・ドロップダウン・ラジオ・シートを触って比べられます。",
+        "3つの場面と、Before / After を切り替えてください。画面の中のスイッチ、ドロップダウン、ラジオボタン、シートは実際に操作できます。最初は「通知ON/OFF」の Before を表示しています。",
       file: "demos/ControlSelectionDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

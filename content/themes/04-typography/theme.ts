@@ -31,7 +31,7 @@ export const theme = {
     {
       id: "recipe-article",
       title: "具体例① レシピ記事（行間・文字サイズ・字間）",
-      caption: "3つの切り替えで本文の読みやすさがどう変わるか比べられます。",
+      caption: "3つの切り替えを組み合わせて、本文の読みやすさがどう変わるかを比べられます。",
       file: "demos/RecipeArticleDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -40,7 +40,7 @@ export const theme = {
     {
       id: "price-list",
       title: "具体例② 価格リスト（等幅数字）",
-      caption: "tabular-nums のオン・オフで桁の揃いを確認できます。",
+      caption: "右端の価格と数量の桁が揃うかを見てください。",
       file: "demos/PriceListDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

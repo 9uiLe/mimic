@@ -30,9 +30,9 @@ export const theme = {
   demos: [
     {
       id: "onboarding-flow",
-      title: "具体例：壁だらけの初回起動 vs 価値先出し",
+      title: "具体例（触って比較できるデモ）",
       caption:
-        "Before と After を切り替え、カルーセル・ログイン壁・権限タイミングの違いをタップで比較できます。",
+        "「Before（典型的な離脱コース）」と「After（価値先出し＋文脈権限）」を実際にタップして、初回ユーザーの心理負荷の違いを体感してください。",
       file: "demos/OnboardingFlowDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

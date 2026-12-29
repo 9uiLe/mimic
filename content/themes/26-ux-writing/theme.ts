@@ -29,9 +29,9 @@ export const theme = {
   demos: [
     {
       id: "microcopy",
-      title: "具体例：確認ダイアログとエラー回復のマイクロコピー",
+      title: "具体例：Before / After デモ",
       caption:
-        "シナリオと Before / After を切り替え、本文を読まずにボタンだけ見たとき結果が予測できるか試せます。",
+        "「確認ダイアログ」と「エラーメッセージ」それぞれの Before / After を切り替え、本文を読まずにボタンだけ見たときに結果が予測できるか試してみてください。",
       file: "demos/MicrocopyDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

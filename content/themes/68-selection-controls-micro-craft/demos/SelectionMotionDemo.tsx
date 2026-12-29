@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const SEG = ["すべて", "保存済み", "下書き"];
-
 type Version = "before" | "after";
 
 export default function SelectionMotionDemo() {
@@ -11,10 +10,25 @@ export default function SelectionMotionDemo() {
   const [pressed, setPressed] = useState(false);
   const [bSeg, setBSeg] = useState(0);
   const [aSeg, setASeg] = useState(0);
+  const bSegRef = useRef<HTMLDivElement | null>(null);
+  const [bWidth, setBWidth] = useState(0);
+  const [bShift, setBShift] = useState(0);
+  const baseWidth = useRef<number | null>(null);
   const thumbIdle = 26;
   const thumbPressed = Math.round(thumbIdle * 1.22 * 10) / 10;
-  const aThumb = pressed ? thumbPressed : thumbIdle;
-  const aLeft = aOn ? 52 - 3 - aThumb : 3;
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      const el = bSegRef.current;
+      if (!el) return;
+      void bSeg;
+      const width = Math.round(el.getBoundingClientRect().width * 10) / 10;
+      if (baseWidth.current === null) baseWidth.current = width;
+      setBWidth(width);
+      setBShift(Math.round(Math.abs(width - baseWidth.current) * 10) / 10);
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [bSeg]);
 
   return (
     <div
@@ -23,99 +37,99 @@ export default function SelectionMotionDemo() {
       data-demo-state={version}
       data-theme="68-selection-controls-micro-craft"
     >
-      <div className="segmented" data-layout="row" role="tablist" aria-label="表示バージョン">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "before"}
-          onClick={() => setVersion("before")}
-        >
-          Before
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "after"}
-          onClick={() => setVersion("after")}
-        >
-          After
-        </button>
+      <div
+        className="preview-frame sel-mc-card"
+        data-demo-panel="before"
+        onPointerDown={() => setVersion("before")}
+      >
+        <p data-salience="primary">Before：色と位置が瞬時に入れ替わるだけ</p>
+        <div className="sel-mc-switch-row">
+          <span id="sel-mc-airplane-before">機内モード</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={bOn}
+            aria-labelledby="sel-mc-airplane-before"
+            onClick={() => setBOn((value) => !value)}
+            className="sel-mc-track"
+            data-instant="true"
+          >
+            <span className="sel-mc-thumb" data-on={bOn ? "true" : "false"} />
+          </button>
+        </div>
+        <p className="demo-note" data-salience="supporting">
+          押している間も見た目は変わらず、離した瞬間にサムが反対側へ瞬間移動します。
+        </p>
+        <div className="sel-mc-seg-before" ref={bSegRef}>
+          {SEG.map((label, i) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={bSeg === i}
+              onClick={() => setBSeg(i)}
+              data-active={bSeg === i ? "true" : "false"}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <p className="demo-measure" data-shift={bShift > 0 ? "true" : "false"}>
+          コントロール全体の幅：{bWidth}px（最初の選択からの変化 {bShift}px）
+        </p>
       </div>
-      {version === "before" ? (
-        <div className="sel-mc-card">
-          <p data-salience="primary">Before：瞬時切替・背景点灯</p>
-          <div className="sel-mc-switch-row">
-            <span id="sel-mc-airplane-before">機内モード</span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={bOn}
-              aria-labelledby="sel-mc-airplane-before"
-              onClick={() => setBOn((v) => !v)}
-              className="sel-mc-track"
-            >
-              <span
-                className="sel-mc-thumb"
-                style={{ left: bOn ? "23px" : "3px", width: thumbIdle }}
-              />
-            </button>
-          </div>
-          <div className="sel-mc-seg-before">
-            {SEG.map((label, i) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={bSeg === i}
-                onClick={() => setBSeg(i)}
-                data-active={bSeg === i ? "true" : "false"}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="sel-mc-card">
-          <p data-salience="primary">After：押下伸長・スライディングピル</p>
-          <div className="sel-mc-switch-row">
-            <span id="sel-mc-airplane-after">機内モード</span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={aOn}
-              aria-labelledby="sel-mc-airplane-after"
-              className="sel-mc-track sel-mc-track-crafted"
-              onPointerDown={() => setPressed(true)}
-              onPointerUp={() => setPressed(false)}
-              onPointerLeave={() => setPressed(false)}
-              onClick={() => setAOn((v) => !v)}
-            >
-              <span
-                className="sel-mc-thumb sel-mc-thumb-crafted"
-                style={{ left: `${aLeft}px`, width: aThumb }}
-              />
-            </button>
-          </div>
-          <div className="sel-mc-seg-after">
+      <div
+        className="preview-frame sel-mc-card"
+        data-demo-panel="after"
+        onPointerDown={() => setVersion("after")}
+      >
+        <p data-salience="primary">After：押している間サムが伸び、離すとスプリングで滑る</p>
+        <div className="sel-mc-switch-row">
+          <span id="sel-mc-airplane-after">機内モード</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={aOn}
+            aria-labelledby="sel-mc-airplane-after"
+            className="sel-mc-track sel-mc-track-crafted"
+            data-pressed={pressed ? "true" : "false"}
+            onPointerDown={() => setPressed(true)}
+            onPointerUp={() => setPressed(false)}
+            onPointerLeave={() => setPressed(false)}
+            onPointerCancel={() => setPressed(false)}
+            onClick={() => setAOn((value) => !value)}
+          >
             <span
-              className="sel-mc-pill"
-              style={{ transform: `translateX(${aSeg * 100}%)` }}
-              aria-hidden="true"
+              className="sel-mc-thumb sel-mc-thumb-crafted"
+              data-on={aOn ? "true" : "false"}
+              data-pressed={pressed ? "true" : "false"}
             />
-            {SEG.map((label, i) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={aSeg === i}
-                data-salience={aSeg === i ? "primary" : "secondary"}
-                onClick={() => setASeg(i)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          </button>
         </div>
-      )}
+        <p className="demo-note" data-salience="supporting">
+          指やマウスを押し続けてみてください。サムの幅が {thumbIdle}px から {thumbPressed}px（約
+          1.22 倍）へ伸び、離すと元の幅に戻りながら反対側へ少し弾んで滑ります。
+        </p>
+        <div className="sel-mc-seg-after" data-index={String(aSeg)}>
+          <span className="sel-mc-pill" aria-hidden="true" />
+          {SEG.map((label, i) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={aSeg === i}
+              data-salience={aSeg === i ? "primary" : "secondary"}
+              onClick={() => setASeg(i)}
+            >
+              <span className="sel-mc-seg-ghost" aria-hidden="true">
+                {label}
+              </span>
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+        <p className="demo-note" data-salience="supporting">
+          背景のピルが選択先へ滑ります。各項目は太字のときの幅をあらかじめ確保しているので、選択が移っても全体の幅と隣の文字の位置は変わりません。
+        </p>
+      </div>
     </div>
   );
 }

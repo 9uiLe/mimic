@@ -1,68 +1,456 @@
-[data-theme="64-card-micro-craft"] {
-  --card-outer: 16px;
-  --card-padding: var(--space-8);
-  --card-inner: max(0px, calc(var(--card-outer) - var(--card-padding)));
-}
-
-[data-theme="64-card-micro-craft"] .card-mc-stage {
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-elevated);
-  padding: var(--space-16);
-}
-
-[data-theme="64-card-micro-craft"] .card-mc-before {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  border: 1px solid var(--color-line);
-  border-radius: 16px;
-  padding: var(--space-8);
-  background: var(--color-bg);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
-}
-
-[data-theme="64-card-micro-craft"] .card-mc-before-media {
-  height: 96px;
-  border-radius: 16px;
-  background: var(--color-bg-subtle);
-}
-
-[data-theme="64-card-micro-craft"] .card-mc-after {
-  position: relative;
-  border: 1px solid var(--color-line);
-  border-radius: var(--card-outer);
-  padding: var(--space-8);
-  background: var(--color-bg);
-  box-shadow:
-    0 1px 2px color-mix(in srgb, var(--color-ink-primary) 8%, transparent),
-    0 6px 16px color-mix(in srgb, var(--color-ink-primary) 6%, transparent),
-    0 16px 32px color-mix(in srgb, var(--color-ink-primary) 4%, transparent);
-  transition:
-    transform var(--duration-fast) ease,
-    box-shadow var(--duration-fast) ease;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  [data-theme="64-card-micro-craft"] .card-mc-after:hover {
-    transform: translateY(-2px);
-    box-shadow:
-      0 2px 4px color-mix(in srgb, var(--color-ink-primary) 10%, transparent),
-      0 8px 20px color-mix(in srgb, var(--color-ink-primary) 8%, transparent),
-      0 20px 40px color-mix(in srgb, var(--color-ink-primary) 6%, transparent);
+@keyframes \36 4-card-micro-craft-shimmer {
+  0% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.55;
   }
 }
 
-[data-theme="64-card-micro-craft"] .card-mc-after-media {
+[data-theme="64-card-micro-craft"] {
+  --card-outer: 20px;
+  --card-padding: var(--space-8);
+  --card-inner: 12px;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+
+@media (max-width: 640px) {
+  [data-theme="64-card-micro-craft"] .card-mc-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-kicker {
+  font-family: var(--font-mono);
+  color: var(--color-ink-secondary);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-hover-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-lab-before,
+[data-theme="64-card-micro-craft"] .card-mc-lab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-8);
+  border-radius: var(--card-outer);
+  background: var(--color-bg-elevated);
+  min-width: 0;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-lab-before {
+  border: 1px solid var(--color-line-strong);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-lab {
+  border: 1px solid var(--color-line-strong);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-lab[data-surface="true"] {
+  border-color: color-mix(in oklch, var(--color-ink) 10%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--color-bg) 70%, transparent),
+    0 1px 1px color-mix(in oklch, var(--color-ink) 6%, transparent),
+    0 2px 4px color-mix(in oklch, var(--color-ink) 5%, transparent),
+    0 8px 20px color-mix(in oklch, var(--color-ink) 7%, transparent);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-lab[data-hover="true"] {
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
+}
+
+@media (hover: hover) {
+  [data-theme="64-card-micro-craft"] .card-mc-lab[data-hover="true"]:hover,
+  [data-theme="64-card-micro-craft"] .card-mc-lab[data-lifted="true"] {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklch, var(--color-ink) 18%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklch, var(--color-bg) 80%, transparent),
+      0 2px 4px color-mix(in oklch, var(--color-ink) 8%, transparent),
+      0 12px 28px color-mix(in oklch, var(--color-ink) 12%, transparent);
+  }
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-lab[data-lifted="true"] {
+  transform: translateY(-2px);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-lab-media {
+  position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--card-outer);
+  background: var(--color-bg-subtle);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-lab-before .card-mc-lab-media {
+  border-radius: var(--card-outer);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-lab[data-nested="true"] .card-mc-lab-media {
   border-radius: var(--card-inner);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-lab-media[data-short="true"] {
+  height: 64px;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-lab-media[data-tall="true"] {
+  height: 118px;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-lab[data-aspect="true"] .card-mc-lab-media,
+[data-theme="64-card-micro-craft"] .card-mc-lab-media[data-fixed="true"] {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-lab[data-surface="true"] .card-mc-lab-media {
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--color-ink) 10%, transparent);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-lab-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-photo[data-kind="warm"] {
   background: linear-gradient(
-    135deg,
-    var(--color-bg-subtle),
-    color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-subtle))
+    160deg,
+    color-mix(in oklch, var(--color-warning) 70%, transparent),
+    color-mix(in oklch, var(--color-accent) 40%, transparent)
   );
-  object-fit: cover;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-photo[data-kind="pale"] {
+  background: linear-gradient(160deg, var(--color-bg-elevated), var(--color-bg-subtle));
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-photo[data-kind="cool"] {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklch, var(--color-success) 55%, transparent),
+    color-mix(in oklch, var(--color-accent) 35%, transparent)
+  );
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-photo-sun {
+  position: absolute;
+  right: 14%;
+  top: 16%;
+  width: 18%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: color-mix(in oklch, var(--color-warning) 90%, transparent);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-photo[data-kind="pale"] .card-mc-photo-sun {
+  background: color-mix(in oklch, var(--color-ink) 16%, transparent);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-photo-hill {
+  position: absolute;
+  left: -10%;
+  bottom: -38%;
+  width: 80%;
+  height: 80%;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--color-ink) 28%, transparent);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-photo[data-kind="pale"] .card-mc-photo-hill {
+  background: color-mix(in oklch, var(--color-ink) 10%, transparent);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-photo-hill-far {
+  position: absolute;
+  right: -16%;
+  bottom: -46%;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--color-ink) 18%, transparent);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-photo[data-kind="pale"] .card-mc-photo-hill-far {
+  background: color-mix(in oklch, var(--color-ink) 6%, transparent);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-stretch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  max-width: 360px;
+  padding: var(--space-8);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  border: 1px solid color-mix(in oklch, var(--color-ink) 10%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--color-bg) 70%, transparent),
+    0 1px 1px color-mix(in oklch, var(--color-ink) 6%, transparent),
+    0 2px 4px color-mix(in oklch, var(--color-ink) 5%, transparent),
+    0 8px 20px color-mix(in oklch, var(--color-ink) 7%, transparent);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-stretch-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--space-8);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--color-ink) 10%, transparent);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-stretch-body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-stretch-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-link {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-link:focus {
+  outline: none;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-link:focus-visible::after {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-stretch[data-show-hit="true"] .card-mc-link::after {
+  background: color-mix(in oklch, var(--color-accent) 16%, transparent);
+  outline: 1px dashed var(--color-accent);
+  outline-offset: -1px;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-save {
+  position: relative;
+  z-index: 2;
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-save[data-saved="true"] {
+  background: var(--color-bg-subtle);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-save[data-show-hit="true"] {
+  border-color: var(--color-accent);
+  border-style: dashed;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-save:focus {
+  outline: none;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-save:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-bookmark {
+  display: block;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-status {
+  padding: var(--space-8);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-code {
+  margin: 0;
+  padding: var(--space-16);
+  overflow: visible;
+  white-space: pre-wrap;
+  max-width: 100%;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-res-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-res-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-res-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+  align-items: start;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-res-grid[data-crafted="true"] {
+  align-items: stretch;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-res-before,
+[data-theme="64-card-micro-craft"] .card-mc-res-after {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+  padding: var(--space-8);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-line);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-res-after {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-res-media {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--space-8);
+  background: var(--color-bg-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-res-media[data-fixed="true"] {
+  aspect-ratio: 16 / 9;
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--color-ink) 10%, transparent);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-res-media[data-fixed="false"],
+[data-theme="64-card-micro-craft"] .card-mc-res-media:not([data-fixed="true"])[data-mode="loaded"] {
+  aspect-ratio: 16 / 9;
+}
+
+[data-theme="64-card-micro-craft"]
+  .card-mc-res-media:not([data-fixed="true"])[data-mode="loaded"][data-photo="pale"] {
+  aspect-ratio: 3 / 4;
+}
+
+[data-theme="64-card-micro-craft"]
+  .card-mc-res-media:not([data-fixed="true"])[data-mode="loading"] {
+  height: 28px;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-res-media:not([data-fixed="true"])[data-mode="failed"] {
+  height: 36px;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-shimmer {
+  position: absolute;
+  inset: 0;
+  background: var(--color-bg-subtle);
+  color: transparent;
+  animation: \36 4-card-micro-craft-shimmer var(--duration-slow) ease-in-out infinite;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-failed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-ink-tertiary);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-broken {
+  display: block;
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-res-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0 var(--space-4);
+}
+
+[data-theme="64-card-micro-craft"] .card-mc-res-after .card-mc-res-copy {
+  flex: 1 1 auto;
 }
 
 [data-theme="64-card-micro-craft"] .card-mc-title-clamp {
@@ -70,88 +458,35 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+  min-height: 32px;
 }
 
-[data-theme="64-card-micro-craft"] .card-mc-grid {
-  display: grid;
-  gap: var(--space-16);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-}
-
-[data-theme="64-card-micro-craft"] .card-mc-grid-item {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  min-height: 100%;
-  gap: var(--space-8);
-}
-
-[data-theme="64-card-micro-craft"] .card-mc-footer {
-  align-self: end;
-  color: var(--color-ink-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-[data-theme="64-card-micro-craft"] .card-mc-stretched {
-  position: relative;
-  text-align: left;
-  border: 1px solid var(--color-line);
-  border-radius: var(--card-outer);
-  padding: var(--space-8);
-  background: var(--color-bg);
+[data-theme="64-card-micro-craft"] .card-mc-meta-many {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-8);
-  width: 100%;
-  cursor: pointer;
-  font: inherit;
-  color: inherit;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
 }
 
-[data-theme="64-card-micro-craft"] .card-mc-stretched::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
+[data-theme="64-card-micro-craft"] .card-mc-res-footer {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-line);
+  color: var(--color-ink-secondary);
 }
 
-[data-theme="64-card-micro-craft"] .card-mc-stretched:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
+[data-theme="64-card-micro-craft"] .card-mc-res-after .card-mc-res-footer {
+  margin-top: 0;
 }
 
-[data-theme="64-card-micro-craft"] .card-mc-badge {
-  position: relative;
-  z-index: 1;
-  display: inline-block;
-  padding: 0 var(--space-4);
-  border-radius: var(--space-4);
-  border: 1px solid var(--color-line);
-  background: var(--color-bg-elevated);
-  font-size: var(--type-body-2-size);
-  font-weight: var(--type-body-2-weight);
-  line-height: var(--type-body-2-leading);
-  letter-spacing: var(--type-body-2-tracking);
-}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="64-card-micro-craft"] .card-mc-lab[data-hover="true"],
+  [data-theme="64-card-micro-craft"] .card-mc-shimmer {
+    transition: none;
+    animation: none;
+  }
 
-[data-theme="64-card-micro-craft"] .card-mc-nested-btn {
-  min-height: 28px;
-  padding: var(--space-4);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-elevated);
-  font-size: var(--type-body-2-size);
-  font-weight: var(--type-body-2-weight);
-  line-height: var(--type-body-2-leading);
-  letter-spacing: var(--type-body-2-tracking);
-}
-
-[data-theme="64-card-micro-craft"] .card-mc-before-wild-media {
-  height: 72px;
-  background: var(--color-bg-subtle);
-}
-
-[data-theme="64-card-micro-craft"] .card-mc-before-wild-media.tall {
-  height: 120px;
+  [data-theme="64-card-micro-craft"] .card-mc-lab[data-hover="true"]:hover,
+  [data-theme="64-card-micro-craft"] .card-mc-lab[data-lifted="true"] {
+    transform: none;
+  }
 }

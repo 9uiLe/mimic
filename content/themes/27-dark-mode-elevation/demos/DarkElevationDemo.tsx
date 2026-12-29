@@ -16,7 +16,7 @@ export default function DarkElevationDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="ダークモードのサーフェス戦略"
       >
@@ -91,6 +91,10 @@ export default function DarkElevationDemo() {
           </span>
         </footer>
       </div>
+      <p className="demo-note" data-salience="supporting">
+        3重のレイヤー（背景 → グループ →
+        浮き上がるカード）を、単純なフラット反転と、段階的エレベーション設計で切り替えて比較してください。
+      </p>
     </div>
   );
 }

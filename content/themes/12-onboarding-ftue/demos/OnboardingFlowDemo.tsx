@@ -46,7 +46,7 @@ export default function OnboardingFlowDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="オンボーディングの比較"
       >
@@ -121,6 +121,10 @@ export default function OnboardingFlowDemo() {
       <p className="demo-note" data-salience="supporting">
         Before は起動直後の権限・カルーセル・ログイン壁が連続します。After
         はホーム相当を即表示し、成功体験の直後だけ文脈付きで通知を提案します。
+      </p>
+
+      <p className="demo-note" data-salience="supporting">
+        「Before（典型的な離脱コース）」と「After（価値先出し＋文脈権限）」を実際にタップして、初回ユーザーの心理負荷の違いを体感してください。
       </p>
     </div>
   );

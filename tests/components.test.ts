@@ -62,14 +62,14 @@ describe("component spacing ownership contracts", () => {
       ),
     ).toContain("component.impl.forbidden-inset");
 
-    const badDemoCard = `<article data-component="DemoCard" data-kind="surface"><div data-region="header" /></article>`;
+    const badDemoSection = `<section data-component="DemoSection" data-kind="content" data-inset="group" />`;
     expect(
       scanComponentImpl(
-        "site/src/components/surface/DemoCard.astro",
-        "DemoCard",
-        "surface",
-        badDemoCard,
+        "site/src/components/content/DemoSection.astro",
+        "DemoSection",
+        "content",
+        badDemoSection,
       ).map((i) => i.code),
-    ).toContain("component.impl.regions");
+    ).toContain("component.impl.forbidden-inset");
   });
 });

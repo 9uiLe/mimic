@@ -28,9 +28,9 @@ export const theme = {
   demos: [
     {
       id: "heart-metrics",
-      title: "具体例：指標設計の Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "PV・CTR 単独追いと HEART + ガードレールを切り替え、指標のバランスの差を確認できます。",
+        "Before（虚栄の指標の罠）と After（HEART + ガードレール設計）を切り替え、5つの軸それぞれで Goal → Signal → Metric → Guardrail がどう接続されるか確認してください。",
       file: "demos/HeartMetricsDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

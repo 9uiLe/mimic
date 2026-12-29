@@ -1,5 +1,4 @@
 [data-theme="61-datetime-picker-slider"] .dtp-stage {
-  padding: var(--space-16);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-lg);
   background: var(--color-bg);

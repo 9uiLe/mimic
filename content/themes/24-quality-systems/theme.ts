@@ -28,9 +28,9 @@ export const theme = {
   demos: [
     {
       id: "quality-layers",
-      title: "具体例：品質レイヤーの Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "人頼みのみと L1〜L5 の多層防御を切り替え、トークン・Lint・視覚回帰・批評・計測の漏れの差を確認できます。",
+        "Before（属人的な目視頼み）と After（5層の品質システム）を切り替え、各レイヤーのトグルをオン・オフして「どの層が外れると、どの欠陥が本番へ流出するか」を確かめてください。",
       file: "demos/QualityLayersDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

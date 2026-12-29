@@ -22,7 +22,7 @@ const ESCAPE_RESTORE_MESSAGE =
   "Esc で閉じました → 起動元（詳細モーダルを開く）へフォーカスを復帰しました。";
 
 export default function FocusNavigationDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const isAfter = mode === "after";
 
   return (
@@ -35,7 +35,7 @@ export default function FocusNavigationDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="フォーカス設計の比較"
       >
@@ -61,6 +61,11 @@ export default function FocusNavigationDemo() {
         {isAfter
           ? "After ではツールバーがロービング tabindex（←→）に対応し、モーダルは Esc で閉じると起動元へフォーカスが戻ります。"
           : "Before ではフォーカスリングが消え、モーダル中も背面へ抜け、閉じたあと先頭へ迷子になります。"}
+      </p>
+
+      <p className="demo-note" data-salience="supporting">
+        『次の要素へ Tab 移動』と『モーダルを開く』を押して、Before と After
+        でフォーカスの現在地とモーダル終了後の挙動がどう違うか確認してください。
       </p>
     </div>
   );

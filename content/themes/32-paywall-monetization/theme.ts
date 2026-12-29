@@ -29,9 +29,9 @@ export const theme = {
   demos: [
     {
       id: "paywall-trial",
-      title: "具体例：ペイウォールと解約の Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "あいまいなトライアルと解約迷路（Before）と、請求タイムラインと正直な解約（After）を操作で比較できます。",
+        "レシピアプリのプレミアム登録を例にします。Before では「サブスクリプションを管理」から解約迷路に入れます。After では「プランを管理」から一時停止と解約を選べます。価格は説明用の例です。",
       file: "demos/PaywallDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

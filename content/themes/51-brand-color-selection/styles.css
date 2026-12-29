@@ -1,108 +1,203 @@
-[data-theme="51-brand-color-selection"] fieldset.brand-check-fieldset {
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-  padding: var(--space-16);
-  margin: 0;
+[data-theme="51-brand-color-selection"] .brand-candidate {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
 }
 
-[data-theme="51-brand-color-selection"] fieldset.brand-check-fieldset legend {
-  padding: 0 var(--space-4);
+[data-theme="51-brand-color-selection"] .brand-oklch {
+  font-family: var(--font-mono);
 }
 
-[data-theme="51-brand-color-selection"] .brand-swatch {
+[data-theme="51-brand-color-selection"] .brand-swatch,
+[data-theme="51-brand-color-selection"] .brand-mini-swatch {
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-sm);
   display: inline-block;
+}
+
+[data-theme="51-brand-color-selection"] .brand-swatch {
   height: 28px;
   width: 28px;
 }
 
-[data-theme="51-brand-color-selection"] .brand-swatch[data-brand-palette="yellow-taste"] {
-  background-color: rgb(250, 204, 21);
+[data-theme="51-brand-color-selection"] .brand-mini-swatch {
+  height: 16px;
+  width: 16px;
 }
 
-[data-theme="51-brand-color-selection"] .brand-swatch[data-brand-palette="red-taste"] {
-  background-color: rgb(185, 28, 28);
+[data-theme="51-brand-color-selection"] .brand-cta {
+  width: 100%;
+  color: oklch(0.99 0.004 252);
 }
 
-[data-theme="51-brand-color-selection"] .brand-swatch[data-brand-palette="calibrated"] {
-  background-color: rgb(61, 90, 154);
+[data-theme="51-brand-color-selection"] .brand-badge-row,
+[data-theme="51-brand-color-selection"] .brand-icon-row,
+[data-theme="51-brand-color-selection"] .brand-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
 }
 
-[data-theme="51-brand-color-selection"] .brand-cta[data-brand-palette="yellow-taste"] {
-  background-color: rgb(250, 204, 21);
+[data-theme="51-brand-color-selection"] .brand-swatch-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
 }
 
-[data-theme="51-brand-color-selection"] .brand-cta[data-brand-palette="yellow-taste"] {
-  color: rgb(17, 24, 39);
+[data-theme="51-brand-color-selection"] .brand-light-panel {
+  background: oklch(0.985 0 0);
+  color: oklch(0.22 0 0);
 }
 
-[data-theme="51-brand-color-selection"] .brand-cta[data-brand-palette="red-taste"] {
-  background-color: rgb(185, 28, 28);
+[data-theme="51-brand-color-selection"] .brand-light-panel .muted,
+[data-theme="51-brand-color-selection"] .brand-light-panel [data-salience="metadata"] {
+  color: oklch(0.4 0.01 252);
 }
 
-[data-theme="51-brand-color-selection"] .brand-cta[data-brand-palette="red-taste"] {
-  color: rgb(255, 255, 255);
+[data-theme="51-brand-color-selection"] .brand-dark-panel {
+  background: oklch(0.2 0.004 252);
+  color: oklch(0.99 0.004 252);
+  border-color: oklch(0.36 0.004 252);
 }
 
-[data-theme="51-brand-color-selection"] .brand-cta[data-brand-palette="calibrated"] {
-  background-color: rgb(61, 90, 154);
+[data-theme="51-brand-color-selection"] .brand-dark-panel [data-salience="metadata"] {
+  color: oklch(0.86 0.01 252);
 }
 
-[data-theme="51-brand-color-selection"] .brand-cta[data-brand-palette="calibrated"] {
-  color: rgb(255, 255, 255);
+[data-theme="51-brand-color-selection"] .brand-home-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+[data-theme="51-brand-color-selection"] .brand-home-icon.neighbor-a {
+  background: color-mix(in oklch, var(--color-ink) 18%, var(--color-bg));
+}
+
+[data-theme="51-brand-color-selection"] .brand-home-icon.neighbor-b {
+  background: color-mix(in oklch, var(--color-ink) 28%, var(--color-bg));
+}
+
+[data-theme="51-brand-color-selection"] .brand-home-icon.neighbor-c {
+  background: color-mix(in oklch, var(--color-accent) 40%, var(--color-bg));
+}
+
+[data-theme="51-brand-color-selection"] .brand-home-icon.neighbor-d {
+  background: color-mix(in oklch, var(--color-ink) 12%, var(--color-bg-subtle));
+}
+
+[data-theme="51-brand-color-selection"] .brand-app-icon {
+  border: 1px solid var(--color-line);
+}
+
+[data-theme="51-brand-color-selection"] .brand-app-glyph {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: oklch(0.99 0.004 252);
+  display: inline-block;
+}
+
+[data-theme="51-brand-color-selection"] .brand-app-icon[data-label-ok="false"] .brand-app-glyph {
+  opacity: 0.35;
+}
+
+[data-theme="51-brand-color-selection"] [data-brand-palette="yellow-taste"] {
+  background-color: oklch(0.93 0.19 102);
+  color: oklch(0.22 0 0);
+}
+
+[data-theme="51-brand-color-selection"] [data-brand-tone="warning"] {
+  background-color: var(--color-warning);
+}
+
+[data-theme="51-brand-color-selection"] [data-brand-palette="red-taste"],
+[data-theme="51-brand-color-selection"] [data-brand-tone="comp-red"] {
+  background-color: oklch(0.63 0.23 27);
+}
+
+[data-theme="51-brand-color-selection"] [data-brand-tone="error"] {
+  background-color: var(--color-danger);
+}
+
+[data-theme="51-brand-color-selection"] [data-brand-palette="calibrated"],
+[data-theme="51-brand-color-selection"] [data-brand-tone="finance-final"] {
+  background-color: oklch(0.52 0.15 258);
 }
 
 [data-theme="51-brand-color-selection"] .brand-status-badge[data-status="error"] {
-  background-color: rgb(254, 242, 242);
-}
-
-[data-theme="51-brand-color-selection"] .brand-status-badge[data-status="error"] {
-  color: rgb(153, 27, 27);
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 [data-theme="51-brand-color-selection"] .brand-status-badge[data-status="warning"] {
-  background-color: rgb(255, 251, 235);
-}
-
-[data-theme="51-brand-color-selection"] .brand-status-badge[data-status="warning"] {
-  color: rgb(146, 64, 14);
+  background-color: color-mix(in oklch, var(--color-warning) 18%, var(--color-bg));
+  color: oklch(0.22 0 0);
 }
 
 [data-theme="51-brand-color-selection"] .brand-status-badge[data-status="success"] {
-  background-color: rgb(236, 253, 245);
-}
-
-[data-theme="51-brand-color-selection"] .brand-status-badge[data-status="success"] {
-  color: rgb(4, 120, 87);
+  background-color: color-mix(in oklch, var(--color-success) 18%, var(--color-bg));
+  color: oklch(0.22 0 0);
 }
 
 [data-theme="51-brand-color-selection"]
   .brand-status-badge[data-status="brand"][data-brand-palette="yellow-taste"] {
-  background-color: rgb(250, 204, 21);
-}
-
-[data-theme="51-brand-color-selection"]
-  .brand-status-badge[data-status="brand"][data-brand-palette="yellow-taste"] {
-  color: rgb(17, 24, 39);
+  background-color: oklch(0.93 0.19 102);
+  color: oklch(0.22 0 0);
 }
 
 [data-theme="51-brand-color-selection"]
   .brand-status-badge[data-status="brand"][data-brand-palette="red-taste"] {
-  background-color: rgb(185, 28, 28);
-}
-
-[data-theme="51-brand-color-selection"]
-  .brand-status-badge[data-status="brand"][data-brand-palette="red-taste"] {
-  color: rgb(255, 255, 255);
+  background-color: oklch(0.63 0.23 27);
+  color: oklch(0.99 0.004 252);
 }
 
 [data-theme="51-brand-color-selection"]
   .brand-status-badge[data-status="brand"][data-brand-palette="calibrated"] {
-  background-color: rgb(61, 90, 154);
+  background-color: oklch(0.52 0.15 258);
+  color: oklch(0.99 0.004 252);
 }
 
-[data-theme="51-brand-color-selection"]
-  .brand-status-badge[data-status="brand"][data-brand-palette="calibrated"] {
-  color: rgb(255, 255, 255);
+[data-theme="51-brand-color-selection"] [data-brand-tone="success"] {
+  background-color: var(--color-success);
+}
+
+[data-theme="51-brand-color-selection"] [data-brand-tone="comp-blue"] {
+  background-color: oklch(0.5 0.14 255);
+}
+
+[data-theme="51-brand-color-selection"] [data-brand-tone="comp-navy"] {
+  background-color: oklch(0.38 0.1 260);
+}
+
+[data-theme="51-brand-color-selection"] [data-brand-tone="comp-teal"] {
+  background-color: oklch(0.5 0.1 200);
+}
+
+[data-theme="51-brand-color-selection"] [data-brand-tone="comp-orange"] {
+  background-color: oklch(0.7 0.16 55);
+}
+
+[data-theme="51-brand-color-selection"] [data-brand-tone="comp-red-orange"] {
+  background-color: oklch(0.62 0.18 40);
+}
+
+[data-theme="51-brand-color-selection"] [data-brand-tone="recipe-final"] {
+  background-color: oklch(0.55 0.14 52);
+}
+
+[data-theme="51-brand-color-selection"] [data-brand-tone="comp-indigo"] {
+  background-color: oklch(0.45 0.14 275);
+}
+
+[data-theme="51-brand-color-selection"] [data-brand-tone="comp-blue-violet"] {
+  background-color: oklch(0.5 0.16 290);
+}
+
+[data-theme="51-brand-color-selection"] [data-brand-tone="creative-final"] {
+  background-color: oklch(0.56 0.16 305);
 }

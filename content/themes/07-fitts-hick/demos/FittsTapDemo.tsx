@@ -3,7 +3,7 @@ import { type MouseEvent, useState } from "react";
 type DemoMode = "before" | "after";
 
 export default function FittsTapDemo() {
-  const [mode, setMode] = useState<DemoMode>("after");
+  const [mode, setMode] = useState<DemoMode>("before");
   const [showArea, setShowArea] = useState(false);
   const [hits, setHits] = useState(0);
   const [misses, setMisses] = useState(0);
@@ -22,7 +22,7 @@ export default function FittsTapDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="フィッツデモの表示切替"
       >
@@ -46,6 +46,8 @@ export default function FittsTapDemo() {
       <label className="toggle">
         <input
           type="checkbox"
+          role="switch"
+          aria-checked={showArea}
           checked={showArea}
           onChange={(event) => setShowArea(event.target.checked)}
         />
@@ -71,6 +73,13 @@ export default function FittsTapDemo() {
       </button>
       <p className="demo-note" data-salience="supporting">
         {note}
+      </p>
+
+      <p className="demo-note" data-salience="supporting">
+        Before
+        では、閉じるボタンが右上の約20px四方、確定と戻るが右下に高さ24pxで並んでいます。小さく、主要ボタン同士が近いため、狙いを定める必要があり、押し間違いも起きます。After
+        では、確定ボタンを画面下部の横幅いっぱい・高さ52pxにし、閉じるも下部に44px以上で置いています。幅
+        W が大きくなり距離 D も縮むので、フィッツの法則のとおり到達が速く正確になります。
       </p>
     </div>
   );

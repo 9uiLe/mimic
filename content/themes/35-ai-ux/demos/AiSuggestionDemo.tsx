@@ -29,7 +29,7 @@ export default function AiSuggestionDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="AI 提案 UI の比較"
       >
@@ -90,9 +90,6 @@ export default function AiSuggestionDemo() {
                   onClick={() => setPhase("generating")}
                 >
                   提案を作る
-                </button>
-                <button type="button" className="cta-secondary" onClick={() => setPhase("failed")}>
-                  失敗の例を見る
                 </button>
               </div>
             ) : null}
@@ -156,7 +153,7 @@ export default function AiSuggestionDemo() {
                 {phase === "editing" ? (
                   <label data-layout="stack" data-coupling="pair">
                     <span className="muted" data-salience="metadata">
-                      提案を編集
+                      編集
                     </span>
                     <textarea
                       value={answerText}
@@ -242,6 +239,10 @@ export default function AiSuggestionDemo() {
         {before
           ? "「最適」「必ず」と断定しているのに根拠は示されず、生成中かどうかも分かりません。誤りがあってもそのまま保存されます。"
           : "生成中の状態と中止、提案であることの明示、参照元、編集・作り直し・承認で、人が最後に決められます。失敗時はやり直しを試してください。"}
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        冷蔵庫の材料から夕食を提案する AI アシスタントです。Before と After を切り替え、After
+        では「提案を作る」から生成の流れを進めて、編集や作り直しも試してください。
       </p>
     </div>
   );

@@ -1,9 +1,23 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type DemoMode = "before" | "after";
 type SyncPhase = "idle" | "blocking" | "syncing";
 
 type Snapshot = { liked: boolean; count: number };
+
+const NETWORK_MS = 900;
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+function networkDelayMs(): number {
+  return prefersReducedMotion() ? 0 : NETWORK_MS;
+}
 
 export default function OptimisticUiDemo() {
   const [mode, setMode] = useState<DemoMode>("before");
@@ -11,19 +25,35 @@ export default function OptimisticUiDemo() {
   const [count, setCount] = useState(42);
   const [simulateFail, setSimulateFail] = useState(false);
   const [phase, setPhase] = useState<SyncPhase>("idle");
-  const [rollback, setRollback] = useState<Snapshot | null>(null);
-  const [notice, setNotice] = useState(
-    "保存を押し、続けて通信結果ボタンで応答の違いを確認してください",
-  );
+  const [notice, setNotice] = useState("ボタンを押して応答速度と失敗時の挙動を比べてください");
+  const timerRef = useRef<number | null>(null);
+  const failRef = useRef(false);
+  failRef.current = simulateFail;
 
   const isAfter = mode === "after";
   const isBlocking = !isAfter && phase === "blocking";
-  const showResultButtons = phase === "blocking" || phase === "syncing";
+
+  const clearTimer = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
+  useEffect(
+    () => () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    },
+    [],
+  );
 
   const resetFlow = () => {
+    clearTimer();
     setPhase("idle");
-    setRollback(null);
-    setNotice("保存を押し、続けて通信結果ボタンで応答の違いを確認してください");
+    setNotice("ボタンを押して応答速度と失敗時の挙動を比べてください");
   };
 
   const toggleTarget = (snapshot: Snapshot): Snapshot => {
@@ -35,71 +65,43 @@ export default function OptimisticUiDemo() {
   };
 
   const handleSave = () => {
-    if (phase === "blocking" || phase === "syncing") {
-      setNotice("先に「通信完了」または「通信失敗」を押してください");
-      return;
-    }
+    if (phase === "blocking" || phase === "syncing") return;
     const snapshot = { liked, count };
+    const optimistic = toggleTarget(snapshot);
+    const delay = networkDelayMs();
 
     if (isAfter) {
-      setRollback(snapshot);
-      const optimistic = toggleTarget(snapshot);
       setLiked(optimistic.liked);
       setCount(optimistic.count);
       setPhase("syncing");
-      setNotice("0ms で UI を更新済み。下のボタンでサーバー結果を再現してください");
+      setNotice("0ms で即座にUIを更新（バックグラウンドで通信中…）");
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null;
+        setPhase("idle");
+        if (failRef.current) {
+          setLiked(snapshot.liked);
+          setCount(snapshot.count);
+          setNotice("通信失敗を検知 → 元の状態へ自動ロールバックし、再試行を案内");
+        } else {
+          setNotice("サーバー確定完了（ユーザーには待ち時間ゼロに感じられる）");
+        }
+      }, delay);
       return;
     }
 
-    setRollback(snapshot);
     setPhase("blocking");
-    setNotice("通信完了まで操作をブロック（スピナー待機）… 結果ボタンを押してください");
-  };
-
-  const handleSuccess = () => {
-    if (phase === "blocking" && rollback) {
-      const optimistic = toggleTarget(rollback);
-      setLiked(optimistic.liked);
-      setCount(optimistic.count);
+    setNotice("通信完了（900ms）まで操作をブロックしてスピナー待機中…");
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
       setPhase("idle");
-      setRollback(null);
-      setNotice("900ms 相当の待ちのあとようやく反映（ドハティ閾値 400ms を超過）");
-      return;
-    }
-    if (phase === "syncing") {
-      setPhase("idle");
-      setRollback(null);
-      setNotice("サーバー確定完了（ユーザーには待ち時間ゼロに感じられる）");
-    }
-  };
-
-  const handleFailure = () => {
-    if (phase === "blocking") {
-      setPhase("idle");
-      setRollback(null);
-      setNotice(
-        simulateFail
-          ? "待った末にエラー（ストレスが大きい）"
-          : "失敗シミュレーションがオフ — 成功時と同様に反映",
-      );
-      if (!simulateFail && rollback) {
-        const optimistic = toggleTarget(rollback);
+      if (failRef.current) {
+        setNotice("900ms 待たされた末にエラー表示（ストレスが大きい）");
+      } else {
         setLiked(optimistic.liked);
         setCount(optimistic.count);
+        setNotice("900ms 後にようやく状態が反映（ドハティの閾値 400ms を超過）");
       }
-      return;
-    }
-    if (phase === "syncing" && rollback) {
-      setLiked(rollback.liked);
-      setCount(rollback.count);
-      setPhase("idle");
-      setRollback(null);
-      setNotice(
-        simulateFail
-          ? "通信失敗を検知 → 元の状態へ自動ロールバックし、再試行を案内"
-          : "失敗シミュレーションをオンにするとロールバックを確認できます",
-      );
-    }
+    }, delay);
   };
 
   return (
@@ -135,14 +137,20 @@ export default function OptimisticUiDemo() {
         </button>
       </div>
 
-      <div className="perf-stage" data-coupling="cluster" data-inset="group">
-        <label className="perf-toggle" data-coupling="pair">
+      <div className="preview-frame perf-stage" data-coupling="cluster" data-inset="group">
+        <p data-salience="metadata">
+          {isAfter
+            ? "After：楽観的UI（Optimistic UI）＋失敗時ロールバック"
+            : "Before：ブロッキング・スピナー（通信完了まで状態を変えない）"}
+        </p>
+
+        <label className="toggle">
           <input
             type="checkbox"
             checked={simulateFail}
             onChange={(event) => setSimulateFail(event.target.checked)}
           />
-          <span data-salience="secondary">通信エラーを発生させてロールバックを確認する</span>
+          通信エラーを発生させてロールバックを確認する
         </label>
 
         <div className="perf-card" data-coupling="group">
@@ -163,22 +171,6 @@ export default function OptimisticUiDemo() {
           </div>
         </div>
 
-        {showResultButtons && (
-          <fieldset className="perf-step-row" data-layout="row" data-coupling="pair">
-            <legend data-salience="metadata">通信結果の再現</legend>
-            <button type="button" className="perf-step-btn" onClick={handleSuccess}>
-              通信完了（成功）
-            </button>
-            <button
-              type="button"
-              className="perf-step-btn perf-step-btn--danger"
-              onClick={handleFailure}
-            >
-              通信失敗
-            </button>
-          </fieldset>
-        )}
-
         <p
           className="perf-notice"
           data-salience="secondary"
@@ -189,8 +181,7 @@ export default function OptimisticUiDemo() {
       </div>
 
       <p className="demo-note" data-salience="supporting">
-        Before は完了までボタンがブロックされ、After は先に UI
-        を更新してから失敗時だけ戻します。タイマーは使わず結果ボタンで待ち時間を再現しています。
+        『保存する』を押すと、待ち時間のあと結果が届きます。『通信エラーを発生させる』をオンにすると、楽観的UIのロールバックも確認できます。
       </p>
     </div>
   );

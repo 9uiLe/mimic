@@ -27,9 +27,9 @@ export const theme = {
   demos: [
     {
       id: "nav-chrome",
-      title: "具体例：タブバーと App Bar の Before / After",
+      title: "具体例（Before / After デモ）",
       caption:
-        "6アイコンのみタブと overcrowded ヘッダーとの対比を、ラベル付き4タブと Large/Inline で比べられます。",
+        "Before（6アイコンのみタブ＋右上4ボタン＋ドロワー隠蔽）と After（4ラベル付きタブ＋右上2アクション＋Large Title折りたたみ）を切り替えて操作性を比較してください。",
       file: "demos/NavChromeDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

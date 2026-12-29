@@ -23,20 +23,6 @@ export function collectOverflowAndDemoFrame(): { overflow: number; demoIssues: s
     return rect.width > 0 || rect.height > 0;
   };
 
-  const hasVisibleBorder = (el: Element) => {
-    const style = getComputedStyle(el);
-    const sides: Array<[string, string]> = [
-      [style.borderTopWidth, style.borderTopStyle],
-      [style.borderRightWidth, style.borderRightStyle],
-      [style.borderBottomWidth, style.borderBottomStyle],
-      [style.borderLeftWidth, style.borderLeftStyle],
-    ];
-    return sides.some(([width, borderStyle]) => {
-      if (borderStyle === "none" || borderStyle === "hidden") return false;
-      return parsePx(width) > TOLERANCE;
-    });
-  };
-
   const visibleBlockChildren = (parent: Element) =>
     Array.from(parent.children).filter((child) => {
       if (!isVisible(child)) return false;
@@ -50,8 +36,10 @@ export function collectOverflowAndDemoFrame(): { overflow: number; demoIssues: s
 
   for (const demo of Array.from(document.querySelectorAll("[data-demo-id]"))) {
     if (!isVisible(demo)) continue;
-    const outer = demo.closest("article.demo");
-    const frame = outer ?? demo;
+    const preview = demo.querySelector(
+      "[data-preview-frame], .preview-frame, .preview-card, .plan-card, .phone-frame, .activity-list, .a11y-panel, .uxwriting-panel, .dark-elevation-stage, .chart-preview, .search-preview, .kb-focus-stage, .kb-undo-stage, .gov-stage, .card-demo-stage, .optical-align-stage, .nested-radius-stage, .layered-shadow-stage, .icon-nav-stage, .imagery-media-stage, .ia-ooui-stage, .btn-save-stage, .field-demo-panel, .sel-demo-panel, .phone-map",
+    );
+    const frame = preview ?? demo;
     const demoStyle = getComputedStyle(demo);
     const frameStyle = getComputedStyle(frame);
     const frameRect = frame.getBoundingClientRect();
@@ -62,8 +50,15 @@ export function collectOverflowAndDemoFrame(): { overflow: number; demoIssues: s
       bottom: frameRect.bottom - parsePx(frameStyle.borderBottomWidth),
     };
 
-    if (outer && hasVisibleBorder(outer) && hasVisibleBorder(demo)) {
-      found.push(`${describe(demo)} has a double border with outer article.demo`);
+    if (demo.closest("article.demo")) {
+      found.push(`${describe(demo)} still sits inside article.demo`);
+    }
+
+    if (preview) {
+      const pad = parsePx(frameStyle.paddingTop);
+      if (Math.abs(pad - 20) > TOLERANCE) {
+        found.push(`${describe(demo)} preview frame padding is ${pad}px (need 20px)`);
+      }
     }
 
     const totalInset = Math.min(
@@ -73,7 +68,8 @@ export function collectOverflowAndDemoFrame(): { overflow: number; demoIssues: s
       parsePx(frameStyle.paddingLeft) + (frame === demo ? 0 : parsePx(demoStyle.paddingLeft)),
     );
 
-    const children = visibleBlockChildren(demo);
+    const children = visibleBlockChildren(frame);
+    const flowChildren = visibleBlockChildren(demo);
     for (const child of children) {
       const rect = child.getBoundingClientRect();
       const distance = Math.min(
@@ -91,9 +87,9 @@ export function collectOverflowAndDemoFrame(): { overflow: number; demoIssues: s
       }
     }
 
-    for (let index = 0; index < children.length - 1; index += 1) {
-      const current = children[index];
-      const next = children[index + 1];
+    for (let index = 0; index < flowChildren.length - 1; index += 1) {
+      const current = flowChildren[index];
+      const next = flowChildren[index + 1];
       if (!current || !next) continue;
       const a = current.getBoundingClientRect();
       const b = next.getBoundingClientRect();

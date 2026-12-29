@@ -30,7 +30,8 @@ export const theme = {
     {
       id: "settings-row",
       title: "具体例① 設定画面の行（触って比較）",
-      caption: "各行をタップし、役割ごとのシェブロン・スイッチ・危険色の差を確かめられます。",
+      caption:
+        "Before と After を切り替え、各行をタップして反応を確かめてください。「押せる／押せない」の表示をオンにすると、見た目と実際の挙動のずれが見えます。",
       file: "demos/SettingsRowDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -39,7 +40,7 @@ export const theme = {
     {
       id: "disabled-action",
       title: "具体例② 無効なボタンの伝え方",
-      caption: "入力完了前後で保存ボタンの見た目と理由文の有無を比べられます。",
+      caption: "「入力が未完了」と「入力が完了」を切り替えながら、保存ボタンをタップしてください。",
       file: "demos/DisabledActionDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

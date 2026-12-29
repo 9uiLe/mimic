@@ -34,7 +34,7 @@ export default function MicrocopyDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="マイクロコピーのシナリオ"
       >
@@ -53,7 +53,7 @@ export default function MicrocopyDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="マイクロコピーの品質"
       >
@@ -182,6 +182,10 @@ export default function MicrocopyDemo() {
 
       <p className="demo-note" data-salience="supporting">
         フィードバック：{lastAction}
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        「確認ダイアログ」と「エラーメッセージ」それぞれの Before / After
+        を切り替え、本文を読まずにボタンだけ見たときに結果が予測できるか試してみてください。
       </p>
     </div>
   );

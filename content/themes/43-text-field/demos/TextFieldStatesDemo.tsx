@@ -41,7 +41,7 @@ export default function TextFieldStatesDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="表示バージョン"
       >
@@ -65,7 +65,7 @@ export default function TextFieldStatesDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="pair"
+        data-coupling="group"
         role="tablist"
         aria-label="入力状態"
       >
@@ -82,6 +82,12 @@ export default function TextFieldStatesDemo() {
         ))}
       </div>
       <EmailFieldPanel version={version} scene={scene} />
+
+      <p className="demo-note" data-salience="supporting">
+        Before と After
+        を切り替えて、同じメールアドレスの入力欄を比べてください。入力欄には実際に文字を入れられます。After
+        では状態も切り替えられます。
+      </p>
     </div>
   );
 }
@@ -115,14 +121,14 @@ function EmailFieldPanel({ version, scene }: { version: Version; scene: FieldSce
   const note = before
     ? "Before：1文字で赤枠と意味不明なエラーコード。プレースホルダーだけが欄の意味を示します。"
     : disabled
-      ? "Disabled：薄くし、変更できる場所を補助文で示します。"
+      ? "Disabled：全体を薄くし、なぜ編集できないかと、変更できる場所を補助文で示します。"
       : showError
-        ? "Error：枠を赤くし、何が問題かとどう直すかを文章で示します。"
+        ? "Error：枠を赤くし、アイコンと文章で、何が問題か（ドメインがない）と、どう直すか（example.com などを入れる）を示します。色だけに頼らないため、色の見え方が違う人にも伝わります。"
         : showValid
-          ? "Valid：必要な場面だけ短く確認します。"
+          ? "Valid：入力が正しいことを、チェックと短い文で示します。確認が必要な場面だけで使い、毎回出すと画面がうるさくなります。"
           : isFocused
-            ? "Focus：太い枠と外側のフォーカスリングで、今どの欄か分かります。"
-            : "Default：ラベルは常に表示され、補助文が用途を先に伝えます。";
+            ? "Focus：枠を太くし、外側に少し離してフォーカスリングを描きます。今どの欄に入力しているかが分かります。"
+            : "Default：ラベルは入力欄の上に常に表示され、入力しても消えません。補助文が、何に使われるかを先に伝えます。先頭の「@」は入力の種類を示す接頭辞です。";
 
   return (
     <div data-coupling="group" data-inset="group">

@@ -35,7 +35,7 @@ export const theme = {
       id: "discovery-jtbd",
       title: "具体例：Before / After デモ",
       caption:
-        "レシピアプリの改善案を例に、機能仕様と JTBD による課題定義、Lo-fi / Hi-fi 試作を切り替えて比較できます。",
+        "レシピアプリの改善案を例にします。機能から始まる仕様と、用事から始まる課題定義を切り替えてください。After では、試作の忠実度も切り替えられます。",
       file: "demos/DiscoveryJtbdDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
