@@ -318,7 +318,7 @@ export async function collectSpacingIssues(page: Page): Promise<string[]> {
         // Inline interactive links without data-inset keep tap-target padding.
         if (el.tagName === "A" && !el.hasAttribute("data-inset")) return true;
 
-        // Page outer shell (.wrap covers header.site-header.wrap, main.wrap, footer.site-footer.wrap).
+        // Page outer shell (.wrap covers header.site-header.wrap and main.wrap).
         if (el.classList.contains("wrap")) return true;
 
         // Lists may carry only inline-start marker indentation (paddingLeft in LTR).

@@ -36,7 +36,7 @@ describe("quiet surfaces and proximity grouping", () => {
     expect(css).toMatch(/\.demo \{[^}]*border: 1px solid var\(--color-line\);/s);
     expect(css).toMatch(/article\.demo \{[^}]*padding: 0;/s);
     expect(css).toMatch(/\.site-header \{[^}]*padding-block: var\(--space-8\);/s);
-    expect(css).toMatch(/\.site-footer \{[^}]*padding-block: var\(--space-24\);/s);
+    expect(css).toMatch(/main\.wrap \{[^}]*padding-block-end: var\(--space-24\);/s);
     expect(css).not.toMatch(/\.theme-pager \{[^}]*padding-block: var\(--space-4\);/s);
     expect(css).toMatch(/\[data-demo-id\] \{[^}]*border: 0;[^}]*border-radius: 0;/s);
     expect(css).toMatch(
