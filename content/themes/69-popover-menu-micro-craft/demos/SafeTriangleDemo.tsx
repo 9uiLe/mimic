@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Version = "before" | "after";
 
@@ -36,6 +36,15 @@ const REPLAY_PATH: Pt[] = [
   { x: 214, y: 168 },
   { x: 236, y: 184 },
 ];
+const REPLAY_MS = 1400;
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 export default function SafeTriangleDemo() {
   const [version, setVersion] = useState<Version>("after");
@@ -48,9 +57,23 @@ export default function SafeTriangleDemo() {
   );
   const [kept, setKept] = useState(0);
   const [closed, setClosed] = useState(0);
-  const [replayIndex, setReplayIndex] = useState<number | null>(null);
   const apexRef = useRef<Pt | null>(null);
+  const playRef = useRef<number | null>(null);
+  const openRef = useRef(false);
+  const versionRef = useRef<Version>("after");
   const before = version === "before";
+  versionRef.current = version;
+
+  const setOpenBoth = (next: boolean) => {
+    openRef.current = next;
+    setOpen(next);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (playRef.current !== null) window.cancelAnimationFrame(playRef.current);
+    };
+  }, []);
 
   const localFromEvent = (event: { clientX: number; clientY: number }, el: HTMLDivElement): Pt => {
     const r = el.getBoundingClientRect();
@@ -70,14 +93,14 @@ export default function SafeTriangleDemo() {
     if (overMove) {
       apexRef.current = p;
       setApex(p);
-      if (!open) {
-        setOpen(true);
+      if (!openRef.current) {
+        setOpenBoth(true);
         setNote("サブメニューが開きました。ここから右下へ斜めに動かします。");
       }
       return;
     }
 
-    if (!open) return;
+    if (!openRef.current) return;
 
     if (overSub) {
       setNote(fromReplay ? "サブメニューに届きました。" : "サブメニューの中です。項目を選べます。");
@@ -88,17 +111,17 @@ export default function SafeTriangleDemo() {
     const tri = apexRef.current;
     const safe = tri !== null && inTriangle(p, tri, SUB_TOP, SUB_BOTTOM);
 
-    if (!before && safe) {
+    if (versionRef.current === "after" && safe) {
       setNote("三角形の中を移動中です。サブメニューは閉じません。");
       return;
     }
 
-    setOpen(false);
+    setOpenBoth(false);
     setClosed((n) => n + 1);
     setNote(
       overSibling
         ? "隣の項目に触れたので、サブメニューが閉じました。"
-        : before
+        : versionRef.current === "before"
           ? "「移動」から外れた瞬間に、サブメニューが閉じました。"
           : "三角形の外に出たので、サブメニューを閉じました。",
     );
@@ -114,31 +137,43 @@ export default function SafeTriangleDemo() {
 
   const onLeave = () => {
     setCursor(null);
-    if (!open) return;
-    setOpen(false);
+    if (!openRef.current) return;
+    setOpenBoth(false);
     setNote("ステージの外に出たので、サブメニューを閉じました。");
   };
 
-  const replayStep = () => {
+  const replay = () => {
+    if (playRef.current !== null) window.cancelAnimationFrame(playRef.current);
     const start = REPLAY_PATH[0];
     if (!start) return;
     apexRef.current = start;
     setApex(start);
-    setOpen(true);
-  };
-
-  const advanceReplay = () => {
-    replayStep();
-    const next = replayIndex === null ? 0 : replayIndex + 1;
-    if (next >= REPLAY_PATH.length) {
-      setReplayIndex(null);
+    setOpenBoth(true);
+    setNote("斜め移動を再生しています。");
+    if (prefersReducedMotion()) {
+      const end = REPLAY_PATH[REPLAY_PATH.length - 1];
+      if (end) applyPoint(end, true);
       setNote("斜め移動の再生が終わりました。Before と After を切り替えて比べてください。");
       return;
     }
-    setReplayIndex(next);
-    const point = REPLAY_PATH[next];
-    if (!point) return;
-    applyPoint(point, true);
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / REPLAY_MS);
+      const seg = t * (REPLAY_PATH.length - 1);
+      const i = Math.min(REPLAY_PATH.length - 2, Math.floor(seg));
+      const f = seg - i;
+      const a = REPLAY_PATH[i];
+      const b = REPLAY_PATH[i + 1];
+      if (!a || !b) return;
+      applyPoint({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f }, true);
+      if (t < 1) {
+        playRef.current = window.requestAnimationFrame(step);
+      } else {
+        playRef.current = null;
+        setNote("斜め移動の再生が終わりました。Before と After を切り替えて比べてください。");
+      }
+    };
+    playRef.current = window.requestAnimationFrame(step);
   };
 
   const triPoints =
@@ -166,7 +201,7 @@ export default function SafeTriangleDemo() {
           aria-selected={before}
           onClick={() => {
             setVersion("before");
-            setOpen(false);
+            setOpenBoth(false);
             setNote("Before です。「移動」から斜めに出ると、すぐ閉じます。");
           }}
         >
@@ -178,7 +213,7 @@ export default function SafeTriangleDemo() {
           aria-selected={!before}
           onClick={() => {
             setVersion("after");
-            setOpen(false);
+            setOpenBoth(false);
             setNote("After です。三角形の中なら、斜めでも閉じません。");
           }}
         >
@@ -233,7 +268,7 @@ export default function SafeTriangleDemo() {
         </svg>
       </div>
       <div data-layout="row" data-coupling="group" className="pmc-safe-actions">
-        <button type="button" className="cta-primary" onClick={advanceReplay}>
+        <button type="button" className="cta-primary" onClick={replay}>
           斜め移動を再生
         </button>
         <button type="button" className="pmc-btn" onClick={() => setShowTri((v) => !v)}>
