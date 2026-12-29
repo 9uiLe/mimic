@@ -207,16 +207,19 @@ test("chrome spacing stays tight while tap targets remain 44px", async ({ page }
   await page.goto("./", { waitUntil: "domcontentloaded" });
   const chrome = await page.evaluate(() => {
     const header = document.querySelector(".site-header");
+    const main = document.querySelector("main.wrap");
     const hero = document.querySelector(".hero");
     const category = document.querySelector(".category-toc");
     const categoryLink = document.querySelector(".category-toc a");
-    if (!header || !hero || !category || !categoryLink) return null;
+    if (!header || !main || !hero || !category || !categoryLink) return null;
     const headerStyle = getComputedStyle(header);
+    const mainStyle = getComputedStyle(main);
     const heroStyle = getComputedStyle(hero);
     const categoryStyle = getComputedStyle(category);
     return {
       headerPad: Number.parseFloat(headerStyle.paddingTop),
       headerHeight: header.getBoundingClientRect().height,
+      mainPadBottom: Number.parseFloat(mainStyle.paddingBottom),
       heroPad: Number.parseFloat(heroStyle.paddingTop),
       categoryPad: Number.parseFloat(categoryStyle.paddingTop),
       categoryHit: categoryLink.getBoundingClientRect().height,
@@ -229,6 +232,8 @@ test("chrome spacing stays tight while tap targets remain 44px", async ({ page }
   expect(chrome?.headerHeight).toBeLessThanOrEqual(61);
   expect(chrome?.heroPad).toBeGreaterThanOrEqual(15.5);
   expect(chrome?.heroPad).toBeLessThanOrEqual(16.5);
+  expect(chrome?.mainPadBottom).toBeGreaterThanOrEqual(23.5);
+  expect(chrome?.mainPadBottom).toBeLessThanOrEqual(24.5);
   expect(chrome?.categoryPad).toBeGreaterThanOrEqual(3.5);
   expect(chrome?.categoryPad).toBeLessThanOrEqual(4.5);
   expect(chrome?.categoryHit).toBeGreaterThanOrEqual(44);

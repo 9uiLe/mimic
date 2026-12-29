@@ -191,6 +191,10 @@ summary:focus-visible,
   padding-block: var(--space-8);
 }
 
+main.wrap {
+  padding-block-end: var(--space-24);
+}
+
 .brand,
 .nav a,
 .theme-breadcrumb span {
