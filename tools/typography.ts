@@ -1,7 +1,6 @@
 import {
   BODY1_LEADING_MAX,
   BODY1_LEADING_MIN,
-  DEMO_TYPE_ROLE_SPECS,
   MEASURE_BODY_EM,
   MEASURE_BODY_MAX_EM,
   MEASURE_BODY_PX,
@@ -20,7 +19,6 @@ export type { TypePart, TypeRole };
 export {
   BODY1_LEADING_MAX,
   BODY1_LEADING_MIN,
-  DEMO_TYPE_ROLE_SPECS,
   MEASURE_BODY_EM,
   MEASURE_BODY_MAX_EM,
   MEASURE_BODY_PX,
@@ -33,41 +31,36 @@ export {
   TYPE_ROLES,
 };
 
-export const ALLOWED_FONT_SIZES_PX = [24, 22, 21, 20, 18, 17, 16, 15, 14, 13] as const;
-export const ALLOWED_FONT_WEIGHTS = [400, 500, 600, 700] as const;
-export const DEMO_HEADING_SIZE_PX = 24;
-export const DEMO_HEADING_LEADING_PX = 30;
-export const DEMO_INTRO_SIZE_PX = 16;
-export const DEMO_INTRO_LEADING_PX = 24;
-export const DEMO_TAB_SIZE_PX = 13;
-export const DEMO_TAB_LEADING_PX = 18;
-export const DEMO_CTA_SIZE_PX = 15;
-export const DEMO_TOGGLE_SIZE_PX = 14;
+export const ALLOWED_FONT_SIZES_PX = [20, 18, 16, 14, 13] as const;
+export const ALLOWED_FONT_WEIGHTS = [400, 600, 700] as const;
 export const COMPACT_TYPE_SIZE_PX = 14;
 export const MOBILE_H1_SIZE_PX = 18;
 export const MOBILE_H2_SIZE_PX = 16;
 export const MOBILE_BODY1_SIZE_PX = 13;
-export const DEMO_COMPACT_TYPE_SIZE_PX = 14;
-export const DEMO_MOBILE_H1_SIZE_PX = 21;
-export const DEMO_MOBILE_H2_SIZE_PX = 17;
-export const DEMO_MOBILE_BODY1_SIZE_PX = 14;
-export const DEMO_MEASURE_BODY_PX = 560;
 export const H2_RENDERED_WEIGHT = 700;
 export const MOBILE_TYPE_MAX_WIDTH_PX = 640;
 export const COMPACT_SIZE_TOKEN = "var(--type-compact-size)";
-export const DEMO_HEADING_SIZE_TOKEN = "var(--type-demo-heading-size)";
-export const DEMO_HEADING_LEADING_TOKEN = "var(--type-demo-heading-leading)";
-export const DEMO_INTRO_SIZE_TOKEN = "var(--type-demo-intro-size)";
-export const DEMO_INTRO_LEADING_TOKEN = "var(--type-demo-intro-leading)";
-export const DEMO_TAB_SIZE_TOKEN = "var(--type-demo-tab-size)";
-export const DEMO_TAB_LEADING_TOKEN = "var(--type-demo-tab-leading)";
-export const DEMO_CTA_SIZE_TOKEN = "var(--type-demo-cta-size)";
-export const DEMO_CTA_LEADING_TOKEN = "var(--type-demo-cta-leading)";
-export const DEMO_TOGGLE_SIZE_TOKEN = "var(--type-demo-toggle-size)";
-export const DEMO_TOGGLE_LEADING_TOKEN = "var(--type-demo-toggle-leading)";
-export const DEMO_TAB_WEIGHT_TOKEN = "var(--type-demo-tab-weight)";
-export const DEMO_TAB_SELECTED_WEIGHT_TOKEN = "var(--type-demo-tab-selected-weight)";
-export const DEMO_CTA_WEIGHT_TOKEN = "var(--type-demo-cta-weight)";
+export const RECIPE_SIZE_TOKENS = [
+  "var(--type-recipe-size-sm)",
+  "var(--type-recipe-size-md)",
+  "var(--type-recipe-size-lg)",
+] as const;
+export const RECIPE_LEADING_TOKENS = [
+  "var(--type-recipe-leading-tight)",
+  "var(--type-recipe-leading-loose)",
+] as const;
+export const RECIPE_TRACKING_TOKENS = [
+  "var(--type-recipe-tracking-tight)",
+  "var(--type-recipe-tracking-normal)",
+  "var(--type-recipe-tracking-wide)",
+] as const;
+export const RECIPE_TYPE_TOKENS = [
+  ...RECIPE_SIZE_TOKENS,
+  ...RECIPE_LEADING_TOKENS,
+  ...RECIPE_TRACKING_TOKENS,
+] as const;
+export const RECIPE_SPECIMEN_FILE = "content/themes/04-typography/styles.css";
+export const DEMO_TYPE_TOKEN_PATTERN = /--type-demo-/;
 export type TypeViewport = "desktop" | "mobile";
 
 export const SALIENCE_TYPE_ROLE = {
@@ -107,36 +100,16 @@ export type TypographyIssue = {
 const SIZE_TOKENS = [
   ...TYPE_ROLES.map((role) => `var(--type-${role}-size)`),
   COMPACT_SIZE_TOKEN,
-  DEMO_HEADING_SIZE_TOKEN,
-  DEMO_INTRO_SIZE_TOKEN,
-  DEMO_TAB_SIZE_TOKEN,
-  DEMO_CTA_SIZE_TOKEN,
-  DEMO_TOGGLE_SIZE_TOKEN,
-  "var(--type-recipe-size-sm)",
-  "var(--type-recipe-size-md)",
-  "var(--type-recipe-size-lg)",
+  ...RECIPE_SIZE_TOKENS,
 ];
 const LEADING_TOKENS = [
   ...TYPE_ROLES.map((role) => `var(--type-${role}-leading)`),
-  DEMO_HEADING_LEADING_TOKEN,
-  DEMO_INTRO_LEADING_TOKEN,
-  DEMO_TAB_LEADING_TOKEN,
-  DEMO_CTA_LEADING_TOKEN,
-  DEMO_TOGGLE_LEADING_TOKEN,
-  "var(--type-recipe-leading-tight)",
-  "var(--type-recipe-leading-loose)",
+  ...RECIPE_LEADING_TOKENS,
 ];
-const WEIGHT_TOKENS = [
-  ...TYPE_ROLES.map((role) => `var(--type-${role}-weight)`),
-  DEMO_TAB_WEIGHT_TOKEN,
-  DEMO_TAB_SELECTED_WEIGHT_TOKEN,
-  DEMO_CTA_WEIGHT_TOKEN,
-];
+const WEIGHT_TOKENS = [...TYPE_ROLES.map((role) => `var(--type-${role}-weight)`)];
 const TRACKING_TOKENS = [
   ...TYPE_ROLES.map((role) => `var(--type-${role}-tracking)`),
-  "var(--type-recipe-tracking-tight)",
-  "var(--type-recipe-tracking-normal)",
-  "var(--type-recipe-tracking-wide)",
+  ...RECIPE_TRACKING_TOKENS,
 ];
 
 export const PROPERTY_TOKEN_SETS = {
@@ -157,6 +130,10 @@ export function isTypographyProperty(value: string): value is TypographyProperty
 
 export function isTypographyExemptReason(value: string): value is TypographyExemptReason {
   return TYPOGRAPHY_EXEMPT_SET.has(value);
+}
+
+export function isRecipeTypeToken(value: string): boolean {
+  return (RECIPE_TYPE_TOKENS as readonly string[]).includes(value.trim());
 }
 
 export function isAllowedTypographyValue(property: string, value: string): boolean {
@@ -241,113 +218,7 @@ export function renderedRoleTuples(viewport: TypeViewport = "desktop"): Rendered
     fontWeight: TYPE_EMPHASIS_WEIGHT,
     letterSpacingPx: 0,
   });
-  tuples.push(...demoChromeTuples());
   return tuples;
-}
-
-export function demoChromeTuples(): RenderedTypeTuple[] {
-  return [
-    {
-      fontSize: DEMO_HEADING_SIZE_PX,
-      lineHeight: DEMO_HEADING_LEADING_PX,
-      fontWeight: 600,
-      letterSpacingPx: 0,
-    },
-    {
-      fontSize: DEMO_INTRO_SIZE_PX,
-      lineHeight: DEMO_INTRO_LEADING_PX,
-      fontWeight: 400,
-      letterSpacingPx: 0,
-    },
-    {
-      fontSize: DEMO_TAB_SIZE_PX,
-      lineHeight: DEMO_TAB_LEADING_PX,
-      fontWeight: 400,
-      letterSpacingPx: 0,
-    },
-    {
-      fontSize: DEMO_TAB_SIZE_PX,
-      lineHeight: DEMO_TAB_LEADING_PX,
-      fontWeight: 500,
-      letterSpacingPx: 0,
-    },
-    {
-      fontSize: DEMO_CTA_SIZE_PX,
-      lineHeight: 21,
-      fontWeight: 600,
-      letterSpacingPx: 0,
-    },
-    {
-      fontSize: DEMO_TOGGLE_SIZE_PX,
-      lineHeight: 21,
-      fontWeight: 400,
-      letterSpacingPx: 0,
-    },
-    ...recipeTypeTuples(),
-  ];
-}
-
-function recipeTypeTuples(): RenderedTypeTuple[] {
-  const sizes = [13, 16, 19];
-  const leadings = [1.2, 1.75];
-  const trackings = [-0.04, 0.02, 0.12];
-  const tuples: RenderedTypeTuple[] = [];
-  for (const fontSize of sizes) {
-    for (const leading of leadings) {
-      for (const tracking of trackings) {
-        tuples.push({
-          fontSize,
-          lineHeight: fontSize * leading,
-          fontWeight: 400,
-          letterSpacingPx: fontSize * tracking,
-        });
-      }
-    }
-  }
-  return tuples;
-}
-
-function demoRoleSizePx(role: TypeRole, viewport: TypeViewport): number {
-  if (viewport === "mobile") {
-    if (role === "h1") return DEMO_MOBILE_H1_SIZE_PX;
-    if (role === "h2") return DEMO_MOBILE_H2_SIZE_PX;
-    if (role === "body-1") return DEMO_MOBILE_BODY1_SIZE_PX;
-  }
-  return DEMO_TYPE_ROLE_SPECS[role].sizePx;
-}
-
-export function demoRoleTuple(
-  role: TypeRole,
-  viewport: TypeViewport = "desktop",
-): {
-  fontSize: number;
-  lineHeight: number;
-  fontWeight: number;
-  letterSpacingEm: number;
-} {
-  const spec = DEMO_TYPE_ROLE_SPECS[role];
-  const fontSize = demoRoleSizePx(role, viewport);
-  return {
-    fontSize,
-    lineHeight: fontSize * spec.leading,
-    fontWeight: spec.weight,
-    letterSpacingEm: Number.parseFloat(spec.tracking),
-  };
-}
-
-export function demoRoleTuples(viewport: TypeViewport = "desktop"): RenderedTypeTuple[] {
-  return [
-    ...TYPE_ROLES.map((role) => {
-      const tuple = demoRoleTuple(role, viewport);
-      return {
-        fontSize: tuple.fontSize,
-        lineHeight: tuple.lineHeight,
-        fontWeight: tuple.fontWeight,
-        letterSpacingPx: tuple.fontSize * tuple.letterSpacingEm,
-      };
-    }),
-    ...demoChromeTuples(),
-  ];
 }
 
 function nearlyEqual(actual: number, expected: number, tolerance: number): boolean {

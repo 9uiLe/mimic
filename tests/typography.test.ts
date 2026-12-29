@@ -4,7 +4,14 @@ import {
   renderedRoleTuples,
   typographyTupleAllowed,
 } from "../tools/typography";
-import { checkTypography, scanAstro, scanCss, scanScript } from "../tools/typography-check";
+import {
+  checkTypography,
+  scanAstro,
+  scanCss,
+  scanDemoTypeTokens,
+  scanRecipeSpecimenScope,
+  scanScript,
+} from "../tools/typography-check";
 
 describe("typography value rules", () => {
   test("accepts matching type tokens and inherit", () => {
@@ -156,9 +163,13 @@ describe("rendered typography role tuples", () => {
     ).toBe(true);
     expect(heading3 && typographyTupleAllowed(heading3, { emphasis: false })).toBe(true);
     expect(mobileTuples.some((tuple) => tuple.fontSize === 14)).toBe(true);
-    expect(mobileTuples.some((tuple) => tuple.fontSize === 15)).toBe(true);
+    expect(mobileTuples.some((tuple) => tuple.fontSize === 15)).toBe(false);
+    expect(mobileTuples.some((tuple) => tuple.fontSize === 16)).toBe(true);
+    expect(mobileTuples.some((tuple) => tuple.fontSize === 24)).toBe(false);
     expect(mobileTuples.some((tuple) => tuple.fontSize === 26)).toBe(false);
-    expect(tuples.some((tuple) => tuple.fontSize === 15)).toBe(true);
+    expect(tuples.some((tuple) => tuple.fontSize === 15)).toBe(false);
+    expect(tuples.some((tuple) => tuple.fontSize === 24)).toBe(false);
+    expect(tuples.some((tuple) => tuple.fontSize === 22)).toBe(false);
     expect((h1?.fontSize ?? 0) > (h2?.fontSize ?? 0)).toBe(true);
     expect((h2?.fontSize ?? 0) > (body1?.fontSize ?? 0)).toBe(true);
     expect((mobileH1?.fontSize ?? 0) > (mobileH2?.fontSize ?? 0)).toBe(true);
@@ -203,5 +214,23 @@ describe("repository typography", () => {
   test("source files and tokens stay on the compact 4-role system", async () => {
     const issues = await checkTypography();
     expect(issues).toEqual([]);
+  });
+
+  test("rejects demo-specific type tokens and unscoped recipe specimens", () => {
+    const demoTokenIssues = scanDemoTypeTokens(
+      "site/src/styles/global.css",
+      `.demo { font-size: var(--type-demo-heading-size); }`,
+    );
+    expect(demoTokenIssues.length).toBeGreaterThan(0);
+    const recipeOutside = scanRecipeSpecimenScope(
+      "content/themes/52-brand-personality-principles/styles.css",
+      `[data-theme] p { font-size: var(--type-recipe-size-lg); }`,
+    );
+    expect(recipeOutside.some((issue) => issue.value.includes("--type-recipe-size-lg"))).toBe(true);
+    const recipeInside = scanRecipeSpecimenScope(
+      "content/themes/04-typography/styles.css",
+      `[data-theme] p { font-size: var(--type-recipe-size-lg); }`,
+    );
+    expect(recipeInside).toEqual([]);
   });
 });

@@ -1,9 +1,5 @@
 import { expect, type Page } from "@playwright/test";
 import {
-  DEMO_MEASURE_BODY_PX,
-  DEMO_TYPE_ROLE_SPECS,
-  demoRoleTuple,
-  demoRoleTuples,
   MEASURE_BODY_PX,
   renderedRoleTuples,
   roleTuple,
@@ -22,21 +18,14 @@ export async function collectTypographyIssues(
   viewport: "desktop" | "mobile",
 ): Promise<string[]> {
   const tuples = renderedRoleTuples(viewport);
-  const demoTuples = demoRoleTuples(viewport);
   const pageH2SizePx = roleTuple("h2", viewport).fontSize;
-  const demoH2SizePx = demoRoleTuple("h2", viewport).fontSize;
   const pageBody1SizePx = roleTuple("body-1", viewport).fontSize;
-  const demoBody1SizePx = DEMO_TYPE_ROLE_SPECS["body-1"].sizePx;
 
   return page.evaluate(
     ({
       allowed,
-      demoAllowed,
       pageH2Size,
-      demoH2Size,
       pageBody1Size,
-      demoBody1Size,
-      demoMeasurePx,
       emphasisSelector,
       emphasisWeight,
       reasons,
@@ -139,11 +128,8 @@ export async function collectTypographyIssues(
         weight: number,
         tracking: number,
       ) => {
-        const inDemo = Boolean(el.closest("[data-demo-id]"));
-        const pool = inDemo ? demoAllowed : allowed;
-        const h2Target = inDemo ? demoH2Size : pageH2Size;
         if (
-          pool.some(
+          allowed.some(
             (tuple) =>
               tuple.fontWeight === weight && matchesMetrics(size, lineHeight, tracking, tuple),
           )
@@ -151,13 +137,13 @@ export async function collectTypographyIssues(
           return true;
         }
         if (
-          el.matches(emphasisSelector) &&
+          el.closest(emphasisSelector) &&
           weight === emphasisWeight &&
-          pool.some((tuple) => matchesMetrics(size, lineHeight, tracking, tuple))
+          allowed.some((tuple) => matchesMetrics(size, lineHeight, tracking, tuple))
         ) {
           return true;
         }
-        const h2 = pool.find((tuple) => Math.abs(tuple.fontSize - h2Target) <= sizeTolerance);
+        const h2 = allowed.find((tuple) => Math.abs(tuple.fontSize - pageH2Size) <= sizeTolerance);
         return Boolean(
           h2 &&
             el.matches("h2") &&
@@ -214,20 +200,14 @@ export async function collectTypographyIssues(
             const reason = exempt.getAttribute("data-typography-exempt") ?? "";
             if (allowedReasons.has(reason) && exemptionPlacementIsValid(exempt, reason)) continue;
           }
-          const inDemo = Boolean(el.closest("[data-demo-id]"));
-          const expectedBodySize = inDemo ? demoBody1Size : pageBody1Size;
-          const expectedMeasure = inDemo ? demoMeasurePx : measurePx;
           const style = computed(el);
-          if (Math.abs(parsePx(style.fontSize) - expectedBodySize) > sizeTolerance) continue;
+          if (Math.abs(parsePx(style.fontSize) - pageBody1Size) > sizeTolerance) continue;
           const maxWidth =
             style.maxWidth === "none" ? Number.POSITIVE_INFINITY : parsePx(style.maxWidth);
           const width = el.getBoundingClientRect().width;
-          if (
-            maxWidth > expectedMeasure + sizeTolerance ||
-            width > expectedMeasure + sizeTolerance
-          ) {
+          if (maxWidth > measurePx + sizeTolerance || width > measurePx + sizeTolerance) {
             found.push(
-              `${describe(el)} body-1 measure ${width.toFixed(1)}px / max-width ${style.maxWidth} exceeds ${expectedMeasure}px`,
+              `${describe(el)} body-1 measure ${width.toFixed(1)}px / max-width ${style.maxWidth} exceeds ${measurePx}px`,
             );
           }
         }
@@ -237,12 +217,8 @@ export async function collectTypographyIssues(
     },
     {
       allowed: tuples,
-      demoAllowed: demoTuples,
       pageH2Size: pageH2SizePx,
-      demoH2Size: demoH2SizePx,
       pageBody1Size: pageBody1SizePx,
-      demoBody1Size: demoBody1SizePx,
-      demoMeasurePx: DEMO_MEASURE_BODY_PX,
       emphasisSelector: TYPE_EMPHASIS_SELECTOR,
       emphasisWeight: TYPE_EMPHASIS_WEIGHT,
       reasons: [...TYPOGRAPHY_EXEMPT_REASONS],

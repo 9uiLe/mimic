@@ -106,7 +106,8 @@ async function buildAgentOutputs(): Promise<Record<string, string>> {
     "- Guardrail id: spacing-scale. See /mimic/agent/rules.json and /mimic/guardrails/.",
     "",
     "## Compact typography",
-    "- UI text uses 4 page roles: heading-1 20px/1.25/700/-0.02em (18px on viewports <= 640px), heading-2 16px/1.3/600/-0.01em (16px on <= 640px), body-1 13px/1.7/400/0em, body-2 13px/1.5/400/0.01em. Body and supporting text share 13px and stay distinct by leading, tracking, weight, and ink color. Interactive [data-demo-id] stages isolate their own 22/17/14/13 demo baseline.",
+    "- UI text uses 4 page roles: heading-1 20px/1.25/700/-0.02em (18px on viewports <= 640px), heading-2 16px/1.3/600/-0.01em (16px on <= 640px), body-1 13px/1.7/400/0em, body-2 13px/1.5/400/0.01em. Body and supporting text share 13px and stay distinct by leading, tracking, weight, and ink color. Demo chrome and [data-demo-id] previews use the same page roles: demo section headings match page h2, intro/caption text uses body-1, notes/measures/labels use body-2 or body-1, tabs and switch labels use body-1, and primary CTA text uses body-1 size with weight 600. There is no separate demo type baseline.",
+    "- Specimen exceptions stay scoped to the lesson: theme 04 recipe-article typography-demo (recipe 13/16/19 px sizes and recipe leading/tracking), theme 17 dynamic-type-demo (scaled specimen sizes), theme 01 plan-card hierarchy-demo (demonstrated size/weight steps), and before-demo panels that show an intentional bad example. Theme 34 long-text and theme 53 optical demos keep page roles for surrounding chrome; they do not introduce extra type sizes.",
     "- Rendered h2 elements use weight 700 to sharpen section hierarchy while other primary 16px text stays on the heading-2 role.",
     "- h3 and dt use the compact 14px/--type-compact-size projection at weight 600, with tight h2 leading (1.3) and 0em tracking.",
     "- Inline code and code blocks use --font-mono at the body-2 size.",
@@ -114,7 +115,7 @@ async function buildAgentOutputs(): Promise<Record<string, string>> {
     "- SalienceTier maps as focal->heading-1, primary->heading-2, secondary->body-1, supporting/metadata->body-2.",
     "- Caption and supporting text use body-2 13px with --color-ink-secondary.",
     "- Guardrail id: typography-roles. Static check: tools/typography-check.ts. Runtime check: design:gate.",
-    "- Rendered tuples must match a role exactly. strong, b, h3, dt, and .toc items may use weight 600 with the surrounding role size, leading, and tracking.",
+    "- Rendered tuples must match a role exactly. strong, b, h3, dt, .toc items, primary CTA labels, and selected demo tabs may use weight 600 with the surrounding role size, leading, and tracking.",
     "",
   ].join("\n");
 

@@ -16,8 +16,8 @@ const { title, caption } = Astro.props;
   data-coupling="group"
   data-archetype="BeforeAfterSpec"
 >
-  <h2 data-slot="title">{title}</h2>
-  <p class="demo-intro" data-slot="caption">{caption}</p>
+  <h2 data-slot="title" data-salience="primary">{title}</h2>
+  <p class="demo-intro" data-slot="caption" data-salience="secondary">{caption}</p>
   <div data-slot="demo">
     <slot />
   </div>

@@ -194,10 +194,10 @@ test("theme pages use 32px section spacing and a centered reading measure", asyn
         cards: document.querySelectorAll("article.demo").length,
       };
     });
-  expect(demoPad.heading).toBeGreaterThanOrEqual(23.5);
-  expect(demoPad.heading).toBeLessThanOrEqual(24.5);
-  expect(demoPad.intro).toBeGreaterThanOrEqual(15.5);
-  expect(demoPad.intro).toBeLessThanOrEqual(16.5);
+  expect(demoPad.heading).toBeGreaterThanOrEqual(15.5);
+  expect(demoPad.heading).toBeLessThanOrEqual(16.5);
+  expect(demoPad.intro).toBeGreaterThanOrEqual(12.4);
+  expect(demoPad.intro).toBeLessThanOrEqual(13.6);
   expect(demoPad.cards).toBe(0);
   await page.goto("./", { waitUntil: "domcontentloaded" });
   const hubWidth = await page.locator("main").evaluate((el) => el.getBoundingClientRect().width);
@@ -398,7 +398,7 @@ test("theme pages keep a quiet callout and whitespace grouping", async ({ page }
   }
 });
 
-test("theme type hierarchy uses bold h2, compact h3/dt, and 16px demo captions", async ({
+test("theme type hierarchy uses bold h2, compact h3/dt, and 13px demo captions", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -441,8 +441,8 @@ test("theme type hierarchy uses bold h2, compact h3/dt, and 16px demo captions",
   expect(desktop.dt?.weight).toBe(600);
   expect(desktop.body?.size).toBeGreaterThan(12.4);
   expect(desktop.body?.size).toBeLessThan(13.6);
-  expect(desktop.caption?.size).toBeGreaterThan(15.5);
-  expect(desktop.caption?.size).toBeLessThan(16.5);
+  expect(desktop.caption?.size).toBeGreaterThan(12.4);
+  expect(desktop.caption?.size).toBeLessThan(13.6);
   expect(desktop.tldr?.size).toBeGreaterThan(12.4);
   expect(desktop.tldr?.size).toBeLessThan(13.6);
 
@@ -455,8 +455,8 @@ test("theme type hierarchy uses bold h2, compact h3/dt, and 16px demo captions",
       body: Number.parseFloat(getComputedStyle(body).fontSize),
     };
   });
-  expect(demoType.host).toBeGreaterThan(13.4);
-  expect(demoType.host).toBeLessThan(14.6);
+  expect(demoType.host).toBeGreaterThan(12.4);
+  expect(demoType.host).toBeLessThan(13.6);
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = await page.evaluate(() => {
@@ -477,8 +477,8 @@ test("theme type hierarchy uses bold h2, compact h3/dt, and 16px demo captions",
   expect(mobile.h2).toBeLessThan(16.6);
   expect(mobile.body).toBeGreaterThan(12.4);
   expect(mobile.body).toBeLessThan(13.6);
-  expect(mobile.demo).toBeGreaterThan(13.4);
-  expect(mobile.demo).toBeLessThan(14.6);
+  expect(mobile.demo).toBeGreaterThan(12.4);
+  expect(mobile.demo).toBeLessThan(13.6);
 });
 
 test("educational demos keep independent type controls", async ({ page }) => {

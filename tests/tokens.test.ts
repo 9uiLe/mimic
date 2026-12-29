@@ -199,9 +199,11 @@ describe("generated token CSS", () => {
     expect(css).toContain("--type-h1-size: 20px;");
     expect(css).toContain("--type-h2-size: 16px;");
     expect(css).toContain("--type-body-1-size: 13px;");
-    expect(css).toContain("[data-demo-id] {");
-    expect(css).toContain("--type-h1-size: 22px;");
-    expect(css).toContain("--type-h1-size: 21px;");
+    expect(css).not.toContain("[data-demo-id]");
+    expect(css).not.toContain("--type-demo-");
+    expect(css).not.toContain("--type-h1-size: 22px;");
+    expect(css).not.toContain("--type-h1-size: 21px;");
+    expect(css).toContain("--type-h1-size: 18px;");
     expect(css).toContain("--type-compact-size: 14px;");
     expect(css).toContain("--duration-fast: 220ms;");
     expect(css).toContain("--duration-slow: 850ms;");
