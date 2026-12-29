@@ -6,6 +6,16 @@
   gap: var(--space-8);
 }
 
+[data-theme="11-navigation-design"] .nav-modal-bar button {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+[data-theme="11-navigation-design"] .nav-modal-bar .cta-primary {
+  flex: 1 1 auto;
+  width: auto;
+}
+
 [data-theme="11-navigation-design"] .sheet {
   display: flex;
   flex-direction: column;
