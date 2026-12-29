@@ -137,7 +137,7 @@ export async function collectTypographyIssues(
           return true;
         }
         if (
-          el.matches(emphasisSelector) &&
+          el.closest(emphasisSelector) &&
           weight === emphasisWeight &&
           allowed.some((tuple) => matchesMetrics(size, lineHeight, tracking, tuple))
         ) {
