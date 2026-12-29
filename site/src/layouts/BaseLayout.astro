@@ -84,9 +84,6 @@ const wrapClass = width === "hub" ? "wrap" : "wrap wrap-reading";
     <Inset.Page as="main" id="main" width={width} gap="section" themeSlug={themeSlug}>
       <slot />
     </Inset.Page>
-    <footer class:list={["site-footer", wrapClass]}>
-      <p data-salience="metadata">正本は content/。人向けページと AI 向け出力は同じ正本から生成します。</p>
-    </footer>
     <script>
       import { bindThemePreference } from "../lib/theme-preference";
       import { bindHeaderMenu } from "../lib/header-menu";
