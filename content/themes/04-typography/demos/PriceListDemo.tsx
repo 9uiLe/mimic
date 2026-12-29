@@ -43,6 +43,9 @@ export default function PriceListDemo() {
       <p className="demo-note" data-salience="secondary">
         等幅数字をオフにすると右揃えでも桁が微妙にずれ、金額の大小をひと目で比べにくくなります。オンにすると一の位・十の位が縦に揃います。
       </p>
+      <p className="demo-note" data-salience="supporting">
+        等幅数字をオフにすると、数字ごとに幅が違うため、右揃えにしても桁の位置が微妙にずれます。オンにすると一の位・十の位が縦に揃い、金額の大小をひと目で比べられます。価格、タイマー、歩数のように数字が更新される画面では、桁が変わっても表示が横に揺れない利点もあります。
+      </p>
     </div>
   );
 }

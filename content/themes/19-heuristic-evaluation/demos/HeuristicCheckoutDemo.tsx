@@ -63,6 +63,8 @@ export default function HeuristicCheckoutDemo() {
             <label className="toggle">
               <input
                 type="checkbox"
+                role="switch"
+                aria-checked={fixStatus}
                 checked={fixStatus}
                 onChange={(e) => setFixStatus(e.target.checked)}
               />
@@ -71,6 +73,8 @@ export default function HeuristicCheckoutDemo() {
             <label className="toggle">
               <input
                 type="checkbox"
+                role="switch"
+                aria-checked={fixRecognition}
                 checked={fixRecognition}
                 onChange={(e) => setFixRecognition(e.target.checked)}
               />
@@ -79,6 +83,8 @@ export default function HeuristicCheckoutDemo() {
             <label className="toggle">
               <input
                 type="checkbox"
+                role="switch"
+                aria-checked={fixErrorPrev}
                 checked={fixErrorPrev}
                 onChange={(e) => setFixErrorPrev(e.target.checked)}
               />
@@ -87,6 +93,8 @@ export default function HeuristicCheckoutDemo() {
             <label className="toggle">
               <input
                 type="checkbox"
+                role="switch"
+                aria-checked={fixConsistency}
                 checked={fixConsistency}
                 onChange={(e) => setFixConsistency(e.target.checked)}
               />
@@ -182,6 +190,10 @@ export default function HeuristicCheckoutDemo() {
           </p>
         ) : null}
       </div>
+      <p className="demo-note" data-salience="supporting">
+        Before では4つの原則違反が重なっています。After
+        に切り替え、各トグルをオン・オフして「どの原則を直すと画面の安心感がどう変わるか」を確認してください。
+      </p>
     </div>
   );
 }

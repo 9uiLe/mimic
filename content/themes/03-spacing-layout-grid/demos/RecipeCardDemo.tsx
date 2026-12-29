@@ -101,6 +101,8 @@ export default function RecipeCardDemo() {
           <label className="toggle">
             <input
               type="checkbox"
+              role="switch"
+              aria-checked={grid}
               checked={grid}
               onChange={(event) => setGrid(event.target.checked)}
             />
@@ -114,9 +116,15 @@ export default function RecipeCardDemo() {
         grid={mode === "after" && grid}
       />
       <p className="demo-note" data-salience="supporting">
-        Before
-        では内側が窮屈なのにカード同士は離れ、タイトルと補足の間が内側余白より広く、中身が枠から浮いて見えます。After
-        では内側が狭く外側が広い関係が保たれます。
+        Before はカードの内側が 6px と窮屈なのに、カード同士は 18px
+        離れていて、さらにタイトルと補足の間（14px）がカードの内側余白より広くなっています。中身がカードの枠から浮いて見え、どの文字がどのカードのものか一瞬迷います。After
+        の
+        8ptスケールでは、内側の関係が近いところほど狭く、グループの外側ほど広くなり、カードの中身が1つのまとまりとして読めます。
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        After のまま「スケール外の値」に切り替えると、内外の関係は保ったまま、13px や 7px
+        のような半端な値になります。見た目の差は小さいですが、画面ごとに値がばらつき、実装とデザインの突き合わせで毎回迷う原因になります。4pt補助ありは、8の倍数だけでは窮屈な小さな間隔に
+        4px や 12px を許す運用です。
       </p>
     </div>
   );

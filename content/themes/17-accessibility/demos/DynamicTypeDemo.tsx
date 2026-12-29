@@ -109,6 +109,11 @@ export default function DynamicTypeDemo() {
           </p>
         </div>
       )}
+      <p className="demo-note" data-salience="supporting">
+        iOS の文字サイズ設定（Dynamic Type）を切り替えてみてください。135% や
+        175%（アクセシビリティ特大サイズ）にした瞬間、固定高さ・1行切り捨ての UI
+        は破綻します。下段の VoiceOver 読み上げ差も確認しましょう。
+      </p>
     </div>
   );
 }

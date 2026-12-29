@@ -166,6 +166,12 @@ export default function ModalOverlayDemo() {
           ? "Before：曖昧な OK・モーダル重ね・閉じる手段の欠如・上部に退いた操作。"
           : "After：割り込み強度に応じた部品、inert で背後を遮断、具体的動詞と Escape で閉じてトリガーへフォーカス復帰。"}
       </p>
+
+      <p className="demo-note" data-salience="supporting">
+        3種類のオーバーレイ（アラートダイアログ / ハーフシート /
+        フルスクリーンモーダル）を切り替え、Before の破綻と After
+        の適切な割り込み設計を比較してください。
+      </p>
     </div>
   );
 }

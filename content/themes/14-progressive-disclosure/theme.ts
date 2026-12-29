@@ -30,9 +30,9 @@ export const theme = {
   demos: [
     {
       id: "filter-disclosure",
-      title: "具体例：検索フィルタの Before / After",
+      title: "具体例（触って比較できるデモ）",
       caption:
-        "12項目をフラットに並べる Before と、主要3項目＋展開可能な詳細条件の After を切り替えて比較できます。",
+        "EC や検索アプリのフィルタ画面を比較します。After では「詳細条件を表示する」トグルを切り替えることで、上級者向けの9項目を犠牲にせず初期画面をすっきり保てます。",
       file: "demos/FilterDisclosureDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

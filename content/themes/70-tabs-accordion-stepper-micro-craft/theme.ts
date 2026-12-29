@@ -43,8 +43,9 @@ export const theme = {
   demos: [
     {
       id: "weight-shift",
-      title: "具体例① Bold化による横ズレと滑る下線",
-      caption: "太字だけの Before と、ゴースト幅＋インジケータの After を上下で比較できます。",
+      title: "デモ1：Bold化による横ズレ＆スライディング下線",
+      caption:
+        "上下どちらのタブでも、端ではないタブ（たとえば「新着」から「人気」）を押してみてください。Before は、選択が外れたタブが細くなり、新しく選ばれたタブが太くなるので、その間にある境目より右のタブが横に動きます。動いた量を px で表示します。After は、どのタブも最初から太字のときの幅を確保しているので、移動量は 0.0px になり、下線だけが滑って移動します。",
       file: "demos/WeightShiftDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -52,7 +53,7 @@ export const theme = {
     },
     {
       id: "accordion",
-      title: "具体例② アコーディオンの滑らかな開閉",
+      title: "デモ2：アコーディオンの滑らかな開閉＆シェブロン回転",
       caption: "display / max-height の Before と、0fr→1fr＋シェブロン回転の After を試せます。",
       file: "demos/AccordionDemo.tsx",
       hasBeforeAfter: true,
@@ -61,8 +62,9 @@ export const theme = {
     },
     {
       id: "scroll-tabs",
-      title: "具体例③ 横スクロールタブのフェードと中央寄せ",
-      caption: "10個のタブで端フェードと自動センタリングをトグルしながら比較できます。",
+      title: "デモ3：横スクロールタブの端フェード＆自動センタリング",
+      caption:
+        "スマホ幅の枠の中に、10個のカテゴリタブを並べています。最初は右端のタブが薄く消えていて、続きがあることを示します。右のほうのタブを押すと、選んだタブが枠の中央へ滑って移動し、左端にもフェードが現れます。いちばん右まで行くと右のフェードは消えます。2つのトグルで、フェードと自動センタリングをそれぞれ OFF にして比べられます。",
       file: "demos/ScrollTabsDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

@@ -65,6 +65,11 @@ export default function CardLayoutDemo() {
         </button>
       </div>
       <RecipeStage version={version} layout={layout} />
+
+      <p className="demo-note" data-salience="supporting">
+        Before と After
+        を切り替えて、同じレシピのカードを比べてください。カードの中の要素は実際に押せます。
+      </p>
     </div>
   );
 }

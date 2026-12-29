@@ -280,6 +280,10 @@ export default function PopoverDropdownDemo() {
         </p>
       ) : null}
       <p data-salience="supporting">{note}</p>
+      <p className="demo-note" data-salience="supporting">
+        トリガーの位置（右端・下端・左端）と画面モード（PC /
+        モバイル）を切り替えて、画面端でのはみ出し回避とボトムシート適応を確認してください。
+      </p>
     </div>
   );
 }

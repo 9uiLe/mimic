@@ -95,6 +95,10 @@ export default function UsabilityTestDemo() {
           </>
         )}
       </div>
+      <p className="demo-note" data-salience="supporting">
+        Before（誘導質問）と
+        After（シナリオタスク）を切り替え、さらに「タスク指示」と「観察ログ」タブを見比べて、得られる発見の質がどう激変するか確認してください。
+      </p>
     </div>
   );
 }

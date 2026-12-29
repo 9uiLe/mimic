@@ -40,10 +40,15 @@ export default function UndoCommandDemo() {
           aria-selected={mode === "after"}
           onClick={() => setMode("after")}
         >
-          After（即実行＋Undo / Redo）
+          After（即削除＋Undo）
         </button>
       </div>
       <UndoPanel isAfter={isAfter} />
+
+      <p className="demo-note" data-salience="supporting">
+        タスクを削除してみてください。確認ダイアログは慣れると「読まずにOKを押す癖（確認慣れ）」を生むため、元に戻せる操作は
+        Undo 設計が安全かつ快適です。
+      </p>
     </div>
   );
 }

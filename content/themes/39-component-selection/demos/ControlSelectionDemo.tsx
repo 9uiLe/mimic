@@ -470,6 +470,11 @@ export default function ControlSelectionDemo() {
           </tr>
         </tbody>
       </table>
+      <p className="demo-note" data-salience="supporting">
+        3つの場面と、Before / After
+        を切り替えてください。画面の中のスイッチ、ドロップダウン、ラジオボタン、シートは実際に操作できます。最初は「通知ON/OFF」の
+        Before を表示しています。
+      </p>
     </div>
   );
 }

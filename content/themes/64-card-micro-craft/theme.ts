@@ -39,9 +39,9 @@ export const theme = {
   demos: [
     {
       id: "card-craft-lab",
-      title: "具体例① 角丸・多層影・ホバー lift",
+      title: "デモ1：カード・クラフト解剖ラボ",
       caption:
-        "Before / After で同半径の入れ子と単一影、hover なしと lift 2px＋影強化を比べられます。",
+        "左が素のカード、右がクラフト仕上げのカードです。4つのトグルを個別に ON / OFF すると、右側だけがリアルタイムに変わります。画像は写真の代わりの図で、2枚目は白い写真を想定して明るくしています。",
       file: "demos/CardCraftLabDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -49,9 +49,9 @@ export const theme = {
     },
     {
       id: "card-stretched-link",
-      title: "具体例② 入れ子ボタンと Stretched Link",
+      title: "デモ2：カード全体クリックと内部ボタンの共存",
       caption:
-        "小さな「詳細」ボタンが重なる Before と、全面リンクの After をフォーカス順で確認できます。",
+        "カードのどこを押しても詳細へ進み、右上の保存ボタンだけは独立して反応します。HTML では、リンクの中にボタンを入れ子にせず、リンクの当たり判定を疑似要素で広げています。",
       file: "demos/CardStretchedLinkDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -59,9 +59,9 @@ export const theme = {
     },
     {
       id: "card-resilience",
-      title: "具体例③ 縦横比・line-clamp・等高グリッド",
+      title: "デモ3：長文・画像欠損・極端データ耐性",
       caption:
-        "高さばらつきの Before と、aspect-ratio・2行 clamp・フッター下揃えの After グリッドを比較できます。",
+        "タイトルの行数、画像の状態、メタ情報の量を切り替えて、3枚並びの高さがどう変わるかを比べます。「3枚の高さの差」は、いちばん高いカードといちばん低いカードの差を測った値です。",
       file: "demos/CardResilienceDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

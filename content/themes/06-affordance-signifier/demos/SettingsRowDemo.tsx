@@ -38,6 +38,8 @@ export default function SettingsRowDemo() {
         <label className="toggle">
           <input
             type="checkbox"
+            role="switch"
+            aria-checked={showHints}
             checked={showHints}
             onChange={(event) => setShowHints(event.target.checked)}
           />
@@ -59,6 +61,12 @@ export default function SettingsRowDemo() {
         aria-live="polite"
       >
         {note}
+      </p>
+
+      <p className="demo-note" data-salience="supporting">
+        Before
+        は5行すべてが同じ見た目の文字なので、詳細へ移動する行、表示だけの行、切り替える行、削除する行の区別がつきません。After
+        は、移動する行にシェブロン、切り替える行にスイッチ、表示だけの行に補足文を付け、削除は離れた位置に危険色で置いています。見た目だけで「何が起きるか」を予測できるようになります。
       </p>
     </div>
   );

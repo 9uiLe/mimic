@@ -305,6 +305,10 @@ export default function ChartDemo() {
           </ChartPanel>
         )}
       </div>
+      <p className="demo-note" data-salience="supporting">
+        「Y軸の切り取り」と「7カテゴリ円グラフ」の2つの典型的な失敗パターンを、Before / After
+        で切り替えて見やすさと誤認の起きやすさを比べてみてください。
+      </p>
     </div>
   );
 }

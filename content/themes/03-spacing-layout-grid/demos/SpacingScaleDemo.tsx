@@ -38,6 +38,9 @@ export default function SpacingScaleDemo() {
         xs 4、sm 8、md 16、lg 24、xl 32 の5段階です。バーの長さは値に比例します。いま選んでいるのは{" "}
         {active} です。
       </p>
+      <p className="demo-note" data-salience="supporting">
+        段階の数を5つ前後に絞ると、余白を選ぶ判断が「どの関係か」だけになります。段階が多すぎると、隣り合う値の差が見分けられず、スケールを作った意味が薄れます。
+      </p>
     </div>
   );
 }

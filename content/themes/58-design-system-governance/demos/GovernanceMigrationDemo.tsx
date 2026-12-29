@@ -2,8 +2,6 @@ import { useState } from "react";
 
 type DemoMode = "before" | "after";
 
-const DEPRECATION_WEEKS_MIN = 8;
-
 export default function GovernanceMigrationDemo() {
   const [mode, setMode] = useState<DemoMode>("before");
   const isAfter = mode === "after";
@@ -44,6 +42,11 @@ export default function GovernanceMigrationDemo() {
         {isAfter
           ? "After は非推奨期間・移行率・残存参照を数式で見てから Sunset します。"
           : "Before は予告なき API 変更とシャドーフォークで、トークン更新が届きません。"}
+      </p>
+
+      <p className="demo-note" data-salience="supporting">
+        Before と After を切り替え、After では Step 1〜3
+        を押して段階的廃止の流れを確認してください。
       </p>
     </div>
   );
@@ -93,9 +96,6 @@ const AFTER_STEPS = [
     detail:
       "古い PrimaryButton(color:) は即削除せず、警告ログと移行ガイドリンクを出して一定期間並行稼働させる。",
     adoptedPercent: 25,
-    codemodCoverage: 0,
-    weeksElapsed: 2,
-    legacyUsages: 120,
   },
   {
     id: "codemod",
@@ -104,9 +104,6 @@ const AFTER_STEPS = [
     detail:
       "人手の置換に頼らず、AST codemod で単純な呼び出し箇所を自動 PR 化。各チームの移行負担を最小化する。",
     adoptedPercent: 85,
-    codemodCoverage: 0.85,
-    weeksElapsed: 6,
-    legacyUsages: 18,
   },
   {
     id: "sunset",
@@ -115,22 +112,12 @@ const AFTER_STEPS = [
     detail:
       "CI の利用カウントが 0 になってから旧コンポーネントを削除。本番破壊や機能チームの反発を防ぐ。",
     adoptedPercent: 100,
-    codemodCoverage: 0.95,
-    weeksElapsed: 10,
-    legacyUsages: 0,
   },
 ] as const;
 
 function AfterGovernancePanel() {
   const [stepIndex, setStepIndex] = useState(0);
   const step = AFTER_STEPS[stepIndex] ?? AFTER_STEPS[0];
-
-  const totalSites = 140;
-  const migratedSites = Math.round((step.adoptedPercent / 100) * totalSites);
-  const adoptionRate = migratedSites / totalSites;
-  const blastRadius = step.legacyUsages / totalSites;
-  const safeToSunset =
-    step.legacyUsages === 0 && step.weeksElapsed >= DEPRECATION_WEEKS_MIN && adoptionRate >= 1;
 
   return (
     <div className="gov-stage" data-demo-panel="after" data-coupling="cluster" data-inset="cluster">
@@ -172,60 +159,6 @@ function AfterGovernancePanel() {
           </div>
         </div>
       </div>
-
-      <MigrationMetricsPanel
-        totalSites={totalSites}
-        adoptionRate={adoptionRate}
-        blastRadius={blastRadius}
-        weeksElapsed={step.weeksElapsed}
-        codemodCoverage={step.codemodCoverage}
-        legacyUsages={step.legacyUsages}
-        safeToSunset={safeToSunset}
-      />
-    </div>
-  );
-}
-
-function MigrationMetricsPanel({
-  totalSites,
-  adoptionRate,
-  blastRadius,
-  weeksElapsed,
-  codemodCoverage,
-  legacyUsages,
-  safeToSunset,
-}: {
-  totalSites: number;
-  adoptionRate: number;
-  blastRadius: number;
-  weeksElapsed: number;
-  codemodCoverage: number;
-  legacyUsages: number;
-  safeToSunset: boolean;
-}) {
-  return (
-    <div className="gov-metrics" data-coupling="group" data-inset="group">
-      <p data-salience="primary">移行シミュレータ（設計式）</p>
-      <dl className="gov-dl">
-        <dt data-salience="metadata">採用率 A</dt>
-        <dd data-salience="secondary">
-          {(adoptionRate * 100).toFixed(1)}% = migratedSites / {totalSites}
-        </dd>
-        <dt data-salience="metadata">破壊半径 B</dt>
-        <dd data-salience="secondary">
-          {(blastRadius * 100).toFixed(1)}% ≈ {legacyUsages} / {totalSites}（残存参照の割合）
-        </dd>
-        <dt data-salience="metadata">非推奨ウィンドウ</dt>
-        <dd data-salience="secondary">
-          {weeksElapsed} 週経過（最低 {DEPRECATION_WEEKS_MIN} 週）
-        </dd>
-        <dt data-salience="metadata">Codemod カバー率 C</dt>
-        <dd data-salience="secondary">{(codemodCoverage * 100).toFixed(0)}%</dd>
-        <dt data-salience="metadata">Sunset 安全判定</dt>
-        <dd data-salience="secondary">
-          legacyUsages = {legacyUsages} かつ週数充足 → {safeToSunset ? "削除可" : "まだ待つ"}
-        </dd>
-      </dl>
     </div>
   );
 }

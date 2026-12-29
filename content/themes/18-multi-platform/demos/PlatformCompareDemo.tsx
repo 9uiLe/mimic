@@ -100,116 +100,65 @@ export default function PlatformCompareDemo() {
         {tab === "action" ? <ActionPreview platform={platform} after={isAfter} /> : null}
         {tab === "dialog" ? <DialogPreview platform={platform} after={isAfter} /> : null}
       </div>
+
+      <p className="demo-note" data-salience="supporting">
+        実行環境（iOS / Android）と、Before（他OSの流儀をそのまま移植）/
+        After（OS慣習に適応）を切り替えて、ナビゲーション・主要アクション・ダイアログの違和感を比較してください。
+      </p>
     </div>
   );
 }
 
 function NavPreview({ platform, after }: { platform: PlatformKind; after: boolean }) {
-  if (!after) {
-    return (
-      <div className="preview-card" data-coupling="atom" data-inset="group">
-        <div className="preview-nav ios-like">
-          <span data-salience="metadata">‹ 設定</span>
-          <strong data-salience="primary">通知設定</strong>
-          <span data-salience="metadata">保存</span>
-        </div>
-        <p data-salience="secondary">
-          どの環境でも iOS 風の「‹ 設定」と中央タイトルを移植しています。Web の戻る、Android
-          のシステムバックと食い違います。
-        </p>
-      </div>
-    );
-  }
-  if (platform === "ios") {
-    return (
-      <div className="preview-card" data-coupling="atom" data-inset="group">
-        <div className="preview-nav ios-like">
-          <span data-salience="metadata">‹ 設定</span>
-          <strong data-salience="primary">通知設定</strong>
-          <span data-salience="metadata">保存</span>
-        </div>
-        <p data-salience="secondary">
-          iOS ユーザーは左端スワイプと前画面名ラベルを無意識に期待します。
-        </p>
-      </div>
-    );
-  }
+  const isIOS = platform === "ios";
+  const useIOSIdiom = after ? isIOS : !isIOS;
   return (
     <div className="preview-card" data-coupling="atom" data-inset="group">
-      <div className="preview-nav android-like">
-        <span data-salience="metadata">←</span>
+      <div className={useIOSIdiom ? "preview-nav ios-like" : "preview-nav android-like"}>
+        <span data-salience="metadata">{useIOSIdiom ? "‹ 設定" : "←"}</span>
         <strong data-salience="primary">通知設定</strong>
+        {useIOSIdiom ? <span data-salience="metadata">保存</span> : null}
       </div>
       <p data-salience="secondary">
-        Android では左寄せタイトルとシステムバックに慣れているため、この配置が自然です。
+        {useIOSIdiom
+          ? "戻るボタンに前画面名を表示し、左端からのエッジスワイプで戻る。タイトルは中央寄せ、確定操作は右上に配置。"
+          : "戻るは左向きの矢印アイコンとシステムバックジェスチャー（左右両端）に委ねる。タイトルは左寄せ、補助操作は右端アイコン。"}
       </p>
     </div>
   );
 }
 
 function ActionPreview({ platform, after }: { platform: PlatformKind; after: boolean }) {
-  if (!after) {
-    return (
-      <div className="preview-card" data-coupling="atom" data-inset="group">
-        <div className="preview-nav">
-          <strong data-salience="primary">メモ一覧</strong>
-          <span data-salience="metadata">＋ 新規</span>
-        </div>
-        <p data-salience="secondary">・デザインレビューのメモ</p>
-        <p data-salience="secondary">
-          どの環境でも右上の「＋ 新規」に揃えています。Android の大画面では親指が届きにくく、Web
-          ではリンクではない操作に見えます。
-        </p>
-      </div>
-    );
-  }
-  if (platform === "android") {
-    return (
-      <div className="preview-card" data-coupling="atom" data-inset="group">
-        <strong data-salience="primary">メモ一覧</strong>
-        <p data-salience="secondary">・デザインレビューのメモ</p>
-        <p data-salience="secondary">・リリース前チェックリスト</p>
-        <div className="fab" data-salience="secondary">
-          ＋ 新規作成（FAB）
-        </div>
-        <p data-salience="secondary">
-          Material 3 では画面右下の FAB で主要作成アクションを親指で押せるようにします。
-        </p>
-      </div>
-    );
-  }
-  if (platform === "ios") {
-    return (
-      <div className="preview-card" data-coupling="atom" data-inset="group">
-        <div className="preview-nav">
-          <strong data-salience="primary">メモ一覧</strong>
-          <span data-salience="metadata">＋ 新規</span>
-        </div>
-        <p data-salience="secondary">・デザインレビューのメモ</p>
-        <p data-salience="secondary">
-          iOS はナビゲーションバー右上に作成操作を置き、コンテンツを覆いません。
-        </p>
-      </div>
-    );
-  }
+  const isIOS = platform === "ios";
+  const useIOSIdiom = after ? isIOS : !isIOS;
   return (
     <div className="preview-card" data-coupling="atom" data-inset="group">
       <div className="preview-nav">
         <strong data-salience="primary">メモ一覧</strong>
-        <button type="button" className="cta-primary" data-demo-intentional="preview">
-          新規メモ
-        </button>
+        {useIOSIdiom ? <span data-salience="metadata">＋ 新規</span> : null}
       </div>
       <p data-salience="secondary">・デザインレビューのメモ</p>
+      <p data-salience="secondary">・リリース前チェックリスト</p>
+      {useIOSIdiom ? null : (
+        <div className="fab" data-salience="secondary">
+          ＋ 新規作成（FAB）
+        </div>
+      )}
       <p data-salience="secondary">
-        Web ではラベル付きボタンかリンクにし、hover やアイコンだけに頼らない。
+        {after
+          ? isIOS
+            ? "iOS はナビゲーションバー右上またはボトムツールバーに作成操作を置き、コンテンツを覆わない。"
+            : "Android (Material 3) は画面右下の FAB で主要作成アクションを即座に親指で押せるようにする。"
+          : isIOS
+            ? "iOS のタブバー上に FAB を浮かせると、リスト末尾の要素を隠し、iOS 標準の操作感と衝突する。"
+            : "Android で主要作成ボタンを画面右上に押し込むと、大画面端末で親指が届かず Material の原則に反する。"}
       </p>
     </div>
   );
 }
 
 function DialogPreview({ platform, after }: { platform: PlatformKind; after: boolean }) {
-  const iosLike = after ? platform === "ios" : true;
+  const iosLike = after ? platform === "ios" : platform !== "ios";
   return (
     <div className="preview-card" data-coupling="atom" data-inset="group">
       <div className={`dialog-preview ${iosLike && after ? "center" : "start"}`}>

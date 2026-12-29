@@ -79,6 +79,8 @@ export default function QualityLayersDemo() {
               <label key={layer.id} className="toggle">
                 <input
                   type="checkbox"
+                  role="switch"
+                  aria-checked={enabled[layer.id]}
                   checked={enabled[layer.id]}
                   onChange={(e) => setEnabled((s) => ({ ...s, [layer.id]: e.target.checked }))}
                 />
@@ -107,6 +109,10 @@ export default function QualityLayersDemo() {
           <p className="text-success">機械層で崩壊を弾き、人間は目的整合と批評に集中できます。</p>
         )}
       </div>
+      <p className="demo-note" data-salience="supporting">
+        Before（属人的な目視頼み）と
+        After（5層の品質システム）を切り替え、各レイヤーのトグルをオン・オフして「どの層が外れると、どの欠陥が本番へ流出するか」を確かめてください。
+      </p>
     </div>
   );
 }

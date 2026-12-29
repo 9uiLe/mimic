@@ -247,6 +247,10 @@ export default function SearchFilterDemo() {
         After ではチップの ×
         と件数付き緩和ボタンが同じフィルター状態を更新します。リスト件数とボタン表示の件数が一致するか確認してください。
       </p>
+      <p className="demo-note" data-salience="supporting">
+        3つの条件が重なって 0 件になっている検索画面です。After
+        に切り替えて、チップの「×」や条件緩和ボタンを実際にタップして回復体験を確かめてみてください。
+      </p>
     </div>
   );
 }

@@ -27,8 +27,9 @@ export const theme = {
   demos: [
     {
       id: "chip-badge-tag",
-      title: "具体例：Chip / Badge / Tag / Tooltip の Before / After",
-      caption: "偽アフォーダンス・バッジ乱用・hover 専用条件との対比を触って確認できます。",
+      title: "具体例（Before / After デモ）",
+      caption:
+        "Before と After を切り替え、Chip と Tag の視覚的区別・Badge の使い分け・モバイルで開けるヘルプ展開の違いを触って確認してください。",
       file: "demos/ChipBadgeTagDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

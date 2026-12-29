@@ -72,6 +72,11 @@ export default function ButtonHierarchyDemo() {
         ))}
       </div>
       <SaveDialogPanel version={version} scene={scene} />
+
+      <p className="demo-note" data-salience="supporting">
+        Before と
+        After、そして状態を切り替えて、同じ「変更内容を保存しますか？」の場面を比べてください。ボタンは実際に押せます。
+      </p>
     </div>
   );
 }

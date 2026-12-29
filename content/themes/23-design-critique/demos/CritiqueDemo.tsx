@@ -88,6 +88,10 @@ export default function CritiqueDemo() {
           </ul>
         )}
       </div>
+      <p className="demo-note" data-salience="supporting">
+        Before（曖昧なダメ出し＋処方箋押し付け）と After（4段階の構造化
+        Critique）を2つの実務シーンで切り替えて比較してください。
+      </p>
     </div>
   );
 }

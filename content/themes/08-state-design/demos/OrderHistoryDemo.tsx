@@ -76,6 +76,19 @@ export default function OrderHistoryDemo() {
       >
         {note}
       </p>
+
+      <p className="demo-note" data-salience="supporting">
+        Loading では、Before は中央のスピナーだけで、何がどれくらいで出るのかわかりません。After
+        は完成形と同じ並びのスケルトンを見せるので、待っている内容と画面の構造が先に伝わります。Empty
+        では、Before は白い空白で、壊れたのか0件なのか区別できません。After
+        は「まだ注文はありません」と理由を伝え、「お店を探す」という次の行動を示します。
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        Error では、Before は開発者向けのエラーコードをそのまま出し、回復手段がありません。After
+        は日常の言葉で原因を説明し、再読み込みとサポートへの逃げ道を用意します。Partial では、Before
+        は取得できた履歴まで巻き添えにしてエラー表示を混ぜ、状態欄が「—」になります。After
+        は履歴を表示したまま、更新できなかった部分だけを知らせ、再取得の手段を添えます。
+      </p>
     </div>
   );
 }

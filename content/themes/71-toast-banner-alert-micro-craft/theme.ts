@@ -48,8 +48,9 @@ export const theme = {
   demos: [
     {
       id: "timer",
-      title: "具体例① ホバー・フォーカスで止まるタイマー",
-      caption: "6秒バーが Before では止まらず、After ではホバーと focus-within で pause します。",
+      title: "デモ1：ホバー・フォーカスで止まるタイマー",
+      caption:
+        "トーストの下に、残り時間のバーがあります。Before は、カーソルを乗せても指で押さえても、6秒で消えます。After は、カーソルを乗せる、中の「閉じる」へフォーカスする、指で押さえる、のどれかでバーが止まり、離すと残り時間から再開します。スマホでは、トーストを押さえたままにしてください。",
       file: "demos/TimerDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -57,8 +58,9 @@ export const theme = {
     },
     {
       id: "stack",
-      title: "具体例② スタックの圧縮と重複集約",
-      caption: "連打での積み上げと、同一「保存しました」の id 更新を Before/After で比べられます。",
+      title: "デモ2：スタックの圧縮・展開と重複の集約",
+      caption:
+        "「通知を追加」を連打すると、Before は1枚ずつ縦に積み上がり、画面を覆います。After は手前の3枚だけを、奥ほど少し小さくして重ねます。カーソルを乗せるか「タップで展開」で、重なりがほどけます。「保存完了を出す」を繰り返すと、Before は同じ文言が増え、After は1枚のまま回数だけ更新します。",
       file: "demos/StackDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -66,8 +68,9 @@ export const theme = {
     },
     {
       id: "safe-area",
-      title: "具体例③ Safe Area とタブバー回避",
-      caption: "下端固定の Before と tab+safe+gap の After、キーボード表示を模型で比較できます。",
+      title: "デモ3：Safe Area と下部タブバーの回避",
+      caption:
+        "スマホ画面の模型です。Before の下端配置は、タブバーとホームインジケータに重なります。After は bottom = タブバーの高さ + Safe Area の下 + 12px に上げます。キーボードを出すと、その高さの上へ移ります。上端に出す選択も比べられます。",
       file: "demos/SafeAreaDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

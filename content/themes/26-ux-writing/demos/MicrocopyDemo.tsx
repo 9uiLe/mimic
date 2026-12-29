@@ -183,6 +183,10 @@ export default function MicrocopyDemo() {
       <p className="demo-note" data-salience="supporting">
         フィードバック：{lastAction}
       </p>
+      <p className="demo-note" data-salience="supporting">
+        「確認ダイアログ」と「エラーメッセージ」それぞれの Before / After
+        を切り替え、本文を読まずにボタンだけ見たときに結果が予測できるか試してみてください。
+      </p>
     </div>
   );
 }

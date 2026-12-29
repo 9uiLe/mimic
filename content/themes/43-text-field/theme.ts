@@ -28,9 +28,9 @@ export const theme = {
   demos: [
     {
       id: "text-field-states",
-      title: "具体例：Before / After と入力状態の切り替え",
+      title: "具体例：Before / After と状態の切り替え",
       caption:
-        "Before / After と Default・Focus・Error・Valid・Disabled を切り替え、ラベル・検証・エラー文の差を比べられます。実際に文字を入力できます。",
+        "Before と After を切り替えて、同じメールアドレスの入力欄を比べてください。入力欄には実際に文字を入れられます。After では状態も切り替えられます。",
       file: "demos/TextFieldStatesDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

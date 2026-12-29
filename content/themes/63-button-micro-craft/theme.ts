@@ -47,9 +47,9 @@ export const theme = {
   demos: [
     {
       id: "button-craft-lab",
-      title: "具体例① 光学・表面・押下・フォーカス・破壊的二段階",
+      title: "デモ1：ボタン・クラフト解剖ラボ",
       caption:
-        "Before / After で平板な塗りと、光学余白・ハイライト・押下スケール・二重フォーカス・削除の二段階を比較できます。",
+        "左が素のボタン、右がクラフト仕上げのボタンです。4つのトグルを個別に ON / OFF すると、右側だけがリアルタイムに変わります。右側のボタンは押したまま指を置いて、沈み込みも確かめてください。",
       file: "demos/ButtonCraftLabDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -57,9 +57,9 @@ export const theme = {
     },
     {
       id: "button-loading-stable",
-      title: "具体例② 幅が動く Loading と幅固定 Loading",
+      title: "デモ2：ローディング遷移のガタつき比較",
       caption:
-        "ラベル→スピナーでボタン幅が変わる Before と、idle 幅固定の After を状態ボタンで切り替えられます。",
+        "押すと疑似的な非同期処理が走ります。「キャンセルの横移動」は、処理の前後で隣のボタンが何 px 動いたかを測った値です。",
       file: "demos/ButtonLoadingStableDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -67,9 +67,9 @@ export const theme = {
     },
     {
       id: "button-hit-slop",
-      title: "具体例③ 見た目サイズとヒット領域",
+      title: "デモ3：見た目サイズとヒット領域の分離",
       caption:
-        "小さく見えるボタンでもヒットスロップで 44px 相当を満たす Before / After をオーバーレイ表示で確認できます。",
+        "ボタンの見た目は高さ 32px ですが、実際に反応する範囲は高さ 44px です。見た目のすぐ上や下の余白をタップして、反応するかを試してください。",
       file: "demos/ButtonHitSlopDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

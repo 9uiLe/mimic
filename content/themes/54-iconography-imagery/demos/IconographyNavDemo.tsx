@@ -44,7 +44,7 @@ export default function IconographyNavDemo() {
           aria-selected={mode === "after"}
           onClick={() => setMode("after")}
         >
-          After（統一・ラベル併記）
+          After（統一・ラベルあり）
         </button>
       </div>
       <div className="icon-nav-stage" data-inset="group" data-coupling="cluster">
@@ -91,6 +91,10 @@ export default function IconographyNavDemo() {
       <p className="demo-note" data-salience="supporting">
         光学ボックス 24×24px 内で strokeWidth
         を統一し、汎用記号以外は必ずテキストラベルを併記するルールの Before / After です。
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        タブを切り替えて、線幅の不揃い・アイコン単体の分かりにくさが After
+        でどう解消されるか確認してください。
       </p>
     </div>
   );

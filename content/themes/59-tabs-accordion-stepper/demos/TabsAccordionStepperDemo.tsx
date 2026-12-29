@@ -455,6 +455,10 @@ export default function TabsAccordionStepperDemo() {
                   ? "Before：完了/現在/未到達が区別できず、完了ステップへ戻れません。"
                   : "After：3状態とコネクタ線で道のりが一目で分かり、完了済みへ戻れます。"}
       </p>
+      <p className="demo-note" data-salience="supporting">
+        部品と Before / After
+        を切り替えて、タップ領域・折り返し・開閉状態・進捗表現の違いを触って確認してください。
+      </p>
     </div>
   );
 }

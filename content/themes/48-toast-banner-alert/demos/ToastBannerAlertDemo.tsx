@@ -165,6 +165,10 @@ export default function ToastBannerAlertDemo() {
           ? "Before：対応必須エラーを自動消滅トーストに出し、読み切る前に消えます。"
           : "After：修正必須＝Inline、継続状態＝Banner、軽微完了＝Undo付きToast（4秒以上）。"}
       </p>
+      <p className="demo-note" data-salience="supporting">
+        Before では決済エラーが2秒で消えてしまう危険なトーストを再現しています。After に切り替えて
+        Toast / Banner / Inline Alert の役割分担を比較してください。
+      </p>
     </div>
   );
 }

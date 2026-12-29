@@ -44,9 +44,9 @@ export const theme = {
   demos: [
     {
       id: "selection-hit-area",
-      title: "具体例① デッドゾーンとラベル一体のヒット領域",
+      title: "デモ1：デッドゾーンとラベル一体のヒット領域",
       caption:
-        "箱だけが反応する Before と、行全体が反応する After を比較し、反応回数を数えられます。",
+        "同じ通知設定の一覧を、押せる範囲だけ変えて上下に並べています。反応した回数と、押したのに反応しなかった回数を数えています。",
       file: "demos/SelectionHitAreaDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -54,8 +54,9 @@ export const theme = {
     },
     {
       id: "selection-motion",
-      title: "具体例② Switch サム伸長と Segmented ピル",
-      caption: "押下中のサム幅変化と、太字幅を確保したスライディングピルを上下で比較できます。",
+      title: "デモ2：Switch のサム伸長と Segmented のスライディングピル",
+      caption:
+        "上のカードが Before、下のカードが After です。Switch は押し続けたときの見た目、Segmented は切り替えたときの幅の変化に注目してください。",
       file: "demos/SelectionMotionDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -63,8 +64,9 @@ export const theme = {
     },
     {
       id: "selection-state",
-      title: "具体例③ 中間状態と楽観的更新",
-      caption: "親の一部選択と、保存フェーズ＋失敗ロールバック（手動で結果適用）を試せます。",
+      title: "デモ3：中間状態と楽観的更新・ロールバック",
+      caption:
+        "上は親チェックボックスの一部選択、下はサーバー保存を伴う Switch です。保存の失敗と成功は、ボタンで切り替えられます。",
       file: "demos/SelectionStateDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

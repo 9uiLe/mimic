@@ -48,6 +48,11 @@ export default function BrandColorPaletteDemo() {
         </strong>
         {note}
       </p>
+
+      <p className="demo-note" data-salience="supporting">
+        Before と After
+        を切り替えて、同じレシピ一覧の画面を比べてください。ブランド色には、このページのアクセント色を使っています。
+      </p>
     </div>
   );
 }

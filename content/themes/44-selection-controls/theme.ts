@@ -30,9 +30,9 @@ export const theme = {
   demos: [
     {
       id: "selection-controls-panel",
-      title: "具体例：通知設定の Before / After",
+      title: "具体例：Before / After の選択コントロール",
       caption:
-        "Before / After を切り替え、スイッチ・チェックボックス・ラジオ・セグメンテッドを実際に操作して使い分けを比べられます。",
+        "Before と After を切り替えて、同じ通知設定の画面を比べてください。各コントロールは実際に操作できます。",
       file: "demos/SelectionControlsDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

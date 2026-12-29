@@ -28,9 +28,9 @@ export const theme = {
   demos: [
     {
       id: "design-critique",
-      title: "具体例：批評スタイルの Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "処方箋押し付けと構造化 Critique を切り替え、フィルタ UI とペイウォール場面のフィードバックの差を確認できます。",
+        "Before（曖昧なダメ出し＋処方箋押し付け）と After（4段階の構造化 Critique）を2つの実務シーンで切り替えて比較してください。",
       file: "demos/CritiqueDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

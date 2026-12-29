@@ -28,9 +28,9 @@ export const theme = {
   demos: [
     {
       id: "select-picker-panel",
-      title: "具体例：選択 UI の Before / After",
+      title: "具体例：Before / After の選択UI",
       caption:
-        "Before / After を切り替え、セグメンテッド・検索シート・チップを操作して、選択肢の数に応じた提示の差を比べられます。",
+        "Before と After を切り替えて、選択の場面を比べてください。一覧を開き、検索し、項目を選び、チップで外せます。",
       file: "demos/SelectPickerDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

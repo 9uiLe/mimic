@@ -151,6 +151,11 @@ export default function ConstraintCardDemo() {
         <br />
         {note}
       </p>
+      <p className="demo-note" data-salience="supporting">
+        画面幅と、Before / After
+        を切り替えて比べてください。枠は実際の論理幅で組み、このページの列に収まるよう縮小して表示しています。最初は
+        SE 相当の狭い幅と Before を表示しています。
+      </p>
     </div>
   );
 }

@@ -63,7 +63,7 @@ export default function MenuHomeDemo() {
           献立を保存する
         </button>
       </div>
-      <p className="demo-note" data-salience="secondary">
+      <p className="demo-note" data-salience="supporting">
         60-30-10
         では、背景が広く、カードが控えめに分かれ、「献立を保存する」と選択中のチップだけがアクセントになります。アクセント過多では、カードまで強い色になり、保存ボタンが埋もれます。アクセントなしでは全体が均一になり、どこを押せばよいかが色からは読み取れません。
       </p>

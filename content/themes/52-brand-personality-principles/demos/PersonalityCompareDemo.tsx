@@ -40,6 +40,12 @@ export default function PersonalityCompareDemo() {
         Before は「おしゃれで使いやすい・モダン」だけで人格が割れた状態です。After は This-Not-That
         と4軸から、角丸・枠・コピーが同じ人格に揃った確認画面です。
       </p>
+
+      <p className="demo-note" data-salience="supporting">
+        Before は「おしゃれで使いやすい・モダン」だけで人格を決めた状態です。After
+        は、同じ確認画面を This-Not-That
+        と4軸で決めた状態です。切り替えて、角丸、色、コピーが揃うかを見てください。
+      </p>
     </div>
   );
 }

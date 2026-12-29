@@ -49,9 +49,9 @@ export const theme = {
   demos: [
     {
       id: "modal-motion",
-      title: "具体例① 出現・退場アニメーション比較",
+      title: "デモ1：出現・退場アニメーション比較",
       caption:
-        "同じトリガーで開閉し、Before の同速フェードと After の非対称 scale＋fade を比べられます。",
+        "同じボタンで開閉します。Before は開くときも閉じるときも 420ms のフェードです。After は開くとき 220ms で 0.96 倍から 1.0 倍へわずかに弾み、閉じるとき 140ms で速く消えます。",
       file: "demos/ModalMotionDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -59,9 +59,9 @@ export const theme = {
     },
     {
       id: "sheet-threshold",
-      title: "具体例② ドラッグしきい値と速度判定",
+      title: "デモ2：ドラッグしきい値と速度判定",
       caption:
-        "移動距離（高さの%）と下向き速度をスライダーで指定し、閉じる／戻る判定を再現できます。",
+        "ハンドルを下へ引いて離すと、移動距離がシート高さの 35% を超えたか、下向きの速度が 500px/s を超えたかで、閉じるか戻るかが決まります。上へ引くと、指ほどは動かないラバーバンドになります。スライダーでも同じ判定を再現できます。",
       file: "demos/SheetThresholdDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -69,9 +69,9 @@ export const theme = {
     },
     {
       id: "scroll-lock",
-      title: "具体例③ 背景の横ズレとフォーカス復帰",
+      title: "デモ3：背景の横ズレとフォーカス復帰",
       caption:
-        "スクロールバー消失による 15px シフトの Before と gutter 確保の After、閉じたあとのフォーカス表示を比較できます。",
+        "「詳細を開く」を押すと、背景のスクロールバーが消えたときの横ズレを見られます。Before は右へ 15px、After は 0px です。閉じると、フォーカスが元のボタンへ戻ります。下の表示で、いまフォーカスがある場所を確認できます。",
       file: "demos/ScrollLockDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

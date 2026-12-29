@@ -30,9 +30,9 @@ export const theme = {
   demos: [
     {
       id: "button-variant",
-      title: "具体例：Boolean 爆発 vs 意味論的バリアント",
+      title: "具体例（触って比較できるデモ）",
       caption:
-        "isOutline と isFilled の矛盾を再現する Before と、role × size だけが許される After を切り替えて比較できます。",
+        "Before で isOutline と isFilled を同時に ON にしてみてください。デザイン仕様にない矛盾した見た目が簡単に作れてしまいます。After では enum による排他制御で安全なパターンのみ許可されます。",
       file: "demos/ButtonVariantDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

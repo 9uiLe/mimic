@@ -81,6 +81,10 @@ export default function EdgeCasesDemo() {
         </button>
       </div>
       <RecipeCard key={`${dataCase}-${mode}`} dataCase={dataCase} before={before} />
+
+      <p className="demo-note" data-salience="supporting">
+        レシピカードに入れるデータを切り替え、固定レイアウトと、内容に合わせて変わるレイアウトを比べてください。最初は長い訳文を表示しています。
+      </p>
     </div>
   );
 }

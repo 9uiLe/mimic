@@ -33,9 +33,9 @@ export const theme = {
   demos: [
     {
       id: "iconography-nav",
-      title: "具体例① アイコンの線幅・状態・ラベル併記",
+      title: "具体例1：アイコンの線幅・状態・ラベル併記",
       caption:
-        "下部ナビを Before / After で切り替え、線幅の不揃いとラベルなしの曖昧さがどう解消されるか確認できます。",
+        "タブを切り替えて、線幅の不揃い・アイコン単体の分かりにくさが After でどう解消されるか確認してください。",
       file: "demos/IconographyNavDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -43,9 +43,9 @@ export const theme = {
     },
     {
       id: "imagery-media",
-      title: "具体例② 画像の縦横比・内側境界・フォールバック",
+      title: "具体例2：画像の縦横比・内側境界・フォールバック",
       caption:
-        "縦横比の違う素材と画像欠損が来たとき、16:9 固定とイニシャルフォールバックで一覧が安定する例です。",
+        "ユーザー投稿やCMSから縦横比の違う画像や未設定データが来たとき、枠の設計で一覧の安定感が決まります。",
       file: "demos/ImageryMediaDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

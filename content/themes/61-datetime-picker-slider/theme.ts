@@ -30,9 +30,9 @@ export const theme = {
   demos: [
     {
       id: "date-slider-picker",
-      title: "具体例：日時入力とスライダーの Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "生年月日 vs 予約期間、粗い連続スライダー vs 刻み吸着スライダーを切り替えて操作負担の差を確かめられます。",
+        "日時入力とスライダーそれぞれの Before / After を触って、操作回数と指での止めやすさの違いを体験してください。",
       file: "demos/DateTimePickerSliderDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

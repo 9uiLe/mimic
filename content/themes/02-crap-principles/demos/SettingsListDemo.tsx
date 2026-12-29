@@ -32,6 +32,9 @@ export default function SettingsListDemo() {
       <p className="demo-note" data-salience="secondary">
         オフのときは4項目が等間隔に並び、1つの長いリストに見えます。オンにすると、近い項目同士が「通知」「表示」というまとまりとして読めます。
       </p>
+      <p className="demo-note" data-salience="supporting">
+        オフのときは4項目が等間隔に並び、1つの長いリストに見えます。オンにすると、近い項目同士が「通知」「表示」というまとまりとして読めます。区切り線を増やさなくても、余白だけで構造を伝えられるのが近接の強みです。
+      </p>
     </div>
   );
 }

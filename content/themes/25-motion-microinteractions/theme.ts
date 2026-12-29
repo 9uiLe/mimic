@@ -28,9 +28,9 @@ export const theme = {
   demos: [
     {
       id: "motion-micro",
-      title: "具体例：シートモーションの Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "linear 長尺・reduce 無視と ease-out・Reduce Motion 対応を切り替え、保存フィードバックとシートの差を確認できます。",
+        "3つのモーション設定を切り替えながら、「保存」ボタンと「詳細シート」を何度もタップしてみてください。同じUIでも、時間とイージングだけで軽快さと分かりやすさが大きく変わります。",
       file: "demos/MotionDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

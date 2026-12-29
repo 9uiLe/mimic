@@ -28,9 +28,9 @@ export const theme = {
   demos: [
     {
       id: "heuristic-checkout",
-      title: "具体例：配送先変更フローの Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "Before / After と4原則トグルで、進捗表示・再認・破壊操作分離・ラベル一貫性の差を確認できます。",
+        "Before では4つの原則違反が重なっています。After に切り替え、各トグルをオン・オフして「どの原則を直すと画面の安心感がどう変わるか」を確認してください。",
       file: "demos/HeuristicCheckoutDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

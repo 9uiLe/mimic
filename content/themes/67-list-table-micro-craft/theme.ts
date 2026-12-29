@@ -45,9 +45,9 @@ export const theme = {
   demos: [
     {
       id: "list-craft-lab",
-      title: "具体例① インセット区切り線と数値列",
+      title: "デモ1：インセット区切り線＆数値列クラフト比較",
       caption:
-        "4つのトグルで区切り線・数値・ホバー・行末予約の Before/After 感を切り替えられます。",
+        "最初は4つのトグルがすべて OFF です。1つずつ ON にして、同じメンバー一覧がどう変わるかを見てください。スマホではホバーが起きないので、「2行目のホバーを再現する」でホバー中の見た目を出せます。行末の「…」は、行全体のタップとは別に動きます。",
       file: "demos/ListCraftLabDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -55,7 +55,7 @@ export const theme = {
     },
     {
       id: "table-scroll",
-      title: "具体例② Sticky ヘッダー影と右端フェード",
+      title: "デモ2：Sticky ヘッダー影＆横スクロールフェード",
       caption: "表をスクロールし、先頭では影がなく scrollTop>0 で影が出る After を比較できます。",
       file: "demos/TableScrollDemo.tsx",
       hasBeforeAfter: true,
@@ -64,9 +64,9 @@ export const theme = {
     },
     {
       id: "skeleton-height",
-      title: "具体例③ スケルトン行と実データの高さ一致",
+      title: "デモ3：スケルトン行と実データ行の高さ一致",
       caption:
-        "読み込み中／実データの切替で、Before は行が伸び、After は 56px 固定のまま中身だけ入れ替わります。",
+        "「読み込み中」と「実データ」を切り替えてください。Before はスケルトンの行が低いので、実データに変わった瞬間に一覧全体が下へ伸びます。After は行の高さを 56px に揃えてあるので、中身だけが入れ替わります。",
       file: "demos/SkeletonHeightDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

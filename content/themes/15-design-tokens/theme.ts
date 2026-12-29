@@ -30,9 +30,9 @@ export const theme = {
   demos: [
     {
       id: "token-layers",
-      title: "具体例：Primitive 直書き vs Semantic 参照",
+      title: "具体例（触って比較できるデモ）",
       caption:
-        "トークン層とブランド切替トグルを動かし、リブランドがコンポーネント修正なしで伝播する差を確認できます。",
+        "「Primitive 直書き」と「Semantic 参照」を切り替えながら、下の「ブランドテーマを切り替える」トグルを動かしてみてください。Semantic 層を挟んだ場合だけ、コンポーネントを一切触らずにテーマ変更が伝播します。",
       file: "demos/TokenLayersDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

@@ -96,6 +96,10 @@ export default function TradeoffDemo() {
           </>
         )}
       </div>
+      <p className="demo-note" data-salience="supporting">
+        Before（主観のぶつけ合い）と After（DDR
+        によるトレードオフの構造化）を切り替えて、議論の解像度と合意しやすさの違いを比較してください。
+      </p>
     </div>
   );
 }

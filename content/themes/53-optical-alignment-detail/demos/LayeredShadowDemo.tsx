@@ -59,6 +59,9 @@ export default function LayeredShadowDemo() {
         After では elevation トークン相当の3層を CSS
         で重ねています。ダークモードでは影の代わりに面輝度差とヘアライン境界を優先します（テーマ27と併用）。
       </p>
+      <p className="demo-note" data-salience="supporting">
+        同じカードでも、影の重ね方で「汚れ」に見えるか「自然な高さ」に見えるかが変わります。
+      </p>
     </div>
   );
 }

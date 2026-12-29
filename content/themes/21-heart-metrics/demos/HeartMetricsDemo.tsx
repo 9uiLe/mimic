@@ -122,6 +122,10 @@ export default function HeartMetricsDemo() {
           </>
         )}
       </div>
+      <p className="demo-note" data-salience="supporting">
+        Before（虚栄の指標の罠）と After（HEART + ガードレール設計）を切り替え、5つの軸それぞれで
+        Goal → Signal → Metric → Guardrail がどう接続されるか確認してください。
+      </p>
     </div>
   );
 }

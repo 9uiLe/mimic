@@ -29,9 +29,9 @@ export const theme = {
   demos: [
     {
       id: "search-filter",
-      title: "具体例：0 件行き止まりとチップ回復の Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "カフェ一覧でフィルターチップの × と条件緩和ボタンがリアルな件数を更新する様子を確かめられます。",
+        "3つの条件が重なって 0 件になっている検索画面です。After に切り替えて、チップの「×」や条件緩和ボタンを実際にタップして回復体験を確かめてみてください。",
       file: "demos/SearchFilterDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

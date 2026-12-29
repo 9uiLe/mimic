@@ -75,6 +75,11 @@ export default function SelectPickerDemo() {
         </button>
       </div>
       <PickerPanel version={version} />
+
+      <p className="demo-note" data-salience="supporting">
+        Before と After
+        を切り替えて、選択の場面を比べてください。一覧を開き、検索し、項目を選び、チップで外せます。
+      </p>
     </div>
   );
 }

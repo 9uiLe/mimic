@@ -29,9 +29,9 @@ export const theme = {
   demos: [
     {
       id: "platform-compare",
-      title: "具体例：実行環境 × Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "Web / iOS / Android と、他環境の流儀の移植か慣習への適応かを切り替えて比較できます。",
+        "実行環境（iOS / Android）と、Before（他OSの流儀をそのまま移植）/ After（OS慣習に適応）を切り替えて、ナビゲーション・主要アクション・ダイアログの違和感を比較してください。",
       file: "demos/PlatformCompareDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

@@ -133,6 +133,11 @@ export default function ListRowDataTableDemo() {
             ? "After：60pt相当の領域・インセット罫線・tabular-nums・› で走査しやすくなります。"
             : "After：狭い幅ではカード/KVへリフローし、横スクロール地獄を避けます。"}
       </p>
+
+      <p className="demo-note" data-salience="supporting">
+        リスト行（List Row）とデータテーブル（Data Table）それぞれについて、Before と After
+        を切り替えてタップ領域・罫線ノイズ・数値の揃い方・モバイル幅での崩れ方を確認してください。
+      </p>
     </div>
   );
 }

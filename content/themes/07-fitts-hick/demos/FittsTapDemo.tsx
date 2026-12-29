@@ -46,6 +46,8 @@ export default function FittsTapDemo() {
       <label className="toggle">
         <input
           type="checkbox"
+          role="switch"
+          aria-checked={showArea}
           checked={showArea}
           onChange={(event) => setShowArea(event.target.checked)}
         />
@@ -71,6 +73,13 @@ export default function FittsTapDemo() {
       </button>
       <p className="demo-note" data-salience="supporting">
         {note}
+      </p>
+
+      <p className="demo-note" data-salience="supporting">
+        Before
+        では、閉じるボタンが右上の約20px四方、確定と戻るが右下に高さ24pxで並んでいます。小さく、主要ボタン同士が近いため、狙いを定める必要があり、押し間違いも起きます。After
+        では、確定ボタンを画面下部の横幅いっぱい・高さ52pxにし、閉じるも下部に44px以上で置いています。幅
+        W が大きくなり距離 D も縮むので、フィッツの法則のとおり到達が速く正確になります。
       </p>
     </div>
   );

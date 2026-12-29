@@ -54,6 +54,11 @@ export default function SelectionControlsDemo() {
         </button>
       </div>
       <SettingsPanel version={version} />
+
+      <p className="demo-note" data-salience="supporting">
+        Before と After
+        を切り替えて、同じ通知設定の画面を比べてください。各コントロールは実際に操作できます。
+      </p>
     </div>
   );
 }

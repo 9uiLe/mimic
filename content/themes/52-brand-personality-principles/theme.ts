@@ -33,9 +33,9 @@ export const theme = {
   demos: [
     {
       id: "personality-compare",
-      title: "具体例① 曖昧な形容詞と This-Not-That の比較",
+      title: "具体例：曖昧な形容詞と This-Not-That の比較",
       caption:
-        "Before / After を切り替え、同じ確認画面で人格が割れる問題と、境界線のある人格の差を比べられます。",
+        "Before は「おしゃれで使いやすい・モダン」だけで人格を決めた状態です。After は、同じ確認画面を This-Not-That と4軸で決めた状態です。切り替えて、角丸、色、コピーが揃うかを見てください。",
       file: "demos/PersonalityCompareDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -43,9 +43,9 @@ export const theme = {
     },
     {
       id: "personality-translate",
-      title: "具体例② 人格から UI へのリアルタイム翻訳",
+      title: "具体例：人格から UI へのリアルタイム翻訳",
       caption:
-        "誠実・温かみ・先進の3人格を切り替え、カード・4軸・This-Not-That・トークン値が一緒に変わることを確認できます。",
+        "同じ確認カードの骨格のまま、人格だけを切り替えます。カードの中身、4軸、This-Not-That、トークン値が一緒に変わります。人格が変わると、角丸とコピーの調子が先に変わることを見てください。",
       file: "demos/PersonalityTranslatorDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

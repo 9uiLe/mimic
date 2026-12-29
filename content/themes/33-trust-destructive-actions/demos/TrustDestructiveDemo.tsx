@@ -40,6 +40,10 @@ export default function TrustDestructiveDemo() {
       ) : (
         <DeleteAccountScenario isAfter={isAfter} />
       )}
+
+      <p className="demo-note" data-salience="supporting">
+        切り替えて、2種類の操作を試してください。アーカイブでは、毎回の確認と、実行後の「取り消す」を比べられます。アカウント削除では、影響の説明と入力による確認を体験できます。
+      </p>
     </div>
   );
 }

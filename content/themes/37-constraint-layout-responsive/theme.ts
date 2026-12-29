@@ -35,7 +35,7 @@ export const theme = {
       id: "constraint-card",
       title: "具体例：画面幅を切り替える Before / After デモ",
       caption:
-        "320 / 390 / 640px 相当と Before / After を切り替え、固定幅と制約レイアウトの差を比べられます。",
+        "画面幅と、Before / After を切り替えて比べてください。枠は実際の論理幅で組み、このページの列に収まるよう縮小して表示しています。最初は SE 相当の狭い幅と Before を表示しています。",
       file: "demos/ConstraintCardDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

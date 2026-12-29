@@ -29,9 +29,9 @@ export const theme = {
   demos: [
     {
       id: "chart-viz",
-      title: "具体例：Y軸切り取りと円グラフ過多の Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "棒グラフの軸と円グラフ／水平棒をタブで切り替え、Before / After で誤認の起きやすさを比較できます。",
+        "「Y軸の切り取り」と「7カテゴリ円グラフ」の2つの典型的な失敗パターンを、Before / After で切り替えて見やすさと誤認の起きやすさを比べてみてください。",
       file: "demos/ChartDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

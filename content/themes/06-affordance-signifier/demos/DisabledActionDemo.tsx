@@ -74,6 +74,10 @@ export default function DisabledActionDemo() {
       >
         {note}
       </p>
+      <p className="demo-note" data-salience="supporting">
+        Before では、有効でも無効でも同じ青い文字なので、押せない理由がわかりません。After
+        では、ボタンの形で「押すもの」だと示し、無効時は塗りを弱め、すぐ下に「ニックネームを入力すると保存できます」と理由を添えています。
+      </p>
     </div>
   );
 }

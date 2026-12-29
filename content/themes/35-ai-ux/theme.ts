@@ -35,7 +35,7 @@ export const theme = {
       id: "ai-suggestion",
       title: "具体例：Before / After デモ",
       caption:
-        "冷蔵庫の材料から夕食を提案する AI アシスタントです。After では生成・編集・作り直し・承認の流れを試せます。",
+        "冷蔵庫の材料から夕食を提案する AI アシスタントです。Before と After を切り替え、After では「提案を作る」から生成の流れを進めて、編集や作り直しも試してください。",
       file: "demos/AiSuggestionDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

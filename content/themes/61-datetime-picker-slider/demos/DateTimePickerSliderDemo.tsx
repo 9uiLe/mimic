@@ -75,6 +75,11 @@ export default function DateTimePickerSliderDemo() {
         </button>
       </div>
       <PickerPanel version={version} kind={kind} />
+
+      <p className="demo-note" data-salience="supporting">
+        日時入力とスライダーそれぞれの Before / After
+        を触って、操作回数と指での止めやすさの違いを体験してください。
+      </p>
     </div>
   );
 }

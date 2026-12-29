@@ -41,6 +41,8 @@ export default function TokenLayersDemo() {
       <label className="toggle" data-coupling="atom" data-inset="group">
         <input
           type="checkbox"
+          role="switch"
+          aria-checked={rebrand}
           checked={rebrand}
           onChange={(event) => setRebrand(event.target.checked)}
         />
@@ -121,6 +123,11 @@ export default function TokenLayersDemo() {
           </p>
         ) : null}
       </div>
+      <p className="demo-note" data-salience="supporting">
+        「Primitive 直書き」と「Semantic
+        参照」を切り替えながら、下の「ブランドテーマを切り替える」トグルを動かしてみてください。Semantic
+        層を挟んだ場合だけ、コンポーネントを一切触らずにテーマ変更が伝播します。
+      </p>
     </div>
   );
 }

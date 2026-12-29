@@ -30,9 +30,9 @@ export const theme = {
   demos: [
     {
       id: "avatar-media-carousel",
-      title: "具体例：Avatar / Media / Carousel の Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "アバター歪み・CLS・気づかれないカルーセルを、フォールバック・比率予約・Peek 設計と比較できます。",
+        "アバター・画像コンテナ・カルーセルそれぞれの Before / After を切り替えて、フォールバック・比率予約・Peek 表示の違いを確認してください。",
       file: "demos/AvatarMediaCarouselDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

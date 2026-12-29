@@ -39,7 +39,7 @@ export default function ImageryMediaDemo() {
           aria-selected={mode === "after"}
           onClick={() => setMode("after")}
         >
-          After（16:9 固定・フォールバック）
+          After（16:9固定・フォールバックあり）
         </button>
       </div>
       <div className="imagery-media-stage" data-inset="group" data-coupling="cluster">
@@ -89,6 +89,9 @@ export default function ImageryMediaDemo() {
       <p className="demo-note" data-salience="supporting">
         焦点（focal point）は人物写真で顔が切れないよう padding-top 式や object-position
         で調整しますが、商品・風景はレビューが必要です。
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        ユーザー投稿やCMSから縦横比の違う画像や未設定データが来たとき、枠の設計で一覧の安定感が決まります。
       </p>
     </div>
   );

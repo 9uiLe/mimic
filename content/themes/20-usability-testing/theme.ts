@@ -28,8 +28,9 @@ export const theme = {
   demos: [
     {
       id: "usability-test",
-      title: "具体例：テスト設計の Before / After",
-      caption: "誘導尋問とシナリオ観察を切り替え、タスク票・観察ログの書き方の差を確認できます。",
+      title: "具体例：Before / After デモ",
+      caption:
+        "Before（誘導質問）と After（シナリオタスク）を切り替え、さらに「タスク指示」と「観察ログ」タブを見比べて、得られる発見の質がどう激変するか確認してください。",
       file: "demos/UsabilityTestDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

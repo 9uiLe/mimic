@@ -30,9 +30,9 @@ export const theme = {
   demos: [
     {
       id: "tabs-accordion-stepper",
-      title: "具体例：Tabs / Accordion / Stepper の Before / After",
+      title: "具体例：Before / After デモ",
       caption:
-        "部品種別と Before / After を切り替え、タップ領域・折り返し・開閉状態・進捗表現の差を比較できます。",
+        "部品と Before / After を切り替えて、タップ領域・折り返し・開閉状態・進捗表現の違いを触って確認してください。",
       file: "demos/TabsAccordionStepperDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

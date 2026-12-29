@@ -29,9 +29,9 @@ export const theme = {
   demos: [
     {
       id: "card-layout",
-      title: "具体例：カードの Before / After とカード・リストの比較",
+      title: "具体例：Before / After のカード",
       caption:
-        "Before / After とカードグリッド・リスト行を切り替え、余白・階層・タップ対象・角丸の差を比べられます。",
+        "Before と After を切り替えて、同じレシピのカードを比べてください。カードの中の要素は実際に押せます。",
       file: "demos/CardLayoutDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

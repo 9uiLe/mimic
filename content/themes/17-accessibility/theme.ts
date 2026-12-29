@@ -32,8 +32,9 @@ export const theme = {
   demos: [
     {
       id: "dynamic-type",
-      title: "具体例：文字拡大と読み上げの Before / After",
-      caption: "文字サイズを切り替え、固定高さの破綻と、最小高さ＋折り返しの差を確認できます。",
+      title: "具体例（触って比較できるデモ）",
+      caption:
+        "iOS の文字サイズ設定（Dynamic Type）を切り替えてみてください。135% や 175%（アクセシビリティ特大サイズ）にした瞬間、固定高さ・1行切り捨ての UI は破綻します。下段の VoiceOver 読み上げ差も確認しましょう。",
       file: "demos/DynamicTypeDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

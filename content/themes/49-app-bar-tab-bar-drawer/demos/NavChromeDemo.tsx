@@ -196,6 +196,11 @@ export default function NavChromeDemo() {
           {log}
         </p>
       ) : null}
+      <p className="demo-note" data-salience="supporting">
+        Before（6アイコンのみタブ＋右上4ボタン＋ドロワー隠蔽）と
+        After（4ラベル付きタブ＋右上2アクション＋Large
+        Title折りたたみ）を切り替えて操作性を比較してください。
+      </p>
     </div>
   );
 }

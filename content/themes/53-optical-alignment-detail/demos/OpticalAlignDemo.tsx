@@ -88,6 +88,10 @@ export default function OpticalAlignDemo() {
         非対称図形の重心オフセット Δx ≈ k × W（再生三角形は k ≈ 0.12）と、丸形オーバーシュート
         S_circle ≈ S_square × (1 + α)（α ≈ 0.01〜0.03）をデモで比較しています。
       </p>
+      <p className="demo-note" data-salience="supporting">
+        Before と After
+        を切り替えて、再生ボタンの三角形の位置と、四角・円の見た目の大きさを見比べてください。
+      </p>
     </div>
   );
 }

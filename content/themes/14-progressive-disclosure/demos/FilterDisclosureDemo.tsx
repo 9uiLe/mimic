@@ -122,6 +122,8 @@ export default function FilterDisclosureDemo() {
           <label className="toggle" data-coupling="atom" data-inset="group">
             <input
               type="checkbox"
+              role="switch"
+              aria-checked={showAdvanced}
               checked={showAdvanced}
               onChange={(event) => setShowAdvanced(event.target.checked)}
             />
@@ -130,6 +132,11 @@ export default function FilterDisclosureDemo() {
           {showAdvanced ? <FilterChipGrid options={ALL_OPTIONS.slice(3)} subdued /> : null}
         </div>
       )}
+
+      <p className="demo-note" data-salience="supporting">
+        EC や検索アプリのフィルタ画面を比較します。After
+        では「詳細条件を表示する」トグルを切り替えることで、上級者向けの9項目を犠牲にせず初期画面をすっきり保てます。
+      </p>
     </div>
   );
 }

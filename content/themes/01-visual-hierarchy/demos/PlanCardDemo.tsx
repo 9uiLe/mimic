@@ -39,6 +39,8 @@ export default function PlanCardDemo() {
       <label className="toggle">
         <input
           type="checkbox"
+          role="switch"
+          aria-checked={squint}
           checked={squint}
           onChange={(event) => setSquint(event.target.checked)}
         />
@@ -58,6 +60,8 @@ export default function PlanCardDemo() {
           <label className="toggle">
             <input
               type="checkbox"
+              role="switch"
+              aria-checked={useSize}
               checked={useSize}
               onChange={(event) => setUseSize(event.target.checked)}
             />
@@ -66,6 +70,8 @@ export default function PlanCardDemo() {
           <label className="toggle">
             <input
               type="checkbox"
+              role="switch"
+              aria-checked={useWeight}
               checked={useWeight}
               onChange={(event) => setUseWeight(event.target.checked)}
             />
@@ -74,6 +80,8 @@ export default function PlanCardDemo() {
           <label className="toggle">
             <input
               type="checkbox"
+              role="switch"
+              aria-checked={useContrast}
               checked={useContrast}
               onChange={(event) => setUseContrast(event.target.checked)}
             />
@@ -82,6 +90,8 @@ export default function PlanCardDemo() {
           <label className="toggle">
             <input
               type="checkbox"
+              role="switch"
+              aria-checked={useSpacing}
               checked={useSpacing}
               onChange={(event) => setUseSpacing(event.target.checked)}
             />
