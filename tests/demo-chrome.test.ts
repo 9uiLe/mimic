@@ -52,7 +52,12 @@ describe("demo chrome aligned to Canvas", () => {
       /html \[data-demo-id\] \[data-preview-frame\][\s\S]*padding:\s*var\(--demo-preview-inset\);/,
     );
     expect(css).toMatch(/html \[data-demo-id\] \.preview-frame/);
-    expect(css).toMatch(/\.demo-note[\s\S]*font-size:\s*var\(--type-demo-intro-size\);/);
+    expect(css).toMatch(/\.demo-note[\s\S]*font-size:\s*var\(--type-body-2-size\);/);
+    expect(css).toMatch(/\.demo-section h2[\s\S]*font-size:\s*var\(--type-h2-size\);/);
+    expect(css).toMatch(/\.demo-intro[\s\S]*font-size:\s*var\(--type-body-1-size\);/);
+    expect(css).toMatch(/\.cta-primary[\s\S]*font-size:\s*var\(--type-body-1-size\);/);
+    expect(css).toMatch(/\.cta-primary[\s\S]*font-weight:\s*var\(--type-h2-weight\);/);
+    expect(css).not.toContain("--type-demo-");
     expect(css).toMatch(/border-radius:\s*var\(--radius-lg\);/);
   });
 });

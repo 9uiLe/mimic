@@ -13,14 +13,6 @@ export const TYPE_ROLE_SPECS = {
   "body-2": { sizePx: 13, leading: 1.5, weight: 400, tracking: "0.01em" },
 } as const;
 
-/** Isolated demo-stage typography baseline (PR-05) so page typography upgrades never drift demos. */
-export const DEMO_TYPE_ROLE_SPECS = {
-  h1: { sizePx: 22, leading: 1.3, weight: 700, tracking: "-0.02em" },
-  h2: { sizePx: 17, leading: 1.35, weight: 600, tracking: "-0.01em" },
-  "body-1": { sizePx: 14, leading: 1.6, weight: 400, tracking: "0em" },
-  "body-2": { sizePx: 13, leading: 1.5, weight: 400, tracking: "0.01em" },
-} as const;
-
 /** Semibold emphasis derived from the compact roles. Size, leading, and tracking still match a role. */
 export const TYPE_EMPHASIS_WEIGHT = 600;
 export const TYPE_EMPHASIS_SELECTORS = [
@@ -32,6 +24,10 @@ export const TYPE_EMPHASIS_SELECTORS = [
   ".toc li",
   ".toc a",
   ".tldr-callout > h2",
+  ".cta-primary",
+  ".personality-cta",
+  ".segmented button[aria-selected='true']",
+  ".segmented button[aria-pressed='true']",
 ] as const;
 export const TYPE_EMPHASIS_SELECTOR = TYPE_EMPHASIS_SELECTORS.join(", ");
 

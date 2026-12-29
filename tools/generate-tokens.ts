@@ -10,16 +10,10 @@ import {
 import { ROOT } from "./paths";
 import {
   COMPACT_TYPE_SIZE_PX,
-  DEMO_COMPACT_TYPE_SIZE_PX,
-  DEMO_MOBILE_BODY1_SIZE_PX,
-  DEMO_MOBILE_H1_SIZE_PX,
-  DEMO_MOBILE_H2_SIZE_PX,
-  DEMO_TYPE_ROLE_SPECS,
   MOBILE_BODY1_SIZE_PX,
   MOBILE_H1_SIZE_PX,
   MOBILE_H2_SIZE_PX,
   MOBILE_TYPE_MAX_WIDTH_PX,
-  TYPE_ROLES,
 } from "./typography";
 
 type TokenLeaf = {
@@ -61,19 +55,6 @@ function colorVars(colors: ColorModeTokens, indent = "  "): string {
   ).join("\n");
 }
 
-function demoTypeVars(): string {
-  const lines: string[] = [];
-  for (const role of TYPE_ROLES) {
-    const spec = DEMO_TYPE_ROLE_SPECS[role];
-    lines.push(`  --type-${role}-size: ${spec.sizePx}px;`);
-    lines.push(`  --type-${role}-leading: ${spec.leading};`);
-    lines.push(`  --type-${role}-weight: ${spec.weight};`);
-    lines.push(`  --type-${role}-tracking: ${spec.tracking};`);
-  }
-  lines.push(`  --type-compact-size: ${DEMO_COMPACT_TYPE_SIZE_PX}px;`);
-  return lines.join("\n");
-}
-
 function sharedVars(tokens: DesignTokens): string {
   return [
     cssVars(
@@ -87,19 +68,6 @@ function sharedVars(tokens: DesignTokens): string {
       }),
     ),
     `  --type-compact-size: ${COMPACT_TYPE_SIZE_PX}px;`,
-    "  --type-demo-heading-size: 24px;",
-    "  --type-demo-heading-leading: 30px;",
-    "  --type-demo-intro-size: 16px;",
-    "  --type-demo-intro-leading: 24px;",
-    "  --type-demo-tab-size: 13px;",
-    "  --type-demo-tab-leading: 18px;",
-    "  --type-demo-tab-weight: 400;",
-    "  --type-demo-tab-selected-weight: 500;",
-    "  --type-demo-cta-size: 15px;",
-    "  --type-demo-cta-leading: 21px;",
-    "  --type-demo-cta-weight: 600;",
-    "  --type-demo-toggle-size: 14px;",
-    "  --type-demo-toggle-leading: 21px;",
     "  --type-recipe-size-sm: 13px;",
     "  --type-recipe-size-md: 16px;",
     "  --type-recipe-size-lg: 19px;",
@@ -137,20 +105,11 @@ export function renderTokensCss(tokens: DesignTokens): string {
     dark,
     "}",
     "",
-    "[data-demo-id] {",
-    demoTypeVars(),
-    "}",
-    "",
     `@media (max-width: ${MOBILE_TYPE_MAX_WIDTH_PX}px) {`,
     "  :root {",
     `    --type-h1-size: ${MOBILE_H1_SIZE_PX}px;`,
     `    --type-h2-size: ${MOBILE_H2_SIZE_PX}px;`,
     `    --type-body-1-size: ${MOBILE_BODY1_SIZE_PX}px;`,
-    "  }",
-    "  [data-demo-id] {",
-    `    --type-h1-size: ${DEMO_MOBILE_H1_SIZE_PX}px;`,
-    `    --type-h2-size: ${DEMO_MOBILE_H2_SIZE_PX}px;`,
-    `    --type-body-1-size: ${DEMO_MOBILE_BODY1_SIZE_PX}px;`,
     "  }",
     "}",
     "",

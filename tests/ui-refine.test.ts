@@ -79,9 +79,10 @@ describe("sharpened type hierarchy tokens", () => {
     expect(css).toContain("--type-h1-size: 18px;");
     expect(css).toContain("--type-compact-size: 14px;");
     expect(css).toContain("--type-body-2-size: 13px;");
-    expect(css).toContain("--type-h1-size: 22px;");
-    expect(css).toContain("--type-h2-size: 17px;");
-    expect(css).toContain("--type-h1-size: 21px;");
+    expect(css).not.toContain("--type-demo-");
+    expect(css).not.toContain("--type-h1-size: 22px;");
+    expect(css).not.toContain("--type-h2-size: 17px;");
+    expect(css).not.toContain("--type-h1-size: 21px;");
     expect(globalCss).toContain("font-weight: var(--type-h1-weight);");
     expect(globalCss).toContain("font-size: var(--type-compact-size);");
     expect(globalCss).toMatch(
