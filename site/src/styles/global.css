@@ -493,18 +493,6 @@ dt[data-salience="primary"] {
   border-top: 1px solid var(--color-line);
 }
 
-[data-preview-frame],
-.preview-frame,
-.preview-card,
-.plan-card,
-.phone-frame,
-.activity-list {
-  background: var(--color-bg-subtle);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  padding: var(--demo-preview-inset);
-}
-
 .phone-frame {
   position: relative;
   min-height: 24rem;
@@ -1284,4 +1272,17 @@ html:not(.js) .ref-controls {
   height: 0;
   width: 100%;
   margin: 0;
+}
+
+[data-preview-frame],
+.preview-frame,
+[data-demo-id] .preview-card,
+[data-demo-id] .plan-card,
+[data-demo-id] .phone-frame,
+[data-demo-id] .activity-list,
+[data-demo-id] [data-preview-frame] {
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  padding: var(--demo-preview-inset);
 }

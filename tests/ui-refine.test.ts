@@ -39,9 +39,7 @@ describe("quiet surfaces and proximity grouping", () => {
     expect(css).toMatch(/main\.wrap \{[^}]*padding-block-end: var\(--space-24\);/s);
     expect(css).not.toMatch(/\.theme-pager \{[^}]*padding-block: var\(--space-4\);/s);
     expect(css).toMatch(/\[data-demo-id\] \{[^}]*border: 0;[^}]*border-radius: 0;/s);
-    expect(css).toMatch(
-      /\[data-demo-id\]:not\(\[data-inset\]\) \{[^}]*padding: 0;/s,
-    );
+    expect(css).toMatch(/\[data-demo-id\]:not\(\[data-inset\]\) \{[^}]*padding: 0;/s);
     expect(css).toMatch(
       /\[data-demo-id\]:not\(\[data-coupling\]\) \{[^}]*gap: var\(--space-16\);/s,
     );
