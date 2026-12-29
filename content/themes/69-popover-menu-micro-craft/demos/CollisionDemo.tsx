@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-type Version = "before" | "after";
+type Panel = "before" | "after";
 
 const VW = 300;
 const VH = 220;
@@ -60,17 +60,24 @@ function ViewportPane({
   tx,
   ty,
   showArrow,
+  onFocusPanel,
 }: {
   title: string;
   place: Place;
   tx: number;
   ty: number;
   showArrow: boolean;
+  onFocusPanel: () => void;
 }) {
   const pctX = (v: number) => `${(v / VW) * 100}%`;
   const pctY = (v: number) => `${(v / VH) * 100}%`;
   return (
-    <div className="pmc-collision-pane" data-salience="group">
+    <div
+      className="preview-frame pmc-collision-pane"
+      data-salience="group"
+      data-coupling="group"
+      onPointerDown={onFocusPanel}
+    >
       <p className="pmc-pane-label" data-salience="metadata">
         {title}
       </p>
@@ -114,10 +121,9 @@ function ViewportPane({
 }
 
 export default function CollisionDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [panel, setPanel] = useState<Panel>("before");
   const [tx, setTx] = useState(196);
   const [ty, setTy] = useState(150);
-  const before = version === "before";
   const beforePlace = placeBefore(tx, ty);
   const afterPlace = placeAfter(tx, ty);
   const overflowRight = Math.max(0, Math.round(beforePlace.left + PW - VW));
@@ -127,33 +133,9 @@ export default function CollisionDemo() {
     <div
       className="demo"
       data-demo-id="collision"
-      data-demo-state={version}
+      data-demo-state={panel}
       data-theme="69-popover-menu-micro-craft"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={before}
-          onClick={() => setVersion("before")}
-        >
-          Before（固定配置）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={!before}
-          onClick={() => setVersion("after")}
-        >
-          After（Flip / Shift）
-        </button>
-      </div>
       <label className="pmc-range-label" data-salience="supporting">
         トリガーの横位置：{Math.round(tx)}px
         <input
@@ -174,29 +156,43 @@ export default function CollisionDemo() {
           onChange={(e) => setTy(Number(e.currentTarget.value))}
         />
       </label>
-      {before ? (
-        <ViewportPane
-          title="Before：いつも下・左揃え"
-          place={beforePlace}
-          tx={tx}
-          ty={ty}
-          showArrow={false}
-        />
-      ) : (
-        <ViewportPane
-          title="After：Flip / Shift / 矢印クランプ"
-          place={afterPlace}
-          tx={tx}
-          ty={ty}
-          showArrow
-        />
-      )}
-      <p data-salience="secondary">
-        {before
-          ? overflowRight === 0 && overflowBottom === 0
-            ? "今の位置では画面内に収まっています。右端か下端へ寄せると見切れます。"
-            : `右へ ${overflowRight}px、下へ ${overflowBottom}px はみ出しています。`
-          : `${afterPlace.side === "top" ? "下に収まらないので上へ反転。" : "下に開いています。"} 横の寄せ ${Math.round(afterPlace.shift)}px。矢印は左端から ${Math.round(afterPlace.arrow)}px。`}
+      <button
+        type="button"
+        className="cta-secondary"
+        onClick={() => {
+          setTx(196);
+          setTy(150);
+          setPanel("before");
+        }}
+      >
+        トリガー位置を初期値に戻す
+      </button>
+      <ViewportPane
+        title="Before：いつも下・左揃え"
+        place={beforePlace}
+        tx={tx}
+        ty={ty}
+        showArrow={false}
+        onFocusPanel={() => setPanel("before")}
+      />
+      <ViewportPane
+        title="After：Flip / Shift / 矢印クランプ"
+        place={afterPlace}
+        tx={tx}
+        ty={ty}
+        showArrow
+        onFocusPanel={() => setPanel("after")}
+      />
+      <p className="demo-measure" data-salience="secondary">
+        Before のはみ出し：
+        {overflowRight === 0 && overflowBottom === 0
+          ? "今の位置では、まだ画面内に収まっています。右端か下端へ寄せると見切れます。"
+          : `右へ ${overflowRight}px、下へ ${overflowBottom}px はみ出しています。枠の外は切り取られて見えません。`}
+      </p>
+      <p className="demo-measure" data-salience="secondary">
+        After の判断：
+        {afterPlace.side === "top" ? "下に収まらないので上へ反転（Flip）。" : "下に開いています。"}
+        {` 横の寄せ（Shift）は ${Math.round(afterPlace.shift)}px。矢印はメニュー左端から ${Math.round(afterPlace.arrow)}px の位置で、トリガーの中央を指します。`}
       </p>
     </div>
   );

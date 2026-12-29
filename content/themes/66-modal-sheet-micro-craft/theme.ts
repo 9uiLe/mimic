@@ -51,7 +51,7 @@ export const theme = {
       id: "modal-motion",
       title: "デモ1：出現・退場アニメーション比較",
       caption:
-        "同じボタンで開閉します。Before は開くときも閉じるときも 420ms のフェードです。After は開くとき 220ms で 0.96 倍から 1.0 倍へわずかに弾み、閉じるとき 140ms で速く消えます。",
+        "同じボタンで開閉します。Before は開くときも閉じるときも遅いフェードです。After は開くとき 220ms で 0.96 倍から 1.0 倍へわずかに弾み、閉じるときはより速く消えます。",
       file: "demos/ModalMotionDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

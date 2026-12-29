@@ -1,3 +1,14 @@
+[data-theme="69-popover-menu-micro-craft"] .preview-frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+[data-theme="69-popover-menu-micro-craft"] .demo-measure {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
 [data-theme="69-popover-menu-micro-craft"] .pmc-type-body-1,
 [data-theme="69-popover-menu-micro-craft"] .pmc-btn,
 [data-theme="69-popover-menu-micro-craft"] .pmc-origin-trigger,
@@ -180,7 +191,7 @@
 
 [data-theme="69-popover-menu-micro-craft"] .pmc-origin-stage {
   position: relative;
-  min-height: 220px;
+  min-height: 320px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-line);
   background: var(--color-bg-subtle);
@@ -291,6 +302,7 @@
   color: var(--color-danger);
 }
 
+[data-theme="69-popover-menu-micro-craft"] .pmc-menu-item[data-active="true"],
 [data-theme="69-popover-menu-micro-craft"] .pmc-menu-item[data-hot="true"],
 [data-theme="69-popover-menu-micro-craft"] .pmc-menu-item:focus-visible {
   background: var(--color-accent-soft);

@@ -51,9 +51,9 @@ export const theme = {
   demos: [
     {
       id: "safe-triangle",
-      title: "デモ1：Safe Triangle（Hover Intent）",
+      title: "具体例① Safe Triangle（Hover Intent）",
       caption:
-        "「移動」から右下のサブメニューへ斜めに動かすと、途中で隣の「書き出し」や隙間を通ります。Before はその瞬間に閉じ、After は三角形の中なら開いたままです。青い三角形が、閉じない範囲です。",
+        "「移動」からサブメニューへ斜めに動かし、Before の即閉じと After の三角形維持を比べられます。",
       file: "demos/SafeTriangleDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -61,9 +61,9 @@ export const theme = {
     },
     {
       id: "collision",
-      title: "デモ2：ビューポート衝突の Flip / Shift / 矢印クランプ",
+      title: "具体例② ビューポート衝突の Flip / Shift",
       caption:
-        "スライダーで「操作」ボタンを右端や下端へ動かします。Before はいつも下に開き、枠の外へはみ出します。After は下に入らなければ上へ反転し、横にはみ出す分だけ内側へ寄せ、矢印だけがボタンの中央を追い続けます。",
+        "トリガー位置をスライダーで動かし、Before と After の枠を同時に見ながら、はみ出し量と Flip / Shift の判断を確認できます。",
       file: "demos/CollisionDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -71,9 +71,9 @@ export const theme = {
     },
     {
       id: "origin-keyboard",
-      title: "デモ3：出現起点とキーボード操作",
+      title: "具体例③ 出現起点とキーボード操作",
       caption:
-        "トリガーの位置と開く向きを変えて、メニューがどこから大きくなるかを比べます。開いたあとは矢印キーで項目を移り、「ふ」で複製、「さ」で削除へ飛べます。Esc で閉じると、フォーカスは「操作」ボタンへ戻ります。キーボードがないときは、下のキーボタンを使います。",
+        "中央拡大とトリガー角起点、矢印・頭文字・Esc とフォーカス復帰を画面キーまたはキーボードで試せます。",
       file: "demos/OriginKeyboardDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

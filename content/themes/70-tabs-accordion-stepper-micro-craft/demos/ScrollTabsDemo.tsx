@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const TABS = [
   "すべて",
@@ -25,26 +25,33 @@ const CONTENT = [
   "ガパオライス、フォー、ビビンバ。",
 ];
 
-type Version = "before" | "after";
+type Panel = "before" | "after";
 
 export default function ScrollTabsDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [panel, setPanel] = useState<Panel>("after");
   const [fade, setFade] = useState(true);
   const [center, setCenter] = useState(true);
   const [sel, setSel] = useState(0);
   const [edges, setEdges] = useState({ left: false, right: true });
-  const [info, setInfo] = useState("タブを押すとスクロール位置を表示します");
+  const [info, setInfo] = useState("タブを押すと、移動先のスクロール位置を表示します");
   const scroller = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const before = version === "before";
 
   const updateEdges = (el: HTMLDivElement) => {
     const left = el.scrollLeft > 2;
     const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
-    setEdges({ left, right });
+    setEdges((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
   };
 
-  const selectAfter = (i: number) => {
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const left = el.scrollLeft > 2;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+    setEdges((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
+  }, []);
+
+  const select = (i: number) => {
     setSel(i);
     const el = scroller.current;
     const tab = tabRefs.current[i];
@@ -56,132 +63,90 @@ export default function ScrollTabsDemo() {
       const target = Math.min(max, Math.max(0, raw));
       el.scrollLeft = target;
       setInfo(
-        `「${TABS[i]}」の中心 ${Math.round(tabCenter)}px − 半分 ${Math.round(el.clientWidth / 2)}px → ${Math.round(target)}px`,
+        `「${TABS[i]}」の中心 ${Math.round(tabCenter)}px − 幅の半分 ${Math.round(el.clientWidth / 2)}px → 移動先 ${Math.round(target)}px`,
       );
     } else {
-      setInfo(`自動センタリング OFF：「${TABS[i]}」を選んでも並びは動きません`);
+      setInfo(`自動センタリング OFF：「${TABS[i]}」を選んでも、並びは動きません`);
     }
     updateEdges(el);
-  };
-
-  const selectBefore = (i: number) => {
-    setSel(i);
-    setInfo(`Before：「${TABS[i]}」を選んでも端の続きが分かりにくいままです`);
   };
 
   return (
     <div
       className="demo"
       data-demo-id="scroll-tabs"
-      data-demo-state={version}
+      data-demo-state={panel}
       data-theme="70-tabs-accordion-stepper-micro-craft"
     >
+      <label className="toggle" data-salience="supporting">
+        <input
+          type="checkbox"
+          checked={fade}
+          onChange={(e) => {
+            const next = e.currentTarget.checked;
+            setFade(next);
+            if (next && center) setPanel("after");
+            else setPanel("before");
+          }}
+        />
+        端のフェードマスク
+      </label>
+      <label className="toggle" data-salience="supporting">
+        <input
+          type="checkbox"
+          checked={center}
+          onChange={(e) => {
+            const next = e.currentTarget.checked;
+            setCenter(next);
+            if (fade && next) setPanel("after");
+            else setPanel("before");
+          }}
+        />
+        選択タブの自動センタリング
+      </label>
       <div
-        className="segmented"
-        data-layout="row"
+        className="preview-frame tac-scroll-shell"
+        data-fade={fade ? "true" : "false"}
+        data-edge-left={edges.left ? "true" : "false"}
+        data-edge-right={edges.right ? "true" : "false"}
         data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
       >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={before}
-          onClick={() => setVersion("before")}
-        >
-          Before（素の横並び）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={!before}
-          onClick={() => setVersion("after")}
-        >
-          After（フェード＋センタリング）
-        </button>
-      </div>
-      {before ? (
         <div
-          className="tac-scroll-shell"
-          data-fade="false"
-          data-edge-left="false"
-          data-edge-right="false"
+          ref={scroller}
+          className="tac-scroll-tabs"
+          role="tablist"
+          aria-label="カテゴリ"
+          onScroll={(e) => updateEdges(e.currentTarget)}
         >
-          <div
-            className="tac-scroll-tabs tac-scroll-tabs-plain"
-            role="tablist"
-            aria-label="カテゴリ"
-          >
-            {TABS.map((label, i) => (
-              <button
-                key={label}
-                type="button"
-                role="tab"
-                aria-selected={i === sel}
-                className="tac-scroll-tab"
-                data-selected={i === sel ? "true" : "false"}
-                onClick={() => selectBefore(i)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className="tac-scroll-body">{CONTENT[sel]}</div>
-        </div>
-      ) : (
-        <>
-          <label className="tac-toggle" data-salience="supporting">
-            <input
-              type="checkbox"
-              checked={fade}
-              onChange={(e) => setFade(e.currentTarget.checked)}
-            />
-            端のフェードマスク
-          </label>
-          <label className="tac-toggle" data-salience="supporting">
-            <input
-              type="checkbox"
-              checked={center}
-              onChange={(e) => setCenter(e.currentTarget.checked)}
-            />
-            選択タブの自動センタリング
-          </label>
-          <div
-            className="tac-scroll-shell"
-            data-fade={fade ? "true" : "false"}
-            data-edge-left={edges.left ? "true" : "false"}
-            data-edge-right={edges.right ? "true" : "false"}
-          >
-            <div
-              ref={scroller}
-              className="tac-scroll-tabs"
-              role="tablist"
-              aria-label="カテゴリ"
-              onScroll={(e) => updateEdges(e.currentTarget)}
+          {TABS.map((label, i) => (
+            <button
+              key={label}
+              type="button"
+              role="tab"
+              aria-selected={i === sel}
+              className="tac-scroll-tab"
+              data-selected={i === sel ? "true" : "false"}
+              ref={(el) => {
+                tabRefs.current[i] = el;
+              }}
+              onClick={() => select(i)}
             >
-              {TABS.map((label, i) => (
-                <button
-                  key={label}
-                  type="button"
-                  role="tab"
-                  aria-selected={i === sel}
-                  className="tac-scroll-tab"
-                  data-selected={i === sel ? "true" : "false"}
-                  ref={(el) => {
-                    tabRefs.current[i] = el;
-                  }}
-                  onClick={() => selectAfter(i)}
-                >
-                  <span className="tac-ghost" data-label={label}>
-                    {label}
-                  </span>
-                </button>
-              ))}
-            </div>
-            <div className="tac-scroll-body">{CONTENT[sel]}</div>
-          </div>
-        </>
-      )}
+              <span className="tac-ghost" data-label={label}>
+                {label}
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className="tac-scroll-body">{CONTENT[sel]}</div>
+      </div>
+      <div data-layout="row" data-coupling="group" className="tac-edge-row">
+        <p className="demo-measure" data-salience="metadata">
+          左に続き：{edges.left ? `あり（フェード${fade ? "表示" : "OFF"}）` : "なし"}
+        </p>
+        <p className="demo-measure" data-salience="metadata">
+          右に続き：{edges.right ? `あり（フェード${fade ? "表示" : "OFF"}）` : "なし"}
+        </p>
+      </div>
       <p data-salience="secondary">{info}</p>
     </div>
   );

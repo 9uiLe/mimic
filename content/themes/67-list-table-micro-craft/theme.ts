@@ -56,7 +56,8 @@ export const theme = {
     {
       id: "table-scroll",
       title: "デモ2：Sticky ヘッダー影＆横スクロールフェード",
-      caption: "表をスクロールし、先頭では影がなく scrollTop>0 で影が出る After を比較できます。",
+      caption:
+        "表の中を上下・左右にスクロールしてください。After は先頭では影がなく、1px でも下がるとヘッダーの下に影が出ます。右にまだ列があるあいだは、右端が薄く消えます。",
       file: "demos/TableScrollDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

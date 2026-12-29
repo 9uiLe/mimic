@@ -1,3 +1,19 @@
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .preview-frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .demo-measure {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-edge-row {
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
 [data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-stage {
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
@@ -70,31 +86,15 @@
 [data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-indicator {
   position: absolute;
   bottom: -1px;
-  left: var(--space-4);
-  width: calc(25% - var(--space-8));
+  left: 0;
+  width: 1px;
   height: 2px;
   background: var(--color-accent);
   border-radius: 2px;
-  transition: left var(--duration-fast) cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: left center;
+  transform: translateX(var(--tac-ind-x, 0px)) scaleX(var(--tac-ind-w, 0));
+  transition: transform var(--duration-fast) cubic-bezier(0.2, 0.8, 0.2, 1);
   pointer-events: none;
-}
-
-[data-theme="70-tabs-accordion-stepper-micro-craft"]
-  .tac-tab-row-after[data-active-index="1"]
-  .tac-indicator {
-  left: calc(25% + var(--space-4));
-}
-
-[data-theme="70-tabs-accordion-stepper-micro-craft"]
-  .tac-tab-row-after[data-active-index="2"]
-  .tac-indicator {
-  left: calc(50% + var(--space-4));
-}
-
-[data-theme="70-tabs-accordion-stepper-micro-craft"]
-  .tac-tab-row-after[data-active-index="3"]
-  .tac-indicator {
-  left: calc(75% + var(--space-4));
 }
 
 [data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-acc-box {
@@ -185,18 +185,6 @@
   .tac-acc-panel[data-panel-kind="grid"][data-open="true"]
   .tac-acc-body {
   opacity: 1;
-}
-
-[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-toggle {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  min-height: 44px;
-}
-
-[data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-toggle input[type="checkbox"] {
-  margin: 0;
-  font: inherit;
 }
 
 [data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-scroll-shell {

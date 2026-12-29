@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Version = "before" | "after";
 type Align = "start" | "end";
@@ -21,8 +21,25 @@ export default function OriginKeyboardDemo() {
   const [note, setNote] = useState("「操作」を押してメニューを開きます。");
   const [dangerHot, setDangerHot] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const buffer = useRef("");
+  const bufferTimer = useRef<number | null>(null);
   const before = version === "before";
+
+  useEffect(
+    () => () => {
+      if (bufferTimer.current !== null) window.clearTimeout(bufferTimer.current);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!open) return;
+    const frame = window.requestAnimationFrame(() => {
+      itemRefs.current[active]?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [open, active]);
 
   const origin = before
     ? "center center"
@@ -30,6 +47,7 @@ export default function OriginKeyboardDemo() {
 
   const closeMenu = (message: string) => {
     setOpen(false);
+    buffer.current = "";
     setNote(message);
     triggerRef.current?.focus({ preventScroll: true });
   };
@@ -41,6 +59,11 @@ export default function OriginKeyboardDemo() {
 
   const typeahead = (ch: string) => {
     buffer.current += ch.toLowerCase();
+    if (bufferTimer.current !== null) window.clearTimeout(bufferTimer.current);
+    bufferTimer.current = window.setTimeout(() => {
+      buffer.current = "";
+      bufferTimer.current = null;
+    }, 600);
     const q = buffer.current;
     const hit = MENU_ITEMS.findIndex(
       (item) => item.keys.some((k) => k.startsWith(q)) || item.label.startsWith(q),
@@ -92,7 +115,7 @@ export default function OriginKeyboardDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="group"
+        data-coupling="pair"
         role="tablist"
         aria-label="出現起点"
       >
@@ -161,7 +184,7 @@ export default function OriginKeyboardDemo() {
           上に開く
         </button>
       </div>
-      <div className="pmc-origin-stage">
+      <div className="preview-frame pmc-origin-stage">
         <button
           ref={triggerRef}
           type="button"
@@ -196,11 +219,15 @@ export default function OriginKeyboardDemo() {
               <div key={item.label}>
                 {item.danger ? <div className="pmc-menu-divider" aria-hidden="true" /> : null}
                 <button
+                  ref={(el) => {
+                    itemRefs.current[i] = el;
+                  }}
                   type="button"
                   role="menuitem"
                   tabIndex={active === i ? 0 : -1}
                   className="pmc-menu-item"
                   data-danger={item.danger ? "true" : "false"}
+                  data-active={active === i ? "true" : "false"}
                   data-hot={item.danger && (dangerHot || active === i) ? "true" : "false"}
                   onFocus={() => setActive(i)}
                   onMouseEnter={() => item.danger && setDangerHot(true)}
@@ -250,6 +277,16 @@ export default function OriginKeyboardDemo() {
           }}
         >
           ふ
+        </button>
+        <button
+          type="button"
+          className="pmc-key"
+          onClick={() => {
+            if (!open) setOpen(true);
+            typeahead("さ");
+          }}
+        >
+          さ
         </button>
         <button
           type="button"

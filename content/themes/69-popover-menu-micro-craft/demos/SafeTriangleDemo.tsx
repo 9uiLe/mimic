@@ -156,7 +156,7 @@ export default function SafeTriangleDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="group"
+        data-coupling="pair"
         role="tablist"
         aria-label="表示バージョン"
       >
@@ -186,7 +186,7 @@ export default function SafeTriangleDemo() {
         </button>
       </div>
       <div
-        className="pmc-safe-stage"
+        className="preview-frame pmc-safe-stage"
         onPointerMove={onPointer}
         onPointerDown={onPointer}
         onPointerLeave={onLeave}
@@ -233,7 +233,7 @@ export default function SafeTriangleDemo() {
         </svg>
       </div>
       <div data-layout="row" data-coupling="group" className="pmc-safe-actions">
-        <button type="button" className="pmc-btn pmc-btn-primary" onClick={advanceReplay}>
+        <button type="button" className="cta-primary" onClick={advanceReplay}>
           斜め移動を再生（1ステップ）
         </button>
         <button type="button" className="pmc-btn" onClick={() => setShowTri((v) => !v)}>

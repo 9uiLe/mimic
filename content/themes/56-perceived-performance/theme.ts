@@ -49,9 +49,9 @@ export const theme = {
   demos: [
     {
       id: "optimistic-ui",
-      title: "具体例1：ブロッキング待機 vs 楽観的UI＋ロールバック",
+      title: "具体例① ブロッキング待機 vs 楽観的UI",
       caption:
-        "『保存する』を押してみてください。さらに『通信エラーを発生させる』をオンにすると、楽観的UIが失敗時にどう安全にロールバックするかも体験できます。",
+        "保存を押すと時間経過で結果が届きます。Before のスピナー待機と After の即時更新＋失敗ロールバックを比べられます。",
       file: "demos/OptimisticUiDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,
@@ -59,9 +59,9 @@ export const theme = {
     },
     {
       id: "cls-skeleton",
-      title: "具体例2：レイアウトシフト（CLS）vs 形状一致スケルトン",
+      title: "具体例② レイアウトシフト vs 形状一致スケルトン",
       caption:
-        "『再読み込み』を押して、下のボタン位置がどう動くか比べてください。Before では押そうとした瞬間にボタンが逃げて誤タップを誘発します。",
+        "再読み込みを押すと時間経過でバナーが載り、下の CTA が跳ねる Before と 72px スケルトンの After を比較できます。",
       file: "demos/ClsSkeletonDemo.tsx",
       hasBeforeAfter: true,
       keyboardOperable: true,

@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-const CHILDREN = ["サラダ", "スープ", "メイン"];
+const CHILDREN = ["サラダ", "スープ", "メインのおかず"];
 
 type ParentState = "off" | "mixed" | "on";
+type Version = "before" | "after";
+type SavePhase = "idle" | "saving" | "failed";
 
 function parentState(kids: boolean[]): ParentState {
   const n = kids.filter(Boolean).length;
@@ -11,24 +13,40 @@ function parentState(kids: boolean[]): ParentState {
   return "mixed";
 }
 
-type Version = "before" | "after";
+function prefersReducedMotion(): boolean {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+}
 
 export default function SelectionStateDemo() {
   const [version, setVersion] = useState<Version>("after");
   const [kids, setKids] = useState([true, false, false]);
   const [syncOn, setSyncOn] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
-  const [phase, setPhase] = useState<"idle" | "saving">("idle");
   const [failNext, setFailNext] = useState(true);
-  const [pendingOn, setPendingOn] = useState(false);
+  const [phase, setPhase] = useState<SavePhase>("idle");
   const [ignored, setIgnored] = useState(0);
-  const [log, setLog] = useState("子を切り替えると親が mixed になります。");
+  const [log, setLog] = useState("まだ操作していません。");
+  const timer = useRef<number | null>(null);
+  const confirmed = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      if (timer.current !== null) window.clearTimeout(timer.current);
+    };
+  }, []);
 
   const parent = parentState(kids);
+  const count = kids.filter(Boolean).length;
+  const parentText =
+    parent === "mixed"
+      ? `一部選択（${count} / ${kids.length}）`
+      : parent === "on"
+        ? "すべて選択"
+        : "未選択";
 
   const toggleParent = () => {
     const next = parent !== "on";
     setKids(kids.map(() => next));
+    setVersion(next ? "after" : "before");
   };
 
   const startSync = () => {
@@ -38,21 +56,26 @@ export default function SelectionStateDemo() {
     }
     const next = !syncOn;
     setSyncOn(next);
-    setPendingOn(next);
     setPhase("saving");
-    setLog(`表示を ${next ? "オン" : "オフ"} にしました。「保存結果を適用」を押してください。`);
-  };
-
-  const applySave = () => {
-    if (phase !== "saving") return;
-    if (failNext) {
-      setSyncOn(confirmed);
-      setLog(`保存失敗。表示を ${confirmed ? "オン" : "オフ"} に戻しました。`);
-    } else {
-      setConfirmed(pendingOn);
-      setLog("保存しました。");
-    }
-    setPhase("idle");
+    setLog(`先に表示を ${next ? "オン" : "オフ"} にしました。サーバーへ保存中…`);
+    const willFail = failNext;
+    const finish = () => {
+      if (willFail) {
+        setSyncOn(confirmed.current);
+        setPhase("failed");
+        setVersion("before");
+        setLog(
+          `保存できませんでした。表示を元の ${confirmed.current ? "オン" : "オフ"} に戻しました。`,
+        );
+      } else {
+        confirmed.current = next;
+        setPhase("idle");
+        setVersion("after");
+        setLog("保存しました。");
+      }
+      timer.current = null;
+    };
+    timer.current = window.setTimeout(finish, prefersReducedMotion() ? 0 : 1100);
   };
 
   return (
@@ -62,32 +85,18 @@ export default function SelectionStateDemo() {
       data-demo-state={version}
       data-theme="68-selection-controls-micro-craft"
     >
-      <div className="segmented" data-layout="row" role="tablist" aria-label="表示バージョン">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "after"}
-          onClick={() => setVersion("after")}
-        >
-          After（mixed・楽観更新）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "before"}
-          onClick={() => setVersion("before")}
-        >
-          Before（中間状態なし）
-        </button>
-      </div>
-      <div className="sel-mc-card">
-        <p data-salience="primary">親チェックの中間状態</p>
+      <div className="preview-frame sel-mc-card">
+        <p data-salience="primary">親チェックボックスの中間状態</p>
         {/* biome-ignore lint/a11y/useSemanticElements: mixed parent checkbox demo */}
         <button
           type="button"
           role="checkbox"
           aria-checked={parent === "mixed" ? "mixed" : parent === "on"}
-          onClick={toggleParent}
+          onClick={() => {
+            toggleParent();
+            if (parent !== "on") setVersion("after");
+            else setVersion("before");
+          }}
           className="sel-mc-row-after"
         >
           <span
@@ -109,7 +118,9 @@ export default function SelectionStateDemo() {
               role="checkbox"
               aria-checked={kids[i]}
               className="sel-mc-row-after"
-              onClick={() => setKids((prev) => prev.map((v, k) => (k === i ? !v : v)))}
+              onClick={() =>
+                setKids((prev) => prev.map((value, index) => (index === i ? !value : value)))
+              }
             >
               <span className="sel-mc-box" data-on={kids[i] ? "true" : "false"} aria-hidden="true">
                 {kids[i] ? "✓" : ""}
@@ -118,11 +129,12 @@ export default function SelectionStateDemo() {
             </button>
           ))}
         </div>
+        <p className="demo-measure">親の状態：{parentText}</p>
       </div>
-      <div className="sel-mc-card">
-        <p data-salience="primary">楽観的 Switch（手動で結果適用）</p>
+      <div className="preview-frame sel-mc-card">
+        <p data-salience="primary">非同期保存する Switch の楽観的更新</p>
         <div className="sel-mc-switch-row">
-          <span id="sel-mc-icloud-sync">iCloud と同期</span>
+          <span id="sel-mc-icloud-sync">iCloud と同期する</span>
           <button
             type="button"
             role="switch"
@@ -130,21 +142,40 @@ export default function SelectionStateDemo() {
             aria-busy={phase === "saving"}
             aria-labelledby="sel-mc-icloud-sync"
             onClick={startSync}
-            className="sel-mc-track"
+            className="sel-mc-track sel-mc-track-crafted"
+            data-saving={phase === "saving" ? "true" : "false"}
           >
-            <span className="sel-mc-thumb" style={{ left: syncOn ? "23px" : "3px" }} />
+            <span
+              className="sel-mc-thumb sel-mc-thumb-crafted"
+              data-on={syncOn ? "true" : "false"}
+            />
           </button>
         </div>
-        <button type="button" aria-pressed={failNext} onClick={() => setFailNext((v) => !v)}>
+        <button
+          type="button"
+          className="cta-secondary"
+          aria-pressed={failNext}
+          onClick={() => setFailNext((value) => !value)}
+        >
           次の保存を失敗させる：{failNext ? "オン" : "オフ"}
         </button>
-        <button type="button" onClick={applySave} disabled={phase !== "saving"}>
-          保存結果を適用
-        </button>
-        <p role="status" data-salience="secondary">
-          {log} 保存中に押して無視：{ignored}
+        <p
+          role="status"
+          className="demo-note"
+          data-salience="supporting"
+          data-failed={phase === "failed" ? "true" : "false"}
+        >
+          {log}
+          {phase === "failed" ? " 通信を確認して、もう一度お試しください。" : ""}
         </p>
+        <p className="demo-measure">保存中に押して無視された回数：{ignored}</p>
       </div>
+      <p className="demo-note" data-salience="supporting">
+        子のチェックを 1
+        つずつ切り替えると、親は横線の「−」（一部選択）になります。親を押すとすべて選択、もう一度押すとすべて解除です。下の
+        Switch は、押した瞬間に切り替わり、約 1
+        秒後に保存結果が届きます。「次の保存を失敗させる」がオンなら元の状態へ戻り、短いエラー文が出ます。保存中にもう一度押すと、その操作は無視されます。
+      </p>
     </div>
   );
 }

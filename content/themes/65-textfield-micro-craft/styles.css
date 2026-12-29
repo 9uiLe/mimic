@@ -1,44 +1,59 @@
 [data-theme="65-textfield-micro-craft"] .tf-mc-panel {
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-elevated);
-  padding: var(--space-16);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-}
-
-[data-theme="65-textfield-micro-craft"] .tf-mc-wrap {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
 }
 
-[data-theme="65-textfield-micro-craft"] .tf-mc-prefix {
-  font-size: var(--type-body-1-size);
-  font-weight: var(--type-body-1-weight);
-  line-height: var(--type-body-1-leading);
-  letter-spacing: var(--type-body-1-tracking);
-  color: var(--color-ink-secondary);
-  flex-shrink: 0;
+[data-theme="65-textfield-micro-craft"] .tf-mc-head {
+  color: var(--color-ink);
 }
 
-[data-theme="65-textfield-micro-craft"] .tf-mc-row {
+[data-theme="65-textfield-micro-craft"] .tf-mc-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+[data-theme="65-textfield-micro-craft"] .tf-mc-shell {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
-  min-height: 44px;
-  padding: 0 var(--space-8);
-  border: 1px solid var(--color-line);
+  min-height: 48px;
   border-radius: var(--radius-md);
-  background: var(--color-bg);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-bg-elevated);
+  padding: 0 var(--space-8) 0 var(--space-16);
+  transition:
+    box-shadow var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
 }
 
-[data-theme="65-textfield-micro-craft"] .tf-mc-row:focus-within {
+[data-theme="65-textfield-micro-craft"] .tf-mc-shell:focus-within {
   border-color: var(--color-accent);
   box-shadow:
-    0 0 0 2px var(--color-bg),
-    0 0 0 4px var(--color-focus);
+    0 0 0 1px var(--color-accent),
+    0 0 0 4px color-mix(in oklch, var(--color-accent) 28%, transparent);
+}
+
+[data-theme="65-textfield-micro-craft"] .tf-mc-shell[data-tone="error"] {
+  border-color: var(--color-danger);
+}
+
+[data-theme="65-textfield-micro-craft"] .tf-mc-shell[data-tone="ok"] {
+  border-color: var(--color-success);
+}
+
+[data-theme="65-textfield-micro-craft"] .tf-mc-shell[data-tone="error"]:focus-within {
+  border-color: var(--color-danger);
+  box-shadow:
+    0 0 0 1px var(--color-danger),
+    0 0 0 4px color-mix(in oklch, var(--color-danger) 24%, transparent);
+}
+
+[data-theme="65-textfield-micro-craft"] .tf-mc-shell[data-tone="ok"]:focus-within {
+  border-color: var(--color-success);
+  box-shadow:
+    0 0 0 1px var(--color-success),
+    0 0 0 4px color-mix(in oklch, var(--color-success) 24%, transparent);
 }
 
 [data-theme="65-textfield-micro-craft"] .tf-mc-input {
@@ -46,91 +61,80 @@
   min-width: 0;
   border: none;
   background: transparent;
+  color: var(--color-ink);
   min-height: 44px;
-  padding: 0;
-  font-size: var(--type-body-1-size);
-  line-height: var(--type-body-1-leading);
+  padding: var(--space-8) 0;
   outline: none;
 }
 
-[data-theme="65-textfield-micro-craft"] .tf-mc-input--small {
-  font-size: var(--type-body-2-size);
-}
-
-[data-theme="65-textfield-micro-craft"] .tf-mc-input--tabular {
+[data-theme="65-textfield-micro-craft"] .tf-mc-input-tabular {
   font-variant-numeric: tabular-nums;
 }
 
-[data-theme="65-textfield-micro-craft"] .tf-mc-input:disabled {
-  cursor: not-allowed;
-}
-
-[data-theme="65-textfield-micro-craft"] .tf-mc-input:read-only {
-  color: var(--color-ink-secondary);
-}
-
-[data-theme="65-textfield-micro-craft"] .tf-mc-row.is-disabled {
-  opacity: 0.5;
-}
-
-[data-theme="65-textfield-micro-craft"] .tf-mc-row.is-readonly {
-  background: var(--color-bg-subtle);
-}
-
-[data-theme="65-textfield-micro-craft"] .tf-mc-messages {
-  min-height: 2.5rem;
-  display: flex;
-  align-items: flex-start;
-}
-
-[data-theme="65-textfield-micro-craft"] .tf-mc-messages--loose {
-  min-height: 0;
-}
-
-[data-theme="65-textfield-micro-craft"] .tf-mc-hint {
-  color: var(--color-ink-tertiary);
-  font-size: var(--type-body-2-size);
-  font-weight: var(--type-body-2-weight);
-  line-height: var(--type-body-2-leading);
-  letter-spacing: var(--type-body-2-tracking);
-}
-
-[data-theme="65-textfield-micro-craft"] .tf-mc-error {
-  color: var(--color-danger);
-  font-size: var(--type-body-2-size);
-  font-weight: var(--type-body-2-weight);
-  line-height: var(--type-body-2-leading);
-  letter-spacing: var(--type-body-2-tracking);
-}
-
-[data-theme="65-textfield-micro-craft"] .tf-mc-clear {
-  min-width: 44px;
-  min-height: 44px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  color: var(--color-ink-secondary);
-}
-
-[data-theme="65-textfield-micro-craft"] .tf-mc-before-input {
+[data-theme="65-textfield-micro-craft"] .tf-mc-plain {
   width: 100%;
-  min-height: 36px;
-  padding: var(--space-4);
-  border: 1px solid var(--color-line);
+  min-height: 48px;
   border-radius: var(--radius-md);
-  font-size: var(--type-body-2-size);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-bg-elevated);
+  color: var(--color-ink);
+  padding: var(--space-8) var(--space-16);
 }
 
-[data-theme="65-textfield-micro-craft"] .tf-mc-before-input[aria-invalid="true"] {
+[data-theme="65-textfield-micro-craft"] .tf-mc-plain[data-invalid="true"] {
   border-color: var(--color-danger);
 }
 
+[data-theme="65-textfield-micro-craft"] .tf-mc-msg,
+[data-theme="65-textfield-micro-craft"] .tf-mc-slot {
+  min-height: 40px;
+  color: var(--color-ink-secondary);
+}
+
+[data-theme="65-textfield-micro-craft"] .tf-mc-msg[data-tone="error"],
+[data-theme="65-textfield-micro-craft"] .tf-mc-slot[data-tone="error"] {
+  color: var(--color-danger);
+}
+
+[data-theme="65-textfield-micro-craft"] .tf-mc-msg[data-tone="ok"] {
+  color: var(--color-success);
+}
+
 [data-theme="65-textfield-micro-craft"] .tf-mc-submit {
-  min-height: 44px;
-  padding: var(--space-8) var(--space-16);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-line);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
   align-self: flex-start;
+  width: auto;
+}
+
+[data-theme="65-textfield-micro-craft"] .tf-mc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+[data-theme="65-textfield-micro-craft"] .tf-mc-clear {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-ink-secondary);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+[data-theme="65-textfield-micro-craft"] .tf-mc-sample {
+  font-family: var(--font-mono);
+}
+
+[data-theme="65-textfield-micro-craft"] .demo-measure[data-shift="true"] {
+  color: var(--color-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="65-textfield-micro-craft"] .tf-mc-shell {
+    transition: none;
+  }
 }

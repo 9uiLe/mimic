@@ -1,30 +1,51 @@
 import { useState } from "react";
 
 type Flags = { inset: boolean; nums: boolean; hover: boolean; reserve: boolean };
+type Version = "before" | "after";
 
 const ROWS = [
   { name: "青山 花子", sub: "デザインレビュー", amount: "1,280", initial: "青" },
   { name: "佐藤 健", sub: "請求の確認", amount: "96", initial: "佐" },
-  { name: "高橋 美咲の長いプロジェクト名", sub: "月次レポート", amount: "12,450.5", initial: "高" },
+  {
+    name: "高橋 美咲の長いプロジェクト名サンプル",
+    sub: "月次レポートの共有と差し戻し対応",
+    amount: "12,450.5",
+    initial: "高",
+  },
+  { name: "鈴木 蓮", sub: "アイコン差し替え", amount: "308", initial: "鈴" },
 ];
 
-type Version = "before" | "after";
-
 export default function ListCraftLabDemo() {
-  const [version, setVersion] = useState<Version>("after");
+  const [version, setVersion] = useState<Version>("before");
   const [flags, setFlags] = useState<Flags>({
-    inset: true,
-    nums: true,
-    hover: true,
-    reserve: true,
+    inset: false,
+    nums: false,
+    hover: false,
+    reserve: false,
   });
-  const [hoverRow, setHoverRow] = useState<number | null>(1);
+  const [hoverRow, setHoverRow] = useState<number | null>(null);
   const [preview, setPreview] = useState(true);
+  const [log, setLog] = useState("行や「…」を押すと、ここに結果が出ます。");
   const activeHover = hoverRow ?? (preview ? 1 : null);
-  const padX = 12;
+  const onCount = [flags.inset, flags.nums, flags.hover, flags.reserve].filter(Boolean).length;
+  const padX = 16;
   const avatar = 32;
-  const gap = 10;
+  const gap = 8;
   const insetLeft = padX + avatar + gap;
+
+  const setFlag = (key: keyof Flags, value: boolean) => {
+    const next = { ...flags, [key]: value };
+    setFlags(next);
+  };
+
+  let note =
+    "4つとも OFF です。区切り線が左端まで伸び、数字の桁が揃わず、ホバーが強く、アクションが出ると金額が横へ動きます。";
+  if (onCount === 4) {
+    note =
+      "4つとも ON です。線は文字の開始位置から始まり、金額の桁が縦に揃い、ホバーは控えめ、アクションが出ても金額は動きません。";
+  } else if (onCount > 0) {
+    note = `${onCount} / 4 が ON です。OFF の項目だけが、まだ野暮ったさを残しています。`;
+  }
 
   return (
     <div
@@ -33,53 +54,68 @@ export default function ListCraftLabDemo() {
       data-demo-state={version}
       data-theme="67-list-table-micro-craft"
     >
-      <div className="segmented" data-layout="row" role="tablist" aria-label="表示バージョン">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "before"}
-          onClick={() => {
-            setVersion("before");
-            setFlags({ inset: false, nums: false, hover: false, reserve: false });
+      <label className="toggle">
+        <input
+          type="checkbox"
+          checked={flags.inset}
+          onChange={(event) => {
+            setFlag("inset", event.target.checked);
+            if (event.target.checked) setVersion("after");
+            else if (!flags.nums && !flags.hover && !flags.reserve) setVersion("before");
           }}
-        >
-          Before
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "after"}
-          onClick={() => {
-            setVersion("after");
-            setFlags({ inset: true, nums: true, hover: true, reserve: true });
+        />
+        インセット区切り線（テキスト開始位置に揃える）
+      </label>
+      <label className="toggle">
+        <input
+          type="checkbox"
+          checked={flags.nums}
+          onChange={(event) => {
+            setFlag("nums", event.target.checked);
+            if (event.target.checked) setVersion("after");
+            else if (!flags.inset && !flags.hover && !flags.reserve) setVersion("before");
           }}
-        >
-          After
-        </button>
-      </div>
-      <div className="list-mc-toggles">
-        {(
-          [
-            ["inset", "インセット区切り線"],
-            ["nums", "数値右揃え + tabular-nums"],
-            ["hover", "控えめホバー"],
-            ["reserve", "行末幅予約"],
-          ] as const
-        ).map(([key, label]) => (
-          <label key={key} className="list-mc-toggle">
-            <input
-              type="checkbox"
-              checked={flags[key]}
-              onChange={(e) => setFlags({ ...flags, [key]: e.target.checked })}
-            />
-            {label}
-          </label>
-        ))}
-      </div>
-      <button type="button" onClick={() => setPreview((p) => !p)}>
+        />
+        数値右揃え＋tabular-nums
+      </label>
+      <label className="toggle">
+        <input
+          type="checkbox"
+          checked={flags.hover}
+          onChange={(event) => {
+            setFlag("hover", event.target.checked);
+            if (event.target.checked) setVersion("after");
+            else if (!flags.inset && !flags.nums && !flags.reserve) setVersion("before");
+          }}
+        />
+        行ホバーの控えめなハイライト
+      </label>
+      <label className="toggle">
+        <input
+          type="checkbox"
+          checked={flags.reserve}
+          onChange={(event) => {
+            setFlag("reserve", event.target.checked);
+            if (event.target.checked) setVersion("after");
+            else if (!flags.inset && !flags.nums && !flags.hover) setVersion("before");
+          }}
+        />
+        行末アクションの横ズレ防止
+      </label>
+      <button type="button" className="cta-secondary" onClick={() => setPreview((value) => !value)}>
         {preview ? "ホバー再現をやめる" : "2行目のホバーを再現する"}
       </button>
-      <div className="list-mc-list">
+      <div
+        className="preview-frame list-mc-list"
+        data-inset-line={flags.inset ? "true" : "false"}
+        data-nums={flags.nums ? "true" : "false"}
+      >
+        <div className="list-mc-head">
+          <span className="list-mc-avatar-slot" />
+          <span>メンバー</span>
+          <span className="list-mc-amount">金額</span>
+          <span className="list-mc-slot" data-reserved="true" />
+        </div>
         {ROWS.map((row, i) => {
           const hovered = activeHover === i;
           const last = i === ROWS.length - 1;
@@ -87,11 +123,15 @@ export default function ListCraftLabDemo() {
             <div
               key={row.name}
               className="list-mc-row"
-              data-hover={flags.hover && hovered ? "true" : "false"}
+              data-hover={hovered ? (flags.hover ? "soft" : "strong") : "false"}
               onPointerEnter={() => setHoverRow(i)}
               onPointerLeave={() => setHoverRow(null)}
             >
-              <button type="button" className="list-mc-main">
+              <button
+                type="button"
+                className="list-mc-main"
+                onClick={() => setLog(`「${row.name}」の行を開きました。`)}
+              >
                 <span className="list-mc-avatar" aria-hidden="true">
                   {row.initial}
                 </span>
@@ -103,11 +143,9 @@ export default function ListCraftLabDemo() {
                     {row.sub}
                   </span>
                 </span>
-                <span className="list-mc-amount" data-nums={flags.nums ? "true" : "false"}>
+                <span className="list-mc-amount">
                   {row.amount}
-                  <span className="list-mc-yen" data-salience="metadata">
-                    円
-                  </span>
+                  <span className="list-mc-yen">円</span>
                 </span>
                 <span
                   className="list-mc-slot"
@@ -119,23 +157,28 @@ export default function ListCraftLabDemo() {
                 className="list-mc-more"
                 aria-label={`${row.name} の操作`}
                 data-visible={hovered ? "true" : "false"}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setLog(`「${row.name}」の行末メニューを開きました。行そのものは開きません。`);
+                }}
               >
                 …
               </button>
               {!(flags.inset && last) ? (
-                <span
-                  className="list-mc-divider"
-                  style={{ left: flags.inset ? `${insetLeft}px` : "0" }}
-                  aria-hidden="true"
-                />
+                <span className="list-mc-divider" aria-hidden="true" />
               ) : null}
             </div>
           );
         })}
       </div>
       <p className="demo-note" data-salience="supporting">
-        insetLeft = {padX} + {avatar} + {gap} = {insetLeft}px。行末「…」は opacity
-        のみで金額を動かしません。
+        {note}
+      </p>
+      <p className="demo-note" data-salience="supporting">
+        {log}
+      </p>
+      <p className="demo-measure">
+        insetLeft = {padX} + {avatar} + {gap} = {insetLeft}px
       </p>
     </div>
   );

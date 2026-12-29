@@ -18,7 +18,7 @@ export default function SafeAreaDemo() {
       <div
         className="segmented"
         data-layout="row"
-        data-coupling="group"
+        data-coupling="pair"
         role="tablist"
         aria-label="配置"
       >
@@ -52,7 +52,7 @@ export default function SafeAreaDemo() {
           aria-selected={place === "bottom"}
           onClick={() => setPlace("bottom")}
         >
-          下端
+          下端に出す
         </button>
         <button
           type="button"
@@ -60,10 +60,10 @@ export default function SafeAreaDemo() {
           aria-selected={place === "top"}
           onClick={() => setPlace("top")}
         >
-          上端
+          上端に出す
         </button>
       </div>
-      <label className="tba-toggle" data-salience="supporting">
+      <label className="toggle" data-salience="supporting">
         <input
           type="checkbox"
           checked={keyboard}
@@ -71,34 +71,53 @@ export default function SafeAreaDemo() {
         />
         キーボードを出す
       </label>
-      <div className="tba-phone" data-scenario={scenario}>
-        <div className="tba-phone-content">
-          <p data-salience="primary">受信トレイ</p>
-          <p data-salience="secondary">デザインレビューの依頼</p>
-        </div>
-        <div
-          className="tba-phone-toast"
-          data-salience="supporting"
-          data-overlap={before && place === "bottom" ? "true" : "false"}
-        >
-          保存しました
-        </div>
-        {!keyboard ? (
-          <div className="tba-tabbar" aria-hidden="true" />
-        ) : (
-          <div className="tba-keyboard" aria-hidden="true">
-            キーボード
+      <div className="preview-frame tba-phone-wrap" data-coupling="group">
+        <div className="tba-phone" data-scenario={scenario}>
+          <div className="tba-phone-status" data-salience="tertiary">
+            9:41
           </div>
-        )}
+          <div className="tba-phone-content">
+            <p data-salience="primary">受信トレイ</p>
+            <p data-salience="secondary">デザインレビューの依頼</p>
+            <p data-salience="secondary">週次レポート</p>
+            <p data-salience="secondary">コメントへの返信</p>
+          </div>
+          {!keyboard ? (
+            <div className="tba-fab" aria-hidden="true">
+              ＋
+            </div>
+          ) : null}
+          <div
+            className="tba-phone-toast"
+            data-salience="supporting"
+            data-overlap={before && place === "bottom" ? "true" : "false"}
+          >
+            保存しました
+          </div>
+          {!keyboard ? (
+            <div className="tba-tabbar" aria-hidden="true">
+              <span>ホーム</span>
+              <span>検索</span>
+              <span>通知</span>
+              <span>設定</span>
+            </div>
+          ) : (
+            <div className="tba-keyboard" aria-hidden="true">
+              キーボード
+            </div>
+          )}
+        </div>
       </div>
       <p data-salience="secondary">
-        {place === "bottom" && before
-          ? "トーストがタブバーとホームインジケータに重なります。"
-          : place === "bottom" && !before
-            ? keyboard
-              ? "キーボード表示時は、その上に隙間を置きます。"
-              : "タブバーと Safe Area の上にトーストを置きます。"
-            : "上端はステータスバーの下に余白を置きます。"}
+        {place === "top"
+          ? before
+            ? "上端でも、ステータスバーの時刻に重なると読みにくくなります。"
+            : "上端に出す場合は、ステータスバーとナビゲーションの下に置きます。下部のタブバーとはぶつかりません。"
+          : before
+            ? "トーストがタブバーとホームインジケータに重なり、タブを押せません。"
+            : keyboard
+              ? "キーボードが出ているので、その高さの上に隙間を置きます。タブバーはキーボードの下に隠れています。"
+              : "タブバーと Safe Area の上にトーストを置きます。タブも右下の追加ボタンも押せます。"}
       </p>
     </div>
   );
