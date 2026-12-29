@@ -234,7 +234,7 @@ export default function SafeTriangleDemo() {
       </div>
       <div data-layout="row" data-coupling="group" className="pmc-safe-actions">
         <button type="button" className="cta-primary" onClick={advanceReplay}>
-          斜め移動を再生（1ステップ）
+          斜め移動を再生
         </button>
         <button type="button" className="pmc-btn" onClick={() => setShowTri((v) => !v)}>
           {showTri ? "三角形を隠す" : "三角形を表示"}

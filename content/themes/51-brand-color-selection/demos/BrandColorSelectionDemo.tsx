@@ -235,6 +235,8 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
   if (before) {
     return (
       <div
+        className="preview-frame"
+        data-preview-frame=""
         data-demo-panel="before"
         data-coupling="group"
         data-inset="group"
@@ -248,7 +250,13 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
   }
 
   return (
-    <div data-demo-panel="after" data-coupling="group" data-inset="group">
+    <div
+      className="preview-frame"
+      data-preview-frame=""
+      data-demo-panel="after"
+      data-coupling="group"
+      data-inset="group"
+    >
       {body}
     </div>
   );

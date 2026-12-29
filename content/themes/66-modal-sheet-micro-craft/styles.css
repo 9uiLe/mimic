@@ -147,7 +147,6 @@
   display: flex;
   overflow: hidden;
   min-height: 250px;
-  padding: 0;
 }
 
 [data-theme="66-modal-sheet-micro-craft"] .lock-mc-page {

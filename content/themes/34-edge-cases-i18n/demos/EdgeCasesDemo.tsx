@@ -128,6 +128,8 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
 
   return (
     <article
+      className="preview-frame"
+      data-preview-frame=""
       data-coupling="group"
       data-inset="group"
       data-spacing-exempt={before ? "before-demo" : undefined}

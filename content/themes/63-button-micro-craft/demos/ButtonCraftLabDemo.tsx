@@ -65,7 +65,7 @@ export default function ButtonCraftLabDemo() {
       data-demo-state={lane}
       data-theme="63-button-micro-craft"
     >
-      <div className="btn-mc-compare" data-layout="row" data-coupling="group">
+      <div className="btn-mc-compare" data-layout="row" data-coupling="cluster">
         <div
           className="preview-frame btn-mc-panel"
           data-preview-frame=""

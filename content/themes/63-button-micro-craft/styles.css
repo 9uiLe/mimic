@@ -129,7 +129,7 @@
 }
 
 [data-theme="63-button-micro-craft"] .btn-mc-play[data-optical="true"] {
-  transform: translateX(1px);
+  margin-inline-end: 0;
 }
 
 [data-theme="63-button-micro-craft"] .btn-mc-check {

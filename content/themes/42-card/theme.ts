@@ -41,11 +41,12 @@ export const theme = {
       id: "card-or-row",
       title: "同心円状の角丸と、カードかリスト行か",
       caption:
-        "角丸の一致と不一致を見比べ、同じ4件をカードとリスト行で切り替えて、画像で選ぶ場面と属性を比べる場面の向きを確かめられます。",
+        "外側の角丸 20px、内側の余白 12px のとき、内側の角丸を 8px にすると、外側と内側の曲線の間隔が一定になり、角が自然にそろいます。",
       file: "demos/CardOrRowDemo.tsx",
-      hasBeforeAfter: true,
+      hasBeforeAfter: false,
       keyboardOperable: true,
       respectsReducedMotion: true,
+      placement: "followup",
     },
   ],
   mechanism: {

@@ -1,0 +1,35 @@
+[data-theme="03-spacing-layout-grid"] .spacing-scale-ruler {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+}
+
+[data-theme="03-spacing-layout-grid"] .spacing-scale-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink);
+}
+
+[data-theme="03-spacing-layout-grid"] .spacing-scale-label {
+  width: 64px;
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
+  color: var(--color-ink-secondary);
+}
+
+[data-theme="03-spacing-layout-grid"] .spacing-scale-bar {
+  display: block;
+  height: 12px;
+  max-width: 60%;
+  background: var(--color-ink);
+  border-radius: 2px;
+}

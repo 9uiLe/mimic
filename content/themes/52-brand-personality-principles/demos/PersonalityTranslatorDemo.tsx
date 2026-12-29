@@ -33,15 +33,17 @@ export default function PersonalityTranslatorDemo() {
           </button>
         ))}
       </div>
-      <div data-coupling="cluster" data-inset="group" data-crap-scope="">
+      <div
+        className="preview-frame"
+        data-preview-frame=""
+        data-coupling="cluster"
+        data-inset="group"
+        data-crap-scope=""
+      >
         <div data-demo-panel="after">
           <TranslatorBody profile={profile} personality={personality} before={false} />
         </div>
       </div>
-      <p className="demo-note" data-salience="secondary">
-        同じ確認カードの骨格のまま、人格だけを切り替えます。カードの中身、4軸、This-Not-That、トークン値が一緒に変わります。
-      </p>
-
       <p className="demo-note" data-salience="supporting">
         同じ確認カードの骨格のまま、人格だけを切り替えます。カードの中身、4軸、This-Not-That、トークン値が一緒に変わります。人格が変わると、角丸とコピーの調子が先に変わることを見てください。
       </p>

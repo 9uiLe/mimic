@@ -64,7 +64,7 @@ export default function NavChromeDemo() {
             aria-selected={scroll === "top"}
             onClick={() => setScroll("top")}
           >
-            Large Title
+            スクロール前（Large Title）
           </button>
           <button
             type="button"
@@ -72,7 +72,7 @@ export default function NavChromeDemo() {
             aria-selected={scroll === "scrolled"}
             onClick={() => setScroll("scrolled")}
           >
-            Inline Title
+            スクロール後（Inline）
           </button>
         </div>
       ) : null}

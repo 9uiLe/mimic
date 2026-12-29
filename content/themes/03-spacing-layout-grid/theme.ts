@@ -44,7 +44,7 @@ export const theme = {
       caption:
         "段階の数を5つ前後に絞ると、余白を選ぶ判断が「どの関係か」だけになります。段階が多すぎると、隣り合う値の差が見分けられず、スケールを作った意味が薄れます。",
       file: "demos/SpacingScaleDemo.tsx",
-      hasBeforeAfter: true,
+      hasBeforeAfter: false,
       keyboardOperable: true,
       respectsReducedMotion: true,
     },

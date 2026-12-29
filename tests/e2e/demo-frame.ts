@@ -37,7 +37,7 @@ export function collectOverflowAndDemoFrame(): { overflow: number; demoIssues: s
   for (const demo of Array.from(document.querySelectorAll("[data-demo-id]"))) {
     if (!isVisible(demo)) continue;
     const preview = demo.querySelector(
-      "[data-preview-frame], .preview-frame, .preview-card, .plan-card, .phone-frame",
+      "[data-preview-frame], .preview-frame, .preview-card, .plan-card, .phone-frame, .activity-list, .a11y-panel, .uxwriting-panel, .dark-elevation-stage, .chart-preview, .search-preview, .kb-focus-stage, .kb-undo-stage, .gov-stage, .card-demo-stage, .optical-align-stage, .nested-radius-stage, .layered-shadow-stage, .icon-nav-stage, .imagery-media-stage, .ia-ooui-stage, .btn-save-stage, .field-demo-panel, .sel-demo-panel, .phone-map",
     );
     const frame = preview ?? demo;
     const demoStyle = getComputedStyle(demo);
@@ -54,6 +54,13 @@ export function collectOverflowAndDemoFrame(): { overflow: number; demoIssues: s
       found.push(`${describe(demo)} still sits inside article.demo`);
     }
 
+    if (preview) {
+      const pad = parsePx(frameStyle.paddingTop);
+      if (Math.abs(pad - 20) > TOLERANCE) {
+        found.push(`${describe(demo)} preview frame padding is ${pad}px (need 20px)`);
+      }
+    }
+
     const totalInset = Math.min(
       parsePx(frameStyle.paddingTop) + (frame === demo ? 0 : parsePx(demoStyle.paddingTop)),
       parsePx(frameStyle.paddingRight) + (frame === demo ? 0 : parsePx(demoStyle.paddingRight)),
@@ -62,6 +69,7 @@ export function collectOverflowAndDemoFrame(): { overflow: number; demoIssues: s
     );
 
     const children = visibleBlockChildren(frame);
+    const flowChildren = visibleBlockChildren(demo);
     for (const child of children) {
       const rect = child.getBoundingClientRect();
       const distance = Math.min(
@@ -79,9 +87,9 @@ export function collectOverflowAndDemoFrame(): { overflow: number; demoIssues: s
       }
     }
 
-    for (let index = 0; index < children.length - 1; index += 1) {
-      const current = children[index];
-      const next = children[index + 1];
+    for (let index = 0; index < flowChildren.length - 1; index += 1) {
+      const current = flowChildren[index];
+      const next = flowChildren[index + 1];
       if (!current || !next) continue;
       const a = current.getBoundingClientRect();
       const b = next.getBoundingClientRect();

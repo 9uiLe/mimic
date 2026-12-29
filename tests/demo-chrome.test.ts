@@ -9,6 +9,9 @@ describe("demo chrome aligned to Canvas", () => {
     expect(css).toMatch(/\.segmented button\s*\{[^}]*background:\s*transparent;/s);
     expect(css).toMatch(/\.segmented button\s*\{[^}]*border:\s*0;/s);
     expect(css).toMatch(
+      /\.segmented button\s*\{[^}]*color:\s*color-mix\(in oklch, var\(--color-ink\) 60%, transparent\);/s,
+    );
+    expect(css).toMatch(
       /\.segmented button\[aria-selected="true"\][\s\S]*text-decoration:\s*underline;/,
     );
     expect(css).toMatch(/text-decoration-thickness:\s*1\.5px;/);
@@ -45,7 +48,11 @@ describe("demo chrome aligned to Canvas", () => {
     expect(section).toContain("data-demo-section");
     expect(section).not.toContain("article");
     expect(css).not.toMatch(/article\.demo\s*\{/);
-    expect(css).toMatch(/\[data-preview-frame\][\s\S]*padding:\s*var\(--demo-preview-inset\);/);
+    expect(css).toMatch(
+      /html \[data-demo-id\] \[data-preview-frame\][\s\S]*padding:\s*var\(--demo-preview-inset\);/,
+    );
+    expect(css).toMatch(/html \[data-demo-id\] \.preview-frame/);
+    expect(css).toMatch(/\.demo-note[\s\S]*font-size:\s*var\(--type-demo-intro-size\);/);
     expect(css).toMatch(/border-radius:\s*var\(--radius-lg\);/);
   });
 });

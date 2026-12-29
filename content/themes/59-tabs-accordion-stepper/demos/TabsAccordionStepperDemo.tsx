@@ -92,7 +92,7 @@ export default function TabsAccordionStepperDemo() {
       data-demo-state={version}
       data-theme="59-tabs-accordion-stepper"
     >
-      <div data-layout="stack" data-coupling="group">
+      <div data-layout="stack" data-coupling="cluster">
         <div
           className="segmented"
           data-layout="row"
@@ -336,7 +336,7 @@ export default function TabsAccordionStepperDemo() {
             </div>
           ) : (
             <div data-layout="stack" data-coupling="group">
-              <div className="tas-stepper" data-layout="row" data-coupling="group">
+              <div className="tas-stepper" data-layout="row" data-coupling="pair">
                 {STEP_LABELS.map((label, idx) => {
                   const isDone = idx < stepIdx;
                   const isCurrent = idx === stepIdx;

@@ -86,8 +86,9 @@
   width: 100%;
   border: none;
   cursor: pointer;
-  font-size: var(--type-body-2-size);
-  line-height: var(--type-body-2-leading);
+  font-size: var(--type-demo-cta-size);
+  line-height: var(--type-demo-cta-leading);
+  font-weight: var(--type-demo-cta-weight);
   text-align: center;
   background: var(--color-accent);
   color: var(--color-on-accent);

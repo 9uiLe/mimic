@@ -154,7 +154,7 @@ export default function CardCraftLabDemo() {
           ホバー応答
         </label>
       </div>
-      <div className="card-mc-compare" data-layout="row" data-coupling="group">
+      <div className="card-mc-compare" data-layout="row" data-coupling="cluster">
         <div
           className="preview-frame card-mc-column"
           data-preview-frame=""

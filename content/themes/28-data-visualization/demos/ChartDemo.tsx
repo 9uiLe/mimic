@@ -137,8 +137,8 @@ export default function ChartDemo() {
   })();
 
   return (
-    <div className="demo" data-demo-id="chart-viz" data-demo-state={mode} data-coupling="cluster">
-      <form data-coupling="group" onSubmit={(event) => event.preventDefault()}>
+    <div className="demo" data-demo-id="chart-viz" data-demo-state={mode} data-coupling="section">
+      <form data-coupling="cluster" onSubmit={(event) => event.preventDefault()}>
         <fieldset className="demo-vars" data-coupling="pair" data-inset="pair">
           <legend data-salience="supporting">チャートの比較ケース</legend>
           <div

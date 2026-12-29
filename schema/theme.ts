@@ -39,6 +39,7 @@ export const demoRefSchema = z.object({
   hasBeforeAfter: z.boolean(),
   keyboardOperable: z.literal(true),
   respectsReducedMotion: z.literal(true),
+  placement: z.enum(["demo", "followup"]).optional(),
 });
 
 export const engineeringCheckSchema = z.object({

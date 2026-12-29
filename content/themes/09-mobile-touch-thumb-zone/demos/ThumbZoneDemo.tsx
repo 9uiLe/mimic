@@ -83,7 +83,8 @@ export default function ThumbZoneDemo() {
         width="100%"
         role="img"
         aria-label={`片手持ちの親指ゾーン（${hand === "right" ? "右手" : "左手"}）`}
-        className="phone-map"
+        className="preview-frame phone-map"
+        data-preview-frame=""
       >
         <rect
           x="4"

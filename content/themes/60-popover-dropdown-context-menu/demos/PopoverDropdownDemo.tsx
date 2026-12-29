@@ -58,7 +58,7 @@ export default function PopoverDropdownDemo() {
       onKeyDown={onDemoKeyDown}
       onMouseDown={onDemoMouseDown}
     >
-      <div data-layout="stack" data-coupling="group">
+      <div data-layout="stack" data-coupling="cluster">
         <div
           className="segmented"
           data-layout="row"

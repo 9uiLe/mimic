@@ -33,7 +33,13 @@ export default function PersonalityCompareDemo() {
           After（This-Not-That）
         </button>
       </div>
-      <div data-coupling="cluster" data-inset="group" data-crap-scope="">
+      <div
+        className="preview-frame"
+        data-preview-frame=""
+        data-coupling="cluster"
+        data-inset="group"
+        data-crap-scope=""
+      >
         {mode === "before" ? <BeforePanel /> : <AfterPanel />}
       </div>
       <p className="demo-note" data-salience="supporting">

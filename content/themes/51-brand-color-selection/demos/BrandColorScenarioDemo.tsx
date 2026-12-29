@@ -164,7 +164,7 @@ export default function BrandColorScenarioDemo() {
           創作・AIツール（先進・シャープ）
         </button>
       </div>
-      <div data-coupling="pair" data-inset="group">
+      <div className="preview-frame" data-preview-frame="" data-coupling="pair" data-inset="group">
         {current.steps.map((step) => (
           <article key={step.title} className="metric" data-inset="group">
             <p data-salience="primary">{step.title}</p>

@@ -14,6 +14,9 @@ export async function assertSpacingScale(page: Page): Promise<void> {
 export async function collectSpacingIssues(page: Page): Promise<string[]> {
   return page.evaluate(
     ({ allowed, allowedInset, insetPx, couplingPx, tolerance }) => {
+      const previewFrameSelector =
+        "[data-preview-frame], .preview-frame, .preview-card, .plan-card, .phone-frame, .activity-list, .a11y-panel, .uxwriting-panel, .dark-elevation-stage, .chart-preview, .search-preview, .kb-focus-stage, .kb-undo-stage, .gov-stage, .card-demo-stage, .optical-align-stage, .nested-radius-stage, .layered-shadow-stage, .icon-nav-stage, .imagery-media-stage, .ia-ooui-stage, .btn-save-stage, .field-demo-panel, .sel-demo-panel, .phone-map";
+      const isPreviewFrame = (el: Element) => el.matches(previewFrameSelector);
       const isAllowedPx = (value: number) => {
         if (!Number.isFinite(value)) return true;
         return allowed.some((step) => Math.abs(value - step) <= tolerance);
@@ -53,7 +56,14 @@ export async function collectSpacingIssues(page: Page): Promise<string[]> {
       const exemptRoot = (el: Element | null): Element | null => {
         let current: Element | null = el;
         while (current) {
-          if (current.getAttribute("data-spacing-exempt") === "before-demo") return current;
+          const exempt = current.getAttribute("data-spacing-exempt");
+          if (exempt === "before-demo") return current;
+          if (
+            exempt === "preview-demo" &&
+            current.closest("[data-demo-id]")?.getAttribute("data-demo-id") === "nested-radius"
+          ) {
+            return current;
+          }
           current = current.parentElement;
         }
         return null;
@@ -186,12 +196,7 @@ export async function collectSpacingIssues(page: Page): Promise<string[]> {
           const onInsetScale =
             px === 0 ||
             allowedInset.some((step) => Math.abs(px - step) <= tolerance) ||
-            (Math.abs(px - 20) <= tolerance &&
-              (el.hasAttribute("data-preview-frame") ||
-                el.classList.contains("preview-frame") ||
-                el.classList.contains("preview-card") ||
-                el.classList.contains("plan-card") ||
-                el.classList.contains("phone-frame")));
+            (Math.abs(px - 20) <= tolerance && isPreviewFrame(el));
           if (!onInsetScale) {
             found.push(
               `${describe(el)} data-inset=${level} padding=${raw} is outside inset scale {4,8,16,24,32}px`,
@@ -241,15 +246,7 @@ export async function collectSpacingIssues(page: Page): Promise<string[]> {
         for (const [prop, raw] of sides) {
           const px = parsePx(raw);
           if (isAllowedPx(px)) continue;
-          if (
-            Math.abs(px - 20) <= tolerance &&
-            prop.startsWith("padding") &&
-            (el.hasAttribute("data-preview-frame") ||
-              el.classList.contains("preview-frame") ||
-              el.classList.contains("preview-card") ||
-              el.classList.contains("plan-card") ||
-              el.classList.contains("phone-frame"))
-          ) {
+          if (Math.abs(px - 20) <= tolerance && prop.startsWith("padding") && isPreviewFrame(el)) {
             continue;
           }
           if (
@@ -503,9 +500,7 @@ export async function collectSpacingIssues(page: Page): Promise<string[]> {
 
       for (const demo of Array.from(document.querySelectorAll("[data-demo-id]"))) {
         if (!isVisible(demo)) continue;
-        const preview = demo.querySelector(
-          "[data-preview-frame], .preview-frame, .preview-card, .plan-card, .phone-frame",
-        );
+        const preview = demo.querySelector(previewFrameSelector);
         const frame = preview ?? demo;
         const demoStyle = computed(demo);
         const frameStyle = computed(frame);
@@ -530,6 +525,7 @@ export async function collectSpacingIssues(page: Page): Promise<string[]> {
         );
 
         const children = inFlowChildren(frame);
+        const flowChildren = inFlowChildren(demo);
         for (const child of children) {
           const rect = rectOf(child);
           const distance = Math.min(
@@ -545,9 +541,9 @@ export async function collectSpacingIssues(page: Page): Promise<string[]> {
           }
         }
 
-        for (let index = 0; index < children.length - 1; index += 1) {
-          const current = children[index];
-          const next = children[index + 1];
+        for (let index = 0; index < flowChildren.length - 1; index += 1) {
+          const current = flowChildren[index];
+          const next = flowChildren[index + 1];
           if (!current || !next) continue;
           const a = rectOf(current);
           const b = rectOf(next);

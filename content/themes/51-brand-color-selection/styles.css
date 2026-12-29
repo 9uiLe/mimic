@@ -108,6 +108,7 @@
 
 [data-theme="51-brand-color-selection"] [data-brand-palette="yellow-taste"] {
   background-color: oklch(0.93 0.19 102);
+  color: oklch(0.22 0 0);
 }
 
 [data-theme="51-brand-color-selection"] [data-brand-tone="warning"] {
@@ -135,18 +136,18 @@
 
 [data-theme="51-brand-color-selection"] .brand-status-badge[data-status="warning"] {
   background-color: color-mix(in oklch, var(--color-warning) 18%, var(--color-bg));
-  color: var(--color-warning);
+  color: oklch(0.22 0 0);
 }
 
 [data-theme="51-brand-color-selection"] .brand-status-badge[data-status="success"] {
   background-color: color-mix(in oklch, var(--color-success) 18%, var(--color-bg));
-  color: var(--color-success);
+  color: oklch(0.22 0 0);
 }
 
 [data-theme="51-brand-color-selection"]
   .brand-status-badge[data-status="brand"][data-brand-palette="yellow-taste"] {
   background-color: oklch(0.93 0.19 102);
-  color: var(--color-ink);
+  color: oklch(0.22 0 0);
 }
 
 [data-theme="51-brand-color-selection"]

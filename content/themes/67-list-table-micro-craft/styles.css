@@ -1,6 +1,5 @@
 [data-theme="67-list-table-micro-craft"] .list-mc-list {
   overflow: hidden;
-  padding: 0;
 }
 
 [data-theme="67-list-table-micro-craft"] .list-mc-head,
@@ -16,6 +15,7 @@
 [data-theme="67-list-table-micro-craft"] .list-mc-head {
   color: var(--color-ink-tertiary);
   font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
 }
 
 [data-theme="67-list-table-micro-craft"] .list-mc-row {
@@ -70,6 +70,8 @@
 [data-theme="67-list-table-micro-craft"] .list-mc-amount {
   min-width: 72px;
   flex-shrink: 0;
+  font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
 }
 
 [data-theme="67-list-table-micro-craft"] .list-mc-list[data-nums="true"] .list-mc-amount {
@@ -84,6 +86,7 @@
 [data-theme="67-list-table-micro-craft"] .list-mc-list[data-nums="true"] .list-mc-yen {
   color: var(--color-ink-tertiary);
   font-size: var(--type-body-2-size);
+  line-height: var(--type-body-2-leading);
 }
 
 [data-theme="67-list-table-micro-craft"] .list-mc-slot {
@@ -143,7 +146,6 @@
 [data-theme="67-list-table-micro-craft"] .table-mc-wrap {
   position: relative;
   overflow: hidden;
-  padding: 0;
 }
 
 [data-theme="67-list-table-micro-craft"] .table-mc-scroll {
@@ -204,7 +206,6 @@
 
 [data-theme="67-list-table-micro-craft"] .skel-mc-panel {
   overflow: hidden;
-  padding: 0;
 }
 
 [data-theme="67-list-table-micro-craft"] .skel-mc-row {

@@ -1,5 +1,5 @@
 [data-theme="59-tabs-accordion-stepper"] .tas-stage {
-  padding: var(--space-16);
+  min-height: 0;
 }
 
 [data-theme="59-tabs-accordion-stepper"] .tas-tab-wrap-bad {

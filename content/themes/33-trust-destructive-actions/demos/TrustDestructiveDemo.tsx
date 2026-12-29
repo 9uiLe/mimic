@@ -69,6 +69,8 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
 
   return (
     <div
+      className="preview-frame"
+      data-preview-frame=""
       data-coupling="pair"
       data-inset="group"
       data-spacing-exempt={isAfter ? undefined : "before-demo"}

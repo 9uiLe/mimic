@@ -343,7 +343,7 @@ dt[data-salience="primary"] {
 [data-demo-id]:not([data-coupling]) {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
+  gap: var(--space-24);
 }
 
 .callout {
@@ -418,7 +418,7 @@ dt[data-salience="primary"] {
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: color-mix(in oklch, var(--color-ink) 40%, transparent);
+  color: color-mix(in oklch, var(--color-ink) 60%, transparent);
   font-size: var(--type-demo-tab-size);
   font-weight: var(--type-demo-tab-weight);
   line-height: var(--type-demo-tab-leading);
@@ -643,7 +643,10 @@ dt[data-salience="primary"] {
   left: 22px;
 }
 
-.demo-note {
+.demo-note,
+.demo-note[data-salience],
+.demo-measure,
+.demo-measure[data-salience] {
   font-size: var(--type-demo-intro-size);
   font-weight: var(--type-body-1-weight);
   line-height: var(--type-demo-intro-leading);
@@ -1274,15 +1277,53 @@ html:not(.js) .ref-controls {
   margin: 0;
 }
 
-[data-preview-frame],
-.preview-frame,
-[data-demo-id] .preview-card,
-[data-demo-id] .plan-card,
-[data-demo-id] .phone-frame,
-[data-demo-id] .activity-list,
-[data-demo-id] [data-preview-frame] {
+html [data-demo-id] [data-preview-frame],
+html [data-demo-id] .preview-frame,
+html [data-demo-id] .preview-card,
+html [data-demo-id] .plan-card,
+html [data-demo-id] .phone-frame,
+html [data-demo-id] .activity-list,
+html [data-demo-id] .a11y-panel,
+html [data-demo-id] .uxwriting-panel,
+html [data-demo-id] .chart-preview,
+html [data-demo-id] .search-preview,
+html [data-demo-id] .kb-focus-stage,
+html [data-demo-id] .kb-undo-stage,
+html [data-demo-id] .gov-stage,
+html [data-demo-id] .card-demo-stage,
+html [data-demo-id] .optical-align-stage,
+html [data-demo-id] .nested-radius-stage,
+html [data-demo-id] .layered-shadow-stage,
+html [data-demo-id] .icon-nav-stage,
+html [data-demo-id] .imagery-media-stage,
+html [data-demo-id] .ia-ooui-stage,
+html [data-demo-id] .btn-save-stage,
+html [data-demo-id] .field-demo-panel,
+html [data-demo-id] .sel-demo-panel,
+html [data-demo-id] .phone-map {
   background: var(--color-bg-subtle);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   padding: var(--demo-preview-inset);
+}
+
+html [data-demo-id] .dark-elevation-stage {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  padding: var(--demo-preview-inset);
+}
+
+html [data-demo-id] .brand-dark-panel {
+  background: oklch(0.2 0.004 252);
+  color: oklch(0.99 0.004 252);
+}
+
+html [data-demo-id] .brand-light-panel {
+  background: oklch(0.985 0 0);
+  color: oklch(0.22 0 0);
+}
+
+html[data-color-mode="dark"] [data-demo-id] .brand-status-badge[data-status="warning"],
+html[data-color-mode="dark"] [data-demo-id] .brand-status-badge[data-status="success"] {
+  color: oklch(0.95 0 0);
 }

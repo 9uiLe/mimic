@@ -294,8 +294,8 @@ export async function assertDemoTypographyBehavior(page: Page): Promise<void> {
       };
     });
 
-  const sizeToggle = plan.getByRole("checkbox", { name: /サイズ差/ });
-  const weightToggle = plan.getByRole("checkbox", { name: /ウェイト差/ });
+  const sizeToggle = plan.getByRole("switch", { name: /サイズ差/ });
+  const weightToggle = plan.getByRole("switch", { name: /ウェイト差/ });
 
   if (!(await sizeToggle.isChecked())) await sizeToggle.check();
   if (!(await weightToggle.isChecked())) await weightToggle.check();

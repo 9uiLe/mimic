@@ -1,36 +1,25 @@
 import { useState } from "react";
 
 type Layout = "card" | "row";
-type DemoMode = "before" | "after";
 
 const RECIPES = [
-  { title: "鶏の照り焼き", minutes: 20, saved: 128 },
-  { title: "鮭のムニエル", minutes: 15, saved: 96 },
-  { title: "肉じゃが", minutes: 35, saved: 210 },
-  { title: "きんぴらごぼう", minutes: 10, saved: 54 },
+  { title: "鶏の照り焼き", meta: "20分 · 保存 128" },
+  { title: "鮭のムニエル", meta: "15分 · 保存 96" },
+  { title: "肉じゃが", meta: "35分 · 保存 210" },
+  { title: "きんぴらごぼう", meta: "10分 · 保存 54" },
 ] as const;
 
 export default function CardOrRowDemo() {
   const [layout, setLayout] = useState<Layout>("card");
-  const [mode, setMode] = useState<DemoMode>("after");
 
   return (
-    <div
-      className="demo"
-      data-demo-id="card-or-row"
-      data-demo-state={layout}
-      data-card-mode={mode}
-      data-theme="42-card"
-    >
-      <p data-salience="secondary">
-        外側の角丸と内側の余白が決まると、内側の角丸は同じ中心の円弧になるよう計算できます。不一致だと角の間隔が場所によって変わります。
-      </p>
+    <div className="demo" data-demo-id="card-or-row" data-demo-state={layout} data-theme="42-card">
       <div className="card-radius-pair" data-layout="row" data-coupling="pair">
         <RadiusSample bad />
         <RadiusSample bad={false} />
       </div>
       <p data-salience="secondary">
-        同じ4件のレシピを、カードのグリッドとリスト行で並べています。画像で選ぶ場面と、時間を縦に比べる場面のどちらに向くかを確かめてください。
+        同じ4件のレシピを、カードのグリッドとリスト行で並べています。切り替えて、画像で選ぶ場面と、時間を縦に比べる場面のどちらに向くかを確かめてください。
       </p>
       <div
         className="segmented"
@@ -43,10 +32,7 @@ export default function CardOrRowDemo() {
           type="button"
           role="tab"
           aria-selected={layout === "card"}
-          onClick={() => {
-            setLayout("card");
-            setMode("after");
-          }}
+          onClick={() => setLayout("card")}
         >
           カード（画像で選ぶ）
         </button>
@@ -54,10 +40,7 @@ export default function CardOrRowDemo() {
           type="button"
           role="tab"
           aria-selected={layout === "row"}
-          onClick={() => {
-            setLayout("row");
-            setMode("before");
-          }}
+          onClick={() => setLayout("row")}
         >
           リスト行（属性を比べる）
         </button>
@@ -76,7 +59,7 @@ function RadiusSample({ bad }: { bad: boolean }) {
   return (
     <div className="card-radius-sample" data-coupling="atom">
       <p className="muted" data-salience="metadata">
-        {bad ? "不一致：内側が小さすぎる" : "同心：内側は外側から余白を引く"}
+        {bad ? "不一致：内側 2px" : "同心：内側 8px"}
       </p>
       <div className="card-radius-outer">
         <div className={bad ? "card-radius-inner is-mismatch" : "card-radius-inner"} />
@@ -94,7 +77,7 @@ function CardGrid() {
             <div className="card-choice-media" aria-hidden="true" />
             <p data-salience="primary">{recipe.title}</p>
             <p className="muted" data-salience="metadata">
-              {recipe.minutes}分 · 保存 {recipe.saved}
+              {recipe.meta}
             </p>
           </article>
         ))}
@@ -114,22 +97,16 @@ function RecipeRows() {
               type="button"
               className="card-demo-row"
               onClick={() =>
-                setLog(
-                  `「${recipe.title}」の行を押しました。${recipe.minutes}分で縦位置が揃っています。`,
-                )
+                setLog(`「${recipe.title}」の行を押しました。時間が縦位置で揃っています。`)
               }
             >
               <span className="card-demo-row-thumb" aria-hidden="true" />
               <span className="card-demo-row-copy">
                 <span data-salience="primary">{recipe.title}</span>
                 <span className="muted" data-salience="metadata">
-                  {recipe.minutes}分 · 保存 {recipe.saved}
+                  {recipe.meta}
                 </span>
               </span>
-              <span className="muted" data-salience="metadata">
-                {recipe.minutes}分
-              </span>
-              <span aria-hidden="true">›</span>
             </button>
           </li>
         ))}

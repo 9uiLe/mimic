@@ -37,16 +37,6 @@ export const theme = {
       keyboardOperable: true,
       respectsReducedMotion: true,
     },
-    {
-      id: "nav-compare",
-      title: "具体例② 迷子構造 vs 役割分離",
-      caption:
-        "次に、実務で頻発する「ハンバーガー＋多重モーダル」の迷子設計（Before）と、役割を整理した構造（After）を比較します。",
-      file: "demos/NavigationCompareDemo.tsx",
-      hasBeforeAfter: true,
-      keyboardOperable: true,
-      respectsReducedMotion: true,
-    },
   ],
   mechanism: {
     problem:
