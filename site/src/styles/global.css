@@ -1009,10 +1009,6 @@ html:not(.js) .ref-controls {
   }
 }
 
-.tldr-callout {
-  border: 1px solid var(--color-line);
-}
-
 .tldr-lead {
   color: var(--color-ink);
 }

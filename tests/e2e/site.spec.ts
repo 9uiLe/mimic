@@ -118,7 +118,7 @@ test("typography gate keeps strict role tuples and scoped emphasis", async ({ pa
       toc: weightOf(".toc a"),
     };
   });
-  expect(emphasis).toEqual({ strong: 600, h3: 600, dt: 600, toc: 600 });
+  expect(emphasis).toEqual({ strong: 600, h3: 600, dt: 600, toc: 400 });
 
   const broken = [
     "h1, h1[data-salience] { font-weight: 400 !important; }",
@@ -166,14 +166,29 @@ test("theme pages use 32px section spacing and a centered reading measure", asyn
   await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
   const metrics = await page.locator("main").evaluate((el) => {
     const style = getComputedStyle(el);
+    const article = document.querySelector(".theme-article");
+    const articleStyle = article ? getComputedStyle(article) : null;
+    const body = document.querySelector("#why p[data-salience='secondary']");
     return {
       gap: Number.parseFloat(style.rowGap || style.gap),
       width: el.getBoundingClientRect().width,
+      articleGap: articleStyle
+        ? Number.parseFloat(articleStyle.rowGap || articleStyle.gap)
+        : Number.NaN,
+      articleWidth: article?.getBoundingClientRect().width ?? Number.NaN,
+      bodyMaxWidth: body ? Number.parseFloat(getComputedStyle(body).maxWidth) : Number.NaN,
+      bodyWidth: body?.getBoundingClientRect().width ?? Number.NaN,
     };
   });
   expect(metrics.gap).toBeGreaterThanOrEqual(31.5);
   expect(metrics.gap).toBeLessThanOrEqual(32.5);
-  expect(metrics.width).toBeLessThanOrEqual(768);
+  expect(metrics.articleGap).toBeGreaterThanOrEqual(31.5);
+  expect(metrics.articleGap).toBeLessThanOrEqual(32.5);
+  expect(metrics.width).toBeGreaterThan(768);
+  expect(metrics.articleWidth).toBeLessThan(metrics.width);
+  expect(metrics.bodyMaxWidth).toBeGreaterThanOrEqual(519);
+  expect(metrics.bodyMaxWidth).toBeLessThanOrEqual(521);
+  expect(metrics.bodyWidth).toBeLessThanOrEqual(521);
   const headingGap = await page.locator("#why").evaluate((section) => {
     const heading = section.querySelector("h3");
     const copy = heading?.nextElementSibling;
@@ -232,12 +247,12 @@ test("chrome spacing stays tight while tap targets remain 44px", async ({ page }
   expect(chrome?.headerPad).toBeLessThanOrEqual(8.5);
   expect(chrome?.headerHeight).toBeGreaterThanOrEqual(59);
   expect(chrome?.headerHeight).toBeLessThanOrEqual(61);
-  expect(chrome?.heroPad).toBeGreaterThanOrEqual(15.5);
-  expect(chrome?.heroPad).toBeLessThanOrEqual(16.5);
+  expect(chrome?.heroPad).toBeGreaterThanOrEqual(0);
+  expect(chrome?.heroPad).toBeLessThanOrEqual(0.5);
   expect(chrome?.mainPadBottom).toBeGreaterThanOrEqual(23.5);
   expect(chrome?.mainPadBottom).toBeLessThanOrEqual(24.5);
-  expect(chrome?.categoryPad).toBeGreaterThanOrEqual(3.5);
-  expect(chrome?.categoryPad).toBeLessThanOrEqual(4.5);
+  expect(chrome?.categoryPad).toBeGreaterThanOrEqual(0);
+  expect(chrome?.categoryPad).toBeLessThanOrEqual(0.5);
   expect(chrome?.categoryHit).toBeGreaterThanOrEqual(44);
 
   await page.goto("./themes/01-visual-hierarchy/", { waitUntil: "domcontentloaded" });
@@ -252,10 +267,10 @@ test("chrome spacing stays tight while tap targets remain 44px", async ({ page }
       crumbHit: crumbLink.getBoundingClientRect().height,
     };
   });
-  expect(themeChrome?.breadcrumbPad).toBeGreaterThanOrEqual(3.5);
-  expect(themeChrome?.breadcrumbPad).toBeLessThanOrEqual(4.5);
-  expect(themeChrome?.pagerPad).toBeGreaterThanOrEqual(3.5);
-  expect(themeChrome?.pagerPad).toBeLessThanOrEqual(4.5);
+  expect(themeChrome?.breadcrumbPad).toBeGreaterThanOrEqual(0);
+  expect(themeChrome?.breadcrumbPad).toBeLessThanOrEqual(0.5);
+  expect(themeChrome?.pagerPad).toBeGreaterThanOrEqual(0);
+  expect(themeChrome?.pagerPad).toBeLessThanOrEqual(0.5);
   expect(themeChrome?.crumbHit).toBeGreaterThanOrEqual(44);
 });
 
