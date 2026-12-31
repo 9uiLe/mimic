@@ -155,7 +155,7 @@ type SurfaceBase = CommonProps & {
 
 function Preview({
   as = "div",
-  gap = "group",
+  gap,
   className,
   children,
   inset: _inset,
@@ -170,7 +170,7 @@ function Preview({
       data-component="Preview"
       data-kind="surface"
       data-inset="preview"
-      data-coupling={gap}
+      {...(gap ? { "data-coupling": gap } : {})}
     >
       {children}
     </Tag>
@@ -385,7 +385,6 @@ function Switch({
       className={cx("toggle", className)}
       data-component="Switch"
       data-kind="content"
-      data-coupling="pair"
     >
       <input
         type="checkbox"
