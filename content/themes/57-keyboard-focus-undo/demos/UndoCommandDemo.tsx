@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useRef, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -13,43 +14,28 @@ export default function UndoCommandDemo() {
   const isAfter = mode === "after";
 
   return (
-    <div
-      className="demo"
-      data-demo-id="keyboard-undo-command"
-      data-demo-state={mode}
-      data-theme="57-keyboard-focus-undo"
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="keyboard-undo-command"
+      state={mode}
+      theme="57-keyboard-focus-undo"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="Undo 設計の比較"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
-        >
-          Before（毎回確認モーダル）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（即削除＋Undo）
-        </button>
-      </div>
+      <Content.Segmented
+        label="Undo 設計の比較"
+        value={mode}
+        options={[
+          { value: "before", label: "Before（毎回確認モーダル）" },
+          { value: "after", label: "After（即削除＋Undo）" },
+        ]}
+        onChange={setMode}
+      />
       <UndoPanel isAfter={isAfter} />
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         タスクを削除してみてください。確認ダイアログは慣れると「読まずにOKを押す癖（確認慣れ）」を生むため、元に戻せる操作は
         Undo 設計が安全かつ快適です。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -119,9 +105,8 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
 
   const stageProps = {
     ref: panelRef,
-    className: "kb-undo-stage",
-    "data-coupling": "group" as const,
-    "data-inset": "group" as const,
+    gap: "group" as const,
+    hook: "kb-undo-stage",
     tabIndex: 0,
     onKeyDown: onPanelKeyDown,
     "aria-label": "タスク一覧。After では Ctrl+Z で元に戻せます。",
@@ -129,9 +114,8 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
 
   const body = (
     <>
-      <div
-        data-layout="row"
-        data-coupling="pair"
+      <Layout.Row
+        gap="pair"
         style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}
       >
         <p className="muted" data-salience="metadata">
@@ -142,43 +126,43 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
         <button type="button" onClick={reset}>
           リセット
         </button>
-      </div>
+      </Layout.Row>
 
-      <ul className="plain-list kb-task-list" data-coupling="atom">
+      <Layout.Stack as="ul" gap="atom" hook="plain-list kb-task-list">
         {tasks.map((task) => (
-          <li key={task} data-layout="row" data-inset="group" className="kb-task-row">
+          <Inset.Pad as="li" row inset="group" hook="kb-task-row" key={task}>
             <span data-salience="secondary">{task}</span>
             <button type="button" className="kb-delete-btn" onClick={() => deleteTask(task)}>
               削除
             </button>
-          </li>
+          </Inset.Pad>
         ))}
         {tasks.length === 0 ? <li data-salience="supporting">タスクはありません。</li> : null}
-      </ul>
+      </Layout.Stack>
 
       {confirmTarget && !isAfter ? (
         <div className="kb-confirm" role="alertdialog" aria-label="削除の確認">
           <p data-salience="primary">
             「{confirmTarget}」を本当に削除しますか？この操作は取り消せません。
           </p>
-          <div data-layout="row" data-coupling="pair" style={{ flexWrap: "wrap" }}>
+          <Layout.Row gap="pair" style={{ flexWrap: "wrap" }}>
             <button type="button" onClick={() => setConfirmTarget(null)}>
               キャンセル
             </button>
             <button type="button" className="kb-delete-confirm" onClick={confirmDelete}>
               削除する
             </button>
-          </div>
+          </Layout.Row>
         </div>
       ) : null}
 
       {toastTask && isAfter ? (
-        <div className="kb-toast" role="status" data-layout="row" data-coupling="pair">
+        <Inset.Pad row inset="group" gap="pair" hook="kb-toast" role="status">
           <span data-salience="secondary">「{toastTask}」を削除しました</span>
-          <button type="button" className="cta-primary kb-undo-btn" onClick={undo}>
+          <Surface.PrimaryButton hook="kb-undo-btn" type="button" onClick={undo}>
             元に戻す（⌘Z）
-          </button>
-        </div>
+          </Surface.PrimaryButton>
+        </Inset.Pad>
       ) : null}
 
       {status ? (
@@ -187,25 +171,25 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
         </p>
       ) : null}
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         {isAfter
           ? "After は破壊的操作を即実行し、コマンドスタックで安全に戻せます。確認は不可逆操作だけに残します。"
           : "Before は取り消せる削除にも毎回ブロックするため、確認慣れで本当に危険な操作を防げなくなります。"}
-      </p>
+      </Content.Caption>
     </>
   );
 
   if (isAfter) {
     return (
-      <div {...stageProps} data-demo-panel="after">
+      <Surface.Preview {...stageProps} panel="after">
         {body}
-      </div>
+      </Surface.Preview>
     );
   }
 
   return (
-    <div {...stageProps} data-demo-panel="before" data-spacing-exempt="before-demo">
+    <Surface.Preview {...stageProps} panel="before" data-spacing-exempt="before-demo">
       {body}
-    </div>
+    </Surface.Preview>
   );
 }

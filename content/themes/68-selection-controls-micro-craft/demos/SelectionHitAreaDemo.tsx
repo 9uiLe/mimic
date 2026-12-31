@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 const LABELS = ["新着レシピの通知", "フォロー中の更新", "キャンペーンのお知らせ"];
 
@@ -22,30 +23,24 @@ export default function SelectionHitAreaDemo() {
   const [aHit, setAHit] = useState(0);
 
   return (
-    <div
-      className="demo"
-      data-demo-id="selection-hit-area"
-      data-demo-state={version}
-      data-theme="68-selection-controls-micro-craft"
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="selection-hit-area"
+      state={version}
+      theme="68-selection-controls-micro-craft"
     >
-      <label className="toggle">
-        <input
-          type="checkbox"
-          checked={showHit}
-          onChange={(event) => setShowHit(event.target.checked)}
-        />
-        ヒット領域を色で表示する
-      </label>
-      <div
-        className="preview-frame sel-mc-card"
-        data-demo-panel="before"
+      <Content.Switch label="ヒット領域を色で表示する" checked={showHit} onChange={setShowHit} />
+      <Surface.Preview
+        panel="before"
+        gap="pair"
+        hook="sel-mc-card"
         data-hit={showHit ? "true" : "false"}
         onPointerDown={() => setVersion("before")}
       >
         <p data-salience="primary">Before：18px の箱だけが反応する</p>
-        <p className="demo-note" data-salience="supporting">
+        <Content.Caption salience="supporting">
           箱とラベルのあいだの余白と、行の上下の余白は押しても何も起きません。
-        </p>
+        </Content.Caption>
         {LABELS.map((label, i) => (
           // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: before demo counts taps on row padding outside the 18px box
           <div
@@ -71,20 +66,21 @@ export default function SelectionHitAreaDemo() {
             <span>{label}</span>
           </div>
         ))}
-        <p className="demo-measure">
-          反応した回数：{bHit} ／ 押したのに反応しなかった回数：{bMiss}
-        </p>
-      </div>
-      <div
-        className="preview-frame sel-mc-card"
-        data-demo-panel="after"
+        <Content.Measurement>
+          反応した回数：{bHit}／ 押したのに反応しなかった回数：{bMiss}
+        </Content.Measurement>
+      </Surface.Preview>
+      <Surface.Preview
+        panel="after"
+        gap="pair"
+        hook="sel-mc-card"
         data-hit={showHit ? "true" : "false"}
         onPointerDown={() => setVersion("after")}
       >
         <p data-salience="primary">After：ラベルと隙間を含む行全体が 44px のヒット領域</p>
-        <p className="demo-note" data-salience="supporting">
+        <Content.Caption salience="supporting">
           行のどこを押しても切り替わります。隙間もラベルも同じ 1 つのボタンです。
-        </p>
+        </Content.Caption>
         {LABELS.map((label, i) => (
           // biome-ignore lint/a11y/useSemanticElements: row-level checkbox hit target in after demo
           <button
@@ -102,13 +98,15 @@ export default function SelectionHitAreaDemo() {
             <span>{label}</span>
           </button>
         ))}
-        <p className="demo-measure">反応した回数：{aHit} ／ 押したのに反応しなかった回数：0</p>
-      </div>
-      <p className="demo-note" data-salience="supporting">
+        <Content.Measurement>
+          反応した回数：{aHit}／ 押したのに反応しなかった回数：0
+        </Content.Measurement>
+      </Surface.Preview>
+      <Content.Caption salience="supporting">
         「ヒット領域を色で表示する」をオンにすると、反応する範囲がアクセント色、押しても反応しない範囲（デッドゾーン）が危険色で見えます。Before
         では、ラベルの文字や箱のすぐ横を押してみてください。反応しない場所を押すと「反応しなかった回数」が増えます。After
         では行全体が反応し、どこを押しても切り替わります。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

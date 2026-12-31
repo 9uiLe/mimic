@@ -172,20 +172,8 @@ function isZeroOrAutoOnly(rawValue: string): boolean {
   return tokens.every((token) => /^(?:0(?:\.0+)?(?:px|rem|em)?|auto)$/i.test(token));
 }
 
-function isDemoScopedSelector(selector: string): boolean {
-  return selector
-    .split(",")
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .every((part) => part.includes("[data-demo-id]"));
-}
-
 function isNonDemoCssFile(file: string): boolean {
-  return (
-    !file.startsWith("content/themes/") &&
-    file !== "site/src/styles/crap.css" &&
-    file !== "site/src/styles/tokens.css"
-  );
+  return file !== "site/src/styles/crap.css" && file !== "site/src/styles/tokens.css";
 }
 
 function selectorSubject(selector: string): string {
@@ -210,6 +198,7 @@ export type ClassGapAllowance = {
 export const CLASS_GAP_ALLOWLIST: Readonly<Record<string, ClassGapAllowance>> = {
   ".theme-layout": { value: "var(--space-32)" },
   ".toggle": { value: "var(--space-8)" },
+  "[data-demo-id] .segmented": { value: "var(--space-16)" },
   ".hub-pillars > summary": { value: "var(--space-8)" },
   ".ref-group-summary": { value: "var(--space-8)" },
   ".status-badge": { value: "var(--space-8)" },
@@ -241,8 +230,8 @@ function isSiteCssFile(file: string): boolean {
   );
 }
 
-function isNonDemoScriptFile(file: string): boolean {
-  return !file.startsWith("content/themes/");
+function isNonDemoScriptFile(_file: string): boolean {
+  return true;
 }
 
 export function scanCss(file: string, source: string, roleTargets?: RoleTargets): SpacingIssue[] {
@@ -271,11 +260,10 @@ export function scanCss(file: string, source: string, roleTargets?: RoleTargets)
     const declRe =
       /(?:^|;)\s*(padding(?:-[a-z-]+)?|margin(?:-[a-z-]+)?|gap|row-gap|column-gap|grid-gap|grid-row-gap|grid-column-gap)\s*:\s*([^;}{]+)/gi;
     for (const block of extractCssRuleBlocks(stripped)) {
-      if (isDemoScopedSelector(block.selector)) continue;
       const parts = block.selector
         .split(",")
         .map((part) => part.trim())
-        .filter((part) => part && !part.includes("[data-demo-id]"));
+        .filter((part) => Boolean(part));
       const targetsCoupling = parts.some((part) => {
         const subj = selectorSubject(part);
         if (/\[data-coupling\b/.test(subj)) return true;

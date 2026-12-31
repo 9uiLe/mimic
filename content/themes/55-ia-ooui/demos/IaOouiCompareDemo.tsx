@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 import { BOOKS, TASK_VERBS } from "./iaBookData";
 
 type DemoMode = "before" | "after";
@@ -12,14 +13,13 @@ export default function IaOouiCompareDemo() {
   const isAfter = mode === "after";
 
   return (
-    <div className="demo" data-demo-id="ia-ooui-compare" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="タスク指向メニューと OOUI の比較"
-      >
+    <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
+      demoId="ia-ooui-compare"
+      state={mode}
+    >
+      <Content.Segmented label="タスク指向メニューと OOUI の比較">
         <button
           type="button"
           role="tab"
@@ -43,12 +43,11 @@ export default function IaOouiCompareDemo() {
         >
           After（OOUI・Collection→Single）
         </button>
-      </div>
+      </Content.Segmented>
 
-      <div
-        className="ia-ooui-stage"
-        data-coupling="cluster"
-        data-inset="group"
+      <Surface.Preview
+        gap="cluster"
+        hook="ia-ooui-stage"
         data-spacing-exempt={isAfter ? undefined : "before-demo"}
       >
         <p className="ia-ooui-stage-label" data-salience="metadata">
@@ -56,8 +55,8 @@ export default function IaOouiCompareDemo() {
         </p>
 
         {!isAfter ? (
-          <div data-coupling="group">
-            <div className="ia-ooui-verb-grid" data-layout="grid" data-coupling="pair">
+          <Layout.Stack gap="group">
+            <Layout.Grid gap="pair" hook="ia-ooui-verb-grid">
               {TASK_VERBS.map((verb) => (
                 <button
                   key={verb}
@@ -70,14 +69,14 @@ export default function IaOouiCompareDemo() {
                   {verb}
                 </button>
               ))}
-            </div>
+            </Layout.Grid>
             <p className="ia-ooui-feedback" data-salience="secondary">
               {taskMessage}
             </p>
-          </div>
+          </Layout.Stack>
         ) : (
-          <div data-coupling="group">
-            <div data-layout="row" data-coupling="atom">
+          <Layout.Stack gap="group">
+            <Layout.Row gap="atom">
               {selectedBook ? (
                 <button type="button" className="ia-ooui-back" onClick={() => setSelectedId(null)}>
                   ← 本の一覧へ
@@ -85,10 +84,10 @@ export default function IaOouiCompareDemo() {
               ) : (
                 <span data-salience="secondary">一覧から本（名詞）を選んでください</span>
               )}
-            </div>
+            </Layout.Row>
 
             {!selectedBook ? (
-              <ul className="ia-ooui-book-list" data-coupling="pair">
+              <Layout.Stack as="ul" gap="pair" hook="ia-ooui-book-list">
                 {BOOKS.map((book) => (
                   <li key={book.id}>
                     <button
@@ -96,19 +95,19 @@ export default function IaOouiCompareDemo() {
                       className="ia-ooui-book-row"
                       onClick={() => setSelectedId(book.id)}
                     >
-                      <span data-coupling="atom">
+                      <Layout.Stack as="span" gap="atom">
                         <span data-salience="primary">{book.title}</span>
                         <span data-salience="metadata">{book.author}</span>
-                      </span>
+                      </Layout.Stack>
                       <span className="ia-ooui-book-status" data-salience="metadata">
                         {book.status} →
                       </span>
                     </button>
                   </li>
                 ))}
-              </ul>
+              </Layout.Stack>
             ) : (
-              <article className="ia-ooui-single" data-coupling="group">
+              <Layout.Stack as="article" gap="group" hook="ia-ooui-single">
                 <p data-salience="primary">{selectedBook.title}</p>
                 <p data-salience="secondary">
                   著者：{selectedBook.author} ／ 状態：{selectedBook.status}
@@ -117,20 +116,20 @@ export default function IaOouiCompareDemo() {
                   ステータス変更・メモ・削除はこの Single
                   画面に集約でき、動詞専用画面を増やさずに済みます。
                 </p>
-              </article>
+              </Layout.Stack>
             )}
-          </div>
+          </Layout.Stack>
         )}
-      </div>
+      </Surface.Preview>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before は動詞ごとに画面が増え、同じ『本』を何度も選び直します。After は Collection → Single
         だけで往復し、操作はオブジェクト選択のあとに紐づけます。
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Content.Caption>
+      <Content.Caption salience="supporting">
         Before（動詞メニュー）と After（名詞ベース）を切り替えて操作してみてください。After
         では本をタップするだけで詳細に入り、一覧への往復だけで完結します。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

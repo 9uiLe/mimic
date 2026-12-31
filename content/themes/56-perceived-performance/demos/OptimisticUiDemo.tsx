@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 type SyncPhase = "idle" | "blocking" | "syncing";
@@ -105,14 +106,13 @@ export default function OptimisticUiDemo() {
   };
 
   return (
-    <div className="demo" data-demo-id="optimistic-ui" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="ブロッキング待機と楽観的UIの比較"
-      >
+    <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
+      demoId="optimistic-ui"
+      state={mode}
+    >
+      <Content.Segmented label="ブロッキング待機と楽観的UIの比較">
         <button
           type="button"
           role="tab"
@@ -135,26 +135,23 @@ export default function OptimisticUiDemo() {
         >
           After（楽観的UI）
         </button>
-      </div>
+      </Content.Segmented>
 
-      <div className="preview-frame perf-stage" data-coupling="cluster" data-inset="group">
+      <Surface.Preview gap="cluster" hook="perf-stage">
         <p data-salience="metadata">
           {isAfter
             ? "After：楽観的UI（Optimistic UI）＋失敗時ロールバック"
             : "Before：ブロッキング・スピナー（通信完了まで状態を変えない）"}
         </p>
 
-        <label className="toggle">
-          <input
-            type="checkbox"
-            checked={simulateFail}
-            onChange={(event) => setSimulateFail(event.target.checked)}
-          />
-          通信エラーを発生させてロールバックを確認する
-        </label>
+        <Content.Switch
+          label="通信エラーを発生させてロールバックを確認する"
+          checked={simulateFail}
+          onChange={setSimulateFail}
+        />
 
-        <div className="perf-card" data-coupling="group">
-          <div data-layout="row" data-coupling="pair">
+        <Inset.Pad inset="group" gap="group" hook="perf-card">
+          <Layout.Row gap="pair">
             <span>
               <span data-salience="primary">デザイン原則メモ</span>
               <span data-salience="metadata">ブックマーク数：{count}</span>
@@ -168,8 +165,8 @@ export default function OptimisticUiDemo() {
             >
               {isBlocking ? "通信中…" : liked ? "★ 保存済み" : "☆ 保存する"}
             </button>
-          </div>
-        </div>
+          </Layout.Row>
+        </Inset.Pad>
 
         <p
           className="perf-notice"
@@ -178,11 +175,11 @@ export default function OptimisticUiDemo() {
         >
           {notice}
         </p>
-      </div>
+      </Surface.Preview>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         『保存する』を押すと、待ち時間のあと結果が届きます。『通信エラーを発生させる』をオンにすると、楽観的UIのロールバックも確認できます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

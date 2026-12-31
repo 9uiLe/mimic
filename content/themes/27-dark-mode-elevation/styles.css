@@ -2,7 +2,7 @@
   color-scheme: dark;
 }
 
-[data-theme="27-dark-mode-elevation"] .dark-elevation-stage {
+[data-theme="27-dark-mode-elevation"] [data-demo-id] .dark-elevation-stage {
   --dark-base: #121214;
   --dark-subtle: #121214;
   --dark-elevated: #121214;
@@ -18,7 +18,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
-  padding: var(--space-16);
 }
 
 [data-theme="27-dark-mode-elevation"] .dark-elevation-label,

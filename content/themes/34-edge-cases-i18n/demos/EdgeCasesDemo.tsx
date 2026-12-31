@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 type DataCase = "normal" | "long" | "empty" | "rtl";
@@ -46,14 +47,8 @@ export default function EdgeCasesDemo() {
   const before = mode === "before";
 
   return (
-    <div className="demo" data-demo-id="edge-cases" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="データの極端な例"
-      >
+    <Layout.DemoRoot demoId="edge-cases" state={mode}>
+      <Content.Segmented label="データの極端な例">
         {CASE_KEYS.map((key) => (
           <button
             key={key}
@@ -65,27 +60,21 @@ export default function EdgeCasesDemo() {
             {CASES[key].label}
           </button>
         ))}
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="レイアウト切替"
-      >
+      </Content.Segmented>
+      <Content.Segmented label="レイアウト切替">
         <button type="button" role="tab" aria-selected={before} onClick={() => setMode("before")}>
           Before（固定レイアウト）
         </button>
         <button type="button" role="tab" aria-selected={!before} onClick={() => setMode("after")}>
           After（適応レイアウト）
         </button>
-      </div>
+      </Content.Segmented>
       <RecipeCard key={`${dataCase}-${mode}`} dataCase={dataCase} before={before} />
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         レシピカードに入れるデータを切り替え、固定レイアウトと、内容に合わせて変わるレイアウトを比べてください。最初は長い訳文を表示しています。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -127,11 +116,9 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
   const detailArrow = sample.rtl && !before ? "→ 詳細" : "詳細 →";
 
   return (
-    <article
-      className="preview-frame"
-      data-preview-frame=""
-      data-coupling="group"
-      data-inset="group"
+    <Surface.Preview
+      as="article"
+      gap="group"
       data-spacing-exempt={before ? "before-demo" : undefined}
       data-typography-exempt={before ? "before-demo" : undefined}
       data-crap-exempt={before ? "before-demo" : undefined}
@@ -139,10 +126,9 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
       <p className="muted" data-salience="metadata">
         {before ? "Before：固定レイアウト" : "After：内容に合わせて変わるレイアウト"}
       </p>
-      <div
+      <Layout.Row
+        gap="pair"
         dir={sample.rtl && !before ? "rtl" : "ltr"}
-        data-layout="row"
-        data-coupling="pair"
         style={{
           flexWrap: before ? "nowrap" : "wrap",
           alignItems: before ? "center" : "flex-start",
@@ -202,10 +188,9 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
             </span>
           </div>
         </MotionBlock>
-        <div
-          className="ec-recipe-actions"
-          data-layout="row"
-          data-coupling="atom"
+        <Layout.Row
+          gap="pair"
+          hook="ec-recipe-actions"
           style={{
             flexWrap: "wrap",
             width: before ? "auto" : "100%",
@@ -222,8 +207,8 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
           <button type="button" onClick={() => setTapNote("保存をタップしました。")}>
             保存
           </button>
-        </div>
-      </div>
+        </Layout.Row>
+      </Layout.Row>
       {tapNote ? (
         <p
           className="status"
@@ -237,18 +222,17 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
       <p className="status" data-salience="secondary" role="status">
         {note}
       </p>
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         最長の訳文・空データ・RTL・大きな数値を標準のプレビュー条件にすると、固定寸法の弱点を早い段階で見つけられます。
-      </p>
-    </article>
+      </Content.Caption>
+    </Surface.Preview>
   );
 }
 
 function MotionBlock({ before, children }: { before: boolean; children: ReactNode }) {
   return (
-    <div
-      data-layout="row"
-      data-coupling="atom"
+    <Layout.Row
+      gap="atom"
       style={{
         flexWrap: before ? "nowrap" : "wrap",
         alignItems: "flex-start",
@@ -257,6 +241,6 @@ function MotionBlock({ before, children }: { before: boolean; children: ReactNod
       }}
     >
       {children}
-    </div>
+    </Layout.Row>
   );
 }

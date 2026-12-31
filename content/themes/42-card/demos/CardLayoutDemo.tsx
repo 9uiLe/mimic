@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 
@@ -23,14 +24,13 @@ export default function CardLayoutDemo() {
     : "After：画像 → タイトル → 補助情報 → ひとつの行動、の順に視線が流れます。カード全体がひとつのタップ対象で、内側の角丸は外側の角丸から余白を引いた値です。";
 
   return (
-    <div className="demo" data-demo-id="card-layout" data-demo-state={version} data-theme="42-card">
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="card-layout"
+      state={version}
+      theme="42-card"
+    >
+      <Content.Segmented label="表示バージョン">
         <button
           type="button"
           role="tab"
@@ -53,37 +53,29 @@ export default function CardLayoutDemo() {
         >
           After（階層あり）
         </button>
-      </div>
+      </Content.Segmented>
       {before ? (
-        <div
-          className="card-demo-stage"
-          data-demo-panel="before"
-          data-inset="group"
-          data-coupling="pair"
+        <Surface.Preview
+          gap="pair"
+          panel="before"
+          hook="card-demo-stage"
           data-spacing-exempt="before-demo"
           data-typography-exempt="before-demo"
         >
           <BeforeCard onLog={setLog} />
-        </div>
+        </Surface.Preview>
       ) : (
-        <div
-          className="card-demo-stage"
-          data-demo-panel="after"
-          data-inset="group"
-          data-coupling="pair"
-        >
+        <Surface.Preview gap="pair" panel="after" hook="card-demo-stage">
           <AfterCard onLog={setLog} />
-        </div>
+        </Surface.Preview>
       )}
       {log ? (
-        <p className="demo-note" data-salience="supporting" role="status">
+        <Content.Caption salience="supporting" role="status">
           {log}
-        </p>
+        </Content.Caption>
       ) : null}
-      <p className="demo-note" data-salience="supporting">
-        {note}
-      </p>
-    </div>
+      <Content.Caption salience="supporting">{note}</Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -122,7 +114,7 @@ function BeforeCard({ onLog }: { onLog: (msg: string) => void }) {
         </button>
         <BeforeHeart onLog={onLog} />
       </div>
-      <div data-layout="row" data-coupling="atom">
+      <Layout.Row gap="atom">
         <button
           type="button"
           className="card-before-title"
@@ -137,15 +129,15 @@ function BeforeCard({ onLog }: { onLog: (msg: string) => void }) {
         >
           保存
         </button>
-      </div>
-      <div className="card-before-metrics" data-layout="row" data-coupling="atom">
+      </Layout.Row>
+      <Layout.Row gap="atom" hook="card-before-metrics">
         {METRICS.map((metric) => (
           <span key={metric} data-salience="metadata">
             {metric}
           </span>
         ))}
-      </div>
-      <div className="card-before-actions" data-layout="row" data-coupling="atom">
+      </Layout.Row>
+      <Layout.Row gap="atom" hook="card-before-actions">
         <button
           type="button"
           className="card-before-action"
@@ -167,7 +159,7 @@ function BeforeCard({ onLog }: { onLog: (msg: string) => void }) {
         >
           献立に追加
         </button>
-      </div>
+      </Layout.Row>
     </article>
   );
 }

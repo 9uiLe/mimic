@@ -133,10 +133,16 @@ describe("spacing rules (SR-01 & SR-04)", () => {
       "site/src/styles/global.css",
       [
         ".wrap { margin-inline: auto; margin-top: 0; scroll-margin-top: 8rem; }",
-        "[data-demo-id] .swatch { margin-right: var(--space-8); }",
+        "[data-demo-id] .swatch { margin-right: 0; }",
       ].join("\n"),
     );
     expect(ok).toEqual([]);
+
+    const demoMargin = scanCss(
+      "site/src/styles/global.css",
+      "[data-demo-id] .swatch { margin-right: var(--space-8); }",
+    );
+    expect(demoMargin.some((issue) => issue.message.includes("Rule 1"))).toBe(true);
   });
 
   test("rejects CSS overrides of data-coupling gap or data-inset padding outside demos", () => {
@@ -152,11 +158,11 @@ describe("spacing rules (SR-01 & SR-04)", () => {
     );
     expect(badInset.some((issue) => issue.message.includes("Rule 4"))).toBe(true);
 
-    const demoOk = scanCss(
+    const demoOverride = scanCss(
       "site/src/styles/global.css",
       '[data-demo-id] [data-coupling="section"] { gap: var(--space-32); }',
     );
-    expect(demoOk).toEqual([]);
+    expect(demoOverride.some((issue) => issue.message.includes("Rule 4"))).toBe(true);
 
     const roleTargets = collectRoleTargetsFromSources([
       {
@@ -286,7 +292,7 @@ describe("repository spacing", () => {
       'export function f(el: HTMLElement) { el.style.cssText = "margin-top: var(--space-8)"; el.setAttribute("style", "margin-top: var(--space-8)"); Object.assign(el.style, { marginTop: "var(--space-8)" }); }',
       true,
     );
-    expect(okDemoScript).toEqual([]);
+    expect(okDemoScript.filter((issue) => issue.message.includes("Rule 1")).length).toBe(3);
 
     const okZeroAuto = scanScript(
       "site/src/components/Sample.tsx",
@@ -300,6 +306,6 @@ describe("repository spacing", () => {
       "export function D() { return <div style={{ marginTop: 16 }} />; }",
       true,
     );
-    expect(okDemo).toEqual([]);
+    expect(okDemo.some((issue) => issue.message.includes("Rule 1"))).toBe(true);
   });
 });

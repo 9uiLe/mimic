@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 function isEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
@@ -71,19 +72,19 @@ export default function TextFieldMessageSlotDemo() {
   const errorText = "メールアドレスの形式が正しくありません。「@」とドメインを確認してください。";
 
   return (
-    <div
-      className="demo"
-      data-demo-id="text-field-message-slot"
-      data-demo-state={lane}
-      data-theme="65-textfield-micro-craft"
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="text-field-message-slot"
+      state={lane}
+      theme="65-textfield-micro-craft"
     >
-      <div
-        className="preview-frame tf-mc-panel"
-        data-preview-frame=""
-        data-demo-panel="before"
+      <Surface.Preview
+        gap="pair"
+        panel="before"
+        hook="tf-mc-panel"
+        data-crap-exempt="preview-demo"
         data-spacing-exempt="before-demo"
         data-typography-exempt="before-demo"
-        data-coupling="group"
       >
         <p className="tf-mc-head" data-salience="primary">
           Before：エラー文を出し入れする
@@ -109,45 +110,36 @@ export default function TextFieldMessageSlotDemo() {
               {errorText}
             </p>
           ) : null}
-          <button ref={bBtn} type="button" className="cta-primary tf-mc-submit">
+          <Surface.PrimaryButton hook="tf-mc-submit" ref={bBtn} type="button">
             送信
-          </button>
+          </Surface.PrimaryButton>
         </div>
-        <p
-          className="demo-measure"
-          data-salience="secondary"
-          data-shift={bShift !== 0 ? "true" : undefined}
-        >
+        <Content.Measurement salience="secondary" data-shift={bShift !== 0 ? "true" : undefined}>
           送信ボタンの移動：{bShift > 0 ? "+" : ""}
           {bShift}px（これまでの最大 {bMax}px）
-        </p>
-        <div className="tf-mc-actions" data-layout="row" data-coupling="pair">
-          <button
+        </Content.Measurement>
+        <Layout.Row gap="pair" hook="tf-mc-actions">
+          <Surface.Button
+            variant="secondary"
             type="button"
-            className="cta-secondary"
             onClick={() => {
               setLane("after");
               applyBefore("taro@", true);
             }}
           >
             エラーを出す
-          </button>
-          <button
+          </Surface.Button>
+          <Surface.Button
+            variant="secondary"
             type="button"
-            className="cta-secondary"
             onClick={() => applyBefore("taro@example.com", false)}
           >
             エラーを消す
-          </button>
-        </div>
-      </div>
+          </Surface.Button>
+        </Layout.Row>
+      </Surface.Preview>
 
-      <div
-        className="preview-frame tf-mc-panel"
-        data-preview-frame=""
-        data-demo-panel="after"
-        data-coupling="group"
-      >
+      <Surface.Preview gap="pair" panel="after" hook="tf-mc-panel" data-crap-exempt="preview-demo">
         <p className="tf-mc-head" data-salience="primary">
           After：メッセージ用の場所を最初から確保する
         </p>
@@ -174,37 +166,37 @@ export default function TextFieldMessageSlotDemo() {
           >
             {aShow ? errorText : "入力例：name@example.com"}
           </p>
-          <button ref={aBtn} type="button" className="cta-primary tf-mc-submit">
+          <Surface.PrimaryButton hook="tf-mc-submit" ref={aBtn} type="button">
             送信
-          </button>
+          </Surface.PrimaryButton>
         </div>
-        <p
-          className="demo-measure"
-          data-salience="secondary"
-          data-shift={aShift !== 0 ? "true" : undefined}
-        >
+        <Content.Measurement salience="secondary" data-shift={aShift !== 0 ? "true" : undefined}>
           送信ボタンの移動：{aShift > 0 ? "+" : ""}
           {aShift}px（これまでの最大 {aMax}px）
-        </p>
-        <div className="tf-mc-actions" data-layout="row" data-coupling="pair">
-          <button type="button" className="cta-secondary" onClick={() => applyAfter("taro@", true)}>
-            エラーを出す
-          </button>
-          <button
+        </Content.Measurement>
+        <Layout.Row gap="pair" hook="tf-mc-actions">
+          <Surface.Button
+            variant="secondary"
             type="button"
-            className="cta-secondary"
+            onClick={() => applyAfter("taro@", true)}
+          >
+            エラーを出す
+          </Surface.Button>
+          <Surface.Button
+            variant="secondary"
+            type="button"
             onClick={() => applyAfter("taro@example.com", false)}
           >
             エラーを消す
-          </button>
-        </div>
-      </div>
-      <p className="demo-note" data-salience="secondary">
+          </Surface.Button>
+        </Layout.Row>
+      </Surface.Preview>
+      <Content.Caption salience="secondary">
         「エラーを出す」「エラーを消す」を交互に押すか、欄に「taro@」のような途中の値を入れてください。Before
         ではエラー文の高さぶん、下の「送信」が動きます。After
         では補助文とエラー文が同じ場所を使うので、送信ボタンは動きません。移動量は、各カードの上端から送信ボタンまでの距離を測り、最初の位置との差を
         px で出しています。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

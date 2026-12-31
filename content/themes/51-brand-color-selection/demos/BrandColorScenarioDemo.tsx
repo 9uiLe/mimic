@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Scenario = "finance" | "recipe" | "creative";
 type DemoMode = "before" | "after";
@@ -117,19 +118,13 @@ export default function BrandColorScenarioDemo() {
   const current = SCENARIOS[scenario];
 
   return (
-    <div
-      className="demo"
-      data-demo-id="brand-color-scenarios"
-      data-demo-state={scenario}
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="brand-color-scenarios"
+      state={scenario}
       data-scenario-mode={mode}
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="シナリオ"
-      >
+      <Content.Segmented label="シナリオ">
         <button
           type="button"
           role="tab"
@@ -163,16 +158,16 @@ export default function BrandColorScenarioDemo() {
         >
           創作・AIツール（先進・シャープ）
         </button>
-      </div>
-      <div className="preview-frame" data-preview-frame="" data-coupling="pair" data-inset="group">
+      </Content.Segmented>
+      <Surface.Preview gap="pair">
         {current.steps.map((step) => (
-          <article key={step.title} className="metric" data-inset="group">
+          <Inset.Pad as="article" inset="group" hook="metric" key={step.title}>
             <p data-salience="primary">{step.title}</p>
             <p className="muted" data-salience="secondary">
               {step.body}
             </p>
             {step.swatches.length > 0 ? (
-              <div className="brand-swatch-row" data-layout="row" data-coupling="atom">
+              <Layout.Row gap="pair" hook="brand-swatch-row">
                 {step.swatches.map((swatch) => (
                   <span key={swatch.label} className="brand-swatch-item" data-salience="metadata">
                     <span
@@ -183,14 +178,14 @@ export default function BrandColorScenarioDemo() {
                     {swatch.label}
                   </span>
                 ))}
-              </div>
+              </Layout.Row>
             ) : null}
-          </article>
+          </Inset.Pad>
         ))}
         <p className="muted" data-salience="supporting">
           {current.result}
         </p>
-      </div>
-    </div>
+      </Surface.Preview>
+    </Layout.DemoRoot>
   );
 }

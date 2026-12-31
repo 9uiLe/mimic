@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 const CHILDREN = ["サラダ", "スープ", "メインのおかず"];
 
@@ -79,13 +80,13 @@ export default function SelectionStateDemo() {
   };
 
   return (
-    <div
-      className="demo"
-      data-demo-id="selection-state"
-      data-demo-state={version}
-      data-theme="68-selection-controls-micro-craft"
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="selection-state"
+      state={version}
+      theme="68-selection-controls-micro-craft"
     >
-      <div className="preview-frame sel-mc-card">
+      <Surface.Preview gap="pair" hook="sel-mc-card">
         <p data-salience="primary">親チェックボックスの中間状態</p>
         {/* biome-ignore lint/a11y/useSemanticElements: mixed parent checkbox demo */}
         <button
@@ -129,9 +130,9 @@ export default function SelectionStateDemo() {
             </button>
           ))}
         </div>
-        <p className="demo-measure">親の状態：{parentText}</p>
-      </div>
-      <div className="preview-frame sel-mc-card">
+        <Content.Measurement>親の状態：{parentText}</Content.Measurement>
+      </Surface.Preview>
+      <Surface.Preview gap="pair" hook="sel-mc-card">
         <p data-salience="primary">非同期保存する Switch の楽観的更新</p>
         <div className="sel-mc-switch-row">
           <span id="sel-mc-icloud-sync">iCloud と同期する</span>
@@ -151,31 +152,30 @@ export default function SelectionStateDemo() {
             />
           </button>
         </div>
-        <button
+        <Surface.Button
+          variant="secondary"
           type="button"
-          className="cta-secondary"
           aria-pressed={failNext}
           onClick={() => setFailNext((value) => !value)}
         >
           次の保存を失敗させる：{failNext ? "オン" : "オフ"}
-        </button>
-        <p
+        </Surface.Button>
+        <Content.Caption
+          salience="supporting"
           role="status"
-          className="demo-note"
-          data-salience="supporting"
           data-failed={phase === "failed" ? "true" : "false"}
         >
           {log}
           {phase === "failed" ? " 通信を確認して、もう一度お試しください。" : ""}
-        </p>
-        <p className="demo-measure">保存中に押して無視された回数：{ignored}</p>
-      </div>
-      <p className="demo-note" data-salience="supporting">
+        </Content.Caption>
+        <Content.Measurement>保存中に押して無視された回数：{ignored}</Content.Measurement>
+      </Surface.Preview>
+      <Content.Caption salience="supporting">
         子のチェックを 1
         つずつ切り替えると、親は横線の「−」（一部選択）になります。親を押すとすべて選択、もう一度押すとすべて解除です。下の
         Switch は、押した瞬間に切り替わり、約 1
         秒後に保存結果が届きます。「次の保存を失敗させる」がオンなら元の状態へ戻り、短いエラー文が出ます。保存中にもう一度押すと、その操作は無視されます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

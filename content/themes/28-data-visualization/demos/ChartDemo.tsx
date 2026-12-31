@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 type VizCase = "axis" | "pie";
@@ -48,9 +49,13 @@ type ChartPanelProps = {
 
 function ChartPanel({ children, dataCoupling, dataInset }: ChartPanelProps) {
   return (
-    <div className="chart-panel" data-coupling={dataCoupling} data-inset={dataInset}>
+    <Inset.Pad
+      {...(dataInset ? { inset: dataInset === "pair" ? "group" : dataInset } : {})}
+      {...(dataCoupling ? { gap: dataCoupling } : {})}
+      hook="chart-panel"
+    >
       {children}
-    </div>
+    </Inset.Pad>
   );
 }
 
@@ -63,14 +68,14 @@ type ChartRowProps = {
 
 function ChartRow({ children, dataAxis, dataLayout, dataCoupling }: ChartRowProps) {
   return (
-    <div
-      className="chart-row"
+    <Layout.Stack
+      {...(dataCoupling ? { gap: dataCoupling === "atom" ? "group" : dataCoupling } : {})}
+      hook="chart-row"
       data-axis={dataAxis}
       data-layout={dataLayout}
-      data-coupling={dataCoupling}
     >
       {children}
-    </div>
+    </Layout.Stack>
   );
 }
 
@@ -137,65 +142,39 @@ export default function ChartDemo() {
   })();
 
   return (
-    <div className="demo" data-demo-id="chart-viz" data-demo-state={mode} data-coupling="section">
-      <form data-coupling="cluster" onSubmit={(event) => event.preventDefault()}>
-        <fieldset className="demo-vars" data-coupling="pair" data-inset="pair">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="chart-viz"
+      state={mode}
+      gap="section"
+    >
+      <Layout.Stack as="form" gap="cluster" onSubmit={(event) => event.preventDefault()}>
+        <Surface.Field gap="pair" inset="pair">
           <legend data-salience="supporting">チャートの比較ケース</legend>
-          <div
-            className="segmented"
-            data-layout="row"
-            data-coupling="atom"
-            role="tablist"
-            aria-label="グラフの種類"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={vizCase === "axis"}
-              onClick={() => setVizCase("axis")}
-            >
-              棒グラフのY軸
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={vizCase === "pie"}
-              onClick={() => setVizCase("pie")}
-            >
-              円グラフ vs 棒
-            </button>
-          </div>
-        </fieldset>
-        <div
-          className="segmented"
-          data-layout="row"
-          data-coupling="group"
-          role="tablist"
-          aria-label="データ可視化の Before / After"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "before"}
-            onClick={() => setMode("before")}
-          >
-            Before: 誤解・煩雑
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "after"}
-            onClick={() => setMode("after")}
-          >
-            After: 誠実・明快
-          </button>
-        </div>
-      </form>
+          <Content.Segmented
+            label="グラフの種類"
+            value={vizCase}
+            options={[
+              { value: "axis", label: "棒グラフのY軸" },
+              { value: "pie", label: "円グラフ vs 棒" },
+            ]}
+            onChange={setVizCase}
+          />
+        </Surface.Field>
+        <Content.Segmented
+          label="データ可視化の Before / After"
+          value={mode}
+          options={[
+            { value: "before", label: "Before: 誤解・煩雑" },
+            { value: "after", label: "After: 誠実・明快" },
+          ]}
+          onChange={setMode}
+        />
+      </Layout.Stack>
 
-      <div
-        className="chart-preview"
-        data-coupling="group"
-        data-inset="group"
+      <Surface.Preview
+        gap="group"
+        hook="chart-preview"
         data-spacing-exempt={isBefore ? "before-demo" : undefined}
         data-typography-exempt={isBefore ? "before-demo" : undefined}
         data-crap-exempt={isBefore ? "before-demo" : undefined}
@@ -223,7 +202,7 @@ export default function ChartDemo() {
                   {isBefore ? "93%" : "0%"}
                 </span>
               </div>
-              <div className="chart-axis-bars" data-layout="row" data-coupling="atom">
+              <Layout.Row gap="atom" hook="chart-axis-bars">
                 {RETENTION_DATA.map((d, idx) => (
                   <div className="chart-axis-col" key={d.label}>
                     <span data-salience="primary">{d.value.toFixed(1)}%</span>
@@ -236,13 +215,13 @@ export default function ChartDemo() {
                     <span data-salience="secondary">{d.label}</span>
                   </div>
                 ))}
-              </div>
+              </Layout.Row>
             </div>
-            <p className="demo-note" data-salience="supporting">
+            <Content.Caption salience="supporting">
               {isBefore
                 ? "同じ 94.0% → 96.2%（+2.2pt）なのに、v3 が v1 の約 3 倍に見えて意思決定を誤らせる。"
                 : "0% 起点で誠実に全体水準を示しつつ、注目する現行 v3 だけ色を立てて差分（+2.2pt）をテキストで補う。"}
-            </p>
+            </Content.Caption>
           </ChartPanel>
         ) : (
           <ChartPanel dataCoupling="pair" dataInset="pair">
@@ -276,7 +255,7 @@ export default function ChartDemo() {
                 </ul>
               </ChartRow>
             ) : (
-              <div data-coupling="atom" data-inset="pair">
+              <Inset.Pad inset="pair" gap="atom">
                 {SHARE_DATA_GROUPED.map((item) => (
                   <div key={item.label}>
                     <ChartRow dataLayout="row">
@@ -295,20 +274,20 @@ export default function ChartDemo() {
                     </ChartBar>
                   </div>
                 ))}
-              </div>
+              </Inset.Pad>
             )}
-            <p className="demo-note" data-salience="supporting">
+            <Content.Caption salience="supporting">
               {isBefore
                 ? "凡例とスライスを視線が往復し、「共有リンク 7%」と「ウィジェット 6%」の差も角度では判別できない。"
                 : "長い順に並べた水平棒グラフ＋上位3件以外を「その他」に畳むことで、1位が「検索 34%」と 1 秒で伝わる。"}
-            </p>
+            </Content.Caption>
           </ChartPanel>
         )}
-      </div>
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      <Content.Caption salience="supporting">
         「Y軸の切り取り」と「7カテゴリ円グラフ」の2つの典型的な失敗パターンを、Before / After
         で切り替えて見やすさと誤認の起きやすさを比べてみてください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

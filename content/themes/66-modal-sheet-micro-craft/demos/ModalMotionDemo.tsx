@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 
@@ -68,19 +69,13 @@ export default function ModalMotionDemo() {
   };
 
   return (
-    <div
-      className="demo"
-      data-demo-id="modal-motion"
-      data-demo-state={version}
-      data-theme="66-modal-sheet-micro-craft"
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="modal-motion"
+      state={version}
+      theme="66-modal-sheet-micro-craft"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
+      <Content.Segmented label="表示バージョン">
         <button
           type="button"
           role="tab"
@@ -107,8 +102,8 @@ export default function ModalMotionDemo() {
         >
           After：開閉を非対称に
         </button>
-      </div>
-      <div className="preview-frame modal-mc-stage" data-inset="group">
+      </Content.Segmented>
+      <Surface.Preview hook="modal-mc-stage">
         <p data-salience="primary">背景の画面</p>
         <p data-salience="secondary">予定の一覧</p>
         <p data-salience="metadata">明日 10:00 デザインレビュー</p>
@@ -157,21 +152,18 @@ export default function ModalMotionDemo() {
             </button>
           </dialog>
         ) : null}
-      </div>
-      <button
+      </Surface.Preview>
+      <Surface.PrimaryButton
         type="button"
         ref={triggerRef}
-        className="cta-primary"
         onClick={() => {
           if (mounted && shown) closeModal();
           else if (!mounted) openModal();
         }}
       >
         {mounted ? "モーダルを閉じる" : "モーダルを開く"}
-      </button>
-      <p className="demo-note" data-salience="supporting">
-        {note}
-      </p>
-    </div>
+      </Surface.PrimaryButton>
+      <Content.Caption salience="supporting">{note}</Content.Caption>
+    </Layout.DemoRoot>
   );
 }

@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type DemoKind = "avatar" | "media" | "carousel";
@@ -15,21 +16,13 @@ export default function AvatarMediaCarouselDemo() {
   const [kind, setKind] = useState<DemoKind>("avatar");
 
   return (
-    <div
-      className="demo"
-      data-demo-id="avatar-media-carousel"
-      data-demo-state={version}
-      data-theme="62-avatar-media-carousel"
-      data-layout="stack"
-      data-coupling="cluster"
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="avatar-media-carousel"
+      state={version}
+      theme="62-avatar-media-carousel"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="デモ種別"
-      >
+      <Content.Segmented label="デモ種別">
         {(
           [
             ["avatar", "Avatar"],
@@ -47,38 +40,23 @@ export default function AvatarMediaCarouselDemo() {
             {label}
           </button>
         ))}
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "before"}
-          onClick={() => setVersion("before")}
-        >
-          Before（崩れ・無案内）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "after"}
-          onClick={() => setVersion("after")}
-        >
-          After（予約・フォールバック・Peek）
-        </button>
-      </div>
+      </Content.Segmented>
+      <Content.Segmented
+        label="表示バージョン"
+        value={version}
+        options={[
+          { value: "before", label: "Before（崩れ・無案内）" },
+          { value: "after", label: "After（予約・フォールバック・Peek）" },
+        ]}
+        onChange={setVersion}
+      />
       <MediaPanel version={version} kind={kind} />
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         アバター・画像コンテナ・カルーセルそれぞれの Before / After
         を切り替えて、フォールバック・比率予約・Peek 表示の違いを確認してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -102,26 +80,26 @@ function MediaPanel({ version, kind }: { version: Version; kind: DemoKind }) {
   if (kind === "avatar") {
     if (before) {
       panel = (
-        <div data-layout="stack" data-coupling="group">
+        <Layout.Stack gap="group">
           <div className="amc-row">
             <div className="amc-avatar-bad" aria-hidden="true">
               {imgBroken ? "壊れ画像" : "縦横歪み"}
             </div>
-            <div data-layout="stack" data-coupling="atom">
+            <Layout.Stack gap="atom">
               <span data-salience="primary">小林 龍弥</span>
               <span data-salience="metadata">横長比率のまま楕円に潰れている</span>
-            </div>
+            </Layout.Stack>
           </div>
           <button type="button" className="amc-toggle" onClick={() => setImgBroken(!imgBroken)}>
             画像状態切替：{imgBroken ? "読み込み失敗中" : "読み込み成功（歪み）"}
           </button>
-        </div>
+        </Layout.Stack>
       );
       note =
         "Before：1:1 の比率固定がなく楕円に潰れ、読み込み失敗時には壊れ表示が露出して一覧全体が雑に見えます。";
     } else {
       panel = (
-        <div data-layout="stack" data-coupling="group">
+        <Layout.Stack gap="group">
           <div className="amc-row">
             <div className="amc-avatar-wrap">
               <div className="amc-avatar" role="img" aria-label="小林 龍弥（オンライン）">
@@ -129,19 +107,19 @@ function MediaPanel({ version, kind }: { version: Version; kind: DemoKind }) {
               </div>
               <span className="amc-status" aria-hidden="true" />
             </div>
-            <div data-layout="stack" data-coupling="atom">
+            <Layout.Stack gap="atom">
               <span data-salience="primary">小林 龍弥</span>
               <span data-salience="secondary">
                 {imgBroken
                   ? "読み込み失敗 → イニシャル（TK）へ自動フォールバック"
                   : "1:1 正円＋内側極薄ボーダー＋ステータスリング"}
               </span>
-            </div>
+            </Layout.Stack>
           </div>
           <button type="button" className="amc-toggle" onClick={() => setImgBroken(!imgBroken)}>
             フォールバック検証：{imgBroken ? "画像失敗（イニシャル表示）" : "画像表示"}
           </button>
-        </div>
+        </Layout.Stack>
       );
       note =
         "After：直径 48px の正円と内側枠で輪郭を保ち、画像失敗時は 0.4×直径相当のイニシャルへフォールバックします。";
@@ -149,7 +127,7 @@ function MediaPanel({ version, kind }: { version: Version; kind: DemoKind }) {
   } else if (kind === "media") {
     if (before) {
       panel = (
-        <div data-layout="stack" data-coupling="group">
+        <Layout.Stack gap="group">
           <div className="amc-media-bad">
             <span className="amc-media-stretch" data-salience="primary">
               被写体が横に引き伸ばされている（stretch）
@@ -158,13 +136,13 @@ function MediaPanel({ version, kind }: { version: Version; kind: DemoKind }) {
           <p data-salience="secondary">
             aspect-ratio 未指定 → 読み込み完了時に下の本文がガクッと下にズレる（CLS 悪化）
           </p>
-        </div>
+        </Layout.Stack>
       );
       note =
         "Before：比率を予約せず高さを固定したため被写体が歪み、読み込み遅延でページ全体がガタつきます。";
     } else {
       panel = (
-        <div data-layout="stack" data-coupling="group">
+        <Layout.Stack gap="group">
           <div className="amc-media-good">
             <span data-salience="primary">16:9 予約コンテナ ＋ object-fit: cover</span>
             <span data-salience="secondary">object-position: center 20% で頭切れを軽減</span>
@@ -172,13 +150,13 @@ function MediaPanel({ version, kind }: { version: Version; kind: DemoKind }) {
           <p data-salience="secondary">
             読み込み前から領域を確保（CLS = 0）。白い写真でも極薄 1px 内側枠で背景に溶けません。
           </p>
-        </div>
+        </Layout.Stack>
       );
       note = "After：aspect-ratio で先に席を確保し、cover＋焦点指定で歪みと頭切れを防ぎます。";
     }
   } else if (before) {
     panel = (
-      <div data-layout="stack" data-coupling="group">
+      <Layout.Stack gap="group">
         <div className="amc-card-full">
           <p data-salience="primary">{cur.title}</p>
           <p data-salience="secondary">{cur.desc}</p>
@@ -186,13 +164,13 @@ function MediaPanel({ version, kind }: { version: Version; kind: DemoKind }) {
         <p data-salience="metadata">
           100% 幅で次のカードが見えず、インジケータも前後ボタンもないため横スライドに気づけない
         </p>
-      </div>
+      </Layout.Stack>
     );
     note =
       "Before：カードが横幅 100% を占有して次カードが見えず、2 枚目以降の存在に誰も気づきません。";
   } else {
     panel = (
-      <div data-layout="stack" data-coupling="group">
+      <Layout.Stack gap="group">
         <div className="amc-carousel-track" aria-live="polite" data-nav-stamp={navStamp}>
           <SlideCard className="amc-card-peek-main" title={cur.title} desc={cur.desc} />
           <SlideCard
@@ -237,32 +215,31 @@ function MediaPanel({ version, kind }: { version: Version; kind: DemoKind }) {
             </button>
           </div>
         </div>
-      </div>
+      </Layout.Stack>
     );
     note =
       "After：次カードを約 15% チラ見せ（Peek）し、ドット＋1/4 と前後操作で発見性を確保します。";
   }
 
   return (
-    <div data-layout="stack" data-coupling="pair">
+    <Layout.Stack gap="pair">
       {before ? (
-        <div
-          className="phone-frame amc-stage"
-          data-layout="stack"
-          data-demo-panel="before"
+        <Surface.Preview
+          panel="before"
+          hook="phone-frame amc-stage"
           data-spacing-exempt="before-demo"
         >
           {panel}
-        </div>
+        </Surface.Preview>
       ) : (
-        <div className="phone-frame amc-stage" data-layout="stack" data-demo-panel="after">
+        <Surface.Preview panel="after" hook="phone-frame amc-stage">
           {panel}
-        </div>
+        </Surface.Preview>
       )}
       <p className="amc-note" data-salience="secondary">
         {note}
       </p>
-    </div>
+    </Layout.Stack>
   );
 }
 

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Item = { key: number; id: string; text: string; rev: number };
 
@@ -54,19 +55,13 @@ export default function StackDemo() {
   const shown = !before && !expanded ? items.slice(0, MAX) : items;
 
   return (
-    <div
-      className="demo"
-      data-demo-id="stack"
-      data-demo-state={version}
-      data-theme="71-toast-banner-alert-micro-craft"
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="stack"
+      state={version}
+      theme="71-toast-banner-alert-micro-craft"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
+      <Content.Segmented label="表示バージョン">
         <button
           type="button"
           role="tab"
@@ -95,10 +90,10 @@ export default function StackDemo() {
         >
           After：圧縮して集約
         </button>
-      </div>
-      <div
-        className="preview-frame tba-stack-stage"
-        data-coupling="group"
+      </Content.Segmented>
+      <Surface.Preview
+        gap="pair"
+        hook="tba-stack-stage"
         onPointerEnter={() => !before && setExpanded(true)}
         onPointerLeave={() => !before && setExpanded(false)}
       >
@@ -116,11 +111,10 @@ export default function StackDemo() {
             {item.rev > 1 ? `（${item.rev}回目）` : ""}
           </div>
         ))}
-      </div>
-      <div data-layout="row" data-coupling="group" className="tba-actions">
-        <button
+      </Surface.Preview>
+      <Layout.Row gap="pair" hook="tba-actions">
+        <Surface.PrimaryButton
           type="button"
-          className="cta-primary"
           onClick={() => {
             const pick = PICKS[cycle.current % PICKS.length];
             if (!pick) return;
@@ -129,18 +123,22 @@ export default function StackDemo() {
           }}
         >
           通知を追加
-        </button>
-        <button type="button" className="cta-secondary" onClick={() => add("save", "保存しました")}>
-          保存完了を出す
-        </button>
-        {!before ? (
-          <button type="button" className="cta-secondary" onClick={() => setExpanded((v) => !v)}>
-            {expanded ? "重ねて圧縮" : "タップで展開"}
-          </button>
-        ) : null}
-        <button
+        </Surface.PrimaryButton>
+        <Surface.Button
+          variant="secondary"
           type="button"
-          className="cta-secondary"
+          onClick={() => add("save", "保存しました")}
+        >
+          保存完了を出す
+        </Surface.Button>
+        {!before ? (
+          <Surface.Button variant="secondary" type="button" onClick={() => setExpanded((v) => !v)}>
+            {expanded ? "重ねて圧縮" : "タップで展開"}
+          </Surface.Button>
+        ) : null}
+        <Surface.Button
+          variant="secondary"
+          type="button"
           onClick={() => {
             setItems([]);
             setExpanded(false);
@@ -148,9 +146,9 @@ export default function StackDemo() {
           }}
         >
           リセット
-        </button>
-      </div>
+        </Surface.Button>
+      </Layout.Row>
       <p data-salience="secondary">{note}</p>
-    </div>
+    </Layout.DemoRoot>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Flags = { inset: boolean; nums: boolean; hover: boolean; reserve: boolean };
 type Version = "before" | "after";
@@ -48,13 +49,13 @@ export default function ListCraftLabDemo() {
   }
 
   return (
-    <div
-      className="demo"
-      data-demo-id="list-craft-lab"
-      data-demo-state={version}
-      data-theme="67-list-table-micro-craft"
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="list-craft-lab"
+      state={version}
+      theme="67-list-table-micro-craft"
     >
-      <label className="toggle">
+      <Content.Switch>
         <input
           type="checkbox"
           checked={flags.inset}
@@ -65,8 +66,8 @@ export default function ListCraftLabDemo() {
           }}
         />
         インセット区切り線（テキスト開始位置に揃える）
-      </label>
-      <label className="toggle">
+      </Content.Switch>
+      <Content.Switch>
         <input
           type="checkbox"
           checked={flags.nums}
@@ -77,8 +78,8 @@ export default function ListCraftLabDemo() {
           }}
         />
         数値右揃え＋tabular-nums
-      </label>
-      <label className="toggle">
+      </Content.Switch>
+      <Content.Switch>
         <input
           type="checkbox"
           checked={flags.hover}
@@ -89,8 +90,8 @@ export default function ListCraftLabDemo() {
           }}
         />
         行ホバーの控えめなハイライト
-      </label>
-      <label className="toggle">
+      </Content.Switch>
+      <Content.Switch>
         <input
           type="checkbox"
           checked={flags.reserve}
@@ -101,12 +102,16 @@ export default function ListCraftLabDemo() {
           }}
         />
         行末アクションの横ズレ防止
-      </label>
-      <button type="button" className="cta-secondary" onClick={() => setPreview((value) => !value)}>
+      </Content.Switch>
+      <Surface.Button
+        variant="secondary"
+        type="button"
+        onClick={() => setPreview((value) => !value)}
+      >
         {preview ? "ホバー再現をやめる" : "2行目のホバーを再現する"}
-      </button>
-      <div
-        className="preview-frame list-mc-list"
+      </Surface.Button>
+      <Surface.Preview
+        hook="list-mc-list"
         data-inset-line={flags.inset ? "true" : "false"}
         data-nums={flags.nums ? "true" : "false"}
       >
@@ -170,16 +175,12 @@ export default function ListCraftLabDemo() {
             </div>
           );
         })}
-      </div>
-      <p className="demo-note" data-salience="supporting">
-        {note}
-      </p>
-      <p className="demo-note" data-salience="supporting">
-        {log}
-      </p>
-      <p className="demo-measure">
-        insetLeft = {padX} + {avatar} + {gap} = {insetLeft}px
-      </p>
-    </div>
+      </Surface.Preview>
+      <Content.Caption salience="supporting">{note}</Content.Caption>
+      <Content.Caption salience="supporting">{log}</Content.Caption>
+      <Content.Measurement>
+        insetLeft = {padX}+ {avatar}+ {gap}= {insetLeft}px
+      </Content.Measurement>
+    </Layout.DemoRoot>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Mode = "before" | "after";
 
@@ -12,43 +13,30 @@ export default function ImageryMediaDemo() {
   const isAfter = mode === "after";
 
   return (
-    <div
-      className="demo imagery-media-demo"
-      data-demo-id="imagery-media"
-      data-demo-state={mode}
-      data-theme="54-iconography-imagery"
+    <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
+      demoId="imagery-media"
+      state={mode}
+      theme="54-iconography-imagery"
+      hook="imagery-media-demo"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="サムネイルとフォールバック"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
-        >
-          Before（比率未固定・欠損むき出し）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（16:9固定・フォールバックあり）
-        </button>
-      </div>
-      <div className="imagery-media-stage" data-inset="group" data-coupling="cluster">
+      <Content.Segmented
+        label="サムネイルとフォールバック"
+        value={mode}
+        options={[
+          { value: "before", label: "Before（比率未固定・欠損むき出し）" },
+          { value: "after", label: "After（16:9固定・フォールバックあり）" },
+        ]}
+        onChange={setMode}
+      />
+      <Surface.Preview gap="cluster" hook="imagery-media-stage">
         <p className="imagery-media-lead" data-salience="supporting">
           {isAfter
             ? "aspect-ratio: 16/9 と object-fit: cover 相当の枠、内側 1px ヘアライン、イニシャルフォールバックで一覧が安定します。"
             : "素材ごとに縦横比が違うとカード高さがガタつき、画像欠損時は「？」だけが露出します。"}
         </p>
-        <div className="imagery-media-grid" data-layout="row" data-coupling="pair">
+        <Layout.Row gap="pair" hook="imagery-media-grid">
           {CARDS.map((card) => (
             <article key={card.id} className="imagery-media-card">
               <div
@@ -69,7 +57,7 @@ export default function ImageryMediaDemo() {
                       : "画像なし"}
                 </span>
               </div>
-              <div className="imagery-media-meta" data-layout="row" data-coupling="pair">
+              <Inset.Pad row inset="pair" gap="pair" hook="imagery-media-meta">
                 <span
                   className={
                     isAfter
@@ -81,18 +69,18 @@ export default function ImageryMediaDemo() {
                   {isAfter ? card.initial : "?"}
                 </span>
                 <p data-salience="primary">{card.title}</p>
-              </div>
+              </Inset.Pad>
             </article>
           ))}
-        </div>
-      </div>
-      <p className="demo-note" data-salience="supporting">
+        </Layout.Row>
+      </Surface.Preview>
+      <Content.Caption salience="supporting">
         焦点（focal point）は人物写真で顔が切れないよう padding-top 式や object-position
         で調整しますが、商品・風景はレビューが必要です。
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Content.Caption>
+      <Content.Caption salience="supporting">
         ユーザー投稿やCMSから縦横比の違う画像や未設定データが来たとき、枠の設計で一覧の安定感が決まります。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

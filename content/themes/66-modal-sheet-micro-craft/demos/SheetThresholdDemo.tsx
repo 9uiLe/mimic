@@ -1,4 +1,5 @@
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 const SHEET_H = 196;
 const DISMISS_RATIO = 0.35;
@@ -131,15 +132,14 @@ export default function SheetThresholdDemo() {
   const visualUp = finger < 0 ? rubber(-finger, RUBBER_C) : 0;
 
   return (
-    <div
-      className="demo"
-      data-demo-id="sheet-threshold"
-      data-demo-state={version}
-      data-theme="66-modal-sheet-micro-craft"
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="sheet-threshold"
+      state={version}
+      theme="66-modal-sheet-micro-craft"
     >
-      <div
-        className="preview-frame sheet-mc-stage"
-        data-inset="group"
+      <Surface.Preview
+        hook="sheet-mc-stage"
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
@@ -160,73 +160,64 @@ export default function SheetThresholdDemo() {
             上のハンドル（高さ44pxの範囲）をつかんで上下に動かします。
           </p>
         </div>
-      </div>
-      <label className="sheet-mc-label">
-        <span data-salience="secondary">
-          離したときの移動距離：シート高さの {distancePct}%（
-          {Math.round((distancePct / 100) * SHEET_H)}
-          px）
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={80}
-          value={distancePct}
-          aria-label={`離したときの移動距離：シート高さの ${distancePct}%`}
-          onChange={(event) => setDistancePct(Number(event.currentTarget.value))}
-        />
-      </label>
-      <label className="sheet-mc-label">
-        <span data-salience="secondary">離したときの下向き速度：{flick}px/s</span>
-        <input
-          type="range"
-          min={0}
-          max={1200}
-          step={20}
-          value={flick}
-          aria-label={`離したときの下向き速度：${flick}px/s`}
-          onChange={(event) => setFlick(Number(event.currentTarget.value))}
-        />
-      </label>
+      </Surface.Preview>
+      <Content.Slider
+        hook="sheet-mc-label"
+        label={
+          <span data-salience="secondary">{`離したときの移動距離：シート高さの ${distancePct}%（${Math.round((distancePct / 100) * SHEET_H)}px）`}</span>
+        }
+        min={0}
+        max={80}
+        value={distancePct}
+        aria-label={`離したときの移動距離：シート高さの ${distancePct}%`}
+        onChange={(event) => setDistancePct(Number(event.currentTarget.value))}
+      />
+      <Content.Slider
+        hook="sheet-mc-label"
+        label={<span data-salience="secondary">{`離したときの下向き速度：${flick}px/s`}</span>}
+        min={0}
+        max={1200}
+        step={20}
+        value={flick}
+        aria-label={`離したときの下向き速度：${flick}px/s`}
+        onChange={(event) => setFlick(Number(event.currentTarget.value))}
+      />
       <div className="sheet-mc-actions">
-        <button
+        <Surface.PrimaryButton
           type="button"
-          className="cta-primary"
           onClick={() => {
             applySlider();
             setVersion("after");
           }}
         >
           この距離と速度で離す
-        </button>
-        <button
+        </Surface.PrimaryButton>
+        <Surface.Button
+          variant="secondary"
           type="button"
-          className="cta-secondary"
           onClick={() => {
             reset();
             setVersion("before");
           }}
         >
           シートを戻す
-        </button>
+        </Surface.Button>
       </div>
-      <p className="demo-measure">
+      <Content.Measurement>
         閉じる距離のしきい値：シート高さ {SHEET_H}px の 35% ＝ {Math.round(SHEET_H * DISMISS_RATIO)}
         px を超えたら閉じる
-      </p>
-      <p className="demo-measure">
+      </Content.Measurement>
+      <Content.Measurement>
         閉じる速度のしきい値：下向きに 500px/s を超えたら、距離が足りなくても閉じる
-      </p>
-      <p className="demo-measure">直前の速度：{velocity}px/s</p>
-      <p className="demo-measure">
+      </Content.Measurement>
+      <Content.Measurement>直前の速度：{velocity}px/s</Content.Measurement>
+      <Content.Measurement>
         上方向のラバーバンド：
         {finger < 0
           ? `指 ${Math.round(-finger)}px → 見た目 ${Math.round(visualUp)}px`
           : "上へ引っ張ると、指よりシートの動きが小さくなります"}
-      </p>
-      <p className="demo-note" data-salience="supporting">
-        {result}
-      </p>
-    </div>
+      </Content.Measurement>
+      <Content.Caption salience="supporting">{result}</Content.Caption>
+    </Layout.DemoRoot>
   );
 }

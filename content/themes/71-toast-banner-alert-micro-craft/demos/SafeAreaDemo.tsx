@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 export default function SafeAreaDemo() {
   const [version, setVersion] = useState<"before" | "after">("before");
@@ -9,19 +10,13 @@ export default function SafeAreaDemo() {
   const scenario = `${place}-${before ? "before" : "after"}${keyboard && place === "bottom" ? "-keyboard" : ""}`;
 
   return (
-    <div
-      className="demo"
-      data-demo-id="safe-area"
-      data-demo-state={version}
-      data-theme="71-toast-banner-alert-micro-craft"
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="safe-area"
+      state={version}
+      theme="71-toast-banner-alert-micro-craft"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="配置"
-      >
+      <Content.Segmented label="配置">
         <button
           type="button"
           role="tab"
@@ -38,40 +33,23 @@ export default function SafeAreaDemo() {
         >
           After：操作を避ける
         </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="縦位置"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={place === "bottom"}
-          onClick={() => setPlace("bottom")}
-        >
-          下端に出す
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={place === "top"}
-          onClick={() => setPlace("top")}
-        >
-          上端に出す
-        </button>
-      </div>
-      <label className="toggle" data-salience="supporting">
-        <input
-          type="checkbox"
-          checked={keyboard}
-          onChange={(e) => setKeyboard(e.currentTarget.checked)}
-        />
-        キーボードを出す
-      </label>
-      <div className="preview-frame tba-phone-wrap" data-coupling="group">
+      </Content.Segmented>
+      <Content.Segmented
+        label="縦位置"
+        value={place}
+        options={[
+          { value: "bottom", label: "下端に出す" },
+          { value: "top", label: "上端に出す" },
+        ]}
+        onChange={setPlace}
+      />
+      <Content.Switch
+        label="キーボードを出す"
+        checked={keyboard}
+        onChange={setKeyboard}
+        data-salience="supporting"
+      />
+      <Surface.Preview gap="pair" hook="tba-phone-wrap">
         <div className="tba-phone" data-scenario={scenario}>
           <div className="tba-phone-status" data-salience="tertiary">
             9:41
@@ -107,7 +85,7 @@ export default function SafeAreaDemo() {
             </div>
           )}
         </div>
-      </div>
+      </Surface.Preview>
       <p data-salience="secondary">
         {place === "top"
           ? before
@@ -119,6 +97,6 @@ export default function SafeAreaDemo() {
               ? "キーボードが出ているので、その高さの上に隙間を置きます。タブバーはキーボードの下に隠れています。"
               : "タブバーと Safe Area の上にトーストを置きます。タブも右下の追加ボタンも押せます。"}
       </p>
-    </div>
+    </Layout.DemoRoot>
   );
 }

@@ -1,4 +1,5 @@
 import { type PointerEvent, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Gap = "8" | "16";
 
@@ -38,13 +39,13 @@ export default function ButtonHitSlopDemo() {
   };
 
   return (
-    <div
-      className="demo"
-      data-demo-id="button-hit-slop"
-      data-demo-state={lane}
-      data-theme="63-button-micro-craft"
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="button-hit-slop"
+      state={lane}
+      theme="63-button-micro-craft"
     >
-      <label className="toggle">
+      <Content.Switch>
         <input
           type="checkbox"
           role="switch"
@@ -56,27 +57,21 @@ export default function ButtonHitSlopDemo() {
           }}
         />
         ヒット領域のオーバーレイを表示
-      </label>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="ボタン間隔"
-      >
-        <button type="button" role="tab" aria-selected={gap === "8"} onClick={() => setGap("8")}>
-          ボタン間隔 8px
-        </button>
-        <button type="button" role="tab" aria-selected={gap === "16"} onClick={() => setGap("16")}>
-          ボタン間隔 16px
-        </button>
-      </div>
-      <div
-        className="preview-frame btn-mc-hit-stage"
-        data-preview-frame=""
-        data-demo-panel="after"
+      </Content.Switch>
+      <Content.Segmented
+        label="ボタン間隔"
+        value={gap}
+        options={[
+          { value: "8", label: "ボタン間隔 8px" },
+          { value: "16", label: "ボタン間隔 16px" },
+        ]}
+        onChange={setGap}
+      />
+      <Surface.Preview
+        gap={gap === "16" ? "group" : "pair"}
+        panel="after"
+        hook="btn-mc-hit-stage"
         data-gap={gap}
-        data-coupling="group"
         onPointerDown={onStagePointer}
       >
         {(
@@ -102,19 +97,19 @@ export default function ButtonHitSlopDemo() {
             <span className="btn-mc-visual">{name}</span>
           </button>
         ))}
-      </div>
-      <p className="demo-measure" data-salience="secondary">
-        見た目の内側：{hits.visual} 回 ／ 透明なヒット領域：{hits.slop} 回 ／ 外れたタップ：
-        {hits.miss} 回
-      </p>
-      <p className="demo-note" data-salience="secondary" role="status">
+      </Surface.Preview>
+      <Content.Measurement salience="secondary">
+        見た目の内側：{hits.visual}回 ／ 透明なヒット領域：{hits.slop}回 ／ 外れたタップ：
+        {hits.miss}回
+      </Content.Measurement>
+      <Content.Caption salience="secondary" role="status">
         {last}
-      </p>
-      <p className="demo-note" data-salience="secondary">
+      </Content.Caption>
+      <Content.Caption salience="secondary">
         {overlap > 0
           ? `間隔 ${gapPx}px では、左右に 2px ずつ広げたヒット領域どうしが横方向に重なります。重なった場所では、どちらのボタンが反応するかが曖昧になり、誤タップの原因になります。`
           : `間隔 ${gapPx}px なら、左右に 2px ずつ広げてもヒット領域どうしは重なりません。上下は片側 6px ずつ広がり、見た目 32px のまま高さ 44px を確保しています。横に並ぶボタンでは、左右の拡張を間隔の半分までに抑えるのが安全です。`}
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

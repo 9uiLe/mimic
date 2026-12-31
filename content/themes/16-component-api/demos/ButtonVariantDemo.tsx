@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 type BtnRole = "primary" | "secondary" | "destructive";
@@ -17,49 +18,29 @@ export default function ButtonVariantDemo() {
   const hasConflict = isOutline && isFilled;
 
   return (
-    <div className="demo" data-demo-id="button-variant" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="ボタン API の切替"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
-        >
-          Before（Boolean爆発）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（Variant制約）
-        </button>
-      </div>
+    <Layout.DemoRoot data-spacing-exempt="preview-demo" demoId="button-variant" state={mode}>
+      <Content.Segmented
+        label="ボタン API の切替"
+        value={mode}
+        options={[
+          { value: "before", label: "Before（Boolean爆発）" },
+          { value: "after", label: "After（Variant制約）" },
+        ]}
+        onChange={setMode}
+      />
 
       {!isAfter ? (
-        <div
-          className="preview-card"
-          data-coupling="group"
-          data-inset="group"
-          data-spacing-exempt="before-demo"
-        >
+        <Surface.Preview gap="group" hook="preview-card" data-spacing-exempt="before-demo">
           <p className="text-danger" data-salience="supporting">
             Before: Boolean フラグ爆発（2^4 = 16通り・矛盾状態が発生）
           </p>
-          <fieldset className="demo-vars" data-coupling="atom" data-inset="group">
+          <Surface.Field gap="atom" inset="group">
             <BoolToggle label="isLarge" value={isLarge} onChange={setIsLarge} />
             <BoolToggle label="isOutline" value={isOutline} onChange={setIsOutline} />
             <BoolToggle label="isFilled" value={isFilled} onChange={setIsFilled} />
             <BoolToggle label="isRed" value={isRed} onChange={setIsRed} />
-          </fieldset>
-          <div className="a11y-panel" data-coupling="atom" data-inset="group">
+          </Surface.Field>
+          <Surface.Preview gap="atom" hook="a11y-panel">
             <button
               type="button"
               className={[
@@ -82,20 +63,14 @@ export default function ButtonVariantDemo() {
                 がサイズ軸を独立に上書きし、デザイン仕様に存在しない「謎のボタン」が量産されます。
               </p>
             ) : null}
-          </div>
-        </div>
+          </Surface.Preview>
+        </Surface.Preview>
       ) : (
-        <div className="preview-card" data-coupling="pair" data-inset="group">
+        <Surface.Preview gap="pair" hook="preview-card">
           <p className="text-success" data-salience="supporting">
             After: 制約された意味論的バリアント（role × size）
           </p>
-          <div
-            className="segmented"
-            data-layout="row"
-            data-coupling="atom"
-            role="tablist"
-            aria-label="role"
-          >
+          <Content.Segmented label="role">
             {(
               [
                 ["primary", "primary"],
@@ -113,14 +88,8 @@ export default function ButtonVariantDemo() {
                 {label}
               </button>
             ))}
-          </div>
-          <div
-            className="segmented"
-            data-layout="row"
-            data-coupling="atom"
-            role="tablist"
-            aria-label="size"
-          >
+          </Content.Segmented>
+          <Content.Segmented label="size">
             {(
               [
                 ["sm", "size: sm"],
@@ -137,22 +106,22 @@ export default function ButtonVariantDemo() {
                 {label}
               </button>
             ))}
-          </div>
-          <div className="a11y-panel" data-coupling="atom" data-inset="group">
+          </Content.Segmented>
+          <Surface.Preview gap="atom" hook="a11y-panel">
             <VariantButton role={role} size={size} />
             <p className="text-success" data-salience="supporting">
               許可された 3×2 =
               6パターンのみ表現可能。誰が書いてもデザインシステムから逸脱できません。
             </p>
-          </div>
-        </div>
+          </Surface.Preview>
+        </Surface.Preview>
       )}
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before で isOutline と isFilled を同時に ON
         にしてみてください。デザイン仕様にない矛盾した見た目が簡単に作れてしまいます。After では
         enum による排他制御で安全なパターンのみ許可されます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -165,18 +134,7 @@ function BoolToggle({
   value: boolean;
   onChange: (next: boolean) => void;
 }) {
-  return (
-    <label className="toggle">
-      <input
-        type="checkbox"
-        role="switch"
-        aria-checked={value}
-        checked={value}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      {label}
-    </label>
-  );
+  return <Content.Switch label={label} checked={value} onChange={onChange} />;
 }
 
 function VariantButton({ role, size }: { role: BtnRole; size: BtnSize }) {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Mode = "before" | "after";
 
@@ -17,37 +18,24 @@ export default function IconographyNavDemo() {
   const isAfter = mode === "after";
 
   return (
-    <div
-      className="demo icon-nav-demo"
-      data-demo-id="iconography-nav"
-      data-demo-state={mode}
-      data-theme="54-iconography-imagery"
+    <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
+      demoId="iconography-nav"
+      state={mode}
+      theme="54-iconography-imagery"
+      hook="icon-nav-demo"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="アイコンの線幅とラベル"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
-        >
-          Before（不揃い・ラベルなし）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（統一・ラベルあり）
-        </button>
-      </div>
-      <div className="icon-nav-stage" data-inset="group" data-coupling="cluster">
+      <Content.Segmented
+        label="アイコンの線幅とラベル"
+        value={mode}
+        options={[
+          { value: "before", label: "Before（不揃い・ラベルなし）" },
+          { value: "after", label: "After（統一・ラベルあり）" },
+        ]}
+        onChange={setMode}
+      />
+      <Surface.Preview gap="cluster" hook="icon-nav-stage">
         <p className="icon-nav-lead" data-salience="supporting">
           {isAfter
             ? "24px 光学グリッド・線幅 1.8px 統一・選択時は塗りとラベルで状態を伝えます。"
@@ -87,16 +75,16 @@ export default function IconographyNavDemo() {
             ? "タップで選択が明確になり、初見でも各タブの意味が読めます。"
             : "「保存」と「設定」など、記号だけでは意図が伝わりにくい項目が並んでいます。"}
         </p>
-      </div>
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      <Content.Caption salience="supporting">
         光学ボックス 24×24px 内で strokeWidth
         を統一し、汎用記号以外は必ずテキストラベルを併記するルールの Before / After です。
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Content.Caption>
+      <Content.Caption salience="supporting">
         タブを切り替えて、線幅の不揃い・アイコン単体の分かりにくさが After
         でどう解消されるか確認してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 

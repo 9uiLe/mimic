@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -28,42 +29,22 @@ export default function FilterDisclosureDemo() {
   const isAfter = mode === "after";
 
   return (
-    <div className="demo" data-demo-id="filter-disclosure" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="フィルタ画面の表示切替"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => {
-            setMode("before");
-            setShowAdvanced(false);
-          }}
-        >
-          Before（12項目を全表示）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（段階的開示）
-        </button>
-      </div>
+    <Layout.DemoRoot demoId="filter-disclosure" state={mode}>
+      <Content.Segmented
+        label="フィルタ画面の表示切替"
+        value={mode}
+        options={[
+          { value: "before", label: "Before（12項目を全表示）" },
+          { value: "after", label: "After（段階的開示）" },
+        ]}
+        onChange={(next) => {
+          setMode(next);
+          if (next === "before") setShowAdvanced(false);
+        }}
+      />
 
       {!isAfter ? (
-        <div
-          className="preview-card"
-          data-coupling="pair"
-          data-inset="group"
-          data-spacing-exempt="before-demo"
-        >
+        <Surface.Preview gap="pair" hook="preview-card" data-spacing-exempt="before-demo">
           <p className="text-danger" data-salience="supporting">
             Before: 12個の絞り込み条件を最初から全部並べる（選択肢の洪水）
           </p>
@@ -74,20 +55,14 @@ export default function FilterDisclosureDemo() {
           <p className="text-danger" data-salience="supporting">
             90%のユーザーが使う「並び順・価格帯」が、1%しか使わない「海外発送・パッケージ状態」と同じ重みで埋もれてしまい、判断が止まります。
           </p>
-        </div>
+        </Surface.Preview>
       ) : (
-        <div className="preview-card" data-coupling="pair" data-inset="group">
+        <Surface.Preview gap="pair" hook="preview-card">
           <p className="text-success" data-salience="supporting">
             After: 主要3項目のみ表示 ＋ 必要時だけ開く「詳細設定」
           </p>
           <h4 data-salience="primary">よく使う条件（3項目に厳選）</h4>
-          <div
-            className="segmented"
-            data-layout="row"
-            data-coupling="atom"
-            role="tablist"
-            aria-label="並び順"
-          >
+          <Content.Segmented label="並び順">
             {SORT_OPTIONS.map((s) => (
               <button
                 key={s}
@@ -99,14 +74,8 @@ export default function FilterDisclosureDemo() {
                 {s}
               </button>
             ))}
-          </div>
-          <div
-            className="segmented"
-            data-layout="row"
-            data-coupling="atom"
-            role="tablist"
-            aria-label="価格帯"
-          >
+          </Content.Segmented>
+          <Content.Segmented label="価格帯">
             {PRICE_OPTIONS.map((p) => (
               <button
                 key={p}
@@ -118,37 +87,32 @@ export default function FilterDisclosureDemo() {
                 {p}
               </button>
             ))}
-          </div>
-          <label className="toggle" data-coupling="atom" data-inset="group">
-            <input
-              type="checkbox"
-              role="switch"
-              aria-checked={showAdvanced}
-              checked={showAdvanced}
-              onChange={(event) => setShowAdvanced(event.target.checked)}
-            />
-            詳細条件を表示する（残り9項目）
-          </label>
+          </Content.Segmented>
+          <Content.Switch
+            label="詳細条件を表示する（残り9項目）"
+            checked={showAdvanced}
+            onChange={setShowAdvanced}
+          />
           {showAdvanced ? <FilterChipGrid options={ALL_OPTIONS.slice(3)} subdued /> : null}
-        </div>
+        </Surface.Preview>
       )}
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         EC や検索アプリのフィルタ画面を比較します。After
         では「詳細条件を表示する」トグルを切り替えることで、上級者向けの9項目を犠牲にせず初期画面をすっきり保てます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
 function FilterChipGrid({ options, subdued }: { options: readonly string[]; subdued?: boolean }) {
   return (
-    <div data-layout="row" data-coupling="atom" data-inset="group">
+    <Inset.Pad inset="group" gap="atom" row>
       {options.map((opt) => (
         <span key={opt} className="status-pill" data-salience={subdued ? "secondary" : "primary"}>
           {opt}
         </span>
       ))}
-    </div>
+    </Inset.Pad>
   );
 }

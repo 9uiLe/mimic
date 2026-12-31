@@ -1,7 +1,6 @@
 [data-theme="51-brand-color-selection"] .brand-candidate {
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-8);
 }
 
 [data-theme="51-brand-color-selection"] .brand-oklch {
@@ -35,7 +34,6 @@
 [data-theme="51-brand-color-selection"] .brand-swatch-row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-8);
 }
 
 [data-theme="51-brand-color-selection"] .brand-swatch-item {

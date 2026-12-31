@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 import { ConfirmCard, SpectrumPairs } from "../PersonalityShared";
 import { PROFILES } from "./personalityProfiles";
 
@@ -8,59 +9,44 @@ export default function PersonalityCompareDemo() {
   const [mode, setMode] = useState<DemoMode>("before");
 
   return (
-    <div className="demo" data-demo-id="personality-compare" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="曖昧な形容詞と This-Not-That の比較"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
-        >
-          Before（曖昧な形容詞）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（This-Not-That）
-        </button>
-      </div>
-      <div
-        className="preview-frame"
-        data-preview-frame=""
-        data-coupling="cluster"
-        data-inset="group"
-        data-crap-scope=""
-      >
+    <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
+      demoId="personality-compare"
+      state={mode}
+    >
+      <Content.Segmented
+        label="曖昧な形容詞と This-Not-That の比較"
+        value={mode}
+        options={[
+          { value: "before", label: "Before（曖昧な形容詞）" },
+          { value: "after", label: "After（This-Not-That）" },
+        ]}
+        onChange={setMode}
+      />
+      <Surface.Preview gap="cluster" data-crap-scope="">
         {mode === "before" ? <BeforePanel /> : <AfterPanel />}
-      </div>
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      <Content.Caption salience="supporting">
         Before は「おしゃれで使いやすい・モダン」だけで人格が割れた状態です。After は This-Not-That
         と4軸から、角丸・枠・コピーが同じ人格に揃った確認画面です。
-      </p>
+      </Content.Caption>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before は「おしゃれで使いやすい・モダン」だけで人格を決めた状態です。After
         は、同じ確認画面を This-Not-That
         と4軸で決めた状態です。切り替えて、角丸、色、コピーが揃うかを見てください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
 function BeforePanel() {
   return (
-    <div
-      className="preview-card personality-compare-before"
-      data-demo-panel="before"
+    <Surface.Preview
+      gap="pair"
+      panel="before"
+      hook="preview-card personality-compare-before"
       data-spacing-exempt="before-demo"
       data-typography-exempt="before-demo"
       data-crap-exempt="before-demo"
@@ -91,20 +77,20 @@ function BeforePanel() {
       <p data-salience="secondary">
         同じ「モダン」でも、人によって角丸・色・コピーの解釈がぶつかり、画面の中で人格が割れます。
       </p>
-    </div>
+    </Surface.Preview>
   );
 }
 
 function AfterPanel() {
   const profile = PROFILES.sincere;
   return (
-    <div className="preview-card" data-demo-panel="after">
+    <Surface.Preview gap="pair" panel="after" hook="preview-card">
       <SpectrumPairs pairs={profile.pairs} />
       <ConfirmCard profile={profile} personality="sincere" />
       <p data-salience="secondary">
         境界が書いてあるので、角丸
         6px、構造のある枠、抑えたアクセント、丁寧で短い「送金を確定する」が同じ人格から出ます。
       </p>
-    </div>
+    </Surface.Preview>
   );
 }

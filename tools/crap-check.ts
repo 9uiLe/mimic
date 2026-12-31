@@ -77,16 +77,10 @@ export function checkCompiledCss(css = compileCrapCss()): CrapIssue[] {
     const body = match[2] ?? "";
     if (!selector || selector.startsWith("@")) continue;
     if (/\bmargin(?:-[a-z-]+)?\s*:/i.test(body)) {
-      const parts = selector
-        .split(",")
-        .map((p) => p.trim())
-        .filter(Boolean);
-      if (parts.some((p) => !p.includes("[data-demo-id]"))) {
-        issues.push({
-          code: "crap.compiler.margin",
-          message: `Compiled CRAP CSS emits margin outside [data-demo-id]: ${selector}`,
-        });
-      }
+      issues.push({
+        code: "crap.compiler.margin",
+        message: `Compiled CRAP CSS emits margin: ${selector}`,
+      });
     }
   }
   return issues;

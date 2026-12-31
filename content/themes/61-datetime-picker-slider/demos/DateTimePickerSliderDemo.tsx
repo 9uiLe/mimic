@@ -1,4 +1,5 @@
 import { type ChangeEvent, type ReactNode, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type DemoKind = "date" | "slider";
@@ -18,69 +19,37 @@ export default function DateTimePickerSliderDemo() {
   const [kind, setKind] = useState<DemoKind>("date");
 
   return (
-    <div
-      className="demo"
-      data-demo-id="date-slider-picker"
-      data-demo-state={version}
-      data-theme="61-datetime-picker-slider"
-      data-layout="stack"
-      data-coupling="cluster"
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="date-slider-picker"
+      state={version}
+      theme="61-datetime-picker-slider"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="デモ種別"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={kind === "date"}
-          onClick={() => setKind("date")}
-        >
-          日時入力（生年月日 vs 予約）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={kind === "slider"}
-          onClick={() => setKind("slider")}
-        >
-          スライダー・範囲入力
-        </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "before"}
-          onClick={() => setVersion("before")}
-        >
-          Before（使いにくい設計）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "after"}
-          onClick={() => setVersion("after")}
-        >
-          After（用途適合＆高精度）
-        </button>
-      </div>
+      <Content.Segmented
+        label="デモ種別"
+        value={kind}
+        options={[
+          { value: "date", label: "日時入力（生年月日 vs 予約）" },
+          { value: "slider", label: "スライダー・範囲入力" },
+        ]}
+        onChange={setKind}
+      />
+      <Content.Segmented
+        label="表示バージョン"
+        value={version}
+        options={[
+          { value: "before", label: "Before（使いにくい設計）" },
+          { value: "after", label: "After（用途適合＆高精度）" },
+        ]}
+        onChange={setVersion}
+      />
       <PickerPanel version={version} kind={kind} />
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         日時入力とスライダーそれぞれの Before / After
         を触って、操作回数と指での止めやすさの違いを体験してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -120,7 +89,7 @@ function PickerPanel({ version, kind }: { version: Version; kind: DemoKind }) {
   if (kind === "date") {
     if (before) {
       panel = (
-        <div data-layout="stack" data-coupling="group">
+        <Layout.Stack gap="group">
           <p data-salience="primary">生年月日を選択してください（カレンダー固定）</p>
           <div className="dtp-nav-row">
             <button
@@ -147,13 +116,13 @@ function PickerPanel({ version, kind }: { version: Version; kind: DemoKind }) {
             1995年まで戻るには「‹」をあと約 {monthsRemaining}{" "}
             回押す必要があります（年ジャンプなし）。
           </p>
-        </div>
+        </Layout.Stack>
       );
       note =
         "Before：遠くの既知の日付（生年月日）に月間カレンダーを強制すると、何百回も前月ボタンを押す羽目になり離脱の原因になります。";
     } else {
       panel = (
-        <div data-layout="stack" data-coupling="cluster">
+        <Layout.Stack gap="cluster">
           <MotionlessSection title="1. 遠い既知の日付（生年月日）→ 数値入力で完了">
             <div className="dtp-split-row">
               <input
@@ -231,18 +200,17 @@ function PickerPanel({ version, kind }: { version: Version; kind: DemoKind }) {
               })}
             </div>
           </MotionlessSection>
-        </div>
+        </Layout.Stack>
       );
       note =
         "After：生年月日は数値入力で即完了、宿泊のように曜日・期間が重要な選択だけにカレンダーを使い分けます。";
     }
   } else if (before) {
     panel = (
-      <div data-layout="stack" data-coupling="group">
+      <Layout.Stack gap="group">
         <p data-salience="primary">月額予算の上限</p>
-        <input
-          className="dtp-range-thin"
-          type="range"
+        <Content.Slider
+          hook="dtp-range-thin"
           min={minV}
           max={maxV}
           step={0.01}
@@ -251,13 +219,13 @@ function PickerPanel({ version, kind }: { version: Version; kind: DemoKind }) {
           onChange={(e) => setRawSlider(Number(e.target.value))}
         />
         <p data-salience="metadata">現在値の常時表示なし・内部値: {rawSlider.toFixed(2)} 円</p>
-      </div>
+      </Layout.Stack>
     );
     note =
       "Before：数値ラベルがなく、0.01 円刻みのため指でちょうど 15,000 円に合わせられません。トラックも細く掴みにくい設計です。";
   } else {
     panel = (
-      <div data-layout="stack" data-coupling="group">
+      <Layout.Stack gap="group">
         <div className="dtp-range-row">
           <span data-salience="primary">月額予算の上限（500円刻み）</span>
           <span className="dtp-readout-large" aria-live="polite">
@@ -273,9 +241,8 @@ function PickerPanel({ version, kind }: { version: Version; kind: DemoKind }) {
           >
             <span data-salience="primary">−</span>
           </button>
-          <input
-            className="dtp-range-after"
-            type="range"
+          <Content.Slider
+            hook="dtp-range-after"
             min={minV}
             max={maxV}
             step={stepV}
@@ -301,40 +268,39 @@ function PickerPanel({ version, kind }: { version: Version; kind: DemoKind }) {
           <span>¥15,000</span>
           <span>¥30,000</span>
         </div>
-      </div>
+      </Layout.Stack>
     );
     note =
       "After：見た目 22px のツマミに対して高さ 44px の当たり判定を確保。500 円刻み・常時数値・−/＋で指でも正確な値を選べます。";
   }
 
   return (
-    <div data-layout="stack" data-coupling="pair">
+    <Layout.Stack gap="pair">
       {before ? (
-        <div
-          className="phone-frame dtp-stage"
-          data-layout="stack"
-          data-demo-panel="before"
+        <Surface.Preview
+          panel="before"
+          hook="phone-frame dtp-stage"
           data-spacing-exempt="before-demo"
         >
           {panel}
-        </div>
+        </Surface.Preview>
       ) : (
-        <div className="phone-frame dtp-stage" data-layout="stack" data-demo-panel="after">
+        <Surface.Preview panel="after" hook="phone-frame dtp-stage">
           {panel}
-        </div>
+        </Surface.Preview>
       )}
       <p className="dtp-note" data-salience="secondary">
         {note}
       </p>
-    </div>
+    </Layout.Stack>
   );
 }
 
 function MotionlessSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div data-layout="stack" data-coupling="pair">
+    <Layout.Stack gap="pair">
       <p data-salience="primary">{title}</p>
       {children}
-    </div>
+    </Layout.Stack>
   );
 }

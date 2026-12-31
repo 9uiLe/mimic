@@ -3,3 +3,12 @@
   --color-accent: var(--color-success);
   --color-accent-soft: var(--color-bg-subtle);
 }
+
+[data-theme="15-design-tokens"] [data-demo-id] .token-rebrand-switch {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-16);
+}

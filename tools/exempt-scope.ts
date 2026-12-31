@@ -265,6 +265,19 @@ function collectPanelAncestors(node: ts.Node, ctx: ResolveContext): PanelHit[] {
         if (attr) {
           const resolved = resolveAttrStrings(attr, ctx);
           panels.push({ node: attr, values: resolved === "unresolved" ? null : resolved });
+        } else if (
+          ts.isPropertyAccessExpression(opening.tagName) &&
+          opening.tagName.expression.getText(ctx.sourceFile) === "Surface" &&
+          opening.tagName.name.getText(ctx.sourceFile) === "Preview"
+        ) {
+          const panelAttr = findAttr(opening, "panel", ctx.sourceFile);
+          if (panelAttr) {
+            const resolved = resolveAttrStrings(panelAttr, ctx);
+            panels.push({
+              node: panelAttr,
+              values: resolved === "unresolved" ? null : resolved,
+            });
+          }
         }
       }
     }

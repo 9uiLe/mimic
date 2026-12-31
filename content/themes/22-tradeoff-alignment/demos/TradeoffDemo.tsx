@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -10,14 +11,8 @@ export default function TradeoffDemo() {
   const structured = mode === "after";
 
   return (
-    <div className="demo" data-demo-id="tradeoff-ddr" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="合意形成の切替"
-      >
+    <Layout.DemoRoot demoId="tradeoff-ddr" state={mode}>
+      <Content.Segmented label="合意形成の切替">
         <button
           type="button"
           role="tab"
@@ -34,37 +29,21 @@ export default function TradeoffDemo() {
         >
           After（DDR で合意）
         </button>
-      </div>
+      </Content.Segmented>
       {structured ? (
-        <div
-          className="segmented"
-          data-layout="row"
-          data-coupling="group"
-          role="tablist"
-          aria-label="採用案と不採用案"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={option === "optB"}
-            onClick={() => setOption("optB")}
-          >
-            採用案 B（ゲスト体験）
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={option === "optA"}
-            onClick={() => setOption("optA")}
-          >
-            不採用案 A（必須壁）
-          </button>
-        </div>
+        <Content.Segmented
+          label="採用案と不採用案"
+          value={option}
+          options={[
+            { value: "optB", label: "採用案 B（ゲスト体験）" },
+            { value: "optA", label: "不採用案 A（必須壁）" },
+          ]}
+          onChange={setOption}
+        />
       ) : null}
-      <div
-        className="a11y-panel"
-        data-coupling="group"
-        data-inset="group"
+      <Surface.Preview
+        gap="group"
+        hook="a11y-panel"
         data-spacing-exempt={!structured ? "before-demo" : undefined}
       >
         <p className="demo-kicker">議題：初回起動のログイン壁をスキップ可能にするか</p>
@@ -95,11 +74,11 @@ export default function TradeoffDemo() {
             </ul>
           </>
         )}
-      </div>
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      <Content.Caption salience="supporting">
         Before（主観のぶつけ合い）と After（DDR
         によるトレードオフの構造化）を切り替えて、議論の解像度と合意しやすさの違いを比較してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

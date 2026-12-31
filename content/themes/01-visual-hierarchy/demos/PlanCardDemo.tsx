@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -11,41 +12,21 @@ export default function PlanCardDemo() {
   const [useSpacing, setUseSpacing] = useState(true);
 
   return (
-    <div className="demo" data-demo-id="plan-card" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="プラン確認カードの表示切替"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
-        >
-          Before（全部同じ強さ）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（階層あり）
-        </button>
-      </div>
-      <label className="toggle">
-        <input
-          type="checkbox"
-          role="switch"
-          aria-checked={squint}
-          checked={squint}
-          onChange={(event) => setSquint(event.target.checked)}
-        />
-        スクイントテスト（画面をぼかして確認）
-      </label>
+    <Layout.DemoRoot demoId="plan-card" state={mode}>
+      <Content.Segmented
+        label="プラン確認カードの表示切替"
+        value={mode}
+        options={[
+          { value: "before", label: "Before（全部同じ強さ）" },
+          { value: "after", label: "After（階層あり）" },
+        ]}
+        onChange={setMode}
+      />
+      <Content.Switch
+        label="スクイントテスト（画面をぼかして確認）"
+        checked={squint}
+        onChange={setSquint}
+      />
       <PlanCardPanel
         panel={mode}
         squint={squint}
@@ -55,56 +36,36 @@ export default function PlanCardDemo() {
         spacingOn={mode === "after" && useSpacing}
       />
       {mode === "after" ? (
-        <fieldset className="demo-vars" data-coupling="pair" data-inset="group">
+        <Surface.Field gap="pair" inset="group">
           <legend>4つの変数を個別にオン・オフして試す</legend>
-          <label className="toggle">
-            <input
-              type="checkbox"
-              role="switch"
-              aria-checked={useSize}
-              checked={useSize}
-              onChange={(event) => setUseSize(event.target.checked)}
-            />
-            サイズ差（価格を大きく、注釈を小さく）
-          </label>
-          <label className="toggle">
-            <input
-              type="checkbox"
-              role="switch"
-              aria-checked={useWeight}
-              checked={useWeight}
-              onChange={(event) => setUseWeight(event.target.checked)}
-            />
-            ウェイト差（価格と主CTAを太字に）
-          </label>
-          <label className="toggle">
-            <input
-              type="checkbox"
-              role="switch"
-              aria-checked={useContrast}
-              checked={useContrast}
-              onChange={(event) => setUseContrast(event.target.checked)}
-            />
-            濃淡・コントラスト（主CTAを塗りつぶし、補足を薄く）
-          </label>
-          <label className="toggle">
-            <input
-              type="checkbox"
-              role="switch"
-              aria-checked={useSpacing}
-              checked={useSpacing}
-              onChange={(event) => setUseSpacing(event.target.checked)}
-            />
-            余白（意味の塊ごとに間隔を空ける）
-          </label>
-        </fieldset>
+          <Content.Switch
+            label="サイズ差（価格を大きく、注釈を小さく）"
+            checked={useSize}
+            onChange={setUseSize}
+          />
+          <Content.Switch
+            label="ウェイト差（価格と主CTAを太字に）"
+            checked={useWeight}
+            onChange={setUseWeight}
+          />
+          <Content.Switch
+            label="濃淡・コントラスト（主CTAを塗りつぶし、補足を薄く）"
+            checked={useContrast}
+            onChange={setUseContrast}
+          />
+          <Content.Switch
+            label="余白（意味の塊ごとに間隔を空ける）"
+            checked={useSpacing}
+            onChange={setUseSpacing}
+          />
+        </Surface.Field>
       ) : null}
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         スクイントテストをオンにすると差が一目瞭然です。Before
         は全体が均質な灰色の塊に見えますが、After
         は文字が読めなくても「価格」と「開始ボタン」の位置が瞬時にわかります。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -125,15 +86,16 @@ function PlanCardPanel({
 }) {
   const before = panel === "before";
   return (
-    <article
-      className="plan-card"
-      data-demo-panel={panel}
+    <Surface.Preview
+      as="article"
+      gap="atom"
+      panel={panel}
+      hook="plan-card"
+      data-spacing={spacingOn ? "on" : "off"}
       data-spacing-exempt={before ? "before-demo" : undefined}
       data-typography-exempt={before ? "before-demo" : "hierarchy-demo"}
       data-crap-exempt={before ? "before-demo" : undefined}
       data-crap-scope={before ? undefined : ""}
-      data-coupling="atom"
-      data-inset={spacingOn ? "group" : "pair"}
       style={{ filter: squint ? "blur(4px)" : "none" }}
     >
       <p data-salience={sizeOn ? "metadata" : "supporting"}>Pro プラン（月額）</p>
@@ -166,6 +128,6 @@ function PlanCardPanel({
       <p data-salience={sizeOn ? "metadata" : "supporting"}>
         7日間の無料トライアル後、自動更新されます。
       </p>
-    </article>
+    </Surface.Preview>
   );
 }

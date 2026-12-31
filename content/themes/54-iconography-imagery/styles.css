@@ -5,8 +5,6 @@
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
-  padding: var(--space-16);
 }
 
 [data-theme="54-iconography-imagery"] .icon-nav-bar {
@@ -85,7 +83,6 @@
 
 [data-theme="54-iconography-imagery"] .imagery-media-grid {
   display: grid;
-  gap: var(--space-8);
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -124,7 +121,6 @@
 
 [data-theme="54-iconography-imagery"] .imagery-media-meta {
   align-items: center;
-  padding: var(--space-8);
 }
 
 [data-theme="54-iconography-imagery"] .imagery-avatar {

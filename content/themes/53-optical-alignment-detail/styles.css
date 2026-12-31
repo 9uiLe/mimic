@@ -6,8 +6,6 @@
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
-  padding: var(--space-16);
 }
 
 [data-theme="53-optical-alignment-detail"] .optical-align-play-row,
@@ -15,7 +13,6 @@
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-16);
 }
 
 [data-theme="53-optical-alignment-detail"] .optical-align-play-target {
@@ -205,10 +202,6 @@
   .nested-radius-outer[data-nest="after"][data-outer="32"][data-pad="24"]
   .nested-radius-inner {
   border-radius: var(--space-8);
-}
-
-[data-theme="53-optical-alignment-detail"] .layered-shadow-stage {
-  padding: var(--space-24);
 }
 
 [data-theme="53-optical-alignment-detail"] .layered-shadow-card {

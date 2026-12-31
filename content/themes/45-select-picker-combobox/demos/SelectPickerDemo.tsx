@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 
@@ -44,43 +45,28 @@ export default function SelectPickerDemo() {
   const [version, setVersion] = useState<Version>("before");
 
   return (
-    <div
-      className="demo"
-      data-demo-id="select-picker-panel"
-      data-demo-state={version}
-      data-theme="45-select-picker-combobox"
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="select-picker-panel"
+      state={version}
+      theme="45-select-picker-combobox"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "before"}
-          onClick={() => setVersion("before")}
-        >
-          Before（検索なしの長い一覧）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "after"}
-          onClick={() => setVersion("after")}
-        >
-          After（数に応じた提示）
-        </button>
-      </div>
+      <Content.Segmented
+        label="表示バージョン"
+        value={version}
+        options={[
+          { value: "before", label: "Before（検索なしの長い一覧）" },
+          { value: "after", label: "After（数に応じた提示）" },
+        ]}
+        onChange={setVersion}
+      />
       <PickerPanel version={version} />
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before と After
         を切り替えて、選択の場面を比べてください。一覧を開き、検索し、項目を選び、チップで外せます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -123,12 +109,12 @@ function PickerPanel({ version }: { version: Version }) {
   const filtered = INGREDIENTS.filter((it) => q === "" || it.includes(q));
 
   return (
-    <div data-coupling="group" data-inset="group">
-      <div className="phone-frame" data-inset="group">
-        <div
-          className="picker-demo-main"
-          data-coupling="pair"
-          data-inset="group"
+    <Inset.Pad inset="group" gap="group">
+      <Surface.Preview hook="phone-frame">
+        <Inset.Pad
+          inset="group"
+          gap="pair"
+          hook="picker-demo-main"
           inert={sheetOpen ? true : undefined}
           aria-hidden={sheetOpen ? true : undefined}
           data-spacing-exempt={before ? "before-demo" : undefined}
@@ -173,13 +159,7 @@ function PickerPanel({ version }: { version: Version }) {
           ) : (
             <>
               <p data-salience="primary">献立を考えるタイミング（3択）</p>
-              <div
-                className="picker-segmented segmented"
-                role="tablist"
-                aria-label="献立を考えるタイミング"
-                data-layout="row"
-                data-coupling="atom"
-              >
+              <Content.Segmented label="献立を考えるタイミング">
                 {["平日の夜", "週末", "いつでも"].map((n) => (
                   <button
                     key={n}
@@ -194,11 +174,11 @@ function PickerPanel({ version }: { version: Version }) {
                     {n}
                   </button>
                 ))}
-              </div>
+              </Content.Segmented>
 
               <p data-salience="primary">よく使う食材（複数選択・47件相当）</p>
               {selected.length > 0 ? (
-                <div className="picker-chips" data-layout="row" data-coupling="atom">
+                <Layout.Row gap="atom" hook="picker-chips">
                   {selected.map((s) => (
                     <span key={s} className="picker-chip" data-salience="metadata">
                       {s}
@@ -214,7 +194,7 @@ function PickerPanel({ version }: { version: Version }) {
                       </button>
                     </span>
                   ))}
-                </div>
+                </Layout.Row>
               ) : null}
               <button
                 ref={triggerRef}
@@ -233,7 +213,7 @@ function PickerPanel({ version }: { version: Version }) {
               </button>
             </>
           )}
-        </div>
+        </Inset.Pad>
 
         {sheetOpen && !before ? (
           <>
@@ -242,14 +222,14 @@ function PickerPanel({ version }: { version: Version }) {
               aria-hidden="true"
               onClick={() => setSheetOpen(false)}
             ></div>
-            <div
+            <Inset.Pad
+              inset="group"
+              gap="pair"
+              hook="picker-sheet"
               ref={sheetRef}
-              className="picker-sheet"
               role="dialog"
               aria-modal="true"
               aria-labelledby="picker-sheet-title"
-              data-coupling="pair"
-              data-inset="group"
             >
               <p id="picker-sheet-title" data-salience="primary">
                 食材を選ぶ（シート）
@@ -297,9 +277,9 @@ function PickerPanel({ version }: { version: Version }) {
                   </p>
                 ) : null}
               </div>
-              <button
+              <Surface.PrimaryButton
+                hook="picker-done"
                 type="button"
-                className="cta-primary picker-done"
                 onClick={() => {
                   setSheetOpen(false);
                   setQuery("");
@@ -307,21 +287,21 @@ function PickerPanel({ version }: { version: Version }) {
                 }}
               >
                 完了（{selected.length}件）
-              </button>
-            </div>
+              </Surface.PrimaryButton>
+            </Inset.Pad>
           </>
         ) : null}
-      </div>
+      </Surface.Preview>
       {log ? (
-        <p className="demo-note" data-salience="supporting" role="status">
+        <Content.Caption salience="supporting" role="status">
           {log}
-        </p>
+        </Content.Caption>
       ) : null}
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         {before
           ? "Before：長い一覧をスクロールし、表示は省略され、複数選択もできません。"
           : "After：3択はセグメント、食材は検索シートとチップ。シート中は背面を inert にしています。"}
-      </p>
-    </div>
+      </Content.Caption>
+    </Inset.Pad>
   );
 }

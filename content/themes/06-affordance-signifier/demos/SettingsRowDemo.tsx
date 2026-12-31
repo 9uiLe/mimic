@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -9,42 +10,22 @@ export default function SettingsRowDemo() {
   const [pushOn, setPushOn] = useState(true);
 
   return (
-    <div className="demo" data-demo-id="settings-row" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="設定行の表示切替"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
-        >
-          Before（手がかりなし）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（役割ごとに手がかり）
-        </button>
-      </div>
+    <Layout.DemoRoot demoId="settings-row" state={mode}>
+      <Content.Segmented
+        label="設定行の表示切替"
+        value={mode}
+        options={[
+          { value: "before", label: "Before（手がかりなし）" },
+          { value: "after", label: "After（役割ごとに手がかり）" },
+        ]}
+        onChange={setMode}
+      />
       {mode === "after" ? (
-        <label className="toggle">
-          <input
-            type="checkbox"
-            role="switch"
-            aria-checked={showHints}
-            checked={showHints}
-            onChange={(event) => setShowHints(event.target.checked)}
-          />
-          各行が本当に押せるかを表示する
-        </label>
+        <Content.Switch
+          label="各行が本当に押せるかを表示する"
+          checked={showHints}
+          onChange={setShowHints}
+        />
       ) : null}
       <SettingsTable
         panel={mode}
@@ -53,22 +34,23 @@ export default function SettingsRowDemo() {
         onNote={setNote}
         onToggle={setPushOn}
       />
-      <p
-        className="status"
-        data-coupling="atom"
-        data-inset="pair"
+      <Inset.Pad
+        as="p"
+        inset="pair"
+        gap="atom"
+        hook="status"
         data-salience="supporting"
         aria-live="polite"
       >
         {note}
-      </p>
+      </Inset.Pad>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before
         は5行すべてが同じ見た目の文字なので、詳細へ移動する行、表示だけの行、切り替える行、削除する行の区別がつきません。After
         は、移動する行にシェブロン、切り替える行にスイッチ、表示だけの行に補足文を付け、削除は離れた位置に危険色で置いています。見た目だけで「何が起きるか」を予測できるようになります。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -89,14 +71,13 @@ function SettingsTable({
   const after = !before;
 
   return (
-    <div
-      className="plan-card"
-      data-demo-panel={panel}
+    <Surface.Preview
+      gap="group"
+      panel={panel}
+      hook="plan-card"
       data-spacing-exempt={before ? "before-demo" : undefined}
       data-crap-exempt={before ? "before-demo" : undefined}
       data-crap-scope={before ? undefined : ""}
-      data-coupling="group"
-      data-inset="group"
     >
       <p data-salience="primary">プロフィール</p>
       <SettingsNavRow
@@ -146,7 +127,7 @@ function SettingsTable({
           onNote("アカウント削除の確認画面へ進みます。危険色と離れた配置が手がかりです。")
         }
       />
-    </div>
+    </Surface.Preview>
   );
 }
 
@@ -174,13 +155,13 @@ function SettingsNavRow({
 }) {
   return (
     <button type="button" onClick={onPress} style={{ width: "100%", textAlign: "left" }}>
-      <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
+      <Layout.Row as="span" gap="pair" style={{ display: "flex", width: "100%" }}>
         <span data-salience="secondary">{label}</span>
         <span data-salience="metadata">
           {meta}
           {after ? " ›" : ""}
         </span>
-      </span>
+      </Layout.Row>
       <RowMeta after={after} showHints={showHints} hint="押せる・遷移" />
     </button>
   );
@@ -204,22 +185,22 @@ function SettingsReadRow({
   if (before) {
     return (
       <button type="button" onClick={onMispress} style={{ width: "100%", textAlign: "left" }}>
-        <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
+        <Layout.Row as="span" gap="pair" style={{ display: "flex", width: "100%" }}>
           <span data-salience="secondary">{label}</span>
           <span data-salience="metadata">{value}</span>
-        </span>
+        </Layout.Row>
       </button>
     );
   }
 
   return (
-    <div data-inset="pair">
-      <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
+    <Inset.Pad inset="pair">
+      <Layout.Row as="span" gap="pair" style={{ display: "flex", width: "100%" }}>
         <span data-salience="secondary">{label}</span>
         <span data-salience="metadata">{value}</span>
-      </span>
+      </Layout.Row>
       <RowMeta after={after} showHints={showHints} hint="押せない" />
-    </div>
+    </Inset.Pad>
   );
 }
 
@@ -242,10 +223,10 @@ function SettingsToggleRow({
   if (before) {
     return (
       <button type="button" onClick={onToggle} style={{ width: "100%", textAlign: "left" }}>
-        <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
+        <Layout.Row as="span" gap="pair" style={{ display: "flex", width: "100%" }}>
           <span data-salience="secondary">{label}</span>
           <span data-salience="metadata">{stateLabel}</span>
-        </span>
+        </Layout.Row>
       </button>
     );
   }
@@ -258,10 +239,10 @@ function SettingsToggleRow({
       onClick={onToggle}
       style={{ width: "100%", textAlign: "left" }}
     >
-      <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
+      <Layout.Row as="span" gap="pair" style={{ display: "flex", width: "100%" }}>
         <span data-salience="secondary">{label}</span>
         <span data-salience="metadata">{stateLabel}</span>
-      </span>
+      </Layout.Row>
       <RowMeta after={after} showHints={showHints} hint="押せる・切替" />
     </button>
   );
@@ -285,9 +266,9 @@ function SettingsDestructiveRow({
       style={{ width: "100%", textAlign: "left" }}
       onClick={onPress}
     >
-      <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
+      <Layout.Row as="span" gap="pair" style={{ display: "flex", width: "100%" }}>
         <span data-salience="secondary">{label}</span>
-      </span>
+      </Layout.Row>
       <RowMeta after={after} showHints={showHints} hint="押せる・破壊的" />
     </button>
   );

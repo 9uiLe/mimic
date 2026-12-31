@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 const TABS = [
   "すべて",
@@ -72,13 +73,13 @@ export default function ScrollTabsDemo() {
   };
 
   return (
-    <div
-      className="demo"
-      data-demo-id="scroll-tabs"
-      data-demo-state={panel}
-      data-theme="70-tabs-accordion-stepper-micro-craft"
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="scroll-tabs"
+      state={panel}
+      theme="70-tabs-accordion-stepper-micro-craft"
     >
-      <label className="toggle" data-salience="supporting">
+      <Content.Switch data-salience="supporting">
         <input
           type="checkbox"
           checked={fade}
@@ -90,8 +91,8 @@ export default function ScrollTabsDemo() {
           }}
         />
         端のフェードマスク
-      </label>
-      <label className="toggle" data-salience="supporting">
+      </Content.Switch>
+      <Content.Switch data-salience="supporting">
         <input
           type="checkbox"
           checked={center}
@@ -103,13 +104,13 @@ export default function ScrollTabsDemo() {
           }}
         />
         選択タブの自動センタリング
-      </label>
-      <div
-        className="preview-frame tac-scroll-shell"
+      </Content.Switch>
+      <Surface.Preview
+        gap="pair"
+        hook="tac-scroll-shell"
         data-fade={fade ? "true" : "false"}
         data-edge-left={edges.left ? "true" : "false"}
         data-edge-right={edges.right ? "true" : "false"}
-        data-coupling="group"
       >
         <div
           ref={scroller}
@@ -138,16 +139,16 @@ export default function ScrollTabsDemo() {
           ))}
         </div>
         <div className="tac-scroll-body">{CONTENT[sel]}</div>
-      </div>
-      <div data-layout="row" data-coupling="group" className="tac-edge-row">
-        <p className="demo-measure" data-salience="metadata">
+      </Surface.Preview>
+      <Layout.Row gap="group" hook="tac-edge-row">
+        <Content.Measurement salience="metadata">
           左に続き：{edges.left ? `あり（フェード${fade ? "表示" : "OFF"}）` : "なし"}
-        </p>
-        <p className="demo-measure" data-salience="metadata">
+        </Content.Measurement>
+        <Content.Measurement salience="metadata">
           右に続き：{edges.right ? `あり（フェード${fade ? "表示" : "OFF"}）` : "なし"}
-        </p>
-      </div>
+        </Content.Measurement>
+      </Layout.Row>
       <p data-salience="secondary">{info}</p>
-    </div>
+    </Layout.DemoRoot>
   );
 }

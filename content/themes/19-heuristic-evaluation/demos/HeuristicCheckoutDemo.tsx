@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -25,14 +26,8 @@ export default function HeuristicCheckoutDemo() {
   const scoreLabel = isAfter ? `改善 ${4 - violationCount} / 4 原則` : "違反 4 / 4 原則";
 
   return (
-    <div className="demo" data-demo-id="heuristic-checkout" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="ヒューリスティックデモの表示切替"
-      >
+    <Layout.DemoRoot demoId="heuristic-checkout" state={mode}>
+      <Content.Segmented label="ヒューリスティックデモの表示切替">
         <button
           type="button"
           role="tab"
@@ -55,58 +50,37 @@ export default function HeuristicCheckoutDemo() {
         >
           After（原則に沿って修正）
         </button>
-      </div>
+      </Content.Segmented>
       {isAfter ? (
-        <fieldset className="demo-vars" data-coupling="pair" data-inset="group">
+        <Surface.Field gap="pair" inset="group">
           <legend>After で個別に原則をオン・オフ</legend>
-          <div data-layout="row" data-coupling="atom">
-            <label className="toggle">
-              <input
-                type="checkbox"
-                role="switch"
-                aria-checked={fixStatus}
-                checked={fixStatus}
-                onChange={(e) => setFixStatus(e.target.checked)}
-              />
-              #1 システム状態の視認性（進捗と保存状態を表示）
-            </label>
-            <label className="toggle">
-              <input
-                type="checkbox"
-                role="switch"
-                aria-checked={fixRecognition}
-                checked={fixRecognition}
-                onChange={(e) => setFixRecognition(e.target.checked)}
-              />
-              #6 記憶より再認（登録済み住所を候補表示）
-            </label>
-            <label className="toggle">
-              <input
-                type="checkbox"
-                role="switch"
-                aria-checked={fixErrorPrev}
-                checked={fixErrorPrev}
-                onChange={(e) => setFixErrorPrev(e.target.checked)}
-              />
-              #5 エラーの防止（危険な解約ボタンを分離）
-            </label>
-            <label className="toggle">
-              <input
-                type="checkbox"
-                role="switch"
-                aria-checked={fixConsistency}
-                checked={fixConsistency}
-                onChange={(e) => setFixConsistency(e.target.checked)}
-              />
-              #4 一貫性と標準（動詞ラベルを具体化）
-            </label>
-          </div>
-        </fieldset>
+          <Layout.Row gap="atom">
+            <Content.Switch
+              label="#1 システム状態の視認性（進捗と保存状態を表示）"
+              checked={fixStatus}
+              onChange={setFixStatus}
+            />
+            <Content.Switch
+              label="#6 記憶より再認（登録済み住所を候補表示）"
+              checked={fixRecognition}
+              onChange={setFixRecognition}
+            />
+            <Content.Switch
+              label="#5 エラーの防止（危険な解約ボタンを分離）"
+              checked={fixErrorPrev}
+              onChange={setFixErrorPrev}
+            />
+            <Content.Switch
+              label="#4 一貫性と標準（動詞ラベルを具体化）"
+              checked={fixConsistency}
+              onChange={setFixConsistency}
+            />
+          </Layout.Row>
+        </Surface.Field>
       ) : null}
-      <div
-        className="a11y-panel"
-        data-coupling="group"
-        data-inset="group"
+      <Surface.Preview
+        gap="group"
+        hook="a11y-panel"
         data-spacing-exempt={mode === "before" ? "before-demo" : undefined}
         data-typography-exempt={mode === "before" ? "before-demo" : undefined}
       >
@@ -117,9 +91,9 @@ export default function HeuristicCheckoutDemo() {
           </span>
         </p>
         {statusOn ? (
-          <p className="status" data-inset="pair">
+          <Inset.Pad as="p" inset="pair" hook="status">
             ステップ 2 / 3：お届け先の確認（自動保存済み）
-          </p>
+          </Inset.Pad>
         ) : (
           <p className="text-danger">
             違反 #1（状態の視認性）：今どこにいて、あと何ステップあるか分からない。
@@ -141,10 +115,9 @@ export default function HeuristicCheckoutDemo() {
             違反 #4（一貫性と標準）：他画面では「保存する」なのにここだけ「実行」と曖昧なラベル。
           </p>
         ) : null}
-        <div data-layout="row" data-coupling="pair">
-          <button
+        <Layout.Row gap="pair">
+          <Surface.PrimaryButton
             type="button"
-            className="cta-primary"
             onClick={() =>
               setActionNote(
                 consistencyOn
@@ -154,26 +127,29 @@ export default function HeuristicCheckoutDemo() {
             }
           >
             {consistencyOn ? "この住所に変更を保存する" : "実行"}
-          </button>
-          <button
+          </Surface.PrimaryButton>
+          <Surface.Button
+            variant="secondary"
             type="button"
-            className="cta-secondary"
             onClick={() => setActionNote("変更を破棄して前の画面に戻ります（デモ）。")}
           >
             キャンセル（変更しない）
-          </button>
-        </div>
+          </Surface.Button>
+        </Layout.Row>
         {errorPrevOn ? (
-          <p className="demo-note muted">危険な「即時解約」は設定の別画面に分離されています。</p>
+          <Content.Caption hook="muted">
+            危険な「即時解約」は設定の別画面に分離されています。
+          </Content.Caption>
         ) : (
           <>
             <p className="text-danger">
               違反
               #5（エラーの防止）：よく押す保存ボタンのすぐ下に危険な「即時解約」が並んでいます。
             </p>
-            <button
+            <Surface.Button
+              variant="flat"
+              hook="text-danger"
               type="button"
-              className="cta-flat text-danger"
               onClick={() =>
                 setActionNote(
                   "即時解約をタップしました。確認なしで定期便が終了する危険な配置です（デモ）。",
@@ -181,19 +157,19 @@ export default function HeuristicCheckoutDemo() {
               }
             >
               定期便を即時解約
-            </button>
+            </Surface.Button>
           </>
         )}
         {actionNote ? (
-          <p className="demo-note" role="status" aria-live="polite">
+          <Content.Caption role="status" aria-live="polite">
             {actionNote}
-          </p>
+          </Content.Caption>
         ) : null}
-      </div>
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      <Content.Caption salience="supporting">
         Before では4つの原則違反が重なっています。After
         に切り替え、各トグルをオン・オフして「どの原則を直すと画面の安心感がどう変わるか」を確認してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

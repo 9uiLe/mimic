@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type CraftFlags = { optical: boolean; surface: boolean; press: boolean; lock: boolean };
 
@@ -59,20 +60,19 @@ export default function ButtonCraftLabDemo() {
   const releaseAfter = () => setDownAfter(false);
 
   return (
-    <div
-      className="demo"
-      data-demo-id="button-craft-lab"
-      data-demo-state={lane}
-      data-theme="63-button-micro-craft"
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="button-craft-lab"
+      state={lane}
+      theme="63-button-micro-craft"
     >
-      <div className="btn-mc-compare" data-layout="row" data-coupling="cluster">
-        <div
-          className="preview-frame btn-mc-panel"
-          data-preview-frame=""
-          data-demo-panel="before"
+      <Layout.Row gap="group" hook="btn-mc-compare" data-crap-exempt="preview-demo">
+        <Surface.Preview
+          gap="group"
+          panel="before"
+          hook="btn-mc-panel"
           data-spacing-exempt="before-demo"
           data-typography-exempt="before-demo"
-          data-coupling="group"
         >
           <span className="btn-mc-kicker" data-salience="metadata">
             Before：素のボタン
@@ -91,13 +91,8 @@ export default function ButtonCraftLabDemo() {
               </span>
             )}
           </button>
-        </div>
-        <div
-          className="preview-frame btn-mc-panel"
-          data-preview-frame=""
-          data-demo-panel="after"
-          data-coupling="group"
-        >
+        </Surface.Preview>
+        <Surface.Preview gap="group" panel="after" hook="btn-mc-panel">
           <span className="btn-mc-kicker" data-salience="metadata">
             After：クラフト仕上げ（{onCount}/4）
           </span>
@@ -134,10 +129,10 @@ export default function ButtonCraftLabDemo() {
               </span>
             ) : null}
           </button>
-        </div>
-      </div>
-      <div className="btn-mc-toggles" data-coupling="group">
-        <label className="toggle">
+        </Surface.Preview>
+      </Layout.Row>
+      <Layout.Stack gap="pair" hook="btn-mc-toggles">
+        <Content.Switch>
           <input
             type="checkbox"
             role="switch"
@@ -149,8 +144,8 @@ export default function ButtonCraftLabDemo() {
             }}
           />
           光学パディング（アイコン側を 4px 詰める）
-        </label>
-        <label className="toggle">
+        </Content.Switch>
+        <Content.Switch>
           <input
             type="checkbox"
             role="switch"
@@ -159,8 +154,8 @@ export default function ButtonCraftLabDemo() {
             onChange={(event) => setFlags({ ...flags, surface: event.target.checked })}
           />
           内側ハイライト＋透過枠
-        </label>
-        <label className="toggle">
+        </Content.Switch>
+        <Content.Switch>
           <input
             type="checkbox"
             role="switch"
@@ -169,8 +164,8 @@ export default function ButtonCraftLabDemo() {
             onChange={(event) => setFlags({ ...flags, press: event.target.checked })}
           />
           押下スケール（押すと 0.97 倍）
-        </label>
-        <label className="toggle">
+        </Content.Switch>
+        <Content.Switch>
           <input
             type="checkbox"
             role="switch"
@@ -179,21 +174,14 @@ export default function ButtonCraftLabDemo() {
             onChange={(event) => setFlags({ ...flags, lock: event.target.checked })}
           />
           ローディング幅固定
-        </label>
-        <label className="toggle">
-          <input
-            type="checkbox"
-            role="switch"
-            aria-checked={loadingView}
-            checked={loadingView}
-            onChange={(event) => setLoadingView(event.target.checked)}
-          />
-          ローディング中の見た目にする
-        </label>
-      </div>
-      <p className="demo-note" data-salience="secondary">
-        {note}
-      </p>
-    </div>
+        </Content.Switch>
+        <Content.Switch
+          label="ローディング中の見た目にする"
+          checked={loadingView}
+          onChange={setLoadingView}
+        />
+      </Layout.Stack>
+      <Content.Caption salience="secondary">{note}</Content.Caption>
+    </Layout.DemoRoot>
   );
 }

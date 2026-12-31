@@ -5,23 +5,24 @@
 }
 
 [data-theme="47-modal-dialog-sheet"] .md-underlay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
   padding: var(--space-16);
 }
 
 [data-theme="47-modal-dialog-sheet"] .md-project-list {
   list-style: none;
   margin: 0;
-  padding: 0;
 }
 
 [data-theme="47-modal-dialog-sheet"] .md-project-list li {
-  padding: var(--space-8);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
 }
 
 [data-theme="47-modal-dialog-sheet"] .md-open-trigger {
-  margin-top: var(--space-16);
+  margin-top: 0;
   min-height: 44px;
   width: 100%;
 }
@@ -82,7 +83,7 @@
   display: block;
   width: 36px;
   height: 4px;
-  margin: 0 auto var(--space-8);
+  margin: 0 auto;
   border-radius: 9999px;
   background: var(--color-line-strong);
 }

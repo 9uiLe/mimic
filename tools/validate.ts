@@ -12,6 +12,7 @@ import { checkComponents } from "./component-check";
 import { checkCopyCounts } from "./copy-count-check";
 import { checkCrap } from "./crap-check";
 import { checkDemoContract } from "./demo-contract";
+import { checkDemoKit } from "./demo-kit-check";
 import { tryDiscoverContent } from "./discover";
 import { checkThemeDemoFocusPreventScroll } from "./focus-scan";
 import { checkGuardrails } from "./guardrail-check";
@@ -283,6 +284,11 @@ export async function validateAll(): Promise<Issue[]> {
   }
 
   for (const issue of await checkComponents(ROOT)) {
+    const loc = issue.line ? `:${issue.line}` : "";
+    issues.push({ code: issue.code, message: `${issue.file}${loc}: ${issue.message}` });
+  }
+
+  for (const issue of await checkDemoKit(ROOT)) {
     const loc = issue.line ? `:${issue.line}` : "";
     issues.push({ code: issue.code, message: `${issue.file}${loc}: ${issue.message}` });
   }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -46,14 +47,8 @@ export default function QualityLayersDemo() {
     : LAYERS.filter((l) => !enabled[l.id]).map((l) => l.leak);
 
   return (
-    <div className="demo" data-demo-id="quality-layers" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="品質システムの切替"
-      >
+    <Layout.DemoRoot demoId="quality-layers" state={mode}>
+      <Content.Segmented label="品質システムの切替">
         <button
           type="button"
           role="tab"
@@ -70,13 +65,13 @@ export default function QualityLayersDemo() {
         >
           After（5層品質システム）
         </button>
-      </div>
+      </Content.Segmented>
       {!humanOnly ? (
-        <fieldset className="demo-vars" data-coupling="pair" data-inset="group">
+        <Surface.Field gap="pair" inset="group">
           <legend>レイヤーのオン・オフ</legend>
-          <div data-layout="row" data-coupling="atom">
+          <Layout.Row gap="atom">
             {LAYERS.map((layer) => (
-              <label key={layer.id} className="toggle">
+              <Content.Switch key={layer.id}>
                 <input
                   type="checkbox"
                   role="switch"
@@ -85,15 +80,14 @@ export default function QualityLayersDemo() {
                   onChange={(e) => setEnabled((s) => ({ ...s, [layer.id]: e.target.checked }))}
                 />
                 {layer.label}
-              </label>
+              </Content.Switch>
             ))}
-          </div>
-        </fieldset>
+          </Layout.Row>
+        </Surface.Field>
       ) : null}
-      <div
-        className="a11y-panel"
-        data-coupling="group"
-        data-inset="group"
+      <Surface.Preview
+        gap="group"
+        hook="a11y-panel"
         data-spacing-exempt={humanOnly ? "before-demo" : undefined}
       >
         <p className="demo-kicker">本番へ流出する欠陥</p>
@@ -108,11 +102,11 @@ export default function QualityLayersDemo() {
         ) : (
           <p className="text-success">機械層で崩壊を弾き、人間は目的整合と批評に集中できます。</p>
         )}
-      </div>
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      <Content.Caption salience="supporting">
         Before（属人的な目視頼み）と
         After（5層の品質システム）を切り替え、各レイヤーのトグルをオン・オフして「どの層が外れると、どの欠陥が本番へ流出するか」を確かめてください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

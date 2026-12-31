@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Hand = "right" | "left";
 type Zone = "natural" | "stretch" | "hard";
@@ -34,38 +35,17 @@ export default function ThumbZoneDemo() {
   const [highlight, setHighlight] = useState<Zone | "all">("all");
 
   return (
-    <div className="demo" data-demo-id="thumb-heatmap" data-demo-state="after">
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="持つ手"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={hand === "right"}
-          onClick={() => setHand("right")}
-        >
-          右手で持つ
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={hand === "left"}
-          onClick={() => setHand("left")}
-        >
-          左手で持つ
-        </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="強調するゾーン"
-      >
+    <Layout.DemoRoot demoId="thumb-heatmap" state="after">
+      <Content.Segmented
+        label="持つ手"
+        value={hand}
+        options={[
+          { value: "right", label: "右手で持つ" },
+          { value: "left", label: "左手で持つ" },
+        ]}
+        onChange={setHand}
+      />
+      <Content.Segmented label="強調するゾーン">
         {(["all", "natural", "stretch", "hard"] as const).map((value) => (
           <button
             key={value}
@@ -77,14 +57,14 @@ export default function ThumbZoneDemo() {
             {value === "all" ? "すべて" : ZONE_LABEL[value]}
           </button>
         ))}
-      </div>
-      <svg
+      </Content.Segmented>
+      <Surface.Preview
+        as="svg"
+        hook="phone-map"
         viewBox="0 0 220 420"
         width="100%"
         role="img"
         aria-label={`片手持ちの親指ゾーン（${hand === "right" ? "右手" : "左手"}）`}
-        className="preview-frame phone-map"
-        data-preview-frame=""
       >
         <rect
           x="4"
@@ -114,18 +94,18 @@ export default function ThumbZoneDemo() {
             );
           }),
         )}
-      </svg>
-      <ul className="legend" data-layout="row" data-coupling="group">
+      </Surface.Preview>
+      <Layout.Row as="ul" gap="group" hook="legend">
         {(["natural", "stretch", "hard"] as Zone[]).map((zone) => (
-          <li key={zone} data-salience="metadata">
+          <Layout.Row as="li" key={zone} gap="pair" data-salience="metadata">
             <span className="swatch" style={{ background: FILL[zone] }} />
             {ZONE_LABEL[zone]}
-          </li>
+          </Layout.Row>
         ))}
-      </ul>
-      <p className="demo-note" data-salience="secondary">
+      </Layout.Row>
+      <Content.Caption salience="secondary">
         右手で持つと、親指の付け根がある右下から弧を描くように届きます。画面下部の中央から右寄りが最も楽で、左上の隅と上端は持ち替えが必要になりやすい範囲です。左手で持つと左右が反転します。そのため、左右どちらの手でも届きやすいのは、画面下部の中央付近です。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
