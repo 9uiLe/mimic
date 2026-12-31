@@ -37,7 +37,7 @@ export function collectOverflowAndDemoFrame(): { overflow: number; demoIssues: s
   for (const demo of Array.from(document.querySelectorAll("[data-demo-id]"))) {
     if (!isVisible(demo)) continue;
     const preview = demo.querySelector(
-      "[data-component='Preview'], [data-preview-frame], [data-inset='preview']",
+      "[data-component='Preview'], [data-preview-frame], [data-inset='preview'], .preview-card, .preview-frame",
     );
     const frame = preview ?? demo;
     const demoStyle = getComputedStyle(demo);

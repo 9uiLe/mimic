@@ -125,7 +125,7 @@ export default function ChartDemo() {
       <Layout.Stack onSubmit={(event) => event.preventDefault()} gap={"cluster"} as="form">
         <Surface.Fieldset gap={"pair"} inset={"pair"}>
           <legend data-salience="supporting">チャートの比較ケース</legend>
-          <Content.Segmented label="グラフの種類">
+          <Content.Segmented label="グラフの種類" gap="atom">
             <button
               type="button"
               role="tab"

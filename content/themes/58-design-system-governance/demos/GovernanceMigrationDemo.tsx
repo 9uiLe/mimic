@@ -133,7 +133,7 @@ function AfterGovernancePanel() {
         ))}
       </Layout.Row>
 
-      <Surface.Card inset={"group"} gap={"group"} className="gov-card">
+      <Surface.Card inset={"group"} gap={"pair"} className="gov-card">
         <p data-salience="primary">{step.title}</p>
         <p className="muted" data-salience="secondary">
           {step.detail}

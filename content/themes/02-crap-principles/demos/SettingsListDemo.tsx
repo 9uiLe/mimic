@@ -28,17 +28,17 @@ function SettingsPanel({ grouped }: { grouped: boolean }) {
   return (
     <Surface.Preview
       data-crap-scope={grouped ? "" : undefined}
-      gap={grouped ? "cluster" : "group"}
+      gap={grouped ? "group" : "pair"}
       data-demo-panel={grouped ? "after" : "before"}
       className="plan-card"
       as="article"
     >
       {grouped
         ? GROUPS.map((groupTitle) => (
-            <Inset.Pad key={groupTitle} inset={"pair"} gap={"group"}>
+            <Inset.Pad key={groupTitle} inset={"pair"} gap={"pair"}>
               <p data-salience="metadata">{groupTitle}</p>
               {SETTINGS.filter((item) => item.group === groupTitle).map((item) => (
-                <Layout.Row key={item.label} gap={"pair"}>
+                <Layout.Row key={item.label} gap={"atom"}>
                   <span data-salience="secondary">{item.label}</span>
                   <span data-salience="metadata">{item.value}</span>
                 </Layout.Row>

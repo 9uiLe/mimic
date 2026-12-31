@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Content, Inset, Layout, Surface } from "../../../demo-kit";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type Direction = "a" | "b" | "c";
@@ -50,11 +50,7 @@ function MiniPreview({ direction, accent }: { direction: Direction | "single"; a
     accent === "green" ? "accent-green" : accent === "orange" ? "accent-orange" : "accent-blue";
   if (direction === "single") {
     return (
-      <Inset.Pad
-        className={`preview-card diverge-single ${accentClass}`}
-        inset={"group"}
-        gap={"pair"}
-      >
+      <Surface.Preview className={`preview-card diverge-single ${accentClass}`} gap={"pair"}>
         <p className="muted" data-salience="metadata">
           レシピ詳細
         </p>
@@ -66,7 +62,7 @@ function MiniPreview({ direction, accent }: { direction: Direction | "single"; a
         >
           保存する
         </Surface.Button>
-      </Inset.Pad>
+      </Surface.Preview>
     );
   }
   if (direction === "a") {

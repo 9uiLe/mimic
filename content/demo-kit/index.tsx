@@ -81,7 +81,7 @@ function DemoRoot({
       data-demo-id={demoId}
       data-demo-state={demoState}
       data-theme={theme}
-      {...layoutAttrs("DemoRoot", "cluster", undefined)}
+      {...layoutAttrs("DemoRoot", "section", undefined)}
     >
       {children}
     </Tag>
@@ -220,6 +220,7 @@ function Button({ className, tone = "default", type = "button", children, ...res
       className={cx(toneClass, className)}
       data-component="Button"
       data-kind="surface"
+      data-inset="8/16"
     >
       {children}
     </button>
@@ -234,6 +235,7 @@ function PrimaryButton({ className, type = "button", children, ...rest }: Button
       className={cx("cta-primary", className)}
       data-component="PrimaryButton"
       data-kind="surface"
+      data-inset="8/16"
     >
       {children}
     </button>
@@ -250,7 +252,15 @@ type FieldProps = ForbiddenSpacingProps &
 
 function Field({ as = "input", className, ...rest }: FieldProps) {
   const Tag = as as ElementType;
-  return <Tag {...rest} className={className} data-component="Field" data-kind="surface" />;
+  return (
+    <Tag
+      {...rest}
+      className={className}
+      data-component="Field"
+      data-kind="surface"
+      data-inset="8/16"
+    />
+  );
 }
 
 function Fieldset({
@@ -332,6 +342,7 @@ function Segmented<T extends string>({
   onChange,
   className,
   children,
+  gap = "group",
   ...rest
 }: {
   label: string;
@@ -340,6 +351,7 @@ function Segmented<T extends string>({
   onChange?: (value: T) => void;
   className?: string;
   children?: ReactNode;
+  gap?: CouplingLevel;
 } & DataAttrs &
   Omit<HTMLAttributes<HTMLDivElement>, "className" | "color" | "children">) {
   return (
@@ -349,7 +361,7 @@ function Segmented<T extends string>({
       data-component="Segmented"
       data-kind="content"
       data-layout="row"
-      data-coupling="group"
+      data-coupling={gap}
       role="tablist"
       aria-label={label}
     >

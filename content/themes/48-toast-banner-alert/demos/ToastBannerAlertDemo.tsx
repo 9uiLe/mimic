@@ -98,7 +98,7 @@ export default function ToastBannerAlertDemo() {
             </Surface.Button>
           </Layout.Row>
         ) : null}
-        <Surface.Card inset={"group"} gap={"group"} as="article">
+        <Surface.Card inset={"group"} gap={"pair"} as="article">
           <p data-salience="primary">お支払い確認</p>
           <p data-salience="supporting">カード番号: •••• 4242</p>
           {inlineError && !before && surface === "inline" ? (

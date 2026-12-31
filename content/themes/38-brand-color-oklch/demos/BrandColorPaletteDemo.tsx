@@ -64,7 +64,7 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
           <p data-salience="primary">今週の献立</p>
         </div>
       </div>
-      <Surface.Card inset={"group"} gap={"group"} className="brand-recipe-body">
+      <Surface.Card inset={"group"} gap={"pair"} className="brand-recipe-body">
         {[
           { title: "鶏むね肉の香味だれ", time: "調理時間 20分", tag: "人気" },
           { title: "鮭ときのこのホイル焼き", time: "調理時間 25分", tag: "新着" },

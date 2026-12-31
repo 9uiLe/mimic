@@ -12,7 +12,7 @@ export type DemoComponentContract = {
 };
 
 export const DEMO_COMPONENTS = {
-  DemoRoot: { kind: "layout", inset: { on: "none" }, gap: "cluster" },
+  DemoRoot: { kind: "layout", inset: { on: "none" }, gap: "section" },
   Stack: { kind: "layout", inset: { on: "none" }, gap: "caller" },
   Row: { kind: "layout", inset: { on: "none" }, gap: "caller" },
   Grid: { kind: "layout", inset: { on: "none" }, gap: "caller" },
@@ -28,7 +28,7 @@ export const DEMO_COMPONENTS = {
   Badge: { kind: "surface", inset: { on: "root", role: "4/8" }, gap: "none" },
   Chip: { kind: "surface", inset: { on: "root", role: "4/8" }, gap: "none" },
 
-  Segmented: { kind: "content", inset: { on: "none" }, gap: "group" },
+  Segmented: { kind: "content", inset: { on: "none" }, gap: "caller" },
   Switch: { kind: "content", inset: { on: "none" }, gap: "caller" },
   Slider: { kind: "content", inset: { on: "none" }, gap: "none" },
   Caption: { kind: "content", inset: { on: "none" }, gap: "none" },

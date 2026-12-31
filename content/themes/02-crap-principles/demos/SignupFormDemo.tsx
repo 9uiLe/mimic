@@ -295,7 +295,7 @@ function SignupFlagged({ f, onNote }: { f: Flags; onNote: (text: string) => void
   const fieldCoupling = f.proximity ? "atom" : undefined;
   const dashed = !f.repetition;
   return (
-    <Inset.Pad inset={"pair"} gap={f.proximity ? "cluster" : "group"}>
+    <Inset.Pad inset={"pair"} gap={"pair"}>
       <Layout.Stack gap={"atom"}>
         <p data-salience={f.contrast ? "primary" : "secondary"}>アカウントを作成</p>
         <p data-salience={f.contrast ? "secondary" : "supporting"}>
@@ -304,7 +304,7 @@ function SignupFlagged({ f, onNote }: { f: Flags; onNote: (text: string) => void
       </Layout.Stack>
       <Layout.Stack gap={"pair"}>
         <Inset.Pad
-          {...(fieldCoupling ? { gap: fieldCoupling } : {})}
+          gap={fieldCoupling ?? "atom"}
           {...(!f.alignment ? { style: { paddingLeft: "var(--space-16)" } } : {})}
           inset={"pair"}
         >
@@ -323,7 +323,7 @@ function SignupFlagged({ f, onNote }: { f: Flags; onNote: (text: string) => void
           />
         </Inset.Pad>
         <Inset.Pad
-          {...(fieldCoupling ? { gap: fieldCoupling } : {})}
+          gap={fieldCoupling ?? "atom"}
           {...(!f.alignment ? { style: { paddingLeft: "var(--space-8)" } } : {})}
           inset={"pair"}
         >
@@ -342,7 +342,7 @@ function SignupFlagged({ f, onNote }: { f: Flags; onNote: (text: string) => void
           />
         </Inset.Pad>
         <Inset.Pad
-          {...(fieldCoupling ? { gap: fieldCoupling } : {})}
+          gap={fieldCoupling ?? "atom"}
           {...(!f.alignment ? { style: { paddingLeft: "var(--space-24)" } } : {})}
           inset={"pair"}
         >

@@ -102,7 +102,7 @@ function FeedbackDemo({
     <Surface.Preview
       data-spacing-exempt={isAfter ? undefined : "before-demo"}
       data-typography-exempt={isAfter ? undefined : "before-demo"}
-      gap={"section"}
+      gap={"cluster"}
       className="preview-card"
     >
       <h3 data-salience="primary">{isAfter ? "設定" : "User Preferences"}</h3>

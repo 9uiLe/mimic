@@ -189,7 +189,7 @@ export default function ControlSelectionDemo() {
         <Content.Caption className="demo-kicker" salience="metadata">
           {title}
         </Content.Caption>
-        <Surface.Card inset={"group"} gap={"group"} className="phone-body">
+        <Surface.Card inset={"group"} gap={"pair"} className="phone-body">
           {scenario === "notify" ? (
             <>
               <Layout.Row className="settings-row" gap={"atom"}>
