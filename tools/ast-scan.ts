@@ -355,7 +355,9 @@ function collectJsxAttribute(
       (ts.isJsxOpeningElement(jsxTag) || ts.isJsxSelfClosingElement(jsxTag)) &&
       ts.isPropertyAccessExpression(jsxTag.tagName) &&
       (jsxTag.tagName.expression.getText(sourceFile) === "Layout" ||
-        jsxTag.tagName.expression.getText(sourceFile) === "Inset")
+        jsxTag.tagName.expression.getText(sourceFile) === "Inset" ||
+        jsxTag.tagName.expression.getText(sourceFile) === "Surface" ||
+        jsxTag.tagName.expression.getText(sourceFile) === "Content")
     ) {
       return;
     }

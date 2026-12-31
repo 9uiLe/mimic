@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useRef, useState } from "react";
+import { Content, Layout } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -26,48 +27,28 @@ export default function FocusNavigationDemo() {
   const isAfter = mode === "after";
 
   return (
-    <div
-      className="demo"
-      data-demo-id="keyboard-focus-navigation"
-      data-demo-state={mode}
-      data-theme="57-keyboard-focus-undo"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="フォーカス設計の比較"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
-        >
-          Before（リングなし・迷子）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（可視化・トラップ・復帰）
-        </button>
-      </div>
+    <Layout.DemoRoot demoId="keyboard-focus-navigation" state={mode} theme="57-keyboard-focus-undo">
+      <Content.Segmented
+        label="フォーカス設計の比較"
+        value={mode}
+        options={[
+          { value: "before", label: "Before（リングなし・迷子）" },
+          { value: "after", label: "After（可視化・トラップ・復帰）" },
+        ]}
+        onChange={setMode}
+      />
       <FocusPanel isAfter={isAfter} />
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         {isAfter
           ? "After ではツールバーがロービング tabindex（←→）に対応し、モーダルは Esc で閉じると起動元へフォーカスが戻ります。"
           : "Before ではフォーカスリングが消え、モーダル中も背面へ抜け、閉じたあと先頭へ迷子になります。"}
-      </p>
+      </Content.Caption>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         『次の要素へ Tab 移動』と『モーダルを開く』を押して、Before と After
         でフォーカスの現在地とモーダル終了後の挙動がどう違うか確認してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -215,7 +196,7 @@ function FocusPanel({ isAfter }: { isAfter: boolean }) {
 
   const body = (
     <>
-      <div data-layout="row" data-coupling="pair" style={{ flexWrap: "wrap" }}>
+      <Layout.Row gap="pair" style={{ flexWrap: "wrap" }}>
         <button type="button" className="kb-sim-tab" onClick={stepTab}>
           次の要素へ Tab 移動
         </button>
@@ -230,14 +211,13 @@ function FocusPanel({ isAfter }: { isAfter: boolean }) {
         >
           モーダルを開く
         </button>
-      </div>
+      </Layout.Row>
 
-      <div
-        className="kb-toolbar"
+      <Layout.Row
+        gap="pair"
+        hook="kb-toolbar"
         role="toolbar"
         aria-label="一覧操作"
-        data-layout="row"
-        data-coupling="pair"
         onKeyDown={onToolbarKeyDown}
       >
         {TOOLBAR_ITEMS.map((item) => {
@@ -257,7 +237,7 @@ function FocusPanel({ isAfter }: { isAfter: boolean }) {
             </button>
           );
         })}
-      </div>
+      </Layout.Row>
 
       {modalOpen ? (
         <dialog
@@ -269,7 +249,7 @@ function FocusPanel({ isAfter }: { isAfter: boolean }) {
           onCancel={dismissModalFromEscape}
         >
           <p data-salience="primary">詳細モーダル（Esc で閉じる）</p>
-          <div data-layout="row" data-coupling="pair" style={{ flexWrap: "wrap" }}>
+          <Layout.Row gap="pair" style={{ flexWrap: "wrap" }}>
             {MODAL_ITEMS.map((item) => {
               const active = focusId === item.id;
               const itemRef = item.id === "modal-cancel" ? registerModalCancel : register(item.id);
@@ -290,7 +270,7 @@ function FocusPanel({ isAfter }: { isAfter: boolean }) {
                 </button>
               );
             })}
-          </div>
+          </Layout.Row>
         </dialog>
       ) : null}
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type Align = "start" | "end";
@@ -106,19 +107,8 @@ export default function OriginKeyboardDemo() {
   };
 
   return (
-    <div
-      className="demo"
-      data-demo-id="origin-keyboard"
-      data-demo-state={version}
-      data-theme="69-popover-menu-micro-craft"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="出現起点"
-      >
+    <Layout.DemoRoot demoId="origin-keyboard" state={version} theme="69-popover-menu-micro-craft">
+      <Content.Segmented label="出現起点">
         <button
           type="button"
           role="tab"
@@ -135,56 +125,26 @@ export default function OriginKeyboardDemo() {
         >
           After（トリガー側から）
         </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="トリガー位置"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={align === "start"}
-          onClick={() => setAlign("start")}
-        >
-          トリガー左
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={align === "end"}
-          onClick={() => setAlign("end")}
-        >
-          トリガー右
-        </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="開く向き"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={side === "bottom"}
-          onClick={() => setSide("bottom")}
-        >
-          下に開く
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={side === "top"}
-          onClick={() => setSide("top")}
-        >
-          上に開く
-        </button>
-      </div>
-      <div className="preview-frame pmc-origin-stage">
+      </Content.Segmented>
+      <Content.Segmented
+        label="トリガー位置"
+        value={align}
+        options={[
+          { value: "start", label: "トリガー左" },
+          { value: "end", label: "トリガー右" },
+        ]}
+        onChange={setAlign}
+      />
+      <Content.Segmented
+        label="開く向き"
+        value={side}
+        options={[
+          { value: "bottom", label: "下に開く" },
+          { value: "top", label: "上に開く" },
+        ]}
+        onChange={setSide}
+      />
+      <Surface.Preview hook="pmc-origin-stage">
         <button
           ref={triggerRef}
           type="button"
@@ -242,8 +202,8 @@ export default function OriginKeyboardDemo() {
             ))}
           </div>
         ) : null}
-      </div>
-      <div data-layout="row" data-coupling="group" className="pmc-key-row">
+      </Surface.Preview>
+      <Layout.Row gap="group" hook="pmc-key-row">
         <button
           type="button"
           className="pmc-key"
@@ -297,11 +257,11 @@ export default function OriginKeyboardDemo() {
         >
           Esc
         </button>
-      </div>
+      </Layout.Row>
       <p data-salience="secondary">{note}</p>
       <p data-salience="metadata">
         今の起点は {origin}。After は開く約 180ms・閉じる約 110ms（CSS）です。
       </p>
-    </div>
+    </Layout.DemoRoot>
   );
 }

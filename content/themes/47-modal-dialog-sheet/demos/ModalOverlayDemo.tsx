@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type OverlayKind = "dialog" | "sheet" | "fullscreen";
@@ -50,19 +51,8 @@ export default function ModalOverlayDemo() {
   };
 
   return (
-    <div
-      className="demo"
-      data-demo-id="modal-overlay"
-      data-demo-state={version}
-      data-theme="47-modal-dialog-sheet"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="オーバーレイ種別"
-      >
+    <Layout.DemoRoot demoId="modal-overlay" state={version} theme="47-modal-dialog-sheet">
+      <Content.Segmented label="オーバーレイ種別">
         {(
           [
             ["dialog", "アラートダイアログ"],
@@ -83,14 +73,8 @@ export default function ModalOverlayDemo() {
             {label}
           </button>
         ))}
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
+      </Content.Segmented>
+      <Content.Segmented label="表示バージョン">
         <button
           type="button"
           role="tab"
@@ -113,21 +97,21 @@ export default function ModalOverlayDemo() {
         >
           After（設計済み）
         </button>
-      </div>
-      <div className="phone-frame md-overlay-stage">
+      </Content.Segmented>
+      <Surface.Preview hook="phone-frame md-overlay-stage">
         <div
           className="md-underlay"
           inert={open ? true : undefined}
           aria-hidden={open ? true : undefined}
         >
           <p data-salience="primary">プロジェクト一覧</p>
-          <ul className="md-project-list" data-layout="stack" data-coupling="pair">
+          <Layout.Stack as="ul" gap="pair" hook="md-project-list">
             {["デザインシステム刷新", "決済フロー改善", "オンボーディング検証"].map((name) => (
               <li key={name} data-salience="secondary">
                 {name}
               </li>
             ))}
-          </ul>
+          </Layout.Stack>
           <button ref={triggerRef} type="button" className="md-open-trigger" onClick={openOverlay}>
             オーバーレイを開く
           </button>
@@ -158,24 +142,20 @@ export default function ModalOverlayDemo() {
             onClose={closeOverlay}
           />
         ) : null}
-      </div>
-      {log ? (
-        <p className="demo-note" data-salience="supporting">
-          {log}
-        </p>
-      ) : null}
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      {log ? <Content.Caption salience="supporting">{log}</Content.Caption> : null}
+      <Content.Caption salience="supporting">
         {before
           ? "Before：曖昧な OK・モーダル重ね・閉じる手段の欠如・上部に退いた操作。"
           : "After：割り込み強度に応じた部品、inert で背後を遮断、具体的動詞と Escape で閉じてトリガーへフォーカス復帰。"}
-      </p>
+      </Content.Caption>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         3種類のオーバーレイ（アラートダイアログ / ハーフシート /
         フルスクリーンモーダル）を切り替え、Before の破綻と After
         の適切な割り込み設計を比較してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -207,7 +187,7 @@ const OverlayPanel = forwardRef<
             <p data-salience="supporting">
               保存が完了しました。さらに詳細設定を開く場合は下のモーダルを押してください。
             </p>
-            <div data-layout="row" data-coupling="pair">
+            <Layout.Row gap="pair">
               <button type="button" onClick={() => onClose("OK を押しました。")}>
                 OK
               </button>
@@ -217,7 +197,7 @@ const OverlayPanel = forwardRef<
               >
                 別モーダルを開く
               </button>
-            </div>
+            </Layout.Row>
           </>
         ) : (
           <>
@@ -227,7 +207,7 @@ const OverlayPanel = forwardRef<
             <p data-salience="supporting">
               「決済フロー改善」と関連する12件の履歴が完全に削除され、元に戻せません。
             </p>
-            <div data-layout="row" data-coupling="pair">
+            <Layout.Row gap="pair">
               <button type="button" onClick={() => onClose("キャンセルしました。")}>
                 キャンセル
               </button>
@@ -238,7 +218,7 @@ const OverlayPanel = forwardRef<
               >
                 削除する
               </button>
-            </div>
+            </Layout.Row>
           </>
         )}
       </div>
@@ -254,7 +234,7 @@ const OverlayPanel = forwardRef<
         aria-labelledby="md-sheet-title"
       >
         {!before ? <span className="md-grabber" aria-hidden="true" id="sheet-grabber" /> : null}
-        <div className="md-sheet-head" data-layout="row" data-coupling="pair">
+        <Layout.Row gap="pair" hook="md-sheet-head">
           <p id="md-sheet-title" data-salience="primary">
             {before
               ? "並び替え（閉じるUIなし・グラバーなし）"
@@ -270,7 +250,7 @@ const OverlayPanel = forwardRef<
               </button>
             </>
           ) : null}
-        </div>
+        </Layout.Row>
         {before ? (
           <>
             <p data-salience="supporting">
@@ -304,14 +284,14 @@ const OverlayPanel = forwardRef<
     >
       {before ? (
         <>
-          <div data-layout="row" data-coupling="pair">
+          <Layout.Row gap="pair">
             <button type="button" onClick={() => onClose("← 戻る（ナビ風の悪例）。")}>
               ← 戻る
             </button>
             <p id="md-full-title" data-salience="primary">
               新規作成
             </p>
-          </div>
+          </Layout.Row>
           <p data-salience="supporting">
             入力破棄の確認なしで別シートを重ねる悪例を想定しています。
           </p>
@@ -328,8 +308,8 @@ const OverlayPanel = forwardRef<
 
 function FullscreenForm({ onClose }: { onClose: (msg: string) => void }) {
   return (
-    <div data-layout="stack" data-coupling="group">
-      <div data-layout="row" data-coupling="pair">
+    <Layout.Stack gap="group">
+      <Layout.Row gap="pair">
         <button type="button" onClick={() => onClose("キャンセルして一覧へ戻りました。")}>
           キャンセル
         </button>
@@ -339,11 +319,11 @@ function FullscreenForm({ onClose }: { onClose: (msg: string) => void }) {
         <button type="button" onClick={() => onClose("保存しました。")}>
           保存
         </button>
-      </div>
+      </Layout.Row>
       <label data-layout="stack" data-coupling="atom">
         <span data-salience="metadata">タイトル</span>
         <input type="text" defaultValue="請求フローの文言修正" />
       </label>
-    </div>
+    </Layout.Stack>
   );
 }

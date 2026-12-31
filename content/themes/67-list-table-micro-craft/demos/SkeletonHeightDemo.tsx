@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 
@@ -27,7 +28,7 @@ function SkeletonPane({
       <p data-salience="primary">
         {crafted ? "After：行の高さを実データと一致" : "Before：スケルトンの行が低い"}
       </p>
-      <div className="preview-frame skel-mc-panel" ref={paneRef}>
+      <Surface.Preview hook="skel-mc-panel" ref={paneRef}>
         {ROWS.map((row) => (
           <div
             key={row.title}
@@ -60,11 +61,11 @@ function SkeletonPane({
             )}
           </div>
         ))}
-      </div>
-      <p className="demo-measure">
+      </Surface.Preview>
+      <Content.Measurement>
         いまの高さ {height}px
         {jump !== null ? ` ／ 読み込み中からの変化 ${jump > 0 ? "+" : ""}${jump}px` : ""}
-      </p>
+      </Content.Measurement>
     </div>
   );
 }
@@ -96,19 +97,8 @@ export default function SkeletonHeightDemo() {
   }, [loading]);
 
   return (
-    <div
-      className="demo"
-      data-demo-id="skeleton-height"
-      data-demo-state={version}
-      data-theme="67-list-table-micro-craft"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="読み込み状態"
-      >
+    <Layout.DemoRoot demoId="skeleton-height" state={version} theme="67-list-table-micro-craft">
+      <Content.Segmented label="読み込み状態">
         <button
           type="button"
           role="tab"
@@ -131,7 +121,7 @@ export default function SkeletonHeightDemo() {
         >
           実データ
         </button>
-      </div>
+      </Content.Segmented>
       <SkeletonPane
         crafted={false}
         loading={loading}
@@ -150,10 +140,10 @@ export default function SkeletonHeightDemo() {
           afterRef.current = node;
         }}
       />
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         この線より下は、リストの高さが変わると一緒に動きます。Before
         で「実データ」に切り替えると、この位置が下がります。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

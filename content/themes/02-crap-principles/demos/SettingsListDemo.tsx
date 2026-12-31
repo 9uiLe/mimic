@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 const SETTINGS = [
   { group: "通知", label: "プッシュ通知", value: "オン" },
@@ -13,56 +14,47 @@ export default function SettingsListDemo() {
   const [grouped, setGrouped] = useState(true);
 
   return (
-    <div
-      className="demo"
-      data-demo-id="settings-list"
-      data-demo-state={grouped ? "after" : "before"}
-    >
-      <label className="toggle">
-        <input
-          type="checkbox"
-          role="switch"
-          aria-checked={grouped}
-          checked={grouped}
-          onChange={(event) => setGrouped(event.target.checked)}
-        />
-        グループ化（近接＋見出し）をオンにする
-      </label>
+    <Layout.DemoRoot demoId="settings-list" state={grouped ? "after" : "before"}>
+      <Content.Switch
+        label="グループ化（近接＋見出し）をオンにする"
+        checked={grouped}
+        onChange={setGrouped}
+      />
       <SettingsPanel grouped={grouped} />
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         オフのときは4項目が等間隔に並び、1つの長いリストに見えます。オンにすると、近い項目同士が「通知」「表示」というまとまりとして読めます。区切り線を増やさなくても、余白だけで構造を伝えられるのが近接の強みです。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
 function SettingsPanel({ grouped }: { grouped: boolean }) {
   return (
-    <article
-      className="plan-card"
-      data-demo-panel={grouped ? "after" : "before"}
+    <Surface.Preview
+      as="article"
+      gap="group"
+      panel={grouped ? "after" : "before"}
+      hook="plan-card"
       data-crap-scope={grouped ? "" : undefined}
-      data-coupling={grouped ? "cluster" : "group"}
-      data-inset="group"
     >
       {grouped
         ? GROUPS.map((groupTitle) => (
-            <div key={groupTitle} data-coupling="group" data-inset="pair">
+            <Inset.Pad inset="pair" gap="group" key={groupTitle}>
               <p data-salience="metadata">{groupTitle}</p>
               {SETTINGS.filter((item) => item.group === groupTitle).map((item) => (
-                <div key={item.label} data-layout="row" data-coupling="pair">
+                <Layout.Row gap="pair" key={item.label}>
                   <span data-salience="secondary">{item.label}</span>
                   <span data-salience="metadata">{item.value}</span>
-                </div>
+                </Layout.Row>
               ))}
-            </div>
+            </Inset.Pad>
           ))
         : SETTINGS.map((item) => (
-            <div key={item.label} data-layout="row" data-coupling="pair">
+            <Layout.Row gap="pair" key={item.label}>
               <span data-salience="secondary">{item.label}</span>
               <span data-salience="metadata">{item.value}</span>
-            </div>
+            </Layout.Row>
           ))}
-    </article>
+    </Surface.Preview>
   );
 }

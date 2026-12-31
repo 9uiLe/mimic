@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 type InputState = "incomplete" | "complete";
@@ -10,55 +11,25 @@ export default function DisabledActionDemo() {
   const nickname = inputState === "complete" ? "たつや" : "";
 
   return (
-    <div className="demo" data-demo-id="disabled-action" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="無効ボタンの表示切替"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
-        >
-          Before（文字リンク風）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（ボタン＋理由）
-        </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="入力状態"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={inputState === "incomplete"}
-          onClick={() => setInputState("incomplete")}
-        >
-          入力が未完了
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={inputState === "complete"}
-          onClick={() => setInputState("complete")}
-        >
-          入力が完了
-        </button>
-      </div>
+    <Layout.DemoRoot demoId="disabled-action" state={mode}>
+      <Content.Segmented
+        label="無効ボタンの表示切替"
+        value={mode}
+        options={[
+          { value: "before", label: "Before（文字リンク風）" },
+          { value: "after", label: "After（ボタン＋理由）" },
+        ]}
+        onChange={setMode}
+      />
+      <Content.Segmented
+        label="入力状態"
+        value={inputState}
+        options={[
+          { value: "incomplete", label: "入力が未完了" },
+          { value: "complete", label: "入力が完了" },
+        ]}
+        onChange={setInputState}
+      />
       <SavePanel
         panel={mode}
         nickname={nickname}
@@ -74,11 +45,11 @@ export default function DisabledActionDemo() {
       >
         {note}
       </p>
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before では、有効でも無効でも同じ青い文字なので、押せない理由がわかりません。After
         では、ボタンの形で「押すもの」だと示し、無効時は塗りを弱め、すぐ下に「ニックネームを入力すると保存できます」と理由を添えています。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -97,13 +68,12 @@ function SavePanel({
   const disabled = !complete;
 
   return (
-    <div
-      className="preview-card"
-      data-demo-panel={panel}
+    <Surface.Preview
+      gap="group"
+      panel={panel}
+      hook="preview-card"
       data-spacing-exempt={before ? "before-demo" : undefined}
       data-crap-scope={before ? undefined : ""}
-      data-coupling="group"
-      data-inset="group"
     >
       <p data-salience="primary">ニックネーム</p>
       <input
@@ -136,9 +106,8 @@ function SavePanel({
         </button>
       ) : (
         <>
-          <button
+          <Surface.PrimaryButton
             type="button"
-            className="cta-primary"
             disabled={disabled}
             style={{ opacity: disabled ? 0.45 : 1 }}
             onClick={() =>
@@ -148,14 +117,14 @@ function SavePanel({
             }
           >
             保存
-          </button>
+          </Surface.PrimaryButton>
           {disabled ? (
-            <p className="demo-note" data-salience="supporting">
+            <Content.Caption salience="supporting">
               ニックネームを入力すると保存できます
-            </p>
+            </Content.Caption>
           ) : null}
         </>
       )}
-    </div>
+    </Surface.Preview>
   );
 }

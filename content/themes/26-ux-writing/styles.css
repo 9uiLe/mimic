@@ -4,8 +4,6 @@
   background: var(--color-bg-elevated);
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
-  padding: var(--space-16);
 }
 
 [data-theme="26-ux-writing"] .uxwriting-title {
@@ -26,7 +24,6 @@
   border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
 }
 
 [data-theme="26-ux-writing"] .uxwriting-error-title {
@@ -46,7 +43,6 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--space-8);
 }
 
 [data-theme="26-ux-writing"] .uxwriting-btn {

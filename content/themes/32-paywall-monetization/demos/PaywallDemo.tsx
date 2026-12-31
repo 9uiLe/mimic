@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useId, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -23,35 +24,16 @@ export default function PaywallDemo() {
   const panelBase = useId();
 
   return (
-    <div className="demo" data-demo-id="paywall-trial" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="ペイウォールの Before / After"
-      >
-        <button
-          type="button"
-          role="tab"
-          id={`${panelBase}-tab-before`}
-          aria-controls={`${panelBase}-panel-before`}
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
-        >
-          Before（あいまい・迷路）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          id={`${panelBase}-tab-after`}
-          aria-controls={`${panelBase}-panel-after`}
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（透明・正直）
-        </button>
-      </div>
+    <Layout.DemoRoot demoId="paywall-trial" state={mode}>
+      <Content.Segmented
+        label="ペイウォールの Before / After"
+        value={mode}
+        options={[
+          { value: "before", label: "Before（あいまい・迷路）" },
+          { value: "after", label: "After（透明・正直）" },
+        ]}
+        onChange={setMode}
+      />
 
       <TabPanel
         id={`${panelBase}-panel-before`}
@@ -68,16 +50,16 @@ export default function PaywallDemo() {
         <PaywallPanel variant="after" key="after-panel" />
       </TabPanel>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         価格は説明用の例です。Before は解約迷路、After は請求タイムラインと1回の確認で解約できます。
-      </p>
+      </Content.Caption>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         レシピアプリのプレミアム登録を例にします。Before
         では「サブスクリプションを管理」から解約迷路に入れます。After
         では「プランを管理」から一時停止と解約を選べます。価格は説明用の例です。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -124,11 +106,11 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
 
   if (before) {
     return (
-      <article
-        className="plan-card"
-        data-demo-panel="before"
-        data-coupling="pair"
-        data-inset="group"
+      <Surface.Preview
+        as="article"
+        gap="pair"
+        panel="before"
+        hook="plan-card"
         data-spacing-exempt={exempt}
         data-typography-exempt={exempt}
         data-crap-exempt={exempt}
@@ -140,18 +122,18 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
           <>
             <p data-salience="focal">今すぐ無料でアンロック</p>
             <p data-salience="secondary">すべての機能を使えます。※詳細は利用規約をご覧ください。</p>
-            <button
+            <Surface.PrimaryButton
               type="button"
-              className="cta-primary"
               onClick={() =>
                 setLog("開始しました。いつ、いくら請求されるかは画面に書かれていません。")
               }
             >
               無料で始める
-            </button>
-            <button
+            </Surface.PrimaryButton>
+            <Surface.Button
+              variant="flat"
+              hook="paywall-manage-hidden"
               type="button"
-              className="cta-flat paywall-manage-hidden"
               data-salience="metadata"
               onClick={() => {
                 setStep(1);
@@ -159,27 +141,27 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
               }}
             >
               サブスクリプションを管理
-            </button>
+            </Surface.Button>
           </>
         )}
         {step >= 1 && step <= 5 && mazeStep ? (
           <>
             <p data-salience="metadata">解約ステップ {step} / 5</p>
             <p data-salience="primary">{mazeStep.title}</p>
-            <div data-layout="row" data-coupling="atom">
-              <button
+            <Layout.Row gap="atom">
+              <Surface.PrimaryButton
                 type="button"
-                className="cta-primary"
                 onClick={() => {
                   setStep(0);
                   setLog("引き止めに応じて、解約をやめました。");
                 }}
               >
                 {mazeStep.stay}
-              </button>
-              <button
+              </Surface.PrimaryButton>
+              <Surface.Button
+                variant="secondary"
+                hook="paywall-leave-weak"
                 type="button"
-                className="cta-secondary paywall-leave-weak"
                 data-salience="metadata"
                 onClick={() => {
                   if (step === 5) {
@@ -191,21 +173,21 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
                 }}
               >
                 {mazeStep.leave}
-              </button>
-            </div>
+              </Surface.Button>
+            </Layout.Row>
           </>
         ) : null}
         {step === 6 ? (
-          <button
+          <Surface.Button
+            variant="secondary"
             type="button"
-            className="cta-secondary"
             onClick={() => {
               setStep(0);
               setLog("");
             }}
           >
             最初に戻る
-          </button>
+          </Surface.Button>
         ) : null}
         {log ? (
           <p className="status" data-inset="group" data-salience="secondary" role="status">
@@ -215,28 +197,22 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
         <p data-salience="metadata">
           問題点：更新条件が見えない、解約入口が小さい、引き止めが続き、ボタンの強さが逆転している。
         </p>
-      </article>
+      </Surface.Preview>
     );
   }
 
   return (
-    <article
-      className="plan-card"
-      data-demo-panel="after"
-      data-coupling="pair"
-      data-inset="group"
-      data-crap-scope=""
-    >
+    <Surface.Preview as="article" gap="pair" panel="after" hook="plan-card" data-crap-scope="">
       <p className="text-accent" data-salience="metadata">
         After：請求タイムラインと、正直な一時停止・解約
       </p>
       {step === 0 && (
         <>
           <p data-salience="focal">7日間無料で試す</p>
-          <div data-layout="row" data-coupling="atom">
-            <button
+          <Layout.Row gap="atom">
+            <Surface.Button
+              variant="secondary"
               type="button"
-              className="cta-secondary"
               onClick={() => {
                 setPlan("year");
                 setLog((prev) =>
@@ -247,10 +223,10 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
               }}
             >
               年額 ¥4,800{plan === "year" ? "（選択中）" : ""}
-            </button>
-            <button
+            </Surface.Button>
+            <Surface.Button
+              variant="secondary"
               type="button"
-              className="cta-secondary"
               onClick={() => {
                 setPlan("month");
                 setLog((prev) =>
@@ -261,8 +237,8 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
               }}
             >
               月額 ¥600{plan === "month" ? "（選択中）" : ""}
-            </button>
-          </div>
+            </Surface.Button>
+          </Layout.Row>
           <p data-salience="secondary">
             {plan === "year"
               ? "年額は月あたり ¥400。月額を12か月続けるより ¥2,400 安い計算です。"
@@ -274,10 +250,9 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
             <li>7日目：{plan === "year" ? "年額 ¥4,800" : "月額 ¥600"} で自動更新されます。</li>
           </ol>
           <p data-salience="metadata">更新日前までに解約すれば請求されません。</p>
-          <div data-layout="row" data-coupling="atom">
-            <button
+          <Layout.Row gap="atom">
+            <Surface.PrimaryButton
               type="button"
-              className="cta-primary"
               onClick={() =>
                 setLog((prev) =>
                   prev?.includes("開始")
@@ -287,18 +262,18 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
               }
             >
               無料で始める
-            </button>
-            <button
+            </Surface.PrimaryButton>
+            <Surface.Button
+              variant="secondary"
               type="button"
-              className="cta-secondary"
               onClick={() => {
                 setStep(1);
                 setLog("");
               }}
             >
               プランを管理
-            </button>
-          </div>
+            </Surface.Button>
+          </Layout.Row>
         </>
       )}
       {step === 1 && (
@@ -307,10 +282,10 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
           <p data-salience="secondary">
             現在：無料トライアル中。7日目に自動更新されます。ここまでの操作で料金は発生していません。
           </p>
-          <div data-layout="row" data-coupling="atom">
-            <button
+          <Layout.Row gap="atom">
+            <Surface.Button
+              variant="secondary"
               type="button"
-              className="cta-secondary"
               onClick={() =>
                 setLog(
                   "1か月一時停止しました。保存したデータはそのまま残り、期間後に再開できます。",
@@ -318,28 +293,28 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
               }
             >
               1か月一時停止
-            </button>
-            <button
+            </Surface.Button>
+            <Surface.Button
+              variant="secondary"
               type="button"
-              className="cta-secondary"
               onClick={() => {
                 setStep(2);
                 setLog("");
               }}
             >
               解約する
-            </button>
-          </div>
-          <button
+            </Surface.Button>
+          </Layout.Row>
+          <Surface.Button
+            variant="secondary"
             type="button"
-            className="cta-secondary"
             onClick={() => {
               setStep(0);
               setLog("");
             }}
           >
             戻る
-          </button>
+          </Surface.Button>
         </>
       )}
       {step === 2 && (
@@ -350,41 +325,40 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
             <li>終了後は無料プランに戻り、保存したレシピは閲覧できます。</li>
             <li>請求は発生しません。</li>
           </ul>
-          <div data-layout="row" data-coupling="atom">
-            <button
+          <Layout.Row gap="atom">
+            <Surface.Button
+              variant="secondary"
               type="button"
-              className="cta-secondary"
               onClick={() => {
                 setStep(1);
                 setLog("");
               }}
             >
               解約しない
-            </button>
-            <button
+            </Surface.Button>
+            <Surface.PrimaryButton
               type="button"
-              className="cta-primary"
               onClick={() => {
                 setStep(3);
                 setLog("確認1回で解約できました。終了日と、その後に何が残るかも分かっています。");
               }}
             >
               解約する
-            </button>
-          </div>
+            </Surface.PrimaryButton>
+          </Layout.Row>
         </>
       )}
       {step === 3 ? (
-        <button
+        <Surface.Button
+          variant="secondary"
           type="button"
-          className="cta-secondary"
           onClick={() => {
             setStep(0);
             setLog("");
           }}
         >
           最初に戻る
-        </button>
+        </Surface.Button>
       ) : null}
       {log ? (
         <p className="status" data-inset="group" data-salience="secondary" role="status">
@@ -394,6 +368,6 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
       <p data-salience="metadata">
         改善点：請求タイムライン、同条件のプラン比較、一時停止と解約が同じ階層、確認1回で完了。
       </p>
-    </article>
+    </Surface.Preview>
   );
 }

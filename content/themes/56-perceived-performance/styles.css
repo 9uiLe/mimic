@@ -5,11 +5,9 @@
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
 }
 
 [data-theme="56-perceived-performance"] .perf-card {
-  padding: var(--space-16);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
@@ -23,7 +21,6 @@
 [data-theme="56-perceived-performance"] .perf-save-btn {
   min-height: 44px;
   min-width: 44px;
-  padding: var(--space-8) var(--space-16);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-md);
   background: var(--color-bg-subtle);
@@ -48,7 +45,6 @@
 
 [data-theme="56-perceived-performance"] .perf-notice {
   margin: 0;
-  padding: var(--space-8);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-line);
@@ -60,7 +56,6 @@
 }
 
 [data-theme="56-perceived-performance"] .perf-banner-shell {
-  padding: var(--space-16);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
@@ -88,11 +83,6 @@
   color: var(--color-ink-secondary);
   border: 1px dashed var(--color-line);
 }
-
-[data-theme="56-perceived-performance"] .perf-banner-shell .cta-primary {
-  margin-top: var(--space-16);
-}
-
 [data-theme="56-perceived-performance"] .demo-measure {
   margin: 0;
   font-variant-numeric: tabular-nums;

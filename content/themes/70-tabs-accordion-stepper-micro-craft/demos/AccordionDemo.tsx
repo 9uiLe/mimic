@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type AccMode = "instant" | "maxheight";
 type Panel = "before" | "after";
@@ -83,11 +84,11 @@ function AccordionColumn({
   };
 
   return (
-    <div
-      className="preview-frame tac-acc-col"
+    <Surface.Preview
+      gap="group"
+      hook="tac-acc-col"
       data-variant={variant}
       data-mode={mode}
-      data-coupling="group"
       onPointerDown={onFocusPanel}
     >
       <p className="tac-tag" data-salience="metadata">
@@ -126,14 +127,14 @@ function AccordionColumn({
           );
         })}
       </div>
-      <p className="demo-measure" data-salience="metadata">
+      <Content.Measurement>
         {variant === "before" && mode === "instant"
           ? "開閉は一瞬で切り替わり、動きの時間は 0 ms"
           : ms === null
             ? "開閉すると、動き終わるまでの時間を測ります"
             : `直前の開閉にかかった時間：約 ${ms} ms`}
-      </p>
-    </div>
+      </Content.Measurement>
+    </Surface.Preview>
   );
 }
 
@@ -142,19 +143,8 @@ export default function AccordionDemo() {
   const [mode, setMode] = useState<AccMode>("instant");
 
   return (
-    <div
-      className="demo"
-      data-demo-id="accordion"
-      data-demo-state={panel}
-      data-theme="70-tabs-accordion-stepper-micro-craft"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="Before の種類"
-      >
+    <Layout.DemoRoot demoId="accordion" state={panel} theme="70-tabs-accordion-stepper-micro-craft">
+      <Content.Segmented label="Before の種類">
         <button
           type="button"
           role="tab"
@@ -177,7 +167,7 @@ export default function AccordionDemo() {
         >
           Before：max-height 固定
         </button>
-      </div>
+      </Content.Segmented>
       <p data-salience="secondary">
         {mode === "instant"
           ? "Before は display の切り替えなので、中身が突然現れたり消えたりします。シェブロンも回りません。"
@@ -195,6 +185,6 @@ export default function AccordionDemo() {
         mode={mode}
         onFocusPanel={() => setPanel("after")}
       />
-    </div>
+    </Layout.DemoRoot>
   );
 }

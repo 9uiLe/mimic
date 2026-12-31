@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 const TIMER_MS = 6000;
 
@@ -115,19 +116,8 @@ export default function TimerDemo() {
   const secs = (remaining / 1000).toFixed(1);
 
   return (
-    <div
-      className="demo"
-      data-demo-id="timer"
-      data-demo-state={version}
-      data-theme="71-toast-banner-alert-micro-craft"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
+    <Layout.DemoRoot demoId="timer" state={version} theme="71-toast-banner-alert-micro-craft">
+      <Content.Segmented label="表示バージョン">
         <button
           type="button"
           role="tab"
@@ -158,8 +148,8 @@ export default function TimerDemo() {
         >
           After：読む間は止まる
         </button>
-      </div>
-      <div className="preview-frame tba-timer-stage" data-coupling="group">
+      </Content.Segmented>
+      <Surface.Preview gap="group" hook="tba-timer-stage">
         {visible ? (
           <div
             className="tba-toast"
@@ -222,21 +212,21 @@ export default function TimerDemo() {
         ) : (
           <p data-salience="tertiary">トーストは出ていません。</p>
         )}
-      </div>
-      <div data-layout="row" data-coupling="group" className="tba-actions">
-        <button type="button" className="cta-primary" onClick={show}>
+      </Surface.Preview>
+      <Layout.Row gap="group" hook="tba-actions">
+        <Surface.PrimaryButton type="button" onClick={show}>
           トーストを出す
-        </button>
-        <p className="demo-measure" data-salience="secondary">
+        </Surface.PrimaryButton>
+        <Content.Measurement>
           {visible ? `残り ${secs} 秒` : "残り —"}
           {visible && paused ? "　一時停止中" : ""}
-        </p>
-      </div>
+        </Content.Measurement>
+      </Layout.Row>
       <p data-salience="secondary">
         {visible && paused && reason
           ? `停止の理由：${reason}。離すと、残り ${secs} 秒から再開します。`
           : note}
       </p>
-    </div>
+    </Layout.DemoRoot>
   );
 }

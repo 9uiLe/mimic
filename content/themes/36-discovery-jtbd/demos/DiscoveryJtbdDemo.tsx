@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Framing = "before" | "after";
 type Fidelity = "lofi" | "hifi";
@@ -17,14 +18,8 @@ export default function DiscoveryJtbdDemo() {
   const before = framing === "before";
 
   return (
-    <div className="demo" data-demo-id="discovery-jtbd" data-demo-state={framing}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="仕様の書き方"
-      >
+    <Layout.DemoRoot demoId="discovery-jtbd" state={framing}>
+      <Content.Segmented label="仕様の書き方">
         <button
           type="button"
           role="tab"
@@ -47,16 +42,10 @@ export default function DiscoveryJtbdDemo() {
         >
           After（JTBD から始める）
         </button>
-      </div>
+      </Content.Segmented>
 
       {!before ? (
-        <div
-          className="segmented"
-          data-layout="row"
-          data-coupling="group"
-          role="tablist"
-          aria-label="試作の忠実度"
-        >
+        <Content.Segmented label="試作の忠実度">
           <button
             type="button"
             role="tab"
@@ -79,36 +68,30 @@ export default function DiscoveryJtbdDemo() {
           >
             Hi-fi（作り込んだ試作）
           </button>
-        </div>
+        </Content.Segmented>
       ) : null}
 
-      <article className="plan-card" data-coupling="cluster" data-inset="group">
+      <Surface.Preview as="article" gap="cluster" hook="plan-card">
         {before ? (
           <>
             <h3 data-salience="primary">要件：レシピ一覧にフィルターボタンを追加する</h3>
-            <ul className="activity-list" data-inset="group">
+            <Surface.Preview as="ul" hook="activity-list">
               <li data-inset="pair">一覧の右上にフィルターボタンを置く。</li>
               <li data-inset="pair">調理時間、材料、ジャンルで絞り込める。</li>
               <li data-inset="pair">適用ボタンで結果を更新する。</li>
-            </ul>
-            <div
-              className="preview-card"
-              data-inset="group"
-              data-layout="stack"
-              data-coupling="group"
+            </Surface.Preview>
+            <Surface.Preview
+              gap="group"
+              hook="preview-card"
               data-spacing-exempt="before-demo"
               data-typography-exempt="before-demo"
             >
-              <div
-                data-layout="row"
-                data-coupling="atom"
-                style={{ justifyContent: "space-between" }}
-              >
+              <Layout.Row gap="atom" style={{ justifyContent: "space-between" }}>
                 <span className="muted" data-salience="metadata">
                   レシピ一覧
                 </span>
                 <span className="badge">フィルター</span>
-              </div>
+              </Layout.Row>
               <div className="metric" style={{ height: "var(--space-8)" }} aria-hidden="true" />
               <div className="metric" style={{ height: "var(--space-8)" }} aria-hidden="true" />
               <div
@@ -116,12 +99,12 @@ export default function DiscoveryJtbdDemo() {
                 style={{ width: "80%", height: "var(--space-8)" }}
                 aria-hidden="true"
               />
-            </div>
+            </Surface.Preview>
           </>
         ) : (
           <>
             <h3 data-salience="focal">忙しい平日の夜に、15分で作れる献立を迷わず決めたい</h3>
-            <ul className="activity-list" data-inset="group">
+            <Surface.Preview as="ul" hook="activity-list">
               <li data-inset="pair">
                 <strong data-salience="primary">状況：</strong>
                 仕事から帰り、時間も気力も少ない。
@@ -144,19 +127,14 @@ export default function DiscoveryJtbdDemo() {
                   ? "紙のスケッチで候補3件提示（Lo-fi）"
                   : "作り込んだ試作で候補3件提示（Hi-fi）"}
               </li>
-            </ul>
+            </Surface.Preview>
 
             {fidelity === "lofi" ? (
-              <div
-                className="preview-card"
-                data-inset="group"
-                data-layout="stack"
-                data-coupling="group"
-              >
+              <Surface.Preview gap="group" hook="preview-card">
                 <p className="muted" data-salience="metadata">
                   紙のスケッチ（Lo-fi）：今夜の候補
                 </p>
-                <div data-layout="row" data-coupling="atom">
+                <Layout.Row gap="atom">
                   {CANDIDATES.map((item) => (
                     <button
                       key={item.name}
@@ -168,7 +146,7 @@ export default function DiscoveryJtbdDemo() {
                       {item.name}
                     </button>
                   ))}
-                </div>
+                </Layout.Row>
                 <div
                   className="metric"
                   style={{ width: "70%", height: "var(--space-8)" }}
@@ -179,14 +157,9 @@ export default function DiscoveryJtbdDemo() {
                   style={{ width: "50%", height: "var(--space-8)" }}
                   aria-hidden="true"
                 />
-              </div>
+              </Surface.Preview>
             ) : (
-              <div
-                className="preview-card"
-                data-inset="group"
-                data-layout="stack"
-                data-coupling="group"
-              >
+              <Surface.Preview gap="group" hook="preview-card">
                 <h4 data-salience="primary">今夜の候補（15分以内）</h4>
                 {CANDIDATES.map((item) => (
                   <button
@@ -205,7 +178,7 @@ export default function DiscoveryJtbdDemo() {
                     </span>
                   </button>
                 ))}
-              </div>
+              </Surface.Preview>
             )}
 
             {picked !== "" ? (
@@ -216,9 +189,9 @@ export default function DiscoveryJtbdDemo() {
             ) : null}
           </>
         )}
-      </article>
+      </Surface.Preview>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         <strong>{before ? "Before：機能から始まる仕様" : "After：JTBD による課題の定義"}</strong>
         <br />
         {before
@@ -226,11 +199,11 @@ export default function DiscoveryJtbdDemo() {
           : fidelity === "lofi"
             ? "方向がまだ不確かなときは Lo-fi で早く安く確かめます。作り込みが少ないほど案を捨てやすくなります。"
             : "方向が決まり操作の細部を確かめたいときは Hi-fi で、読みやすさと決める流れを観察します。"}
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Content.Caption>
+      <Content.Caption salience="supporting">
         レシピアプリの改善案を例にします。機能から始まる仕様と、用事から始まる課題定義を切り替えてください。After
         では、試作の忠実度も切り替えられます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

@@ -17,8 +17,6 @@
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
-  padding: var(--space-16);
 }
 
 [data-theme="27-dark-mode-elevation"] .dark-elevation-label,
@@ -30,7 +28,6 @@
 [data-theme="27-dark-mode-elevation"] .dark-elevation-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-16);
 }
 
 [data-theme="27-dark-mode-elevation"] .dark-elevation-stage [data-salience="primary"],
@@ -63,8 +60,6 @@
   border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
-  padding: var(--space-16);
 }
 
 [data-theme="27-dark-mode-elevation"] .dark-elevation-layer-0 {
@@ -102,7 +97,6 @@
 
 [data-theme="27-dark-mode-elevation"] .dark-elevation-pill {
   border-radius: 999px;
-  padding: var(--space-4) var(--space-8);
 }
 
 [data-theme="27-dark-mode-elevation"] .dark-elevation-pill.is-muted {

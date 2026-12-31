@@ -1,7 +1,6 @@
 [data-theme="70-tabs-accordion-stepper-micro-craft"] .preview-frame {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
 }
 
 [data-theme="70-tabs-accordion-stepper-micro-craft"] .demo-measure {
@@ -11,17 +10,14 @@
 
 [data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-edge-row {
   flex-wrap: wrap;
-  gap: var(--space-8);
 }
 
 [data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-stage {
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--color-bg-subtle);
-  padding: var(--space-16);
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
 }
 
 [data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-tag {
@@ -32,7 +28,6 @@
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
   border-bottom: 1px solid var(--color-line);
 }
 
@@ -40,7 +35,6 @@
   appearance: none;
   background: transparent;
   border: none;
-  padding: var(--space-8) var(--space-8) var(--space-8);
   min-height: 44px;
   font-size: var(--type-body-1-size);
   line-height: var(--type-body-1-leading);
@@ -114,7 +108,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-8) var(--space-16);
   background: transparent;
   border: none;
   font: inherit;
@@ -155,7 +148,6 @@
 
 [data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-acc-body {
   margin: 0;
-  padding: 0 var(--space-16) var(--space-16);
   font-size: var(--type-body-2-size);
   line-height: var(--type-body-2-leading);
   color: var(--color-ink-secondary);
@@ -197,9 +189,7 @@
 
 [data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-scroll-tabs {
   display: flex;
-  gap: var(--space-4);
   overflow-x: auto;
-  padding: var(--space-4) var(--space-16) 0;
   border-bottom: 1px solid var(--color-line);
   scrollbar-width: none;
 }
@@ -240,7 +230,6 @@
   border: none;
   border-bottom: 2px solid transparent;
   margin-bottom: 0;
-  padding: var(--space-8);
   min-height: 44px;
   font-size: var(--type-body-2-size);
   line-height: var(--type-body-2-leading);
@@ -256,7 +245,6 @@
 }
 
 [data-theme="70-tabs-accordion-stepper-micro-craft"] .tac-scroll-body {
-  padding: var(--space-16);
   min-height: 64px;
   font-size: var(--type-body-2-size);
   line-height: var(--type-body-2-leading);

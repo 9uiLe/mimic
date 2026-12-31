@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type BtnScene = "default" | "pressed" | "loading" | "disabled";
@@ -22,43 +23,17 @@ export default function ButtonHierarchyDemo() {
   const [scene, setScene] = useState<BtnScene>("default");
 
   return (
-    <div
-      className="demo"
-      data-demo-id="button-hierarchy"
-      data-demo-state={version}
-      data-theme="41-button"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "before"}
-          onClick={() => setVersion("before")}
-        >
-          Before（階層なし）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "after"}
-          onClick={() => setVersion("after")}
-        >
-          After（階層と状態あり）
-        </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="ボタン状態"
-      >
+    <Layout.DemoRoot demoId="button-hierarchy" state={version} theme="41-button">
+      <Content.Segmented
+        label="表示バージョン"
+        value={version}
+        options={[
+          { value: "before", label: "Before（階層なし）" },
+          { value: "after", label: "After（階層と状態あり）" },
+        ]}
+        onChange={setVersion}
+      />
+      <Content.Segmented label="ボタン状態">
         {SCENE_KEYS.map((key) => (
           <button
             key={key}
@@ -70,14 +45,14 @@ export default function ButtonHierarchyDemo() {
             {SCENE_LABELS[key]}
           </button>
         ))}
-      </div>
+      </Content.Segmented>
       <SaveDialogPanel version={version} scene={scene} />
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before と
         After、そして状態を切り替えて、同じ「変更内容を保存しますか？」の場面を比べてください。ボタンは実際に押せます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -128,40 +103,41 @@ function SaveDialogPanel({ version, scene }: { version: Version; scene: BtnScene
   const showLoading = before ? loading : loading || localLoading;
 
   return (
-    <div data-coupling="group" data-inset="group">
-      <article
-        className="btn-save-stage"
-        data-inset="group"
+    <Inset.Pad inset="group" gap="group">
+      <Surface.Preview
+        as="article"
+        hook="btn-save-stage"
         data-spacing-exempt={before ? "before-demo" : undefined}
         data-typography-exempt={before ? "before-demo" : undefined}
       >
         <p data-salience="primary">変更内容を保存しますか？</p>
         {before ? (
-          <div data-layout="stack" data-coupling="pair">
-            <button type="button" className="cta-primary btn-before-ok" onClick={triggerSave}>
+          <Layout.Stack gap="pair">
+            <Surface.PrimaryButton hook="btn-before-ok" type="button" onClick={triggerSave}>
               {showLoading ? <span className="btn-spinner" aria-hidden="true" /> : null}
               <span>{showLoading ? "" : "OK"}</span>
-            </button>
-            <button
+            </Surface.PrimaryButton>
+            <Surface.PrimaryButton
+              hook="btn-before-ok"
               type="button"
-              className="cta-primary btn-before-ok"
               onClick={() => setLog("「キャンセル」を押しました。")}
             >
               キャンセル
-            </button>
-            <button
+            </Surface.PrimaryButton>
+            <Surface.Button
+              variant="secondary"
+              hook="btn-before-fake-disabled"
               type="button"
-              className="cta-secondary btn-before-fake-disabled"
               onClick={() =>
                 setLog("無効に見えるボタンを押しました。理由はどこにも書かれていません。")
               }
             >
               下書きに戻す
-            </button>
-          </div>
+            </Surface.Button>
+          </Layout.Stack>
         ) : (
-          <div data-layout="stack" data-coupling="pair">
-            <div data-layout="stack" data-coupling="atom">
+          <Layout.Stack gap="pair">
+            <Layout.Stack gap="atom">
               <span className="btn-role-tag" data-salience="metadata">
                 Primary：画面にひとつ
               </span>
@@ -178,7 +154,7 @@ function SaveDialogPanel({ version, scene }: { version: Version; scene: BtnScene
                 {showLoading ? <span className="btn-spinner" aria-hidden="true" /> : null}
                 <span>{showLoading ? "保存しています…" : "変更を保存"}</span>
               </button>
-            </div>
+            </Layout.Stack>
             <MotionSecondary
               disabled={disabled}
               onPick={() => setLog("「下書きに戻す」を押しました。")}
@@ -192,31 +168,26 @@ function SaveDialogPanel({ version, scene }: { version: Version; scene: BtnScene
                 保存できません：タイトルが未入力です。
               </p>
             ) : null}
-          </div>
+          </Layout.Stack>
         )}
-      </article>
-      {log ? (
-        <p className="demo-note" data-salience="supporting">
-          {log}
-        </p>
-      ) : null}
-      <p className="demo-note" data-salience="supporting">
-        {note}
-      </p>
-    </div>
+      </Surface.Preview>
+      {log ? <Content.Caption salience="supporting">{log}</Content.Caption> : null}
+      <Content.Caption salience="supporting">{note}</Content.Caption>
+    </Inset.Pad>
   );
 }
 
 function MotionSecondary({ disabled, onPick }: { disabled: boolean; onPick: () => void }) {
   const [pressed, setPressed] = useState(false);
   return (
-    <div data-layout="stack" data-coupling="atom">
+    <Layout.Stack gap="atom">
       <span className="btn-role-tag" data-salience="metadata">
         Secondary：代替の操作
       </span>
-      <button
+      <Surface.Button
+        variant="secondary"
+        hook="btn-secondary"
         type="button"
-        className="cta-secondary btn-secondary"
         disabled={disabled}
         data-demo-intentional={disabled ? "preview" : undefined}
         data-pressed={pressed ? "true" : undefined}
@@ -226,26 +197,27 @@ function MotionSecondary({ disabled, onPick }: { disabled: boolean; onPick: () =
         onClick={onPick}
       >
         下書きに戻す
-      </button>
-    </div>
+      </Surface.Button>
+    </Layout.Stack>
   );
 }
 
 function MotionTertiary({ disabled, onPick }: { disabled: boolean; onPick: () => void }) {
   return (
-    <div data-layout="stack" data-coupling="atom">
+    <Layout.Stack gap="atom">
       <span className="btn-role-tag" data-salience="metadata">
         Tertiary：優先度の低い操作
       </span>
-      <button
+      <Surface.Button
+        variant="flat"
+        hook="btn-tertiary"
         type="button"
-        className="cta-flat btn-tertiary"
         disabled={disabled}
         data-demo-intentional={disabled ? "preview" : undefined}
         onClick={onPick}
       >
         キャンセル
-      </button>
-    </div>
+      </Surface.Button>
+    </Layout.Stack>
   );
 }

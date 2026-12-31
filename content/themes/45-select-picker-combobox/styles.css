@@ -9,8 +9,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-8);
-  padding: var(--space-8) var(--space-16);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   background: var(--color-bg);
@@ -42,7 +40,6 @@
 [data-theme="45-select-picker-combobox"] .picker-before-row {
   width: 100%;
   min-height: 36px;
-  padding: var(--space-8) var(--space-16);
   border: none;
   border-top: 1px solid var(--color-line);
   background: transparent;
@@ -57,9 +54,7 @@
 [data-theme="45-select-picker-combobox"] .picker-chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-4);
   min-height: 32px;
-  padding: 0 var(--space-4) 0 var(--space-8);
   border-radius: 9999px;
   background: var(--color-bg-subtle);
 }
@@ -90,20 +85,17 @@
   max-height: 70%;
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
 }
 
 [data-theme="45-select-picker-combobox"] .picker-search-label {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
   font-size: var(--type-body-2-size);
 }
 
 [data-theme="45-select-picker-combobox"] .picker-search {
   width: 100%;
   min-height: 44px;
-  padding: var(--space-8) var(--space-16);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   font-size: var(--type-body-1-size);
@@ -122,7 +114,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-8) var(--space-4);
   border: none;
   border-top: 1px solid var(--color-line);
   background: transparent;

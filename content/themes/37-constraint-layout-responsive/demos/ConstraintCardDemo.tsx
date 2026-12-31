@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
-type Layout = "before" | "after";
+type LayoutMode = "before" | "after";
 type Viewport = "se" | "std" | "wide";
 
 const VIEWPORTS: Record<Viewport, { width: number; label: string }> = {
@@ -11,7 +12,7 @@ const VIEWPORTS: Record<Viewport, { width: number; label: string }> = {
 
 export default function ConstraintCardDemo() {
   const [viewport, setViewport] = useState<Viewport>("se");
-  const [layout, setLayout] = useState<Layout>("before");
+  const [layout, setLayout] = useState<LayoutMode>("before");
   const vp = VIEWPORTS[viewport];
   const before = layout === "before";
   const stacked = !before && vp.width < 360;
@@ -29,14 +30,8 @@ export default function ConstraintCardDemo() {
         : "カードは読みやすい最大幅までに抑え、中央に置いています。";
 
   return (
-    <div className="demo" data-demo-id="constraint-card" data-demo-state={layout}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="画面幅"
-      >
+    <Layout.DemoRoot demoId="constraint-card" state={layout}>
+      <Content.Segmented label="画面幅">
         {(Object.keys(VIEWPORTS) as Viewport[]).map((key) => (
           <button
             key={key}
@@ -48,31 +43,16 @@ export default function ConstraintCardDemo() {
             {VIEWPORTS[key].label}
           </button>
         ))}
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="レイアウト切替"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={layout === "before"}
-          onClick={() => setLayout("before")}
-        >
-          Before（固定幅・絶対座標）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={layout === "after"}
-          onClick={() => setLayout("after")}
-        >
-          After（Hug / Fill / Reflow）
-        </button>
-      </div>
+      </Content.Segmented>
+      <Content.Segmented
+        label="レイアウト切替"
+        value={layout}
+        options={[
+          { value: "before", label: "Before（固定幅・絶対座標）" },
+          { value: "after", label: "After（Hug / Fill / Reflow）" },
+        ]}
+        onChange={setLayout}
+      />
       <div className="scaled-frame" style={{ maxWidth: "100%" }}>
         <div
           className="logical-frame"
@@ -82,10 +62,10 @@ export default function ConstraintCardDemo() {
           <p className="muted" data-salience="metadata">
             {vp.label}
           </p>
-          <article
-            className="plan-card"
-            data-coupling="pair"
-            data-inset="group"
+          <Surface.Preview
+            as="article"
+            gap="pair"
+            hook="plan-card"
             data-spacing-exempt={before ? "before-demo" : undefined}
             data-typography-exempt={before ? "before-demo" : undefined}
             data-crap-exempt={before ? "before-demo" : undefined}
@@ -141,21 +121,21 @@ export default function ConstraintCardDemo() {
               )}
               {stacked ? <span className="cta-secondary">あとで見る</span> : null}
             </div>
-          </article>
+          </Surface.Preview>
         </div>
       </div>
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         <strong>
           {before ? "Before：固定幅・絶対座標の発想" : "After：Auto Layout・Hug / Fill / Reflow"}
         </strong>
         <br />
         {note}
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Content.Caption>
+      <Content.Caption salience="supporting">
         画面幅と、Before / After
         を切り替えて比べてください。枠は実際の論理幅で組み、このページの列に収まるよう縮小して表示しています。最初は
         SE 相当の狭い幅と Before を表示しています。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -26,14 +27,8 @@ export default function PlacementDemo() {
   }, [sheetOpen]);
 
   return (
-    <div className="demo" data-demo-id="placement" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="メモ編集画面の配置切替"
-      >
+    <Layout.DemoRoot demoId="placement" state={mode}>
+      <Content.Segmented label="メモ編集画面の配置切替">
         <button
           type="button"
           role="tab"
@@ -56,13 +51,13 @@ export default function PlacementDemo() {
         >
           After（下部バー＋シート）
         </button>
-      </div>
-      <div
-        className="phone-frame"
+      </Content.Segmented>
+      <Surface.Preview
+        hook="phone-frame"
         data-typography-exempt={isAfter ? undefined : "before-demo"}
         data-spacing-exempt={isAfter ? undefined : "before-demo"}
       >
-        <div className="phone-nav" data-layout="row" data-coupling="pair" data-inset="group">
+        <Inset.Pad inset="group" gap="pair" hook="phone-nav">
           {!isAfter ? (
             <button
               type="button"
@@ -96,17 +91,17 @@ export default function PlacementDemo() {
           ) : (
             <span />
           )}
-        </div>
-        <div className="phone-body" data-coupling="atom" data-inset="group">
+        </Inset.Pad>
+        <Inset.Pad inset="group" gap="atom" hook="phone-body">
           <h3 data-salience="primary">週末の買い物リスト</h3>
           {["牛乳", "卵", "トマト", "食パン", "コーヒー豆"].map((item) => (
             <p key={item} data-salience="secondary">
               {item}
             </p>
           ))}
-        </div>
+        </Inset.Pad>
         {isAfter ? (
-          <div className="phone-bottom" data-layout="row" data-coupling="pair" data-inset="group">
+          <Inset.Pad inset="group" gap="pair" hook="phone-bottom">
             <button
               ref={moreRef}
               type="button"
@@ -119,30 +114,29 @@ export default function PlacementDemo() {
             >
               その他
             </button>
-            <button
+            <Surface.PrimaryButton
               type="button"
-              className="cta-primary"
               onClick={() =>
                 setNote("下部の「保存」を押しました。親指を少し動かすだけで届く位置です。")
               }
             >
               保存
-            </button>
-          </div>
+            </Surface.PrimaryButton>
+          </Inset.Pad>
         ) : null}
         {isAfter && sheetOpen ? (
-          <div
+          <Inset.Pad
+            inset="group"
+            gap="pair"
+            hook="sheet"
             ref={dialogRef}
-            className="sheet"
-            data-coupling="pair"
-            data-inset="group"
             role="dialog"
             aria-modal="true"
             aria-label="メモの操作"
           >
-            <button
+            <Surface.Button
+              variant="danger"
               type="button"
-              className="danger-soft"
               onClick={() => {
                 setSheetOpen(false);
                 setNote(
@@ -152,7 +146,7 @@ export default function PlacementDemo() {
               }}
             >
               このメモを削除
-            </button>
+            </Surface.Button>
             <button
               type="button"
               onClick={() => {
@@ -163,21 +157,21 @@ export default function PlacementDemo() {
             >
               キャンセル
             </button>
-          </div>
+          </Inset.Pad>
         ) : null}
-      </div>
+      </Surface.Preview>
       <p className="status" data-inset="group" data-salience="secondary" role="status">
         {note}
       </p>
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before は保存が右上、削除が左上にあり、どちらも片手では届きにくい配置です。After
         は保存を下部バーへ移し、削除は「その他」から開くシートの中へ移しています。
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Content.Caption>
+      <Content.Caption salience="supporting">
         Before
         は、主要操作の「保存」が右上、破壊的操作の「削除」が左上にあります。どちらも片手では届きにくく、削除はナビゲーションの戻る操作と同じ高さにあるため、押し間違いの危険もあります。After
         は「保存」を下部バーの大きなボタンにし、「削除」は下部の「その他」から開くシートの中へ移しています。よく使う操作は楽に届き、取り返しのつかない操作は意図して開かないと届かない配置です。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

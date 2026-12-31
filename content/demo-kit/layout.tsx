@@ -1,21 +1,25 @@
-import type { FormEvent, ReactNode } from "react";
+import type {
+  CSSProperties,
+  FormEvent,
+  HTMLAttributes,
+  KeyboardEventHandler,
+  MouseEventHandler,
+  ReactNode,
+  Ref,
+} from "react";
+import type { DemoForbiddenCallerProps } from "../../schema/components";
 import type { CouplingLevel } from "../../schema/crap";
-import type { ForbiddenCallerProps } from "../../schema/components";
 
-type DataAttrs = Record<`data-${string}`, string | number | boolean | undefined>;
+type LayoutTag = "div" | "section" | "article" | "form" | "ul" | "ol" | "li" | "nav" | "header";
 
-type LayoutTag = "div" | "section" | "article" | "form" | "ul" | "ol" | "nav" | "header";
-
-type SharedLayout = ForbiddenCallerProps &
-  DataAttrs & {
+type SharedLayout = DemoForbiddenCallerProps &
+  Omit<HTMLAttributes<HTMLDivElement>, "className" | "style"> & {
     as?: LayoutTag;
-    id?: string;
-    role?: string;
-    "aria-label"?: string;
-    "aria-labelledby"?: string;
-    children?: ReactNode;
     hook?: string;
+    style?: CSSProperties;
+    ref?: Ref<HTMLDivElement>;
     onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
+    children?: ReactNode;
   };
 
 export function DemoRoot({
@@ -26,14 +30,16 @@ export function DemoRoot({
   hook,
   children,
   ...rest
-}: ForbiddenCallerProps &
-  DataAttrs & {
+}: DemoForbiddenCallerProps &
+  Omit<HTMLAttributes<HTMLDivElement>, "className"> & {
     demoId: string;
     state: string;
     theme?: string;
     gap?: CouplingLevel;
     hook?: string;
     children?: ReactNode;
+    onKeyDown?: KeyboardEventHandler<HTMLDivElement>;
+    onMouseDown?: MouseEventHandler<HTMLDivElement>;
   }) {
   return (
     <div
@@ -58,7 +64,7 @@ export function Stack({
   children,
   ...rest
 }: SharedLayout & { gap: CouplingLevel }) {
-  const Tag = as;
+  const Tag = as as "div";
   return (
     <Tag {...rest} className={hook} data-component="Stack" data-kind="layout" data-coupling={gap}>
       {children}
@@ -73,7 +79,7 @@ export function Row({
   children,
   ...rest
 }: SharedLayout & { gap: CouplingLevel }) {
-  const Tag = as;
+  const Tag = as as "div";
   return (
     <Tag
       {...rest}
@@ -96,7 +102,7 @@ export function Grid({
   children,
   ...rest
 }: SharedLayout & { gap: CouplingLevel; kind?: "grid" | "card-grid" }) {
-  const Tag = as;
+  const Tag = as as "div";
   return (
     <Tag
       {...rest}

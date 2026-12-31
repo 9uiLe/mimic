@@ -40,6 +40,14 @@ export type ForbiddenCallerProps = {
   "data-coupling"?: never;
 };
 
+/** Demo kit call sites may pass non-spacing style (filter, width). Spacing keys are CI-forbidden. */
+export type DemoForbiddenCallerProps = {
+  class?: never;
+  className?: never;
+  "data-inset"?: never;
+  "data-coupling"?: never;
+};
+
 export const COMPONENTS = {
   // Layout: gap only (or Divider with none), no padding
   Stack: { kind: "layout", inset: { on: "none" }, gap: "caller" },

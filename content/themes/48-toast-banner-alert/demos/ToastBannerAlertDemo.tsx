@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type AfterSurface = "toast" | "banner" | "inline";
@@ -54,44 +55,18 @@ export default function ToastBannerAlertDemo() {
   };
 
   return (
-    <div
-      className="demo"
-      data-demo-id="toast-banner-alert"
-      data-demo-state={version}
-      data-theme="48-toast-banner-alert"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "before"}
-          onClick={() => setVersion("before")}
-        >
-          Before（破綻例）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "after"}
-          onClick={() => setVersion("after")}
-        >
-          After（設計済み）
-        </button>
-      </div>
+    <Layout.DemoRoot demoId="toast-banner-alert" state={version} theme="48-toast-banner-alert">
+      <Content.Segmented
+        label="表示バージョン"
+        value={version}
+        options={[
+          { value: "before", label: "Before（破綻例）" },
+          { value: "after", label: "After（設計済み）" },
+        ]}
+        onChange={setVersion}
+      />
       {!before ? (
-        <div
-          className="segmented"
-          data-layout="row"
-          data-coupling="group"
-          role="tablist"
-          aria-label="After の部品"
-        >
+        <Content.Segmented label="After の部品">
           {(
             [
               ["inline", "Inline Alert"],
@@ -109,18 +84,18 @@ export default function ToastBannerAlertDemo() {
               {label}
             </button>
           ))}
-        </div>
+        </Content.Segmented>
       ) : null}
-      <div className="phone-frame fb-stage" data-inset="group">
+      <Surface.Preview hook="phone-frame fb-stage">
         {bannerOn && !before && surface === "banner" ? (
-          <div className="fb-banner" role="status" data-layout="row" data-coupling="pair">
+          <Layout.Row gap="pair" hook="fb-banner" role="status">
             <span>オフラインです。変更はローカル保存され、接続復帰後に自動同期します。</span>
             <button type="button" onClick={() => setBannerOn(false)}>
               再接続
             </button>
-          </div>
+          </Layout.Row>
         ) : null}
-        <article data-layout="stack" data-coupling="group" data-inset="group">
+        <Inset.Pad as="article" inset="group" gap="group">
           <p data-salience="primary">お支払い確認</p>
           <p data-salience="supporting">カード番号: •••• 4242</p>
           {inlineError && !before && surface === "inline" ? (
@@ -134,14 +109,10 @@ export default function ToastBannerAlertDemo() {
               </button>
             </div>
           ) : null}
-          <button
-            type="button"
-            className="cta-primary"
-            onClick={before ? fireBeforeError : fireAfter}
-          >
+          <Surface.PrimaryButton type="button" onClick={before ? fireBeforeError : fireAfter}>
             {before ? "決済を実行する（エラー再現）" : "フィードバックを表示"}
-          </button>
-        </article>
+          </Surface.PrimaryButton>
+        </Inset.Pad>
         {before && toastVisible ? (
           <div className="fb-toast-bad" role="status" aria-live="assertive">
             エラーコード E-4021:
@@ -154,21 +125,17 @@ export default function ToastBannerAlertDemo() {
             <span className="fb-undo">元に戻す</span>
           </button>
         ) : null}
-      </div>
-      {log ? (
-        <p className="demo-note" data-salience="supporting">
-          {log}
-        </p>
-      ) : null}
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      {log ? <Content.Caption salience="supporting">{log}</Content.Caption> : null}
+      <Content.Caption salience="supporting">
         {before
           ? "Before：対応必須エラーを自動消滅トーストに出し、読み切る前に消えます。"
           : "After：修正必須＝Inline、継続状態＝Banner、軽微完了＝Undo付きToast（4秒以上）。"}
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Content.Caption>
+      <Content.Caption salience="supporting">
         Before では決済エラーが2秒で消えてしまう危険なトーストを再現しています。After に切り替えて
         Toast / Banner / Inline Alert の役割分担を比較してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

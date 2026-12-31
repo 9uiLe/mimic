@@ -1,24 +1,25 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
+import type { DemoForbiddenCallerProps } from "../../schema/components";
 import type { CouplingLevel } from "../../schema/crap";
-import type { ForbiddenCallerProps } from "../../schema/components";
-
-type DataAttrs = Record<`data-${string}`, string | number | boolean | undefined>;
 
 export function Pad({
   as = "div",
   inset = "group",
   gap,
+  hook,
   children,
   ...rest
-}: ForbiddenCallerProps &
-  DataAttrs & {
+}: DemoForbiddenCallerProps &
+  Omit<HTMLAttributes<HTMLDivElement>, "className"> & {
     as?: "div" | "section" | "article" | "li" | "span";
     inset?: CouplingLevel | "8/16" | "0/16" | "4/8";
     gap?: CouplingLevel;
     hook?: string;
+    style?: CSSProperties;
+    ref?: Ref<HTMLDivElement>;
     children?: ReactNode;
   }) {
-  const Tag = as;
+  const Tag = as as "div";
   return (
     <Tag
       {...rest}

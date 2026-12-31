@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type ViewKind = "list" | "table";
@@ -43,61 +44,26 @@ export default function ListRowDataTableDemo() {
   const [log, setLog] = useState("");
 
   return (
-    <div
-      className="demo"
-      data-demo-id="list-row-data-table"
-      data-demo-state={version}
-      data-theme="46-list-row-data-table"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示モード"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={view === "list"}
-          onClick={() => setView("list")}
-        >
-          リスト行（List Row）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={view === "table"}
-          onClick={() => setView("table")}
-        >
-          データテーブル（Data Table）
-        </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "before"}
-          onClick={() => setVersion("before")}
-        >
-          Before（破綻例）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "after"}
-          onClick={() => setVersion("after")}
-        >
-          After（設計済み）
-        </button>
-      </div>
-      <div className="phone-frame" data-inset="group">
+    <Layout.DemoRoot demoId="list-row-data-table" state={version} theme="46-list-row-data-table">
+      <Content.Segmented
+        label="表示モード"
+        value={view}
+        options={[
+          { value: "list", label: "リスト行（List Row）" },
+          { value: "table", label: "データテーブル（Data Table）" },
+        ]}
+        onChange={setView}
+      />
+      <Content.Segmented
+        label="表示バージョン"
+        value={version}
+        options={[
+          { value: "before", label: "Before（破綻例）" },
+          { value: "after", label: "After（設計済み）" },
+        ]}
+        onChange={setVersion}
+      />
+      <Surface.Preview hook="phone-frame">
         {view === "list" ? (
           <ListPanel
             before={version === "before"}
@@ -118,13 +84,9 @@ export default function ListRowDataTableDemo() {
             }}
           />
         )}
-      </div>
-      {log ? (
-        <p className="demo-note" data-salience="supporting">
-          {log}
-        </p>
-      ) : null}
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      {log ? <Content.Caption salience="supporting">{log}</Content.Caption> : null}
+      <Content.Caption salience="supporting">
         {version === "before"
           ? view === "list"
             ? "Before：行高34px・全幅罫線・数字が桁揃えされていません。"
@@ -132,13 +94,13 @@ export default function ListRowDataTableDemo() {
           : view === "list"
             ? "After：60pt相当の領域・インセット罫線・tabular-nums・› で走査しやすくなります。"
             : "After：狭い幅ではカード/KVへリフローし、横スクロール地獄を避けます。"}
-      </p>
+      </Content.Caption>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         リスト行（List Row）とデータテーブル（Data Table）それぞれについて、Before と After
         を切り替えてタップ領域・罫線ノイズ・数値の揃い方・モバイル幅での崩れ方を確認してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -162,7 +124,7 @@ function ListPanel({
         <span>利用明細</span>
         <span data-salience="metadata">3件</span>
       </header>
-      <ul className="lr-list" data-layout="stack" data-coupling="atom">
+      <Layout.Stack as="ul" gap="atom" hook="lr-list">
         {TX.map((item) => (
           <li key={item.id}>
             <button
@@ -196,7 +158,7 @@ function ListPanel({
             </button>
           </li>
         ))}
-      </ul>
+      </Layout.Stack>
     </div>
   );
 }
@@ -249,7 +211,7 @@ function TablePanel({
     );
   }
   return (
-    <div className="lr-card-kv" data-layout="stack" data-coupling="pair">
+    <Layout.Stack gap="pair" hook="lr-card-kv">
       {TX.map((row) => (
         <article key={row.id} className="lr-kv-card" data-inset="group">
           <KvHead
@@ -276,7 +238,7 @@ function TablePanel({
           </dl>
         </article>
       ))}
-    </div>
+    </Layout.Stack>
   );
 }
 
@@ -294,19 +256,19 @@ function KvHead({
   onPick: () => void;
 }) {
   return (
-    <div className="lr-kv-head" data-layout="row" data-coupling="pair">
-      <div data-layout="stack" data-coupling="atom">
+    <Layout.Row gap="pair" hook="lr-kv-head">
+      <Layout.Stack gap="atom">
         <p data-salience="primary">{title}</p>
         <p data-salience="metadata">{status}</p>
-      </div>
-      <div data-layout="row" data-coupling="atom">
+      </Layout.Stack>
+      <Layout.Row gap="atom">
         <span className="lr-amount-after" data-salience="primary">
           {amount}
         </span>
         <button type="button" className="lr-kv-detail" aria-pressed={active} onClick={onPick}>
           詳細
         </button>
-      </div>
-    </div>
+      </Layout.Row>
+    </Layout.Row>
   );
 }

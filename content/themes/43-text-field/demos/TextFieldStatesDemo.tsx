@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type FieldScene = "default" | "focus" | "error" | "valid" | "disabled";
@@ -32,43 +33,17 @@ export default function TextFieldStatesDemo() {
   const [scene, setScene] = useState<FieldScene>("default");
 
   return (
-    <div
-      className="demo"
-      data-demo-id="text-field-states"
-      data-demo-state={version}
-      data-theme="43-text-field"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "before"}
-          onClick={() => setVersion("before")}
-        >
-          Before（ラベルなし）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "after"}
-          onClick={() => setVersion("after")}
-        >
-          After（ラベルと補助文あり）
-        </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="入力状態"
-      >
+    <Layout.DemoRoot demoId="text-field-states" state={version} theme="43-text-field">
+      <Content.Segmented
+        label="表示バージョン"
+        value={version}
+        options={[
+          { value: "before", label: "Before（ラベルなし）" },
+          { value: "after", label: "After（ラベルと補助文あり）" },
+        ]}
+        onChange={setVersion}
+      />
+      <Content.Segmented label="入力状態">
         {SCENE_KEYS.map((key) => (
           <button
             key={key}
@@ -80,15 +55,15 @@ export default function TextFieldStatesDemo() {
             {SCENE_LABELS[key]}
           </button>
         ))}
-      </div>
+      </Content.Segmented>
       <EmailFieldPanel version={version} scene={scene} />
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before と After
         を切り替えて、同じメールアドレスの入力欄を比べてください。入力欄には実際に文字を入れられます。After
         では状態も切り替えられます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -131,17 +106,16 @@ function EmailFieldPanel({ version, scene }: { version: Version; scene: FieldSce
             : "Default：ラベルは入力欄の上に常に表示され、入力しても消えません。補助文が、何に使われるかを先に伝えます。先頭の「@」は入力の種類を示す接頭辞です。";
 
   return (
-    <div data-coupling="group" data-inset="group">
-      <div
-        className="field-demo-panel"
-        data-inset="group"
-        data-coupling="pair"
+    <Inset.Pad inset="group" gap="group">
+      <Surface.Preview
+        gap="pair"
+        hook="field-demo-panel"
         data-spacing-exempt={before ? "before-demo" : undefined}
         data-typography-exempt={before ? "before-demo" : undefined}
       >
         <p data-salience="primary">アカウント登録</p>
         {before ? (
-          <div data-layout="stack" data-coupling="atom">
+          <Layout.Stack gap="atom">
             <input
               id={inputId}
               className="field-before-input"
@@ -156,13 +130,13 @@ function EmailFieldPanel({ version, scene }: { version: Version; scene: FieldSce
                 {liveError}
               </p>
             ) : (
-              <p className="demo-note" data-salience="supporting">
+              <Content.Caption salience="supporting">
                 入力欄に文字を入れてみてください。
-              </p>
+              </Content.Caption>
             )}
-          </div>
+          </Layout.Stack>
         ) : (
-          <div className="field-after" data-layout="stack" data-coupling="atom">
+          <Layout.Stack gap="atom" hook="field-after">
             <label htmlFor={inputId} data-salience="secondary">
               メールアドレス <span data-salience="metadata">必須</span>
             </label>
@@ -216,12 +190,10 @@ function EmailFieldPanel({ version, scene }: { version: Version; scene: FieldSce
                 <>確認メールをこのアドレスに送ります。</>
               )}
             </p>
-          </div>
+          </Layout.Stack>
         )}
-      </div>
-      <p className="demo-note" data-salience="supporting">
-        {note}
-      </p>
-    </div>
+      </Surface.Preview>
+      <Content.Caption salience="supporting">{note}</Content.Caption>
+    </Inset.Pad>
   );
 }

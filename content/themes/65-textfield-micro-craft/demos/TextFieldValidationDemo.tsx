@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Tone = "neutral" | "error" | "ok";
 
@@ -66,19 +67,13 @@ export default function TextFieldValidationDemo() {
   };
 
   return (
-    <div
-      className="demo"
-      data-demo-id="text-field-validation"
-      data-demo-state={lane}
-      data-theme="65-textfield-micro-craft"
-    >
-      <div
-        className="preview-frame tf-mc-panel"
-        data-preview-frame=""
-        data-demo-panel="before"
+    <Layout.DemoRoot demoId="text-field-validation" state={lane} theme="65-textfield-micro-craft">
+      <Surface.Preview
+        gap="group"
+        panel="before"
+        hook="tf-mc-panel"
         data-spacing-exempt="before-demo"
         data-typography-exempt="before-demo"
-        data-coupling="group"
       >
         <p className="tf-mc-head" data-salience="primary">
           Before：1文字目から毎回チェックする
@@ -104,14 +99,9 @@ export default function TextFieldValidationDemo() {
         <p className="tf-mc-msg" data-tone={bTone} data-salience="secondary" aria-live="polite">
           {statusWord(bTone)}：{bMessage}
         </p>
-      </div>
+      </Surface.Preview>
 
-      <div
-        className="preview-frame tf-mc-panel"
-        data-preview-frame=""
-        data-demo-panel="after"
-        data-coupling="group"
-      >
+      <Surface.Preview gap="group" panel="after" hook="tf-mc-panel">
         <p className="tf-mc-head" data-salience="primary">
           After：Reward Early, Punish Late
         </p>
@@ -144,23 +134,23 @@ export default function TextFieldValidationDemo() {
         <p className="tf-mc-msg" data-tone={aTone} data-salience="secondary" aria-live="polite">
           {statusWord(aTone)}：{aMessage}
         </p>
-      </div>
+      </Surface.Preview>
 
-      <button
+      <Surface.Button
+        variant="secondary"
         type="button"
-        className="cta-secondary"
         onClick={() => {
           setLane("after");
           reset();
         }}
       >
         両方を空に戻す
-      </button>
-      <p className="demo-note" data-salience="secondary">
+      </Surface.Button>
+      <Content.Caption salience="secondary">
         試し方：両方に「t」と1文字だけ入れてください。Before はすぐ赤くなります。After
         は入力中は何も言いません。続けて「taro@example」まで打ち、欄の外をタップしてフォーカスを外すと、After
         も初めてエラーを出します。そのあと「.com」を足すと、フォーカスを外さなくても、条件を満たした瞬間に緑へ戻ります。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

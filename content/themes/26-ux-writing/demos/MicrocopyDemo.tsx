@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 type Scenario = "dialog" | "error";
@@ -30,14 +31,8 @@ export default function MicrocopyDemo() {
   const isBefore = mode === "before";
 
   return (
-    <div className="demo" data-demo-id="microcopy" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="マイクロコピーのシナリオ"
-      >
+    <Layout.DemoRoot demoId="microcopy" state={mode}>
+      <Content.Segmented label="マイクロコピーのシナリオ">
         {SCENARIO_TABS.map((key) => (
           <button
             key={key}
@@ -49,37 +44,21 @@ export default function MicrocopyDemo() {
             {SCENARIO_LABELS[key]}
           </button>
         ))}
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="マイクロコピーの品質"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
-        >
-          {MODE_LABELS.before}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          {MODE_LABELS.after}
-        </button>
-      </div>
+      </Content.Segmented>
+      <Content.Segmented
+        label="マイクロコピーの品質"
+        value={mode}
+        options={[
+          { value: "before", label: MODE_LABELS.before },
+          { value: "after", label: MODE_LABELS.after },
+        ]}
+        onChange={setMode}
+      />
 
       {scenario === "dialog" ? (
-        <div
-          className="uxwriting-panel"
-          data-coupling="group"
-          data-inset="group"
+        <Surface.Preview
+          gap="group"
+          hook="uxwriting-panel"
           data-typography-exempt={isBefore ? "before-demo" : undefined}
           data-spacing-exempt={isBefore ? "before-demo" : undefined}
         >
@@ -91,10 +70,11 @@ export default function MicrocopyDemo() {
               ? "編集を終了しますか？変更は保存されません。よろしいですか？"
               : "入力中のメモは完全に削除され、元に戻せません。"}
           </p>
-          <div className="uxwriting-actions" data-layout="row" data-coupling="pair">
-            <button
+          <Layout.Row gap="pair" hook="uxwriting-actions">
+            <Surface.Button
+              variant="secondary"
+              hook="uxwriting-btn"
               type="button"
-              className="cta-secondary uxwriting-btn"
               onClick={() =>
                 setLastAction(
                   isBefore
@@ -104,7 +84,7 @@ export default function MicrocopyDemo() {
               }
             >
               {isBefore ? "キャンセル" : "編集を続ける"}
-            </button>
+            </Surface.Button>
             <button
               type="button"
               className={isBefore ? "cta-primary uxwriting-btn" : "cta-danger uxwriting-btn"}
@@ -118,10 +98,10 @@ export default function MicrocopyDemo() {
             >
               {isBefore ? "OK" : "下書きを削除"}
             </button>
-          </div>
-        </div>
+          </Layout.Row>
+        </Surface.Preview>
       ) : (
-        <div className="uxwriting-panel" data-coupling="group" data-inset="group">
+        <Surface.Preview gap="group" hook="uxwriting-panel">
           <div
             className="uxwriting-error"
             data-inset="pair"
@@ -139,11 +119,12 @@ export default function MicrocopyDemo() {
                 : "ファイルサイズが 10MB を超えています（現在 14.2MB）。別の画像を選ぶか、自動で圧縮して再送信してください。"}
             </p>
           </div>
-          <div className="uxwriting-actions" data-layout="row" data-coupling="pair">
+          <Layout.Row gap="pair" hook="uxwriting-actions">
             {isBefore ? (
-              <button
+              <Surface.Button
+                variant="secondary"
+                hook="uxwriting-btn"
                 type="button"
-                className="cta-secondary uxwriting-btn"
                 onClick={() =>
                   setLastAction(
                     "「閉じる」しかない：原因が分からず、同じ画像をもう一度選んで再失敗する",
@@ -151,12 +132,12 @@ export default function MicrocopyDemo() {
                 }
               >
                 閉じる
-              </button>
+              </Surface.Button>
             ) : (
               <>
-                <button
+                <Surface.PrimaryButton
+                  hook="uxwriting-btn"
                   type="button"
-                  className="cta-primary uxwriting-btn"
                   onClick={() =>
                     setLastAction(
                       "「圧縮して再送信」：ユーザーに計算や別アプリでの加工を強いない回復導線",
@@ -164,29 +145,28 @@ export default function MicrocopyDemo() {
                   }
                 >
                   圧縮して再送信
-                </button>
-                <button
+                </Surface.PrimaryButton>
+                <Surface.Button
+                  variant="secondary"
+                  hook="uxwriting-btn"
                   type="button"
-                  className="cta-secondary uxwriting-btn"
                   onClick={() =>
                     setLastAction("「別の画像を選ぶ」：状況を理解した上で代替手段へ1タップで進める")
                   }
                 >
                   別の画像を選ぶ
-                </button>
+                </Surface.Button>
               </>
             )}
-          </div>
-        </div>
+          </Layout.Row>
+        </Surface.Preview>
       )}
 
-      <p className="demo-note" data-salience="supporting">
-        フィードバック：{lastAction}
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">フィードバック：{lastAction}</Content.Caption>
+      <Content.Caption salience="supporting">
         「確認ダイアログ」と「エラーメッセージ」それぞれの Before / After
         を切り替え、本文を読まずにボタンだけ見たときに結果が予測できるか試してみてください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type ScrollMode = "top" | "scrolled";
@@ -20,64 +21,29 @@ export default function NavChromeDemo() {
   const before = version === "before";
 
   return (
-    <div
-      className="demo"
-      data-demo-id="nav-chrome"
-      data-demo-state={version}
-      data-theme="49-app-bar-tab-bar-drawer"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "before"}
-          onClick={() => setVersion("before")}
-        >
-          Before（破綻例）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "after"}
-          onClick={() => setVersion("after")}
-        >
-          After（設計済み）
-        </button>
-      </div>
+    <Layout.DemoRoot demoId="nav-chrome" state={version} theme="49-app-bar-tab-bar-drawer">
+      <Content.Segmented
+        label="表示バージョン"
+        value={version}
+        options={[
+          { value: "before", label: "Before（破綻例）" },
+          { value: "after", label: "After（設計済み）" },
+        ]}
+        onChange={setVersion}
+      />
       {!before ? (
-        <div
-          className="segmented"
-          data-layout="row"
-          data-coupling="group"
-          role="tablist"
-          aria-label="スクロール状態"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={scroll === "top"}
-            onClick={() => setScroll("top")}
-          >
-            スクロール前（Large Title）
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={scroll === "scrolled"}
-            onClick={() => setScroll("scrolled")}
-          >
-            スクロール後（Inline）
-          </button>
-        </div>
+        <Content.Segmented
+          label="スクロール状態"
+          value={scroll}
+          options={[
+            { value: "top", label: "スクロール前（Large Title）" },
+            { value: "scrolled", label: "スクロール後（Inline）" },
+          ]}
+          onChange={setScroll}
+        />
       ) : null}
-      <div
-        className="phone-frame nav-shell"
+      <Surface.Preview
+        hook="phone-frame nav-shell"
         data-spacing-exempt={before ? "before-demo" : undefined}
         data-typography-exempt={before ? "before-demo" : undefined}
       >
@@ -88,7 +54,7 @@ export default function NavChromeDemo() {
                 ☰
               </button>
               <span data-salience="primary">ホーム</span>
-              <div className="nav-actions-crowded" data-layout="row" data-coupling="atom">
+              <Layout.Row gap="atom" hook="nav-actions-crowded">
                 <button type="button" onClick={() => setLog("検索アイコンを押しました。")}>
                   ⌕
                 </button>
@@ -101,7 +67,7 @@ export default function NavChromeDemo() {
                 <button type="button" onClick={() => setLog("設定アイコンを押しました。")}>
                   ⚙
                 </button>
-              </div>
+              </Layout.Row>
             </>
           ) : (
             <>
@@ -111,7 +77,7 @@ export default function NavChromeDemo() {
               >
                 ホーム
               </p>
-              <div data-layout="row" data-coupling="atom">
+              <Layout.Row gap="atom">
                 <button
                   type="button"
                   onClick={() => setLog("主要アクション「＋」。")}
@@ -126,7 +92,7 @@ export default function NavChromeDemo() {
                 >
                   ⋯
                 </button>
-              </div>
+              </Layout.Row>
             </>
           )}
         </header>
@@ -190,17 +156,13 @@ export default function NavChromeDemo() {
             </div>
           )}
         </nav>
-      </div>
-      {log ? (
-        <p className="demo-note" data-salience="supporting">
-          {log}
-        </p>
-      ) : null}
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      {log ? <Content.Caption salience="supporting">{log}</Content.Caption> : null}
+      <Content.Caption salience="supporting">
         Before（6アイコンのみタブ＋右上4ボタン＋ドロワー隠蔽）と
         After（4ラベル付きタブ＋右上2アクション＋Large
         Title折りたたみ）を切り替えて操作性を比較してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

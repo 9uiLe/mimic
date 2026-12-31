@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 const TAB_LABELS = ["おすすめ", "新着", "人気", "保存済み"];
 
@@ -60,18 +61,17 @@ export default function WeightShiftDemo() {
   }, [afterSel]);
 
   return (
-    <div
-      className="demo"
-      data-demo-id="weight-shift"
-      data-demo-state={panel}
-      data-theme="70-tabs-accordion-stepper-micro-craft"
+    <Layout.DemoRoot
+      demoId="weight-shift"
+      state={panel}
+      theme="70-tabs-accordion-stepper-micro-craft"
     >
-      <div
-        className="preview-frame tac-stage"
+      <Surface.Preview
+        gap="group"
+        panel="before"
+        hook="tac-stage"
         data-variant="before"
-        data-demo-panel="before"
         data-typography-exempt="before-demo"
-        data-coupling="group"
         onPointerDown={() => setPanel("before")}
       >
         <p className="tac-tag" data-salience="metadata">
@@ -102,18 +102,18 @@ export default function WeightShiftDemo() {
           })}
         </div>
         <p data-salience="secondary">「{TAB_LABELS[beforeSel]}」の内容を表示中</p>
-        <p className="demo-measure" data-salience="metadata">
+        <Content.Measurement>
           {beforeShift === null
             ? "タブを押すと、ほかのタブが動いた量を測ります"
             : `切り替えで動いたタブの最大移動量：${beforeShift.toFixed(1)} px`}
-        </p>
-      </div>
+        </Content.Measurement>
+      </Surface.Preview>
 
-      <div
-        className="preview-frame tac-stage"
+      <Surface.Preview
+        gap="group"
+        panel="after"
+        hook="tac-stage"
         data-variant="after"
-        data-demo-panel="after"
-        data-coupling="group"
         onPointerDown={() => setPanel("after")}
       >
         <p className="tac-tag" data-salience="metadata">
@@ -154,12 +154,12 @@ export default function WeightShiftDemo() {
           <span className="tac-indicator" aria-hidden="true" />
         </div>
         <p data-salience="secondary">「{TAB_LABELS[afterSel]}」の内容を表示中</p>
-        <p className="demo-measure" data-salience="metadata">
+        <Content.Measurement>
           {afterShift === null
             ? "タブを押すと、ほかのタブが動いた量を測ります"
             : `切り替えで動いたタブの最大移動量：${afterShift.toFixed(1)} px`}
-        </p>
-      </div>
-    </div>
+        </Content.Measurement>
+      </Surface.Preview>
+    </Layout.DemoRoot>
   );
 }

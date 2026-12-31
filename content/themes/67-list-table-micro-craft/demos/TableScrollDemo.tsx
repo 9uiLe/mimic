@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 
@@ -57,7 +58,7 @@ function TablePane({ crafted, label }: { crafted: boolean; label: string }) {
   return (
     <div className="table-mc-pane" data-demo-panel={crafted ? "after" : "before"}>
       <p data-salience="primary">{label}</p>
-      <div className="preview-frame table-mc-wrap">
+      <Surface.Preview hook="table-mc-wrap">
         <TableScrollRegion
           label={`${label}（横スクロール）`}
           regionRef={(node) => {
@@ -92,12 +93,12 @@ function TablePane({ crafted, label }: { crafted: boolean; label: string }) {
           </table>
         </TableScrollRegion>
         {crafted && canRight ? <div className="table-mc-fade" aria-hidden="true" /> : null}
-      </div>
-      <p className="demo-measure">
+      </Surface.Preview>
+      <Content.Measurement>
         scrollTop = {Math.round(scrollTop)}px ／ 影：
-        {crafted ? (scrolled ? "表示" : "なし") : "枠線は常時"} ／ 右端フェード：
+        {crafted ? (scrolled ? "表示" : "なし") : "枠線は常時"}／ 右端フェード：
         {crafted ? (canRight ? "表示" : "右端なので消灯") : "なし"}
-      </p>
+      </Content.Measurement>
     </div>
   );
 }
@@ -105,24 +106,19 @@ function TablePane({ crafted, label }: { crafted: boolean; label: string }) {
 export default function TableScrollDemo() {
   const [version, setVersion] = useState<Version>("after");
   return (
-    <div
-      className="demo"
-      data-demo-id="table-scroll"
-      data-demo-state={version}
-      data-theme="67-list-table-micro-craft"
-    >
-      <p className="demo-note" data-salience="supporting">
+    <Layout.DemoRoot demoId="table-scroll" state={version} theme="67-list-table-micro-craft">
+      <Content.Caption salience="supporting">
         表の中を上下・左右にスクロールしてください。After は先頭では影がなく、1px
         でも下がるとヘッダーの下に影が出ます。右にまだ列があるあいだは、右端が薄く消えます。
-      </p>
+      </Content.Caption>
       <TablePane crafted={false} label="Before：最初から濃い枠線" />
       <TablePane crafted label="After：スクロールしたときだけ影" />
-      <button type="button" className="cta-secondary" onClick={() => setVersion("before")}>
+      <Surface.Button variant="secondary" type="button" onClick={() => setVersion("before")}>
         Before の表を確認する
-      </button>
-      <button type="button" className="cta-secondary" onClick={() => setVersion("after")}>
+      </Surface.Button>
+      <Surface.Button variant="secondary" type="button" onClick={() => setVersion("after")}>
         After の表を確認する
-      </button>
-    </div>
+      </Surface.Button>
+    </Layout.DemoRoot>
   );
 }

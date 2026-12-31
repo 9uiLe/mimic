@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -56,14 +57,8 @@ export default function ClsSkeletonDemo() {
   };
 
   return (
-    <div className="demo" data-demo-id="cls-skeleton" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="CLS とスケルトンの比較"
-      >
+    <Layout.DemoRoot demoId="cls-skeleton" state={mode}>
+      <Content.Segmented label="CLS とスケルトンの比較">
         <button
           type="button"
           role="tab"
@@ -88,26 +83,21 @@ export default function ClsSkeletonDemo() {
         >
           After（高さ予約スケルトン）
         </button>
-      </div>
+      </Content.Segmented>
 
-      <div
-        className="preview-frame perf-stage"
-        data-coupling="cluster"
-        data-inset="group"
-        data-reload-count={String(reloadCount)}
-      >
-        <div data-layout="row" data-coupling="pair">
+      <Surface.Preview gap="cluster" hook="perf-stage" data-reload-count={String(reloadCount)}>
+        <Layout.Row gap="pair">
           <p data-salience="metadata">
             {isAfter
               ? "After：実形状と高さを合わせたスケルトン（CLS = 0）"
               : "Before：高さ未確保（読み込み後にボタンが下へズレる）"}
           </p>
-          <button type="button" className="cta-secondary" onClick={reload}>
+          <Surface.Button variant="secondary" type="button" onClick={reload}>
             再読み込み
-          </button>
-        </div>
+          </Surface.Button>
+        </Layout.Row>
 
-        <div className="perf-banner-shell" data-coupling="group">
+        <Layout.Stack gap="group" hook="perf-banner-shell">
           {loaded ? (
             <div className="perf-banner perf-banner--loaded">
               バナー画像が読み込まれました（高さ 72px）
@@ -118,22 +108,21 @@ export default function ClsSkeletonDemo() {
             </div>
           ) : null}
 
-          <button
+          <Surface.PrimaryButton
             type="button"
-            className="cta-primary"
             onClick={() => setCtaNote("タップ成功 — ボタン位置はそのまま")}
           >
             今すぐタップしたいボタン
-          </button>
-        </div>
+          </Surface.PrimaryButton>
+        </Layout.Stack>
 
         <p data-salience="metadata">{ctaNote}</p>
-      </div>
+      </Surface.Preview>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         『再読み込み』を押して、下のボタン位置がどう動くか比べてください。Before
         では押そうとした瞬間にボタンが逃げて誤タップを誘発します。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

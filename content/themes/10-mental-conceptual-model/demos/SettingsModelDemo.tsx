@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -42,14 +43,8 @@ export default function SettingsModelDemo() {
   const isAfter = mode === "after";
 
   return (
-    <div className="demo" data-demo-id="settings-model" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="設定画面の表示切替"
-      >
+    <Layout.DemoRoot demoId="settings-model" state={mode}>
+      <Content.Segmented label="設定画面の表示切替">
         <button
           type="button"
           role="tab"
@@ -72,20 +67,20 @@ export default function SettingsModelDemo() {
         >
           After（メンタルモデル）
         </button>
-      </div>
+      </Content.Segmented>
 
       <FeedbackDemo isAfter={isAfter} note={note} setNote={setNote} />
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before は内部フィールドと生値がそのまま並び、After
         は同じデータを「通知」「オフラインと通信量」「プラン」の用事単位にまとめています。
-      </p>
+      </Content.Caption>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before
         は、内部のフィールド名と保存されている生の値をそのまま並べています。エンジニアには正確ですが、ユーザーにとっては「通知を止めたい」「通信量を節約したい」という目的と結びつきません。After
         は、同じデータを「通知」「オフラインと通信量」「プラン」という用事の単位にまとめ、日常の言葉と読みやすい単位（日付、MB）に直しています。ユーザーは自分の目的から、どこを見ればよいかを予測できます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -99,17 +94,16 @@ function FeedbackDemo({
   setNote: (value: string) => void;
 }) {
   return (
-    <div
-      className="preview-card"
-      data-coupling="section"
-      data-inset="group"
+    <Surface.Preview
+      gap="section"
+      hook="preview-card"
       data-spacing-exempt={isAfter ? undefined : "before-demo"}
       data-typography-exempt={isAfter ? undefined : "before-demo"}
     >
       <h3 data-salience="primary">{isAfter ? "設定" : "User Preferences"}</h3>
 
       {!isAfter ? (
-        <ul className="activity-list" data-coupling="pair">
+        <Surface.Preview as="ul" gap="pair" hook="activity-list">
           {IMPL_FIELDS.map((field) => (
             <li key={field.key}>
               <button
@@ -130,14 +124,14 @@ function FeedbackDemo({
               </button>
             </li>
           ))}
-        </ul>
+        </Surface.Preview>
       ) : (
         TASK_GROUPS.map((group) => (
-          <section key={group.title} data-coupling="group" data-inset="pair">
+          <Inset.Pad as="section" inset="pair" gap="group" key={group.title}>
             <p className="muted" data-salience="metadata">
               {group.title}
             </p>
-            <ul className="activity-list" data-coupling="pair">
+            <Surface.Preview as="ul" gap="pair" hook="activity-list">
               {group.rows.map((row) => (
                 <li key={row.label}>
                   <button
@@ -158,14 +152,14 @@ function FeedbackDemo({
                   </button>
                 </li>
               ))}
-            </ul>
-          </section>
+            </Surface.Preview>
+          </Inset.Pad>
         ))
       )}
 
       <p className="status" data-inset="group" data-salience="secondary" role="status">
         {note}
       </p>
-    </div>
+    </Surface.Preview>
   );
 }

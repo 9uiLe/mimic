@@ -1,4 +1,5 @@
 import { type ChangeEvent, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -24,39 +25,20 @@ export default function FormRecoveryDemo() {
   const isAfter = mode === "after";
 
   return (
-    <div className="demo" data-demo-id="form-recovery" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="フォームエラー回復の比較"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => {
-            setMode("before");
-            setBeforeAlert(false);
-          }}
-        >
-          Before（不親切なエラー）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（具体的な回復ガイド）
-        </button>
-      </div>
+    <Layout.DemoRoot demoId="form-recovery" state={mode}>
+      <Content.Segmented
+        label="フォームエラー回復の比較"
+        value={mode}
+        options={[
+          { value: "before", label: "Before（不親切なエラー）" },
+          { value: "after", label: "After（具体的な回復ガイド）" },
+        ]}
+        onChange={setMode}
+      />
 
-      <div
-        className="preview-card"
-        data-coupling="cluster"
-        data-inset="group"
+      <Surface.Preview
+        gap="cluster"
+        hook="preview-card"
         data-typography-exempt={isAfter ? undefined : "before-demo"}
         data-spacing-exempt={isAfter ? undefined : "before-demo"}
       >
@@ -67,8 +49,9 @@ export default function FormRecoveryDemo() {
         </p>
 
         {!isAfter ? (
-          <form
-            data-coupling="pair"
+          <Layout.Stack
+            as="form"
+            gap="pair"
             onSubmit={(event) => {
               event.preventDefault();
               setBeforeAlert(true);
@@ -90,18 +73,17 @@ export default function FormRecoveryDemo() {
               placeholder="パスワード"
               onChange={(e: ChangeEvent<HTMLInputElement>) => setBeforePass(e.target.value)}
             />
-            <button type="submit" className="cta-primary">
-              登録する
-            </button>
+            <Surface.PrimaryButton type="submit">登録する</Surface.PrimaryButton>
             {beforeAlert ? (
               <p className="danger-soft" data-inset="group" data-salience="secondary" role="alert">
                 入力エラー：正しい値を入力してください。（どの欄がなぜダメなのか不明。入力するとプレースホルダーも消えて項目名が分からない）
               </p>
             ) : null}
-          </form>
+          </Layout.Stack>
         ) : (
-          <form
-            data-coupling="pair"
+          <Layout.Stack
+            as="form"
+            gap="pair"
             onSubmit={(event) => {
               event.preventDefault();
               setEmailBlurred(true);
@@ -172,20 +154,20 @@ export default function FormRecoveryDemo() {
                 ✓ 入力が正しく検証され、スムーズに完了しました。
               </p>
             ) : null}
-          </form>
+          </Layout.Stack>
         )}
-      </div>
+      </Surface.Preview>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         After ではフィールド直下に修復手順を置き、値が通った瞬間に成功表示へ切り替えます。Before
         はプレースホルダーだけが項目名の代わりになり、送信後の一括エラーで原因が分かりません。
-      </p>
+      </Content.Caption>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         入力欄を実際に書き換えてみてください。After
         では「あと何文字足りないか」「ドメインが必要か」がフィールド直下で即座に分かり、直した瞬間にエラーが消えます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -217,7 +199,7 @@ function FieldGroup({
   okText: string;
 }) {
   return (
-    <div data-coupling="atom" data-inset="atom">
+    <Inset.Pad inset="atom" gap="atom">
       <label htmlFor={inputId} data-salience="primary">
         {label}
       </label>
@@ -241,6 +223,6 @@ function FieldGroup({
       >
         {valid ? okText : showFeedback ? errorText : "\u00a0"}
       </p>
-    </div>
+    </Inset.Pad>
   );
 }

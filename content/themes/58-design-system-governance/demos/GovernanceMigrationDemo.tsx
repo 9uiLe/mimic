@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -7,64 +8,43 @@ export default function GovernanceMigrationDemo() {
   const isAfter = mode === "after";
 
   return (
-    <div
-      className="demo"
-      data-demo-id="governance-migration"
-      data-demo-state={mode}
-      data-theme="58-design-system-governance"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="ガバナンス設計の比較"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
-        >
-          Before（破壊的変更・フォーク乱立）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（Deprecation→Codemod→Sunset）
-        </button>
-      </div>
+    <Layout.DemoRoot demoId="governance-migration" state={mode} theme="58-design-system-governance">
+      <Content.Segmented
+        label="ガバナンス設計の比較"
+        value={mode}
+        options={[
+          { value: "before", label: "Before（破壊的変更・フォーク乱立）" },
+          { value: "after", label: "After（Deprecation→Codemod→Sunset）" },
+        ]}
+        onChange={setMode}
+      />
       {isAfter ? <AfterGovernancePanel /> : <BeforeGovernancePanel />}
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         {isAfter
           ? "After は非推奨期間・移行率・残存参照を数式で見てから Sunset します。"
           : "Before は予告なき API 変更とシャドーフォークで、トークン更新が届きません。"}
-      </p>
+      </Content.Caption>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before と After を切り替え、After では Step 1〜3
         を押して段階的廃止の流れを確認してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
 function BeforeGovernancePanel() {
   return (
-    <div
-      className="gov-stage"
-      data-demo-panel="before"
-      data-coupling="cluster"
-      data-inset="cluster"
+    <Surface.Preview
+      gap="cluster"
+      panel="before"
+      hook="gov-stage"
       data-spacing-exempt="before-demo"
     >
       <p className="gov-danger" data-salience="primary">
         Before：予告なき破壊的変更とシャドーフォークの乱立
       </p>
-      <ul className="plain-list" data-coupling="atom">
+      <Layout.Stack as="ul" gap="atom" hook="plain-list">
         <li className="gov-card" data-inset="group">
           <span data-salience="primary">PrimaryButton.swift</span>
           <span className="muted" data-salience="supporting">
@@ -83,8 +63,8 @@ function BeforeGovernancePanel() {
             例外ルールがなく、独自色のハードコードが量産される
           </span>
         </li>
-      </ul>
-    </div>
+      </Layout.Stack>
+    </Surface.Preview>
   );
 }
 
@@ -120,17 +100,16 @@ function AfterGovernancePanel() {
   const step = AFTER_STEPS[stepIndex] ?? AFTER_STEPS[0];
 
   return (
-    <div className="gov-stage" data-demo-panel="after" data-coupling="cluster" data-inset="cluster">
+    <Surface.Preview gap="cluster" panel="after" hook="gov-stage">
       <p className="gov-success" data-salience="primary">
         After：段階的廃止と移行率の可視化
       </p>
 
-      <div
-        className="gov-steps"
+      <Layout.Row
+        gap="pair"
+        hook="gov-steps"
         role="tablist"
         aria-label="移行ステップ"
-        data-layout="row"
-        data-coupling="pair"
         style={{ flexWrap: "wrap" }}
       >
         {AFTER_STEPS.map((item, index) => (
@@ -145,20 +124,20 @@ function AfterGovernancePanel() {
             {item.badge}
           </button>
         ))}
-      </div>
+      </Layout.Row>
 
-      <div className="gov-card" data-coupling="group" data-inset="group">
+      <Inset.Pad inset="group" gap="group" hook="gov-card">
         <p data-salience="primary">{step.title}</p>
         <p className="muted" data-salience="secondary">
           {step.detail}
         </p>
-        <div data-coupling="atom">
+        <Layout.Stack gap="atom">
           <p data-salience="metadata">新コンポーネント移行率：{step.adoptedPercent}%</p>
           <div className="gov-meter" aria-hidden="true">
             <div className="gov-meter-fill" style={{ width: `${step.adoptedPercent}%` }} />
           </div>
-        </div>
-      </div>
-    </div>
+        </Layout.Stack>
+      </Inset.Pad>
+    </Surface.Preview>
   );
 }

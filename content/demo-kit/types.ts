@@ -1,5 +1,5 @@
-import type { CouplingLevel } from "../../schema/crap";
 import type { ForbiddenCallerProps } from "../../schema/components";
+import type { CouplingLevel } from "../../schema/crap";
 
 export type { CouplingLevel, ForbiddenCallerProps };
 

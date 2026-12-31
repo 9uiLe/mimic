@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 const SEG = ["すべて", "保存済み", "下書き"];
 type Version = "before" | "after";
@@ -31,17 +32,12 @@ export default function SelectionMotionDemo() {
   }, [bSeg]);
 
   return (
-    <div
-      className="demo"
-      data-demo-id="selection-motion"
-      data-demo-state={version}
-      data-theme="68-selection-controls-micro-craft"
+    <Layout.DemoRoot
+      demoId="selection-motion"
+      state={version}
+      theme="68-selection-controls-micro-craft"
     >
-      <div
-        className="preview-frame sel-mc-card"
-        data-demo-panel="before"
-        onPointerDown={() => setVersion("before")}
-      >
+      <Surface.Preview panel="before" hook="sel-mc-card" onPointerDown={() => setVersion("before")}>
         <p data-salience="primary">Before：色と位置が瞬時に入れ替わるだけ</p>
         <div className="sel-mc-switch-row">
           <span id="sel-mc-airplane-before">機内モード</span>
@@ -57,9 +53,9 @@ export default function SelectionMotionDemo() {
             <span className="sel-mc-thumb" data-on={bOn ? "true" : "false"} />
           </button>
         </div>
-        <p className="demo-note" data-salience="supporting">
+        <Content.Caption salience="supporting">
           押している間も見た目は変わらず、離した瞬間にサムが反対側へ瞬間移動します。
-        </p>
+        </Content.Caption>
         <div className="sel-mc-seg-before" ref={bSegRef}>
           {SEG.map((label, i) => (
             <button
@@ -73,15 +69,11 @@ export default function SelectionMotionDemo() {
             </button>
           ))}
         </div>
-        <p className="demo-measure" data-shift={bShift > 0 ? "true" : "false"}>
+        <Content.Measurement data-shift={bShift > 0 ? "true" : "false"}>
           コントロール全体の幅：{bWidth}px（最初の選択からの変化 {bShift}px）
-        </p>
-      </div>
-      <div
-        className="preview-frame sel-mc-card"
-        data-demo-panel="after"
-        onPointerDown={() => setVersion("after")}
-      >
+        </Content.Measurement>
+      </Surface.Preview>
+      <Surface.Preview panel="after" hook="sel-mc-card" onPointerDown={() => setVersion("after")}>
         <p data-salience="primary">After：押している間サムが伸び、離すとスプリングで滑る</p>
         <div className="sel-mc-switch-row">
           <span id="sel-mc-airplane-after">機内モード</span>
@@ -105,10 +97,10 @@ export default function SelectionMotionDemo() {
             />
           </button>
         </div>
-        <p className="demo-note" data-salience="supporting">
+        <Content.Caption salience="supporting">
           指やマウスを押し続けてみてください。サムの幅が {thumbIdle}px から {thumbPressed}px（約
           1.22 倍）へ伸び、離すと元の幅に戻りながら反対側へ少し弾んで滑ります。
-        </p>
+        </Content.Caption>
         <div className="sel-mc-seg-after" data-index={String(aSeg)}>
           <span className="sel-mc-pill" aria-hidden="true" />
           {SEG.map((label, i) => (
@@ -126,10 +118,10 @@ export default function SelectionMotionDemo() {
             </button>
           ))}
         </div>
-        <p className="demo-note" data-salience="supporting">
+        <Content.Caption salience="supporting">
           背景のピルが選択先へ滑ります。各項目は太字のときの幅をあらかじめ確保しているので、選択が移っても全体の幅と隣の文字の位置は変わりません。
-        </p>
-      </div>
-    </div>
+        </Content.Caption>
+      </Surface.Preview>
+    </Layout.DemoRoot>
   );
 }

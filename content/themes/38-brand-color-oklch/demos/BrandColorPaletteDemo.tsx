@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Mode = "before" | "after";
 type RoleFocus = "surface" | "accent" | "destructive" | "none";
@@ -24,43 +25,37 @@ export default function BrandColorPaletteDemo() {
     : "After では土台 60%・ティント面 30%・ブランド強調 10% に抑え、状態色は別トークンです。";
 
   return (
-    <div className="demo" data-demo-id="brand-color-palette" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="配色の比較"
-      >
+    <Layout.DemoRoot demoId="brand-color-palette" state={mode}>
+      <Content.Segmented label="配色の比較">
         <button type="button" role="tab" aria-selected={before} onClick={() => setMode("before")}>
           Before（彩度過多・均等配分）
         </button>
         <button type="button" role="tab" aria-selected={!before} onClick={() => setMode("after")}>
           After（60-30-10・Tinted Neutrals）
         </button>
-      </div>
+      </Content.Segmented>
       <RecipeScreen before={before} roleFocus="none" />
       <RatioBar before={before} />
       {!before ? <TonalStrip /> : null}
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         <strong>
           {before ? "Before：ブランド色の均等配分" : "After：セマンティック役割と OKLCH ランプ"}
         </strong>
         {note}
-      </p>
+      </Content.Caption>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before と After
         を切り替えて、同じレシピ一覧の画面を比べてください。ブランド色には、このページのアクセント色を使っています。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
 function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleFocus }) {
   return (
-    <div
-      className="phone-frame brand-recipe-phone"
+    <Surface.Preview
+      hook="phone-frame brand-recipe-phone"
       data-brand-mode={before ? "before" : "after"}
       data-role-focus={roleFocus}
       data-spacing-exempt={before ? "before-demo" : undefined}
@@ -75,16 +70,17 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
           <p data-salience="primary">今週の献立</p>
         </div>
       </div>
-      <div className="brand-recipe-body" data-coupling="group" data-inset="group">
+      <Inset.Pad inset="group" gap="group" hook="brand-recipe-body">
         {[
           { title: "鶏むね肉の香味だれ", time: "調理時間 20分", tag: "人気" },
           { title: "鮭ときのこのホイル焼き", time: "調理時間 25分", tag: "新着" },
         ].map((item) => (
-          <article
+          <Inset.Pad
+            as="article"
+            inset="group"
+            gap="pair"
+            hook="brand-recipe-card"
             key={item.title}
-            className="brand-recipe-card"
-            data-coupling="pair"
-            data-inset="group"
           >
             <span className="badge brand-recipe-chip" data-salience="metadata">
               {item.tag}
@@ -93,15 +89,15 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
             <p className="muted" data-salience="secondary">
               {item.time}
             </p>
-          </article>
+          </Inset.Pad>
         ))}
         <span className="cta-primary brand-recipe-cta-primary">調理を始める</span>
-        <div className="brand-recipe-actions" data-layout="row" data-coupling="pair">
+        <Layout.Row gap="pair" hook="brand-recipe-actions">
           <span className="cta-secondary brand-recipe-cta-secondary">保存</span>
           <span className="cta-flat brand-recipe-cta-flat">{before ? "共有" : "削除"}</span>
-        </div>
-      </div>
-    </div>
+        </Layout.Row>
+      </Inset.Pad>
+    </Surface.Preview>
   );
 }
 
@@ -109,11 +105,11 @@ function RatioBar({ before }: { before: boolean }) {
   const parts = before ? RATIO_PARTS_BEFORE : RATIO_PARTS_AFTER;
 
   return (
-    <div
-      className="brand-ratio-phone"
+    <Inset.Pad
+      inset="group"
+      gap="pair"
+      hook="brand-ratio-phone"
       data-brand-mode={before ? "before" : "after"}
-      data-coupling="pair"
-      data-inset="group"
       data-crap-exempt={before ? "before-demo" : undefined}
       data-typography-exempt={before ? "before-demo" : undefined}
     >
@@ -134,7 +130,7 @@ function RatioBar({ before }: { before: boolean }) {
           </div>
         ))}
       </div>
-    </div>
+    </Inset.Pad>
   );
 }
 
@@ -142,7 +138,7 @@ const TONE_STEPS = ["50", "300", "500", "700", "950"] as const;
 
 function TonalStrip() {
   return (
-    <div data-coupling="pair" data-inset="group">
+    <Inset.Pad inset="group" gap="pair">
       <p className="muted" data-salience="metadata">
         トーナルランプ（OKLCH color-mix の目安）
       </p>
@@ -155,6 +151,6 @@ function TonalStrip() {
           </div>
         ))}
       </div>
-    </div>
+    </Inset.Pad>
   );
 }

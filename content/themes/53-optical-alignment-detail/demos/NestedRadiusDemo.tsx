@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type NestMode = "before" | "after";
 
@@ -9,61 +10,42 @@ export default function NestedRadiusDemo() {
   const innerRadius = nestMode === "after" ? Math.max(0, outerRadius - padding) : outerRadius;
 
   return (
-    <div
-      className="demo nested-radius-demo"
-      data-demo-id="nested-radius"
-      data-demo-state={nestMode}
-      data-theme="53-optical-alignment-detail"
+    <Layout.DemoRoot
+      demoId="nested-radius"
+      state={nestMode}
+      theme="53-optical-alignment-detail"
+      data-hook="nested-radius-demo"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="入れ子角丸の比較"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={nestMode === "before"}
-          onClick={() => setNestMode("before")}
-        >
-          Before（内外同じ角丸）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={nestMode === "after"}
-          onClick={() => setNestMode("after")}
-        >
-          After（R_in = R_out - padding）
-        </button>
-      </div>
-      <div className="nested-radius-stage" data-inset="group" data-coupling="cluster">
-        <div className="nested-radius-controls" data-layout="stack" data-coupling="pair">
-          <label className="nested-radius-field">
-            <span data-salience="secondary">外側の角丸 R_out：{outerRadius}px</span>
-            <input
-              type="range"
-              min={8}
-              max={36}
-              value={outerRadius}
-              aria-label="外側の角丸"
-              onChange={(event) => setOuterRadius(Number(event.target.value))}
-            />
-          </label>
-          <label className="nested-radius-field">
-            <span data-salience="secondary">内側余白 padding：{padding}px</span>
-            <input
-              type="range"
-              min={4}
-              max={24}
-              value={padding}
-              aria-label="内側余白"
-              onChange={(event) => setPadding(Number(event.target.value))}
-            />
-          </label>
-        </div>
+      <Content.Segmented
+        label="入れ子角丸の比較"
+        value={nestMode}
+        options={[
+          { value: "before", label: "Before（内外同じ角丸）" },
+          { value: "after", label: "After（R_in = R_out - padding）" },
+        ]}
+        onChange={setNestMode}
+      />
+      <Surface.Preview gap="cluster" hook="nested-radius-stage">
+        <Layout.Stack gap="pair" hook="nested-radius-controls">
+          <Content.Slider
+            hook="nested-radius-field"
+            label={`外側の角丸 R_out：${outerRadius}px`}
+            min={8}
+            max={36}
+            value={outerRadius}
+            aria-label="外側の角丸"
+            onChange={(event) => setOuterRadius(Number(event.target.value))}
+          />
+          <Content.Slider
+            hook="nested-radius-field"
+            label={`内側余白 padding：${padding}px`}
+            min={4}
+            max={24}
+            value={padding}
+            aria-label="内側余白"
+            onChange={(event) => setPadding(Number(event.target.value))}
+          />
+        </Layout.Stack>
         <div
           className="nested-radius-outer"
           data-outer={String(outerRadius)}
@@ -81,10 +63,10 @@ export default function NestedRadiusDemo() {
             </p>
           </div>
         </div>
-      </div>
-      <p className="demo-note" data-salience="secondary">
+      </Surface.Preview>
+      <Content.Caption salience="secondary">
         外側の角丸（R_out）と内側余白（padding）を動かしてみてください。Before（内外同じ角丸）では四隅の隙間が不自然に太くなることが分かります。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

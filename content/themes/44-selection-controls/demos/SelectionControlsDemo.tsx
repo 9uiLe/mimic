@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type Meal = "breakfast" | "lunch" | "dinner";
@@ -23,43 +24,27 @@ export default function SelectionControlsDemo() {
   const [version, setVersion] = useState<Version>("before");
 
   return (
-    <div
-      className="demo"
-      data-demo-id="selection-controls-panel"
-      data-demo-state={version}
-      data-theme="44-selection-controls"
+    <Layout.DemoRoot
+      demoId="selection-controls-panel"
+      state={version}
+      theme="44-selection-controls"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "before"}
-          onClick={() => setVersion("before")}
-        >
-          Before（使い分けなし）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={version === "after"}
-          onClick={() => setVersion("after")}
-        >
-          After（使い分けあり）
-        </button>
-      </div>
+      <Content.Segmented
+        label="表示バージョン"
+        value={version}
+        options={[
+          { value: "before", label: "Before（使い分けなし）" },
+          { value: "after", label: "After（使い分けあり）" },
+        ]}
+        onChange={setVersion}
+      />
       <SettingsPanel version={version} />
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before と After
         を切り替えて、同じ通知設定の画面を比べてください。各コントロールは実際に操作できます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -128,11 +113,10 @@ function SettingsPanel({ version }: { version: Version }) {
   };
 
   return (
-    <div data-coupling="group" data-inset="group">
-      <div
-        className="sel-demo-panel"
-        data-inset="group"
-        data-coupling="pair"
+    <Inset.Pad inset="group" gap="group">
+      <Surface.Preview
+        gap="pair"
+        hook="sel-demo-panel"
         data-spacing-exempt={before ? "before-demo" : undefined}
       >
         {before ? (
@@ -166,15 +150,15 @@ function SettingsPanel({ version }: { version: Version }) {
                 }}
               />
             </label>
-            <button
+            <Surface.PrimaryButton
+              hook="sel-before-save"
               type="button"
-              className="cta-primary sel-before-save"
               onClick={() =>
                 setLog("「保存」を押しました。スイッチは切り替えた時点で反映されるべきです。")
               }
             >
               保存
-            </button>
+            </Surface.PrimaryButton>
           </>
         ) : (
           <>
@@ -218,12 +202,7 @@ function SettingsPanel({ version }: { version: Version }) {
             ))}
 
             <p data-salience="primary">受け取り方法（排他的な1つ）</p>
-            <div
-              role="radiogroup"
-              aria-label="受け取り方法"
-              data-layout="stack"
-              data-coupling="atom"
-            >
+            <Layout.Stack gap="atom" role="radiogroup" aria-label="受け取り方法">
               {(
                 [
                   ["push", "プッシュ通知"],
@@ -243,16 +222,10 @@ function SettingsPanel({ version }: { version: Version }) {
                   {label}
                 </label>
               ))}
-            </div>
+            </Layout.Stack>
 
             <p data-salience="primary">表示期間（セグメンテッド）</p>
-            <div
-              className="sel-segmented segmented"
-              role="tablist"
-              aria-label="表示期間"
-              data-layout="row"
-              data-coupling="atom"
-            >
+            <Content.Segmented label="表示期間">
               {PERIOD_OPTIONS.map(([id, label]) => (
                 <button
                   key={id}
@@ -267,20 +240,20 @@ function SettingsPanel({ version }: { version: Version }) {
                   {label}
                 </button>
               ))}
-            </div>
+            </Content.Segmented>
           </>
         )}
-      </div>
+      </Surface.Preview>
       {log ? (
-        <p className="demo-note" data-salience="supporting" role="status">
+        <Content.Caption salience="supporting" role="status">
           {log}
-        </p>
+        </Content.Caption>
       ) : null}
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         {before
           ? "Before：即時設定にチェックボックス、スイッチの下に保存ボタン。印は小さく、親に一部選択がありません。"
           : "After：スイッチ・チェックボックス・ラジオ・セグメントで形と反映タイミングが一致します。行全体が 44px 以上です。"}
-      </p>
-    </div>
+      </Content.Caption>
+    </Inset.Pad>
   );
 }

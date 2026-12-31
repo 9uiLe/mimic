@@ -1,5 +1,5 @@
-import type { InputHTMLAttributes, ReactNode } from "react";
-import type { ForbiddenCallerProps } from "../../schema/components";
+import type { HTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
+import type { DemoForbiddenCallerProps } from "../../schema/components";
 
 type DataAttrs = Record<`data-${string}`, string | number | boolean | undefined>;
 
@@ -13,11 +13,13 @@ export function Segmented<T extends string>({
   value,
   options,
   onChange,
-}: ForbiddenCallerProps & {
+  children,
+}: DemoForbiddenCallerProps & {
   label: string;
-  value: T;
-  options: ReadonlyArray<SegmentedOption<T>>;
-  onChange: (value: T) => void;
+  value?: T;
+  options?: ReadonlyArray<SegmentedOption<T>>;
+  onChange?: (value: T) => void;
+  children?: ReactNode;
 }) {
   return (
     <div
@@ -29,17 +31,18 @@ export function Segmented<T extends string>({
       role="tablist"
       aria-label={label}
     >
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          role="tab"
-          aria-selected={value === option.value}
-          onClick={() => onChange(option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
+      {children ??
+        options?.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            role="tab"
+            aria-selected={value === option.value}
+            onClick={() => onChange?.(option.value)}
+          >
+            {option.label}
+          </button>
+        ))}
     </div>
   );
 }
@@ -49,15 +52,18 @@ export function Switch({
   checked,
   onChange,
   hook,
+  children,
   ...rest
-}: ForbiddenCallerProps &
+}: DemoForbiddenCallerProps &
   DataAttrs & {
-    label: ReactNode;
-    checked: boolean;
-    onChange: (checked: boolean) => void;
+    label?: ReactNode;
+    checked?: boolean;
+    onChange?: (checked: boolean) => void;
     hook?: string;
+    children?: ReactNode;
   }) {
   return (
+    // biome-ignore lint/a11y/noLabelWithoutControl: children may supply the nested input
     <label
       {...rest}
       className={hook ? `toggle ${hook}` : "toggle"}
@@ -66,14 +72,18 @@ export function Switch({
       data-layout="row"
       data-coupling="pair"
     >
-      <input
-        type="checkbox"
-        role="switch"
-        aria-checked={checked}
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      {label}
+      {children ? (
+        children
+      ) : (
+        <input
+          type="checkbox"
+          role="switch"
+          aria-checked={checked}
+          checked={checked}
+          onChange={(event) => onChange?.(event.target.checked)}
+        />
+      )}
+      {children ? null : label}
     </label>
   );
 }
@@ -82,21 +92,14 @@ export function Slider({
   label,
   hook,
   ...rest
-}: ForbiddenCallerProps &
+}: DemoForbiddenCallerProps &
   Omit<InputHTMLAttributes<HTMLInputElement>, "className" | "style" | "type"> & {
     label?: ReactNode;
     hook?: string;
   }) {
-  const input = <input {...rest} type="range" />;
   if (label === undefined) {
     return (
-      <span
-        className={hook ? `demo-slider ${hook}` : "demo-slider"}
-        data-component="Slider"
-        data-kind="content"
-      >
-        {input}
-      </span>
+      <input {...rest} type="range" className={hook} data-component="Slider" data-kind="content" />
     );
   }
   return (
@@ -108,7 +111,7 @@ export function Slider({
       data-coupling="pair"
     >
       <span data-salience="secondary">{label}</span>
-      {input}
+      <input {...rest} type="range" />
     </label>
   );
 }
@@ -118,8 +121,8 @@ export function Caption({
   salience = "supporting",
   hook,
   ...rest
-}: ForbiddenCallerProps &
-  DataAttrs & {
+}: DemoForbiddenCallerProps &
+  Omit<HTMLAttributes<HTMLParagraphElement>, "className"> & {
     children?: ReactNode;
     salience?: "secondary" | "supporting" | "metadata";
     hook?: string;
@@ -143,7 +146,7 @@ export function Measurement({
   children,
   hook,
   ...rest
-}: ForbiddenCallerProps &
+}: DemoForbiddenCallerProps &
   DataAttrs & {
     label?: ReactNode;
     value?: ReactNode;

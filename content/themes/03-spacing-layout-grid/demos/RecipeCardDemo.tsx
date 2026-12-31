@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 type ScaleMode = "scale8" | "scale4" | "arbitrary";
@@ -46,40 +47,19 @@ export default function RecipeCardDemo() {
   const [grid, setGrid] = useState(false);
 
   return (
-    <div className="demo" data-demo-id="recipe-card" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="レシピカードの表示切替"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
-        >
-          Before（場当たりの余白）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（スケール＋内外の差）
-        </button>
-      </div>
+    <Layout.DemoRoot demoId="recipe-card" state={mode}>
+      <Content.Segmented
+        label="レシピカードの表示切替"
+        value={mode}
+        options={[
+          { value: "before", label: "Before（場当たりの余白）" },
+          { value: "after", label: "After（スケール＋内外の差）" },
+        ]}
+        onChange={setMode}
+      />
       {mode === "after" ? (
         <>
-          <div
-            className="segmented"
-            data-layout="row"
-            data-coupling="group"
-            role="tablist"
-            aria-label="余白スケール"
-          >
+          <Content.Segmented label="余白スケール">
             {(
               [
                 ["scale8", "8ptスケール"],
@@ -97,17 +77,8 @@ export default function RecipeCardDemo() {
                 {label}
               </button>
             ))}
-          </div>
-          <label className="toggle">
-            <input
-              type="checkbox"
-              role="switch"
-              aria-checked={grid}
-              checked={grid}
-              onChange={(event) => setGrid(event.target.checked)}
-            />
-            8pxグリッドを重ねて表示
-          </label>
+          </Content.Segmented>
+          <Content.Switch label="8pxグリッドを重ねて表示" checked={grid} onChange={setGrid} />
         </>
       ) : null}
       <RecipeStack
@@ -115,18 +86,18 @@ export default function RecipeCardDemo() {
         scale={mode === "before" ? "scale8" : scale}
         grid={mode === "after" && grid}
       />
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before はカードの内側が 6px と窮屈なのに、カード同士は 18px
         離れていて、さらにタイトルと補足の間（14px）がカードの内側余白より広くなっています。中身がカードの枠から浮いて見え、どの文字がどのカードのものか一瞬迷います。After
         の
         8ptスケールでは、内側の関係が近いところほど狭く、グループの外側ほど広くなり、カードの中身が1つのまとまりとして読めます。
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Content.Caption>
+      <Content.Caption salience="supporting">
         After のまま「スケール外の値」に切り替えると、内外の関係は保ったまま、13px や 7px
         のような半端な値になります。見た目の差は小さいですが、画面ごとに値がばらつき、実装とデザインの突き合わせで毎回迷う原因になります。4pt補助ありは、8の倍数だけでは窮屈な小さな間隔に
         4px や 12px を許す運用です。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
@@ -150,9 +121,9 @@ function RecipeStack({ panel, scale, grid }: { panel: DemoMode; scale: ScaleMode
 
   if (before) {
     return (
-      <div
-        className="preview-card"
-        data-demo-panel={panel}
+      <Surface.Preview
+        panel={panel}
+        hook="preview-card"
         data-spacing-exempt="before-demo"
         data-crap-exempt="before-demo"
         style={{ position: "relative", overflow: "hidden" }}
@@ -176,26 +147,25 @@ function RecipeStack({ panel, scale, grid }: { panel: DemoMode; scale: ScaleMode
                 <p data-salience="primary" style={{ marginBottom: 14 }}>
                   {recipe.title}
                 </p>
-                <div data-layout="row" data-coupling="pair">
+                <Layout.Row gap="pair">
                   <span data-salience="secondary">{recipe.meta}</span>
                   <span data-salience="metadata">{recipe.kcal}</span>
-                </div>
+                </Layout.Row>
               </article>
             ))}
           </div>
         </div>
-      </div>
+      </Surface.Preview>
     );
   }
 
   const layout = AFTER_LAYOUTS[scale];
 
   return (
-    <div
-      className="preview-card"
-      data-demo-panel={panel}
+    <Surface.Preview
+      panel={panel}
+      hook="preview-card"
       data-crap-scope=""
-      data-inset="group"
       style={{ position: "relative", overflow: "hidden" }}
     >
       {gridOverlay}
@@ -221,6 +191,6 @@ function RecipeStack({ panel, scale, grid }: { panel: DemoMode; scale: ScaleMode
           {layout.note}
         </p>
       </div>
-    </div>
+    </Surface.Preview>
   );
 }

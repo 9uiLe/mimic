@@ -1,10 +1,17 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
+import type {
+  ButtonHTMLAttributes,
+  CSSProperties,
+  HTMLAttributes,
+  InputHTMLAttributes,
+  ReactNode,
+  Ref,
+} from "react";
+import type { DemoForbiddenCallerProps } from "../../schema/components";
 import type { CouplingLevel } from "../../schema/crap";
-import type { ForbiddenCallerProps } from "../../schema/components";
 
 type DataAttrs = Record<`data-${string}`, string | number | boolean | undefined>;
 
-type PreviewTag = "div" | "article" | "section" | "ul" | "form" | "aside";
+type PreviewTag = "div" | "article" | "section" | "ul" | "form" | "aside" | "svg";
 
 export function Preview({
   as = "div",
@@ -13,15 +20,19 @@ export function Preview({
   hook,
   children,
   ...rest
-}: ForbiddenCallerProps &
-  DataAttrs & {
+}: DemoForbiddenCallerProps &
+  Omit<HTMLAttributes<HTMLDivElement>, "className"> & {
     as?: PreviewTag;
     gap?: CouplingLevel;
-    panel?: "before" | "after";
+    panel?: "before" | "after" | undefined;
     hook?: string;
+    style?: CSSProperties;
     children?: ReactNode;
+    ref?: Ref<HTMLDivElement>;
+    viewBox?: string;
+    width?: string | number;
   }) {
-  const Tag = as;
+  const Tag = as as "div";
   return (
     <Tag
       {...rest}
@@ -31,7 +42,7 @@ export function Preview({
       data-preview-frame=""
       data-demo-panel={panel}
       data-inset="preview"
-      data-coupling={gap}
+      {...(gap ? { "data-coupling": gap } : {})}
     >
       {children}
     </Tag>
@@ -46,11 +57,12 @@ export function Button({
   children,
   type = "button",
   ...rest
-}: ForbiddenCallerProps &
-  Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "style"> & {
+}: DemoForbiddenCallerProps &
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> & {
     variant?: ButtonVariant;
     hook?: string;
     children?: ReactNode;
+    ref?: Ref<HTMLButtonElement>;
   }) {
   const variantClass =
     variant === "primary"
@@ -79,10 +91,11 @@ export function PrimaryButton({
   children,
   type = "button",
   ...rest
-}: ForbiddenCallerProps &
-  Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "style"> & {
+}: DemoForbiddenCallerProps &
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> & {
     hook?: string;
     children?: ReactNode;
+    ref?: Ref<HTMLButtonElement>;
   }) {
   return (
     <button
@@ -105,7 +118,7 @@ export function Field({
   hook,
   children,
   ...rest
-}: ForbiddenCallerProps &
+}: DemoForbiddenCallerProps &
   DataAttrs & {
     gap?: CouplingLevel;
     inset?: CouplingLevel;
@@ -131,7 +144,7 @@ export function Field({
 export function Input({
   hook,
   ...rest
-}: ForbiddenCallerProps &
+}: DemoForbiddenCallerProps &
   Omit<InputHTMLAttributes<HTMLInputElement>, "className" | "style"> & {
     hook?: string;
   }) {
@@ -150,7 +163,7 @@ export function Badge({
   hook,
   children,
   ...rest
-}: ForbiddenCallerProps &
+}: DemoForbiddenCallerProps &
   DataAttrs & {
     hook?: string;
     children?: ReactNode;

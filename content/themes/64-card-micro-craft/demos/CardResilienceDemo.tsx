@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type TitleMode = "one" | "three";
 type ImageMode = "loaded" | "loading" | "failed";
@@ -173,10 +174,10 @@ function ResilienceGrid({
           );
         })}
       </div>
-      <p className="demo-measure" data-salience="secondary">
+      <Content.Measurement>
         3枚の高さの差：{spread}px
         {heights.length === 3 ? `（${heights.join(" / ")}px）` : ""}
-      </p>
+      </Content.Measurement>
     </>
   );
 
@@ -207,96 +208,39 @@ export default function CardResilienceDemo() {
   const [metaMode, setMetaMode] = useState<MetaMode>("many");
 
   return (
-    <div
-      className="demo"
-      data-demo-id="card-resilience"
-      data-demo-state={lane}
-      data-theme="64-card-micro-craft"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="タイトルの行数"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={titleMode === "one"}
-          onClick={() => {
-            setLane("after");
-            setTitleMode("one");
-          }}
-        >
-          タイトル1行
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={titleMode === "three"}
-          onClick={() => setTitleMode("three")}
-        >
-          タイトル3行
-        </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="画像の状態"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={imageMode === "loaded"}
-          onClick={() => setImageMode("loaded")}
-        >
-          画像あり
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={imageMode === "loading"}
-          onClick={() => setImageMode("loading")}
-        >
-          読み込み中
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={imageMode === "failed"}
-          onClick={() => setImageMode("failed")}
-        >
-          画像失敗
-        </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="メタ情報の量"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={metaMode === "few"}
-          onClick={() => setMetaMode("few")}
-        >
-          メタ情報 少
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={metaMode === "many"}
-          onClick={() => setMetaMode("many")}
-        >
-          メタ情報 多
-        </button>
-      </div>
-      <div className="preview-frame card-mc-res-stage" data-preview-frame="" data-coupling="group">
+    <Layout.DemoRoot demoId="card-resilience" state={lane} theme="64-card-micro-craft">
+      <Content.Segmented
+        label="タイトルの行数"
+        value={titleMode}
+        options={[
+          { value: "one", label: "タイトル1行" },
+          { value: "three", label: "タイトル3行" },
+        ]}
+        onChange={(next) => {
+          setLane("after");
+          setTitleMode(next);
+        }}
+      />
+      <Content.Segmented
+        label="画像の状態"
+        value={imageMode}
+        options={[
+          { value: "loaded", label: "画像あり" },
+          { value: "loading", label: "読み込み中" },
+          { value: "failed", label: "画像失敗" },
+        ]}
+        onChange={setImageMode}
+      />
+      <Content.Segmented
+        label="メタ情報の量"
+        value={metaMode}
+        options={[
+          { value: "few", label: "メタ情報 少" },
+          { value: "many", label: "メタ情報 多" },
+        ]}
+        onChange={setMetaMode}
+      />
+      <Surface.Preview gap="group" hook="card-mc-res-stage">
         <ResilienceGrid
           crafted={false}
           titleMode={titleMode}
@@ -309,13 +253,13 @@ export default function CardResilienceDemo() {
           imageMode={imageMode}
           metaMode={metaMode}
         />
-      </div>
-      <p className="demo-note" data-salience="secondary">
+      </Surface.Preview>
+      <Content.Caption salience="secondary">
         Before
         は、画像の縦横比がまちまちで、失敗すると画像の場所がつぶれ、長いタイトルがそのまま伸びます。After
         は、画像の枠を 16:9
         で確保し、タイトルを2行で止めて2行分の高さを予約し、フッターを下端に寄せるので、3枚の下端とフッターの位置が揃います。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

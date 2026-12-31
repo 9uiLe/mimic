@@ -7,7 +7,6 @@
 [data-theme="43-text-field"] .field-before-input {
   width: 100%;
   min-height: 36px;
-  padding: var(--space-4);
   border: 1px solid var(--color-line);
   border-radius: var(--space-4);
   font-size: var(--type-body-2-size);
@@ -20,9 +19,7 @@
 [data-theme="43-text-field"] .field-after-row {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
   min-height: 44px;
-  padding: 0 var(--space-8);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   background: var(--color-bg);

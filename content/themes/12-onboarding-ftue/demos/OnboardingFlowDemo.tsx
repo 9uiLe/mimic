@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -42,14 +43,8 @@ export default function OnboardingFlowDemo() {
   };
 
   return (
-    <div className="demo" data-demo-id="onboarding-flow" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="オンボーディングの比較"
-      >
+    <Layout.DemoRoot demoId="onboarding-flow" state={mode}>
+      <Content.Segmented label="オンボーディングの比較">
         <button
           type="button"
           role="tab"
@@ -78,7 +73,7 @@ export default function OnboardingFlowDemo() {
         >
           After（価値先出し）
         </button>
-      </div>
+      </Content.Segmented>
 
       <Panel isAfter={isAfter}>
         {!isAfter ? (
@@ -118,36 +113,35 @@ export default function OnboardingFlowDemo() {
       <p className="status" data-inset="group" data-salience="secondary" role="status">
         {note}
       </p>
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before は起動直後の権限・カルーセル・ログイン壁が連続します。After
         はホーム相当を即表示し、成功体験の直後だけ文脈付きで通知を提案します。
-      </p>
+      </Content.Caption>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         「Before（典型的な離脱コース）」と「After（価値先出し＋文脈権限）」を実際にタップして、初回ユーザーの心理負荷の違いを体感してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
 function Panel({ isAfter, children }: { isAfter: boolean; children: ReactNode }) {
   return (
-    <div
-      className="phone-frame"
-      data-coupling="cluster"
-      data-inset="group"
+    <Surface.Preview
+      gap="cluster"
+      hook="phone-frame"
       data-typography-exempt={isAfter ? undefined : "before-demo"}
       data-spacing-exempt={isAfter ? undefined : "before-demo"}
     >
-      <div className="phone-body" data-coupling="group" data-inset="group">
+      <Inset.Pad inset="group" gap="group" hook="phone-body">
         <p className={isAfter ? "text-success" : "text-danger"} data-salience="supporting">
           {isAfter
             ? "After: 価値先出し（Value-First）＋ 文脈に応じた権限要求"
             : "Before: 5枚カルーセル ＋ 強制ログイン壁 ＋ 起動直後の権限ダイアログ"}
         </p>
         {children}
-      </div>
-    </div>
+      </Inset.Pad>
+    </Surface.Preview>
   );
 }
 
@@ -155,21 +149,21 @@ function BeforePanel({ slide, onAdvance }: { slide: number; onAdvance: () => voi
   const fallback = SLIDE_COPY[0] as { title: string; body: string };
   const { title, body } = SLIDE_COPY[slide - 1] ?? fallback;
   return (
-    <div data-coupling="pair">
-      <div data-layout="row" data-coupling="atom" data-inset="atom">
+    <Layout.Stack gap="pair">
+      <Inset.Pad inset="atom" gap="atom">
         <span data-salience="metadata">機能紹介スライド {slide} / 5</span>
         <span className="badge text-danger" data-salience="metadata">
           スキップ不可
         </span>
-      </div>
-      <div data-inset="group" data-coupling="atom">
+      </Inset.Pad>
+      <Inset.Pad inset="group" gap="atom">
         <strong data-salience="primary">{title}</strong>
         <p data-salience="secondary">{body}</p>
-      </div>
-      <button type="button" className="cta-primary" onClick={onAdvance}>
+      </Inset.Pad>
+      <Surface.PrimaryButton type="button" onClick={onAdvance}>
         {slide < 5 ? `次へ（${slide}/5）` : "最初から見直す"}
-      </button>
-    </div>
+      </Surface.PrimaryButton>
+    </Layout.Stack>
   );
 }
 
@@ -187,18 +181,18 @@ function AfterPanel({
   onReset: () => void;
 }) {
   return (
-    <div data-coupling="pair">
+    <Layout.Stack gap="pair">
       <h3 data-salience="primary">起動即ホーム：まず1つ目のタスクを体験</h3>
       <p data-salience="secondary">
         カルーセルも会員登録壁も置かず、サンプル入りの実画面を即表示。「最初の成功体験（Aha
         Moment）」を作ってから必要な権限だけ頼みます。
       </p>
       {!triedAction ? (
-        <button type="button" className="cta-primary" onClick={onTry}>
+        <Surface.PrimaryButton type="button" onClick={onTry}>
           今日の予定を1件追加してみる（登録不要）
-        </button>
+        </Surface.PrimaryButton>
       ) : (
-        <div data-coupling="atom" data-inset="group">
+        <Inset.Pad inset="group" gap="atom">
           <p className="text-success" data-salience="primary">
             ✓ 予定を追加しました！（Aha Moment 達成）
           </p>
@@ -209,9 +203,9 @@ function AfterPanel({
                 ユーザーが通知のメリットを理解した瞬間に初めてプリパーミッションを提示します。
               </p>
               <div data-layout="row" className="onboarding-reminder-actions">
-                <button type="button" className="cta-primary" onClick={onEnableReminder}>
+                <Surface.PrimaryButton type="button" onClick={onEnableReminder}>
                   リマインドをONにする
-                </button>
+                </Surface.PrimaryButton>
                 <button type="button" onClick={onReset}>
                   リセット
                 </button>
@@ -228,8 +222,8 @@ function AfterPanel({
               </button>
             </>
           )}
-        </div>
+        </Inset.Pad>
       )}
-    </div>
+    </Layout.Stack>
   );
 }

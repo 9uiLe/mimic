@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 type Scene = "filter" | "paywall";
@@ -37,46 +38,25 @@ export default function CritiqueDemo() {
   const spec = SCENES[scene];
 
   return (
-    <div className="demo" data-demo-id="design-critique" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="批評スタイルの切替"
-      >
+    <Layout.DemoRoot demoId="design-critique" state={mode}>
+      <Content.Segmented label="批評スタイルの切替">
         <button type="button" role="tab" aria-selected={ng} onClick={() => setMode("before")}>
           Before（NGフィードバック）
         </button>
         <button type="button" role="tab" aria-selected={!ng} onClick={() => setMode("after")}>
           After（構造化 Critique）
         </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="シーン"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={scene === "filter"}
-          onClick={() => setScene("filter")}
-        >
-          例1：検索フィルタ
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={scene === "paywall"}
-          onClick={() => setScene("paywall")}
-        >
-          例2：課金画面
-        </button>
-      </div>
-      <div className="a11y-panel" data-coupling="group" data-inset="group">
+      </Content.Segmented>
+      <Content.Segmented
+        label="シーン"
+        value={scene}
+        options={[
+          { value: "filter", label: "例1：検索フィルタ" },
+          { value: "paywall", label: "例2：課金画面" },
+        ]}
+        onChange={setScene}
+      />
+      <Surface.Preview gap="group" hook="a11y-panel">
         {ng ? (
           <p className="text-danger">{spec.beforeNg}</p>
         ) : (
@@ -87,11 +67,11 @@ export default function CritiqueDemo() {
             <li>Question：{spec.question}</li>
           </ul>
         )}
-      </div>
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      <Content.Caption salience="supporting">
         Before（曖昧なダメ出し＋処方箋押し付け）と After（4段階の構造化
         Critique）を2つの実務シーンで切り替えて比較してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

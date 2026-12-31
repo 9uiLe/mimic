@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type TypeScale = "100" | "135" | "175";
 type DemoMode = "before" | "after";
@@ -12,14 +13,8 @@ export default function DynamicTypeDemo() {
   const stacked = scale === "175";
 
   return (
-    <div className="demo" data-demo-id="dynamic-type" data-demo-state={scale} data-a11y-mode={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="文字サイズ"
-      >
+    <Layout.DemoRoot demoId="dynamic-type" state={scale} data-a11y-mode={mode}>
+      <Content.Segmented label="文字サイズ">
         <button
           type="button"
           role="tab"
@@ -53,13 +48,12 @@ export default function DynamicTypeDemo() {
         >
           特大 175%
         </button>
-      </div>
+      </Content.Segmented>
 
-      <div
-        className="a11y-panel"
-        data-demo-panel="before"
-        data-coupling="pair"
-        data-inset="group"
+      <Surface.Preview
+        gap="pair"
+        panel="before"
+        hook="a11y-panel"
         data-spacing-exempt="before-demo"
         data-typography-exempt="before-demo"
         data-crap-exempt="before-demo"
@@ -76,13 +70,12 @@ export default function DynamicTypeDemo() {
             文字拡大で上下が見切れ、プラン名も省略されて内容が判読できません。
           </p>
         ) : null}
-      </div>
+      </Surface.Preview>
 
-      <div
-        className="a11y-panel"
-        data-demo-panel="after"
-        data-coupling="pair"
-        data-inset="group"
+      <Surface.Preview
+        gap="pair"
+        panel="after"
+        hook="a11y-panel"
         data-typography-exempt="dynamic-type-demo"
       >
         <p className="text-success" data-salience="supporting">
@@ -92,9 +85,9 @@ export default function DynamicTypeDemo() {
           <span style={{ fontSize: titleSize }}>年額プレミアムプラン（20%お得）</span>
           <span style={{ fontSize: subSize }}>¥9,800/年</span>
         </div>
-      </div>
+      </Surface.Preview>
 
-      <div className="preview-card" data-coupling="pair" data-inset="group">
+      <Surface.Preview gap="pair" hook="preview-card">
         <p data-salience="primary">VoiceOver 読み上げプレビュー比較</p>
         <p className="text-danger" data-salience="supporting">
           Before（未設定）: 「年額プレミアムプラン…（スワイプ）¥9,800/年（スワイプ）ボタン」→
@@ -105,7 +98,7 @@ export default function DynamicTypeDemo() {
           「年額プレミアムプラン、20%お得、9,800円/年、ボタン。ダブルタップでプランを選択します」→
           1フォーカスで完結
         </p>
-      </div>
-    </div>
+      </Surface.Preview>
+    </Layout.DemoRoot>
   );
 }

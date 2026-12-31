@@ -13,11 +13,6 @@
 [data-theme="38-brand-color-oklch"] .brand-recipe-phone[data-brand-mode="after"] {
   background: var(--color-bg);
 }
-
-[data-theme="38-brand-color-oklch"] .brand-recipe-header {
-  padding: var(--space-16);
-}
-
 [data-theme="38-brand-color-oklch"]
   .brand-recipe-phone[data-brand-mode="before"]
   .brand-recipe-header {
@@ -41,19 +36,15 @@
 [data-theme="38-brand-color-oklch"] .brand-recipe-header-text-before {
   background: var(--color-bg-elevated);
   border-radius: var(--radius-md);
-  padding: var(--space-8);
 }
 
 [data-theme="38-brand-color-oklch"] .brand-recipe-body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
-  padding: var(--space-16);
 }
 
 [data-theme="38-brand-color-oklch"] .brand-recipe-card {
   border-radius: var(--radius-lg);
-  padding: var(--space-16);
 }
 
 [data-theme="38-brand-color-oklch"]
@@ -184,7 +175,6 @@
 [data-theme="38-brand-color-oklch"] .brand-recipe-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-8);
 }
 
 [data-theme="38-brand-color-oklch"] .brand-recipe-actions > * {
@@ -209,7 +199,6 @@
   background: var(--color-bg-elevated);
   border-radius: var(--radius-sm);
   color: var(--color-ink);
-  padding: 0 var(--space-4);
 }
 
 [data-theme="38-brand-color-oklch"]
@@ -261,7 +250,6 @@
   flex: 1 1 0;
   justify-content: center;
   min-height: 32px;
-  padding-bottom: var(--space-4);
 }
 
 [data-theme="38-brand-color-oklch"] .brand-tone-step[data-tone-step="50"] {
@@ -288,5 +276,4 @@
   background: var(--color-bg-elevated);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
-  padding: 0 var(--space-4);
 }

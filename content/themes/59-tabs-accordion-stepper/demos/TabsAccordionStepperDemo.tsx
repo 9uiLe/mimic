@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type DemoKind = "tabs" | "accordion" | "stepper";
@@ -86,20 +87,13 @@ export default function TabsAccordionStepperDemo() {
   };
 
   return (
-    <div
-      className="demo"
-      data-demo-id="tabs-accordion-stepper"
-      data-demo-state={version}
-      data-theme="59-tabs-accordion-stepper"
+    <Layout.DemoRoot
+      demoId="tabs-accordion-stepper"
+      state={version}
+      theme="59-tabs-accordion-stepper"
     >
-      <div data-layout="stack" data-coupling="cluster">
-        <div
-          className="segmented"
-          data-layout="row"
-          data-coupling="group"
-          role="tablist"
-          aria-label="部品種別"
-        >
+      <Layout.Stack gap="cluster">
+        <Content.Segmented label="部品種別">
           {(
             [
               ["tabs", "Tabs"],
@@ -117,38 +111,23 @@ export default function TabsAccordionStepperDemo() {
               {label}
             </button>
           ))}
-        </div>
-        <div
-          className="segmented"
-          data-layout="row"
-          data-coupling="group"
-          role="tablist"
-          aria-label="表示バージョン"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={version === "before"}
-            onClick={() => setVersion("before")}
-          >
-            Before（よくある崩れ）
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={version === "after"}
-            onClick={() => setVersion("after")}
-          >
-            After（整理された設計）
-          </button>
-        </div>
-      </div>
+        </Content.Segmented>
+        <Content.Segmented
+          label="表示バージョン"
+          value={version}
+          options={[
+            { value: "before", label: "Before（よくある崩れ）" },
+            { value: "after", label: "After（整理された設計）" },
+          ]}
+          onChange={setVersion}
+        />
+      </Layout.Stack>
 
-      <div className="phone-frame tas-stage" data-inset="group">
+      <Surface.Preview hook="phone-frame tas-stage">
         {kind === "tabs" ? (
           before ? (
-            <div data-layout="stack" data-coupling="group" data-spacing-exempt="before-demo">
-              <div className="tas-tab-wrap-bad" data-layout="row" data-coupling="atom">
+            <Layout.Stack gap="group" data-spacing-exempt="before-demo">
+              <Layout.Row gap="atom" hook="tas-tab-wrap-bad">
                 {TAB_ITEMS.map((t) => {
                   return (
                     <button
@@ -161,13 +140,13 @@ export default function TabsAccordionStepperDemo() {
                     </button>
                   );
                 })}
-              </div>
+              </Layout.Row>
               <p className="tas-panel tas-panel-bad" data-salience="secondary">
                 {selectedTab.body}
               </p>
-            </div>
+            </Layout.Stack>
           ) : (
-            <div data-layout="stack" data-coupling="group">
+            <Layout.Stack gap="group">
               <div
                 className="tas-tablist"
                 role="tablist"
@@ -212,23 +191,18 @@ export default function TabsAccordionStepperDemo() {
                   </div>
                 );
               })}
-            </div>
+            </Layout.Stack>
           )
         ) : null}
 
         {kind === "accordion" ? (
           before ? (
-            <div data-layout="stack" data-coupling="pair" data-spacing-exempt="before-demo">
+            <Layout.Stack gap="pair" data-spacing-exempt="before-demo">
               {FAQ_ITEMS.map((item) => {
                 const isOpen = openAccBefore === item.id;
                 return (
-                  <div
-                    key={item.id}
-                    className="tas-acc-card-bad"
-                    data-layout="stack"
-                    data-coupling="atom"
-                  >
-                    <div className="tas-acc-head-bad" data-layout="row" data-coupling="pair">
+                  <Layout.Stack gap="atom" hook="tas-acc-card-bad" key={item.id}>
+                    <Layout.Row gap="pair" hook="tas-acc-head-bad">
                       <span data-salience="secondary">{item.q}</span>
                       <button
                         type="button"
@@ -241,27 +215,22 @@ export default function TabsAccordionStepperDemo() {
                       >
                         {isOpen ? "−" : "+"}
                       </button>
-                    </div>
+                    </Layout.Row>
                     {isOpen ? (
                       <p className="tas-acc-body-bad" data-salience="metadata">
                         {item.a}
                       </p>
                     ) : null}
-                  </div>
+                  </Layout.Stack>
                 );
               })}
-            </div>
+            </Layout.Stack>
           ) : (
-            <div className="tas-acc-list" data-layout="stack" data-coupling="atom">
+            <Layout.Stack gap="atom" hook="tas-acc-list">
               {FAQ_ITEMS.map((item) => {
                 const isOpen = Boolean(openAccAfter[item.id]);
                 return (
-                  <div
-                    key={item.id}
-                    className="tas-acc-row"
-                    data-layout="stack"
-                    data-coupling="atom"
-                  >
+                  <Layout.Stack gap="atom" hook="tas-acc-row" key={item.id}>
                     <button
                       type="button"
                       className="tas-acc-trigger"
@@ -289,27 +258,27 @@ export default function TabsAccordionStepperDemo() {
                         {item.a}
                       </p>
                     ) : null}
-                  </div>
+                  </Layout.Stack>
                 );
               })}
-            </div>
+            </Layout.Stack>
           )
         ) : null}
 
         {kind === "stepper" ? (
           before ? (
-            <div data-layout="stack" data-coupling="group" data-spacing-exempt="before-demo">
+            <Layout.Stack gap="group" data-spacing-exempt="before-demo">
               <p data-salience="metadata">
                 Step {stepIdx + 1}：{STEP_LABELS[stepIdx]}
               </p>
-              <div className="tas-step-labels-bad" data-layout="row" data-coupling="pair">
+              <Layout.Row gap="pair" hook="tas-step-labels-bad">
                 {STEP_LABELS.map((label, idx) => (
                   <span key={label} data-salience={idx === stepIdx ? "primary" : "metadata"}>
                     {label}
                   </span>
                 ))}
-              </div>
-              <div data-layout="row" data-coupling="pair">
+              </Layout.Row>
+              <Layout.Row gap="pair">
                 <button
                   type="button"
                   className="tas-step-nav-bad"
@@ -332,22 +301,17 @@ export default function TabsAccordionStepperDemo() {
                 >
                   次へ
                 </button>
-              </div>
-            </div>
+              </Layout.Row>
+            </Layout.Stack>
           ) : (
-            <div data-layout="stack" data-coupling="group">
-              <div className="tas-stepper" data-layout="row" data-coupling="pair">
+            <Layout.Stack gap="group">
+              <Layout.Row gap="pair" hook="tas-stepper">
                 {STEP_LABELS.map((label, idx) => {
                   const isDone = idx < stepIdx;
                   const isCurrent = idx === stepIdx;
                   const canJump = idx <= maxReached && !isCurrent;
                   return (
-                    <div
-                      key={label}
-                      className="tas-step-cell"
-                      data-layout="row"
-                      data-coupling="atom"
-                    >
+                    <Layout.Row gap="atom" hook="tas-step-cell" key={label}>
                       <button
                         type="button"
                         className="tas-step-node-btn"
@@ -391,15 +355,15 @@ export default function TabsAccordionStepperDemo() {
                           aria-hidden="true"
                         />
                       ) : null}
-                    </div>
+                    </Layout.Row>
                   );
                 })}
-              </div>
+              </Layout.Row>
               <p className="tas-panel" data-salience="secondary">
                 現在（{stepIdx + 1} / {STEP_LABELS.length}）：
                 <strong>{STEP_LABELS[stepIdx]}</strong>— 完了済み（✓）を押すと直接戻れます。
               </p>
-              <div data-layout="row" data-coupling="pair">
+              <Layout.Row gap="pair">
                 <button
                   type="button"
                   className="tas-step-nav"
@@ -431,11 +395,11 @@ export default function TabsAccordionStepperDemo() {
                 >
                   次へ進む
                 </button>
-              </div>
-            </div>
+              </Layout.Row>
+            </Layout.Stack>
           )
         ) : null}
-      </div>
+      </Surface.Preview>
 
       {log ? (
         <p role="status" data-salience="metadata">
@@ -455,10 +419,10 @@ export default function TabsAccordionStepperDemo() {
                   ? "Before：完了/現在/未到達が区別できず、完了ステップへ戻れません。"
                   : "After：3状態とコネクタ線で道のりが一目で分かり、完了済みへ戻れます。"}
       </p>
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         部品と Before / After
         を切り替えて、タップ領域・折り返し・開閉状態・進捗表現の違いを触って確認してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

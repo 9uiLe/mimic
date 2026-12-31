@@ -1,7 +1,6 @@
 [data-theme="65-textfield-micro-craft"] .tf-mc-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
 }
 
 [data-theme="65-textfield-micro-craft"] .tf-mc-head {
@@ -11,7 +10,6 @@
 [data-theme="65-textfield-micro-craft"] .tf-mc-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
 }
 
 [data-theme="65-textfield-micro-craft"] .tf-mc-shell {
@@ -21,7 +19,6 @@
   border-radius: var(--radius-md);
   border: 1px solid var(--color-line-strong);
   background: var(--color-bg-elevated);
-  padding: 0 var(--space-8) 0 var(--space-16);
   transition:
     box-shadow var(--duration-fast) ease,
     border-color var(--duration-fast) ease;
@@ -63,7 +60,6 @@
   background: transparent;
   color: var(--color-ink);
   min-height: 44px;
-  padding: var(--space-8) 0;
   outline: none;
 }
 
@@ -78,7 +74,6 @@
   border: 1px solid var(--color-line-strong);
   background: var(--color-bg-elevated);
   color: var(--color-ink);
-  padding: var(--space-8) var(--space-16);
 }
 
 [data-theme="65-textfield-micro-craft"] .tf-mc-plain[data-invalid="true"] {
@@ -108,7 +103,6 @@
 [data-theme="65-textfield-micro-craft"] .tf-mc-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-8);
 }
 
 [data-theme="65-textfield-micro-craft"] .tf-mc-clear {

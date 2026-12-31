@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type FormatKind = "phone" | "card";
 
@@ -144,51 +145,27 @@ export default function TextFieldFormatDemo() {
   };
 
   return (
-    <div
-      className="demo"
-      data-demo-id="text-field-format"
-      data-demo-state={lane}
-      data-theme="65-textfield-micro-craft"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="入力の種類"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={kind === "phone"}
-          onClick={() => {
-            setLane("after");
-            switchKind("phone");
-          }}
-        >
-          電話番号
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={kind === "card"}
-          onClick={() => switchKind("card")}
-        >
-          カード番号
-        </button>
-      </div>
-      <p className="demo-note" data-salience="secondary">
+    <Layout.DemoRoot demoId="text-field-format" state={lane} theme="65-textfield-micro-craft">
+      <Content.Segmented
+        label="入力の種類"
+        value={kind}
+        options={[
+          { value: "phone", label: "電話番号" },
+          { value: "card", label: "カード番号" },
+        ]}
+        onChange={switchKind}
+      />
+      <Content.Caption salience="secondary">
         貼り付け用サンプル：<span className="tf-mc-sample">{sample}</span>
         。本物のカード番号は入れず、練習用の数字だけを使ってください。
-      </p>
+      </Content.Caption>
 
-      <div
-        className="preview-frame tf-mc-panel"
-        data-preview-frame=""
-        data-demo-panel="before"
+      <Surface.Preview
+        gap="group"
+        panel="before"
+        hook="tf-mc-panel"
         data-spacing-exempt="before-demo"
         data-typography-exempt="before-demo"
-        data-coupling="group"
       >
         <p className="tf-mc-head" data-salience="primary">
           Before：貼り付けた文字をそのまま受け取る
@@ -208,23 +185,14 @@ export default function TextFieldFormatDemo() {
             placeholder={kind === "phone" ? "09012345678" : "4111111111111111"}
           />
         </div>
-        <p className="demo-measure" data-salience="secondary">
-          カーソル位置：{bCaret}
-        </p>
-        <p className="demo-note" data-salience="secondary">
-          {bNote}
-        </p>
-        <button type="button" className="cta-secondary" onClick={() => insertSample("before")}>
+        <Content.Measurement>カーソル位置：{bCaret}</Content.Measurement>
+        <Content.Caption salience="secondary">{bNote}</Content.Caption>
+        <Surface.Button variant="secondary" type="button" onClick={() => insertSample("before")}>
           サンプルを入れる
-        </button>
-      </div>
+        </Surface.Button>
+      </Surface.Preview>
 
-      <div
-        className="preview-frame tf-mc-panel"
-        data-preview-frame=""
-        data-demo-panel="after"
-        data-coupling="group"
-      >
+      <Surface.Preview gap="group" panel="after" hook="tf-mc-panel">
         <p className="tf-mc-head" data-salience="primary">
           After：トリム・半角化・区切り・カーソル保持
         </p>
@@ -240,24 +208,20 @@ export default function TextFieldFormatDemo() {
             placeholder={kind === "phone" ? "090-1234-5678" : "4111 1111 1111 1111"}
           />
         </div>
-        <p className="demo-measure" data-salience="secondary">
-          復元したカーソル位置：{aCaret}
-        </p>
-        <p className="demo-note" data-salience="secondary">
-          {aNote}
-        </p>
-        <button type="button" className="cta-secondary" onClick={() => insertSample("after")}>
+        <Content.Measurement>復元したカーソル位置：{aCaret}</Content.Measurement>
+        <Content.Caption salience="secondary">{aNote}</Content.Caption>
+        <Surface.Button variant="secondary" type="button" onClick={() => insertSample("after")}>
           サンプルを入れる
-        </button>
-      </div>
+        </Surface.Button>
+      </Surface.Preview>
 
-      <div className="preview-frame tf-mc-panel" data-preview-frame="" data-coupling="group">
+      <Surface.Preview gap="group" hook="tf-mc-panel">
         <p className="tf-mc-head" data-salience="primary">
           クリアボタンとフォーカス
         </p>
-        <p className="demo-note" data-salience="secondary">
+        <Content.Caption salience="secondary">
           下の2つは、クリアしたあとに入力欄へフォーカスが残るかを比べます。スマホでは、フォーカスが外れるとキーボードが閉じます。
-        </p>
+        </Content.Caption>
 
         <div
           data-demo-panel="before"
@@ -288,9 +252,7 @@ export default function TextFieldFormatDemo() {
               </button>
             ) : null}
           </div>
-          <p className="demo-note" data-salience="secondary">
-            {naiveFocus}
-          </p>
+          <Content.Caption salience="secondary">{naiveFocus}</Content.Caption>
         </div>
 
         <div data-demo-panel="after">
@@ -324,13 +286,11 @@ export default function TextFieldFormatDemo() {
               </button>
             ) : null}
           </div>
-          <p className="demo-note" data-salience="secondary">
-            {clearFocus}
-          </p>
+          <Content.Caption salience="secondary">{clearFocus}</Content.Caption>
         </div>
-        <button
+        <Surface.Button
+          variant="secondary"
           type="button"
-          className="cta-secondary"
           onClick={() => {
             setKeepValue("090-1234-5678");
             setNaiveValue("090-1234-5678");
@@ -339,8 +299,8 @@ export default function TextFieldFormatDemo() {
           }}
         >
           クリア比較を元に戻す
-        </button>
-      </div>
-    </div>
+        </Surface.Button>
+      </Surface.Preview>
+    </Layout.DemoRoot>
   );
 }

@@ -330,14 +330,8 @@ dt[data-salience="primary"] {
   border-radius: 0;
 }
 
-[data-demo-id]:not([data-inset]) {
+[data-demo-id] {
   padding: 0;
-}
-
-[data-demo-id]:not([data-coupling]) {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-24);
 }
 
 .callout {
@@ -400,7 +394,6 @@ dt[data-salience="primary"] {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--space-16);
   background: transparent;
   border: 0;
 }
@@ -529,7 +522,7 @@ dt[data-salience="primary"] {
   width: 0.75rem;
   height: 0.75rem;
   border-radius: 0.2rem;
-  margin-right: var(--space-8);
+  margin-right: 0;
 }
 
 .plan-row {
@@ -583,7 +576,6 @@ dt[data-salience="primary"] {
 .toggle {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-8);
   min-height: 44px;
   border: 0;
   background: transparent;
@@ -1274,40 +1266,15 @@ html:not(.js) .ref-controls {
   margin: 0;
 }
 
-html [data-demo-id] [data-preview-frame],
-html [data-demo-id] .preview-frame,
-html [data-demo-id] .preview-card,
-html [data-demo-id] .plan-card,
-html [data-demo-id] .phone-frame,
-html [data-demo-id] .activity-list,
-html [data-demo-id] .a11y-panel,
-html [data-demo-id] .uxwriting-panel,
-html [data-demo-id] .chart-preview,
-html [data-demo-id] .search-preview,
-html [data-demo-id] .kb-focus-stage,
-html [data-demo-id] .kb-undo-stage,
-html [data-demo-id] .gov-stage,
-html [data-demo-id] .card-demo-stage,
-html [data-demo-id] .optical-align-stage,
-html [data-demo-id] .nested-radius-stage,
-html [data-demo-id] .layered-shadow-stage,
-html [data-demo-id] .icon-nav-stage,
-html [data-demo-id] .imagery-media-stage,
-html [data-demo-id] .ia-ooui-stage,
-html [data-demo-id] .btn-save-stage,
-html [data-demo-id] .field-demo-panel,
-html [data-demo-id] .sel-demo-panel,
-html [data-demo-id] .phone-map {
+html [data-demo-id] [data-preview-frame] {
   background: var(--color-bg-subtle);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
-  padding: var(--demo-preview-inset);
 }
 
+html [data-demo-id] [data-component="Preview"][data-hook~="dark-elevation-stage"],
 html [data-demo-id] .dark-elevation-stage {
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  padding: var(--demo-preview-inset);
+  background: transparent;
 }
 
 html [data-demo-id] .brand-dark-panel {

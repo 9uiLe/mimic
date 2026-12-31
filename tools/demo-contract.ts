@@ -7,7 +7,10 @@ export function checkDemoContract(fileName: string, source: string): DemoContrac
   const issues: DemoContractIssue[] = [];
   const sourceFile = parseSource(fileName, source);
 
-  if (!hasJsxAttr(sourceFile, "data-demo-id") || !hasJsxAttr(sourceFile, "data-demo-state")) {
+  const hasRootAttrs =
+    (hasJsxAttr(sourceFile, "data-demo-id") && hasJsxAttr(sourceFile, "data-demo-state")) ||
+    (hasJsxAttr(sourceFile, "demoId") && hasJsxAttr(sourceFile, "state"));
+  if (!hasRootAttrs) {
     issues.push({
       code: "demo.attrs",
       message: `${fileName} must expose data-demo-id and data-demo-state`,
@@ -50,6 +53,17 @@ function hasInteractiveState(sourceFile: ts.SourceFile): boolean {
     if (isEventHandler(node) && handlerUpdatesState(node)) {
       hasHandlerUpdate = true;
     }
+    if (
+      ts.isJsxAttribute(node) &&
+      node.name.getText() === "onChange" &&
+      node.initializer &&
+      ts.isJsxExpression(node.initializer) &&
+      node.initializer.expression &&
+      ts.isIdentifier(node.initializer.expression) &&
+      /^set[A-Z]/.test(node.initializer.expression.text)
+    ) {
+      hasHandlerUpdate = true;
+    }
     ts.forEachChild(node, visit);
   };
   visit(sourceFile);
@@ -86,6 +100,16 @@ function hasInteractiveControl(sourceFile: ts.SourceFile): boolean {
       const tag = node.tagName.getText();
       if (tag === "button" || tag === "input" || tag === "select" || tag === "textarea")
         found = true;
+      if (
+        tag === "Content.Segmented" ||
+        tag === "Content.Switch" ||
+        tag === "Content.Slider" ||
+        tag === "Surface.Button" ||
+        tag === "Surface.PrimaryButton" ||
+        tag === "Surface.Input"
+      ) {
+        found = true;
+      }
       const role = node.attributes.properties.find(
         (prop) => ts.isJsxAttribute(prop) && prop.name.getText() === "role",
       );

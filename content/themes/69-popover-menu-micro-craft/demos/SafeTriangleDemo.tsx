@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 
@@ -75,7 +76,7 @@ export default function SafeTriangleDemo() {
     };
   }, []);
 
-  const localFromEvent = (event: { clientX: number; clientY: number }, el: HTMLDivElement): Pt => {
+  const localFromEvent = (event: { clientX: number; clientY: number }, el: HTMLElement): Pt => {
     const r = el.getBoundingClientRect();
     return {
       x: ((event.clientX - r.left) / r.width) * STAGE_W,
@@ -127,11 +128,7 @@ export default function SafeTriangleDemo() {
     );
   };
 
-  const onPointer = (event: {
-    clientX: number;
-    clientY: number;
-    currentTarget: HTMLDivElement;
-  }) => {
+  const onPointer = (event: { clientX: number; clientY: number; currentTarget: HTMLElement }) => {
     applyPoint(localFromEvent(event, event.currentTarget), false);
   };
 
@@ -182,19 +179,8 @@ export default function SafeTriangleDemo() {
       : `${apex.x},${apex.y} ${SUB_TOP.x},${SUB_TOP.y} ${SUB_BOTTOM.x},${SUB_BOTTOM.y}`;
 
   return (
-    <div
-      className="demo"
-      data-demo-id="safe-triangle"
-      data-demo-state={version}
-      data-theme="69-popover-menu-micro-craft"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
+    <Layout.DemoRoot demoId="safe-triangle" state={version} theme="69-popover-menu-micro-craft">
+      <Content.Segmented label="表示バージョン">
         <button
           type="button"
           role="tab"
@@ -219,9 +205,9 @@ export default function SafeTriangleDemo() {
         >
           After（Safe Triangle）
         </button>
-      </div>
-      <div
-        className="preview-frame pmc-safe-stage"
+      </Content.Segmented>
+      <Surface.Preview
+        hook="pmc-safe-stage"
         onPointerMove={onPointer}
         onPointerDown={onPointer}
         onPointerLeave={onLeave}
@@ -266,19 +252,19 @@ export default function SafeTriangleDemo() {
             <circle className="pmc-cursor-dot" cx={cursor.x} cy={cursor.y} r={5} />
           ) : null}
         </svg>
-      </div>
-      <div data-layout="row" data-coupling="group" className="pmc-safe-actions">
-        <button type="button" className="cta-primary" onClick={replay}>
+      </Surface.Preview>
+      <Layout.Row gap="group" hook="pmc-safe-actions">
+        <Surface.PrimaryButton type="button" onClick={replay}>
           斜め移動を再生
-        </button>
+        </Surface.PrimaryButton>
         <button type="button" className="pmc-btn" onClick={() => setShowTri((v) => !v)}>
           {showTri ? "三角形を隠す" : "三角形を表示"}
         </button>
-      </div>
+      </Layout.Row>
       <p data-salience="secondary">{note}</p>
       <p data-salience="metadata">
         再生でサブメニューに届いた回数 {kept} ／ 途中で閉じた回数 {closed}
       </p>
-    </div>
+    </Layout.DemoRoot>
   );
 }

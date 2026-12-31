@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -24,60 +25,46 @@ export default function ActivityListDemo() {
   const [mode, setMode] = useState<DemoMode>("after");
 
   return (
-    <div className="demo" data-demo-id="activity-list" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="通知リストの表示切替"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "before"}
-          onClick={() => setMode("before")}
-        >
-          Before（フラット）
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "after"}
-          onClick={() => setMode("after")}
-        >
-          After（3段階階層）
-        </button>
-      </div>
+    <Layout.DemoRoot demoId="activity-list" state={mode}>
+      <Content.Segmented
+        label="通知リストの表示切替"
+        value={mode}
+        options={[
+          { value: "before", label: "Before（フラット）" },
+          { value: "after", label: "After（3段階階層）" },
+        ]}
+        onChange={setMode}
+      />
       <ActivityPanel panel={mode} hierarchical={mode === "after"} />
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before
         では1件のタイトル・本文・日時が同じ声量で並ぶため、上から順に文字を追う負荷がかかります。After
         ではタイトルだけを目で拾い、興味がある項目だけ本文を読む流れが自然に生まれます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
 
 function ActivityPanel({ panel, hierarchical }: { panel: DemoMode; hierarchical: boolean }) {
   const before = panel === "before";
   return (
-    <ul
-      className="activity-list"
-      data-demo-panel={panel}
+    <Surface.Preview
+      as="ul"
+      panel={panel}
+      hook="activity-list"
       data-spacing-exempt={before ? "before-demo" : undefined}
       data-typography-exempt={before ? "before-demo" : undefined}
       data-crap-exempt={before ? "before-demo" : undefined}
     >
       {ITEMS.map((item) => (
-        <li key={item.title} data-coupling="atom" data-inset="group">
-          <div className="activity-head" data-layout="row">
+        <Inset.Pad as="li" key={item.title} inset="group" gap="atom">
+          <Layout.Row gap="atom" hook="activity-head">
             <strong data-salience={hierarchical ? "primary" : "supporting"}>{item.title}</strong>
             <span data-salience={hierarchical ? "metadata" : "supporting"}>{item.time}</span>
-          </div>
+          </Layout.Row>
           <p data-salience="secondary">{item.body}</p>
-        </li>
+        </Inset.Pad>
       ))}
-    </ul>
+    </Surface.Preview>
   );
 }

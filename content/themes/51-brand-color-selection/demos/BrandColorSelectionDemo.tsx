@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type Taste = "yellow" | "red";
@@ -89,14 +90,8 @@ export default function BrandColorSelectionDemo() {
   const before = version === "before";
 
   return (
-    <div className="demo" data-demo-id="brand-color-selection" data-demo-state={version}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="ブランド候補の比較"
-      >
+    <Layout.DemoRoot demoId="brand-color-selection" state={version}>
+      <Content.Segmented label="ブランド候補の比較">
         <button
           type="button"
           role="tab"
@@ -113,35 +108,20 @@ export default function BrandColorSelectionDemo() {
         >
           After（手順で調整）
         </button>
-      </div>
+      </Content.Segmented>
       {before ? (
-        <div
-          className="segmented"
-          data-layout="row"
-          data-coupling="pair"
-          role="tablist"
-          aria-label="好みの色相"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={taste === "yellow"}
-            onClick={() => setTaste("yellow")}
-          >
-            好みの純黄
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={taste === "red"}
-            onClick={() => setTaste("red")}
-          >
-            好みの純赤
-          </button>
-        </div>
+        <Content.Segmented
+          label="好みの色相"
+          value={taste}
+          options={[
+            { value: "yellow", label: "好みの純黄" },
+            { value: "red", label: "好みの純赤" },
+          ]}
+          onChange={setTaste}
+        />
       ) : null}
       <BrandSimulator before={before} taste={taste} />
-    </div>
+    </Layout.DemoRoot>
   );
 }
 
@@ -165,22 +145,22 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
 
   const body = (
     <>
-      <div className="brand-candidate" data-layout="row" data-coupling="atom">
+      <Layout.Row gap="atom" hook="brand-candidate">
         <span aria-hidden="true" className="brand-swatch" data-brand-palette={candidate.palette} />
         <span data-salience="secondary">{candidate.name}</span>
         <span className="muted brand-oklch" data-salience="metadata">
           L {candidate.L.toFixed(2)} · C {candidate.C.toFixed(2)} · H {candidate.H}°
         </span>
-      </div>
+      </Layout.Row>
 
-      <div className="preview-card brand-light-panel" data-coupling="pair" data-inset="pair">
+      <Surface.Preview gap="pair" hook="preview-card brand-light-panel">
         <p className="muted" data-salience="metadata">
           明るい面の CTA
         </p>
         <span className="cta-primary brand-cta" data-brand-palette={candidate.palette}>
           はじめる
         </span>
-        <div className="brand-badge-row" data-layout="row" data-coupling="atom">
+        <Layout.Row gap="atom" hook="brand-badge-row">
           {badges.map((badge) => (
             <span
               key={badge.label}
@@ -192,21 +172,21 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
               {badge.label}
             </span>
           ))}
-        </div>
-      </div>
+        </Layout.Row>
+      </Surface.Preview>
 
-      <div className="preview-card brand-dark-panel" data-coupling="pair" data-inset="pair">
+      <Surface.Preview gap="pair" hook="preview-card brand-dark-panel">
         <p data-salience="metadata">暗い面の CTA</p>
         <span className="cta-primary brand-cta" data-brand-palette={candidate.palette}>
           はじめる
         </span>
-      </div>
+      </Surface.Preview>
 
-      <div className="preview-card" data-coupling="pair" data-inset="pair">
+      <Surface.Preview gap="pair" hook="preview-card">
         <p className="muted" data-salience="metadata">
           ホーム画面の 60×60 アイコン
         </p>
-        <div className="brand-icon-row" data-layout="row" data-coupling="atom">
+        <Layout.Row gap="atom" hook="brand-icon-row">
           <span className="brand-home-icon neighbor-a" aria-hidden="true" />
           <span className="brand-home-icon neighbor-b" aria-hidden="true" />
           <span
@@ -218,46 +198,35 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
           </span>
           <span className="brand-home-icon neighbor-c" aria-hidden="true" />
           <span className="brand-home-icon neighbor-d" aria-hidden="true" />
-        </div>
-      </div>
+        </Layout.Row>
+      </Surface.Preview>
 
-      <p className="demo-note" data-salience="supporting">
-        白いラベルとのコントラスト {fmt(whiteOn)} ／ 明るい面との差 {fmt(onLight)} ／ 暗い面との差{" "}
+      <Content.Caption salience="supporting">
+        白いラベルとのコントラスト {fmt(whiteOn)}／ 明るい面との差 {fmt(onLight)}／ 暗い面との差{" "}
         {fmt(onDark)}
         {labelOk ? "　ラベルは 4.5:1 以上" : "　ラベルは 4.5:1 未満"}
-      </p>
-      <p className="demo-note" data-salience="supporting">
-        {note}
-      </p>
+      </Content.Caption>
+      <Content.Caption salience="supporting">{note}</Content.Caption>
     </>
   );
 
   if (before) {
     return (
-      <div
-        className="preview-frame"
-        data-preview-frame=""
-        data-demo-panel="before"
-        data-coupling="group"
-        data-inset="group"
+      <Surface.Preview
+        gap="group"
+        panel="before"
         data-spacing-exempt="before-demo"
         data-typography-exempt="before-demo"
         data-crap-exempt="before-demo"
       >
         {body}
-      </div>
+      </Surface.Preview>
     );
   }
 
   return (
-    <div
-      className="preview-frame"
-      data-preview-frame=""
-      data-demo-panel="after"
-      data-coupling="group"
-      data-inset="group"
-    >
+    <Surface.Preview gap="group" panel="after">
       {body}
-    </div>
+    </Surface.Preview>
   );
 }
