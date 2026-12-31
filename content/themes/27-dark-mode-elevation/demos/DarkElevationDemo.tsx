@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Content, Inset, Layout } from "../../../demo-kit";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 const MODE_LABELS = {
@@ -30,11 +30,10 @@ export default function DarkElevationDemo() {
         </button>
       </Content.Segmented>
 
-      <Inset.Pad
+      <Surface.Preview
         className={`dark-elevation-stage${isBefore ? " is-before" : " is-elevated"}`}
         data-typography-exempt={isBefore ? "before-demo" : undefined}
         data-spacing-exempt={isBefore ? "before-demo" : undefined}
-        inset={"group"}
         gap={"group"}
       >
         <header className="dark-elevation-layer dark-elevation-layer-0">
@@ -82,7 +81,7 @@ export default function DarkElevationDemo() {
             文字階層: {isBefore ? "均一でハレーション" : "primary / secondary / tertiary"}
           </span>
         </footer>
-      </Inset.Pad>
+      </Surface.Preview>
       <Content.Caption salience="supporting">
         3重のレイヤー（背景 → グループ →
         浮き上がるカード）を、単純なフラット反転と、段階的エレベーション設計で切り替えて比較してください。

@@ -81,34 +81,40 @@ export default function TokenLayersDemo() {
         </Inset.Pad>
 
         {isSemantic ? (
-          <Content.Caption salience="secondary" as="dl">
-            <div>
-              <dt>Button.bg</dt>
-              <dd>
-                token.fill.primary →{" "}
-                {rebrand ? "success.accent（Semantic マッピング差替）" : "neutral.ink（標準）"}
-              </dd>
-            </div>
-            <div>
-              <dt>Alert.fg</dt>
-              <dd>token.text.danger → danger.deep（自動追従）</dd>
-            </div>
-          </Content.Caption>
+          <Inset.Pad inset={"group"}>
+            <Content.Caption salience="secondary" as="dl">
+              <div>
+                <dt>Button.bg</dt>
+                <dd>
+                  token.fill.primary →{" "}
+                  {rebrand ? "success.accent（Semantic マッピング差替）" : "neutral.ink（標準）"}
+                </dd>
+              </div>
+              <div>
+                <dt>Alert.fg</dt>
+                <dd>token.text.danger → danger.deep（自動追従）</dd>
+              </div>
+            </Content.Caption>
+          </Inset.Pad>
         ) : (
-          <Content.Caption salience="secondary" as="ul">
-            <li>Button.bg = blue-500（各画面に直書き）</li>
-            <li>Alert.fg = gray-700（意図が分からず別色と混在）</li>
-            <li>
-              {rebrand
-                ? "リブランド切替が反映されず！全画面から blue-500 を手動検索して直す必要あり"
-                : "ダークモードやブランド変更のたびに全画面の直書きを grep 置換する地獄になる"}
-            </li>
-          </Content.Caption>
+          <Inset.Pad inset={"group"}>
+            <Content.Caption salience="secondary" as="ul">
+              <li>Button.bg = blue-500（各画面に直書き）</li>
+              <li>Alert.fg = gray-700（意図が分からず別色と混在）</li>
+              <li>
+                {rebrand
+                  ? "リブランド切替が反映されず！全画面から blue-500 を手動検索して直す必要あり"
+                  : "ダークモードやブランド変更のたびに全画面の直書きを grep 置換する地獄になる"}
+              </li>
+            </Content.Caption>
+          </Inset.Pad>
         )}
         {isSemantic ? (
-          <Content.Caption salience="secondary">
-            コンポーネント修正数: 0ファイル（トークン定義の1か所だけ変更）
-          </Content.Caption>
+          <Inset.Pad inset={"group"}>
+            <Content.Caption salience="secondary">
+              コンポーネント修正数: 0ファイル（トークン定義の1か所だけ変更）
+            </Content.Caption>
+          </Inset.Pad>
         ) : null}
       </Surface.Preview>
       <Content.Caption salience="supporting">

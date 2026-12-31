@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useRef, useState } from "react";
-import { Content, Inset, Layout, Surface } from "../../../demo-kit";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 const TOOLBAR_ITEMS = [
@@ -272,20 +272,19 @@ function FocusPanel({ isAfter }: { isAfter: boolean }) {
   );
   const stageProps = {
     className: "kb-focus-stage",
-    inset: "group" as const,
     gap: "group" as const,
     onKeyDown: onStageKeyDown,
   };
   if (isAfter) {
     return (
-      <Inset.Pad {...stageProps} data-demo-panel="after">
+      <Surface.Preview {...stageProps} data-demo-panel="after">
         {body}
-      </Inset.Pad>
+      </Surface.Preview>
     );
   }
   return (
-    <Inset.Pad {...stageProps} data-demo-panel="before" data-spacing-exempt="before-demo">
+    <Surface.Preview {...stageProps} data-demo-panel="before" data-spacing-exempt="before-demo">
       {body}
-    </Inset.Pad>
+    </Surface.Preview>
   );
 }

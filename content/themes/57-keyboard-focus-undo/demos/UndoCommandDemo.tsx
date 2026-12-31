@@ -97,7 +97,6 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
   const stageProps = {
     ref: panelRef,
     className: "kb-undo-stage",
-    inset: "group" as const,
     gap: "group" as const,
     tabIndex: 0,
     onKeyDown: onPanelKeyDown,
@@ -171,14 +170,14 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
   );
   if (isAfter) {
     return (
-      <Inset.Pad {...stageProps} data-demo-panel="after">
+      <Surface.Preview {...stageProps} data-demo-panel="after">
         {body}
-      </Inset.Pad>
+      </Surface.Preview>
     );
   }
   return (
-    <Inset.Pad {...stageProps} data-demo-panel="before" data-spacing-exempt="before-demo">
+    <Surface.Preview {...stageProps} data-demo-panel="before" data-spacing-exempt="before-demo">
       {body}
-    </Inset.Pad>
+    </Surface.Preview>
   );
 }
