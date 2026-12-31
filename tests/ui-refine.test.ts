@@ -49,6 +49,7 @@ describe("quiet surfaces and proximity grouping", () => {
     );
     expect(css).not.toMatch(/\.callout \{[^}]*border-left:\s*4px/s);
     expect(css).not.toContain("border-left: 4px solid var(--color-accent)");
+    expect(css).not.toMatch(/\.tldr-callout \{[^}]*border:/s);
   });
 
   test("keeps WCAG AA contrast for callout ink on subtle surfaces", () => {
