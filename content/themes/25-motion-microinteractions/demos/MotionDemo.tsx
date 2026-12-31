@@ -77,27 +77,27 @@ export default function MotionDemo() {
 function MotionNote({ mode, reduceMotion }: { mode: MotionMode; reduceMotion: boolean }) {
   if (reduceMotion) {
     return (
-      <Content.Caption salience="supporting">
+      <Content.Caption hook="text-success">
         Reduce Motion 有効：移動を抑え、120ms の短いフェードで状態変化だけ伝える
       </Content.Caption>
     );
   }
   if (mode === "instant") {
     return (
-      <Content.Caption salience="supporting">
+      <Content.Caption>
         突然出現し、元カードとのつながりが切れます。
       </Content.Caption>
     );
   }
   if (mode === "sluggish") {
     return (
-      <Content.Caption salience="supporting">
+      <Content.Caption hook="text-danger">
         850ms 等速は毎回待たされ、操作テンポが崩れます。
       </Content.Caption>
     );
   }
   return (
-    <Content.Caption salience="supporting">
+    <Content.Caption hook="text-success">
       220ms の ease-out：初速が速く着地が自然。指の動きと同期して軽く感じる
     </Content.Caption>
   );

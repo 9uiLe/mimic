@@ -24,6 +24,7 @@ export default function TokenLayersDemo() {
         onChange={setLayer}
       />
       <Content.Switch
+        hook="token-rebrand-switch"
         label="ブランドテーマを切り替える（リブランド / テーマ変更を模擬）"
         checked={rebrand}
         onChange={setRebrand}

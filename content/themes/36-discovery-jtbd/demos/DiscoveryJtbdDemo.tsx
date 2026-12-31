@@ -71,10 +71,11 @@ export default function DiscoveryJtbdDemo() {
         </Content.Segmented>
       ) : null}
 
-      <Surface.Preview as="article" gap="cluster" hook="plan-card">
+      <Surface.Preview as="article" gap="pair" hook="plan-card">
         {before ? (
           <>
             <h3 data-salience="primary">要件：レシピ一覧にフィルターボタンを追加する</h3>
+            <Layout.Stack gap="cluster">
             <Surface.Preview as="ul" hook="activity-list">
               <li data-inset="pair">一覧の右上にフィルターボタンを置く。</li>
               <li data-inset="pair">調理時間、材料、ジャンルで絞り込める。</li>
@@ -100,10 +101,12 @@ export default function DiscoveryJtbdDemo() {
                 aria-hidden="true"
               />
             </Surface.Preview>
+            </Layout.Stack>
           </>
         ) : (
           <>
             <h3 data-salience="focal">忙しい平日の夜に、15分で作れる献立を迷わず決めたい</h3>
+            <Layout.Stack gap="cluster">
             <Surface.Preview as="ul" hook="activity-list">
               <li data-inset="pair">
                 <strong data-salience="primary">状況：</strong>
@@ -187,6 +190,7 @@ export default function DiscoveryJtbdDemo() {
                 」が選ばれました。観察するのは見た目の好みより、迷わず決められたかどうかです。
               </p>
             ) : null}
+            </Layout.Stack>
           </>
         )}
       </Surface.Preview>

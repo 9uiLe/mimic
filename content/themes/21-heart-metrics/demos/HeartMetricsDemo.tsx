@@ -92,7 +92,7 @@ export default function HeartMetricsDemo() {
         {vanity ? (
           <>
             <p className="text-danger">起動数 +32%、PV +45% — 数値だけ見ると大成功に見える。</p>
-            <Content.Caption salience="supporting">
+            <Content.Caption>
               しかし通知を1日5回に増やし未読バッジを固定すると、2週間後に通知OFFとアンインストールが急増（グッドハートの罠）。
             </Content.Caption>
           </>

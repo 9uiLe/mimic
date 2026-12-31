@@ -93,7 +93,7 @@ export default function ButtonHitSlopDemo() {
           </button>
         ))}
       </Surface.Preview>
-      <Content.Measurement>
+      <Content.Measurement salience="secondary">
         見た目の内側：{hits.visual}回 ／ 透明なヒット領域：{hits.slop}回 ／ 外れたタップ：
         {hits.miss}回
       </Content.Measurement>

@@ -96,10 +96,19 @@ export function Slider({
   Omit<InputHTMLAttributes<HTMLInputElement>, "className" | "style" | "type"> & {
     label?: ReactNode;
     hook?: string;
+    salience?: "secondary" | "supporting" | "metadata";
   }) {
+  const { salience, ...inputRest } = rest;
   if (label === undefined) {
     return (
-      <input {...rest} type="range" className={hook} data-component="Slider" data-kind="content" />
+      <input
+        {...inputRest}
+        type="range"
+        className={hook}
+        data-component="Slider"
+        data-kind="content"
+        {...(salience ? { "data-salience": salience } : {})}
+      />
     );
   }
   return (
@@ -107,18 +116,17 @@ export function Slider({
       className={hook ? `demo-slider ${hook}` : "demo-slider"}
       data-component="Slider"
       data-kind="content"
-      data-layout="row"
-      data-coupling="pair"
+      {...(salience ? { "data-salience": salience } : {})}
     >
-      <span data-salience="secondary">{label}</span>
-      <input {...rest} type="range" />
+      {label}
+      <input {...inputRest} type="range" />
     </label>
   );
 }
 
 export function Caption({
   children,
-  salience = "supporting",
+  salience,
   hook,
   ...rest
 }: DemoForbiddenCallerProps &
@@ -133,7 +141,7 @@ export function Caption({
       className={hook ? `demo-note ${hook}` : "demo-note"}
       data-component="Caption"
       data-kind="content"
-      data-salience={salience}
+      {...(salience ? { "data-salience": salience } : {})}
     >
       {children}
     </p>
@@ -145,6 +153,7 @@ export function Measurement({
   value,
   children,
   hook,
+  salience,
   ...rest
 }: DemoForbiddenCallerProps &
   DataAttrs & {
@@ -152,6 +161,7 @@ export function Measurement({
     value?: ReactNode;
     children?: ReactNode;
     hook?: string;
+    salience?: "secondary" | "supporting" | "metadata";
   }) {
   return (
     <p
@@ -159,7 +169,7 @@ export function Measurement({
       className={hook ? `demo-measure ${hook}` : "demo-measure"}
       data-component="Measurement"
       data-kind="content"
-      data-salience="secondary"
+      {...(salience ? { "data-salience": salience } : {})}
     >
       {children ?? (
         <>

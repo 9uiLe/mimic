@@ -158,7 +158,9 @@ export default function SheetThresholdDemo() {
       </Surface.Preview>
       <Content.Slider
         hook="sheet-mc-label"
-        label={`離したときの移動距離：シート高さの ${distancePct}%（${Math.round((distancePct / 100) * SHEET_H)}px）`}
+        label={
+          <span data-salience="secondary">{`離したときの移動距離：シート高さの ${distancePct}%（${Math.round((distancePct / 100) * SHEET_H)}px）`}</span>
+        }
         min={0}
         max={80}
         value={distancePct}
@@ -167,7 +169,7 @@ export default function SheetThresholdDemo() {
       />
       <Content.Slider
         hook="sheet-mc-label"
-        label={`離したときの下向き速度：${flick}px/s`}
+        label={<span data-salience="secondary">{`離したときの下向き速度：${flick}px/s`}</span>}
         min={0}
         max={1200}
         step={20}

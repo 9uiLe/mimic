@@ -108,7 +108,7 @@ export default function TextFieldMessageSlotDemo() {
             送信
           </Surface.PrimaryButton>
         </div>
-        <Content.Measurement data-shift={bShift !== 0 ? "true" : undefined}>
+        <Content.Measurement salience="secondary" data-shift={bShift !== 0 ? "true" : undefined}>
           送信ボタンの移動：{bShift > 0 ? "+" : ""}
           {bShift}px（これまでの最大 {bMax}px）
         </Content.Measurement>
@@ -164,7 +164,7 @@ export default function TextFieldMessageSlotDemo() {
             送信
           </Surface.PrimaryButton>
         </div>
-        <Content.Measurement data-shift={aShift !== 0 ? "true" : undefined}>
+        <Content.Measurement salience="secondary" data-shift={aShift !== 0 ? "true" : undefined}>
           送信ボタンの移動：{aShift > 0 ? "+" : ""}
           {aShift}px（これまでの最大 {aMax}px）
         </Content.Measurement>

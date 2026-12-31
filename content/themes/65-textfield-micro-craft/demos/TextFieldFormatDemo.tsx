@@ -185,7 +185,7 @@ export default function TextFieldFormatDemo() {
             placeholder={kind === "phone" ? "09012345678" : "4111111111111111"}
           />
         </div>
-        <Content.Measurement>カーソル位置：{bCaret}</Content.Measurement>
+        <Content.Measurement salience="secondary">カーソル位置：{bCaret}</Content.Measurement>
         <Content.Caption salience="secondary">{bNote}</Content.Caption>
         <Surface.Button variant="secondary" type="button" onClick={() => insertSample("before")}>
           サンプルを入れる
@@ -208,7 +208,7 @@ export default function TextFieldFormatDemo() {
             placeholder={kind === "phone" ? "090-1234-5678" : "4111 1111 1111 1111"}
           />
         </div>
-        <Content.Measurement>復元したカーソル位置：{aCaret}</Content.Measurement>
+        <Content.Measurement salience="secondary">復元したカーソル位置：{aCaret}</Content.Measurement>
         <Content.Caption salience="secondary">{aNote}</Content.Caption>
         <Surface.Button variant="secondary" type="button" onClick={() => insertSample("after")}>
           サンプルを入れる

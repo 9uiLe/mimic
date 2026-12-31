@@ -137,7 +137,7 @@ export default function HeuristicCheckoutDemo() {
           </Surface.Button>
         </Layout.Row>
         {errorPrevOn ? (
-          <Content.Caption salience="supporting">
+          <Content.Caption hook="muted">
             危険な「即時解約」は設定の別画面に分離されています。
           </Content.Caption>
         ) : (
@@ -161,7 +161,7 @@ export default function HeuristicCheckoutDemo() {
           </>
         )}
         {actionNote ? (
-          <Content.Caption salience="supporting" role="status" aria-live="polite">
+          <Content.Caption role="status" aria-live="polite">
             {actionNote}
           </Content.Caption>
         ) : null}

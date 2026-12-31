@@ -87,7 +87,7 @@ export default function StackDemo() {
         </button>
       </Content.Segmented>
       <Surface.Preview
-        gap="group"
+        gap="pair"
         hook="tba-stack-stage"
         onPointerEnter={() => !before && setExpanded(true)}
         onPointerLeave={() => !before && setExpanded(false)}

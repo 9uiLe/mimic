@@ -57,7 +57,7 @@ export default function MicrocopyDemo() {
 
       {scenario === "dialog" ? (
         <Surface.Preview
-          gap="group"
+          gap="pair"
           hook="uxwriting-panel"
           data-typography-exempt={isBefore ? "before-demo" : undefined}
           data-spacing-exempt={isBefore ? "before-demo" : undefined}
@@ -65,6 +65,7 @@ export default function MicrocopyDemo() {
           <h3 className="uxwriting-title" data-salience={isBefore ? "primary" : "primary"}>
             {isBefore ? "確認" : "下書きを削除しますか？"}
           </h3>
+          <Layout.Stack gap="group">
           <p className="uxwriting-body" data-salience="secondary">
             {isBefore
               ? "編集を終了しますか？変更は保存されません。よろしいですか？"
@@ -99,6 +100,7 @@ export default function MicrocopyDemo() {
               {isBefore ? "OK" : "下書きを削除"}
             </button>
           </Layout.Row>
+          </Layout.Stack>
         </Surface.Preview>
       ) : (
         <Surface.Preview gap="group" hook="uxwriting-panel">

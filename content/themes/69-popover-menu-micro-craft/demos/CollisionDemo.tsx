@@ -74,7 +74,7 @@ function ViewportPane({
   const pctY = (v: number) => `${(v / VH) * 100}%`;
   return (
     <Surface.Preview
-      gap="group"
+      gap="pair"
       hook="pmc-collision-pane"
       data-salience="group"
       onPointerDown={onFocusPanel}
@@ -134,6 +134,7 @@ export default function CollisionDemo() {
     <Layout.DemoRoot demoId="collision" state={panel} theme="69-popover-menu-micro-craft">
       <Content.Slider
         hook="pmc-range-label"
+        salience="supporting"
         label={`トリガーの横位置：${Math.round(tx)}px`}
         min={4}
         max={VW - TW - 4}
@@ -142,6 +143,7 @@ export default function CollisionDemo() {
       />
       <Content.Slider
         hook="pmc-range-label"
+        salience="supporting"
         label={`トリガーの縦位置：${Math.round(ty)}px`}
         min={4}
         max={VH - TH - 4}
@@ -175,13 +177,13 @@ export default function CollisionDemo() {
         showArrow
         onFocusPanel={() => setPanel("after")}
       />
-      <Content.Measurement>
+      <Content.Measurement salience="secondary">
         Before のはみ出し：
         {overflowRight === 0 && overflowBottom === 0
           ? "今の位置では、まだ画面内に収まっています。右端か下端へ寄せると見切れます。"
           : `右へ ${overflowRight}px、下へ ${overflowBottom}px はみ出しています。枠の外は切り取られて見えません。`}
       </Content.Measurement>
-      <Content.Measurement>
+      <Content.Measurement salience="secondary">
         After の判断：
         {afterPlace.side === "top" ? "下に収まらないので上へ反転（Flip）。" : "下に開いています。"}
         {` 横の寄せ（Shift）は ${Math.round(afterPlace.shift)}px。矢印はメニュー左端から ${Math.round(afterPlace.arrow)}px の位置で、トリガーの中央を指します。`}

@@ -39,7 +39,7 @@ export default function UsabilityTestDemo() {
             <p className="text-danger">
               ファシリテーター（NG）：「右上の自動ルールボタン、便利ですよね？」
             </p>
-            <Content.Caption salience="supporting">
+            <Content.Caption>
               ボタン名を先に教え、同意を促すため発見性の検証が成立せず、お世辞回答が増えます。
             </Content.Caption>
             <p className="muted">
@@ -52,7 +52,7 @@ export default function UsabilityTestDemo() {
             <p>
               毎月25日に引き落とされる家賃8万円を、毎回手入力しなくて済むように設定したいとします。普段の使い方で、声に出しながら操作してください。正解はありません。
             </p>
-            <Content.Caption salience="supporting">
+            <Content.Caption>
               UI上のボタン名を口にしないため、本当に見つけられるかを検証できます。
             </Content.Caption>
           </>
@@ -66,7 +66,7 @@ export default function UsabilityTestDemo() {
               <li>00:34 — 「設定タブかな？」と発話し設定へ。</li>
               <li>00:51 — 「自動ルール」に気づかず断念。</li>
             </ul>
-            <Content.Caption salience="supporting">
+            <Content.Caption>
               結論：支出追加フォーム内に「毎月繰り返す」トグルを置く情報設計修正へ（色変更ではない）。
             </Content.Caption>
           </>

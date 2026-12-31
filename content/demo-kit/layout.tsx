@@ -78,7 +78,7 @@ export function Row({
   hook,
   children,
   ...rest
-}: SharedLayout & { gap: CouplingLevel }) {
+}: SharedLayout & { gap?: CouplingLevel }) {
   const Tag = as as "div";
   return (
     <Tag
@@ -87,7 +87,7 @@ export function Row({
       data-component="Row"
       data-kind="layout"
       data-layout="row"
-      data-coupling={gap}
+      {...(gap ? { "data-coupling": gap } : {})}
     >
       {children}
     </Tag>

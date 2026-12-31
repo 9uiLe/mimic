@@ -58,7 +58,7 @@ function ActivityPanel({ panel, hierarchical }: { panel: DemoMode; hierarchical:
     >
       {ITEMS.map((item) => (
         <Inset.Pad as="li" key={item.title} inset="group" gap="atom">
-          <Layout.Row gap="atom" hook="activity-head">
+          <Layout.Row hook="activity-head">
             <strong data-salience={hierarchical ? "primary" : "supporting"}>{item.title}</strong>
             <span data-salience={hierarchical ? "metadata" : "supporting"}>{item.time}</span>
           </Layout.Row>

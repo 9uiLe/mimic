@@ -573,6 +573,12 @@ dt[data-salience="primary"] {
   padding-inline: var(--space-8);
 }
 
+html [data-demo-id] [data-component="Switch"] {
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+}
+
 .toggle {
   display: inline-flex;
   align-items: center;
@@ -1270,11 +1276,6 @@ html [data-demo-id] [data-preview-frame] {
   background: var(--color-bg-subtle);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
-}
-
-html [data-demo-id] [data-component="Preview"][data-hook~="dark-elevation-stage"],
-html [data-demo-id] .dark-elevation-stage {
-  background: transparent;
 }
 
 html [data-demo-id] .brand-dark-panel {

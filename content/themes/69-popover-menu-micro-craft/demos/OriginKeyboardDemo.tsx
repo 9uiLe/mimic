@@ -144,7 +144,8 @@ export default function OriginKeyboardDemo() {
         ]}
         onChange={setSide}
       />
-      <Surface.Preview hook="pmc-origin-stage">
+      <Surface.Preview
+        gap="pair" hook="pmc-origin-stage">
         <button
           ref={triggerRef}
           type="button"

@@ -44,7 +44,7 @@ export default function SafeAreaDemo() {
         onChange={setKeyboard}
         data-salience="supporting"
       />
-      <Surface.Preview gap="group" hook="tba-phone-wrap">
+      <Surface.Preview gap="pair" hook="tba-phone-wrap">
         <div className="tba-phone" data-scenario={scenario}>
           <div className="tba-phone-status" data-salience="tertiary">
             9:41

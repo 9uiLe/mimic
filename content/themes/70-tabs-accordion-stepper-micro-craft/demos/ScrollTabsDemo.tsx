@@ -105,7 +105,7 @@ export default function ScrollTabsDemo() {
         選択タブの自動センタリング
       </Content.Switch>
       <Surface.Preview
-        gap="group"
+        gap="pair"
         hook="tac-scroll-shell"
         data-fade={fade ? "true" : "false"}
         data-edge-left={edges.left ? "true" : "false"}
@@ -140,10 +140,10 @@ export default function ScrollTabsDemo() {
         <div className="tac-scroll-body">{CONTENT[sel]}</div>
       </Surface.Preview>
       <Layout.Row gap="group" hook="tac-edge-row">
-        <Content.Measurement>
+        <Content.Measurement salience="metadata">
           左に続き：{edges.left ? `あり（フェード${fade ? "表示" : "OFF"}）` : "なし"}
         </Content.Measurement>
-        <Content.Measurement>
+        <Content.Measurement salience="metadata">
           右に続き：{edges.right ? `あり（フェード${fade ? "表示" : "OFF"}）` : "なし"}
         </Content.Measurement>
       </Layout.Row>

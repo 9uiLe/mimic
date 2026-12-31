@@ -170,7 +170,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-8);
-  padding-block: var(--space-32);
 }
 
 [data-theme="63-button-micro-craft"] .btn-mc-hit-stage[data-gap="16"] {

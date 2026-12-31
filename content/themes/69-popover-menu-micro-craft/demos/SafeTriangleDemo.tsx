@@ -207,6 +207,7 @@ export default function SafeTriangleDemo() {
         </button>
       </Content.Segmented>
       <Surface.Preview
+        gap="pair"
         hook="pmc-safe-stage"
         onPointerMove={onPointer}
         onPointerDown={onPointer}

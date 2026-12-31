@@ -51,7 +51,7 @@ function MiniPreview({ direction, accent }: { direction: Direction | "single"; a
 
   if (direction === "single") {
     return (
-      <Inset.Pad inset="group" gap="pair">
+      <Surface.Preview gap="pair" hook={`preview-card diverge-single ${accentClass}`}>
         <p className="muted" data-salience="metadata">
           レシピ詳細
         </p>
@@ -63,7 +63,7 @@ function MiniPreview({ direction, accent }: { direction: Direction | "single"; a
         >
           保存する
         </button>
-      </Inset.Pad>
+      </Surface.Preview>
     );
   }
 

@@ -67,7 +67,7 @@ export default function WeightShiftDemo() {
       theme="70-tabs-accordion-stepper-micro-craft"
     >
       <Surface.Preview
-        gap="group"
+        gap="pair"
         panel="before"
         hook="tac-stage"
         data-variant="before"
@@ -102,7 +102,7 @@ export default function WeightShiftDemo() {
           })}
         </div>
         <p data-salience="secondary">「{TAB_LABELS[beforeSel]}」の内容を表示中</p>
-        <Content.Measurement>
+        <Content.Measurement salience="metadata">
           {beforeShift === null
             ? "タブを押すと、ほかのタブが動いた量を測ります"
             : `切り替えで動いたタブの最大移動量：${beforeShift.toFixed(1)} px`}
@@ -110,7 +110,7 @@ export default function WeightShiftDemo() {
       </Surface.Preview>
 
       <Surface.Preview
-        gap="group"
+        gap="pair"
         panel="after"
         hook="tac-stage"
         data-variant="after"
@@ -154,7 +154,7 @@ export default function WeightShiftDemo() {
           <span className="tac-indicator" aria-hidden="true" />
         </div>
         <p data-salience="secondary">「{TAB_LABELS[afterSel]}」の内容を表示中</p>
-        <Content.Measurement>
+        <Content.Measurement salience="metadata">
           {afterShift === null
             ? "タブを押すと、ほかのタブが動いた量を測ります"
             : `切り替えで動いたタブの最大移動量：${afterShift.toFixed(1)} px`}

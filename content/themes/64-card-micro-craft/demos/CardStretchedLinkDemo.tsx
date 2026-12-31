@@ -85,10 +85,10 @@ export default function CardStretchedLinkDemo() {
           </div>
         </article>
       </Surface.Preview>
-      <Content.Caption salience="secondary" role="status" aria-live="polite">
+      <Content.Caption hook="card-mc-status" salience="secondary" role="status" aria-live="polite">
         {log}
       </Content.Caption>
-      <Content.Measurement>
+      <Content.Measurement salience="secondary">
         詳細への遷移 {detailCount}回 ／ 保存ボタン {saveCount}回
       </Content.Measurement>
       <Content.Caption salience="secondary">

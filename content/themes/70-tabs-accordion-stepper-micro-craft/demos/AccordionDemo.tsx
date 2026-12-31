@@ -85,7 +85,7 @@ function AccordionColumn({
 
   return (
     <Surface.Preview
-      gap="group"
+      gap="pair"
       hook="tac-acc-col"
       data-variant={variant}
       data-mode={mode}
@@ -127,7 +127,7 @@ function AccordionColumn({
           );
         })}
       </div>
-      <Content.Measurement>
+      <Content.Measurement salience="metadata">
         {variant === "before" && mode === "instant"
           ? "開閉は一瞬で切り替わり、動きの時間は 0 ms"
           : ms === null

@@ -149,7 +149,7 @@ export default function TimerDemo() {
           After：読む間は止まる
         </button>
       </Content.Segmented>
-      <Surface.Preview gap="group" hook="tba-timer-stage">
+      <Surface.Preview gap="pair" hook="tba-timer-stage">
         {visible ? (
           <div
             className="tba-toast"
@@ -217,7 +217,7 @@ export default function TimerDemo() {
         <Surface.PrimaryButton type="button" onClick={show}>
           トーストを出す
         </Surface.PrimaryButton>
-        <Content.Measurement>
+        <Content.Measurement salience="secondary">
           {visible ? `残り ${secs} 秒` : "残り —"}
           {visible && paused ? "　一時停止中" : ""}
         </Content.Measurement>

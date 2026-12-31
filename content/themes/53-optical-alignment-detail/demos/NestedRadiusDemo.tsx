@@ -29,7 +29,7 @@ export default function NestedRadiusDemo() {
         <Layout.Stack gap="pair" hook="nested-radius-controls">
           <Content.Slider
             hook="nested-radius-field"
-            label={`外側の角丸 R_out：${outerRadius}px`}
+            label={<span data-salience="secondary">{`外側の角丸 R_out：${outerRadius}px`}</span>}
             min={8}
             max={36}
             value={outerRadius}
@@ -38,7 +38,7 @@ export default function NestedRadiusDemo() {
           />
           <Content.Slider
             hook="nested-radius-field"
-            label={`内側余白 padding：${padding}px`}
+            label={<span data-salience="secondary">{`内側余白 padding：${padding}px`}</span>}
             min={4}
             max={24}
             value={padding}

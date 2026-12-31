@@ -187,7 +187,7 @@ export default function ButtonLoadingStableDemo() {
             キャンセル
           </button>
         </Layout.Row>
-        <Content.Measurement>
+        <Content.Measurement salience="secondary">
           送信回数：{bCount}回 ／ キャンセルの横移動：{bShift}px
         </Content.Measurement>
         <Content.Caption salience="secondary" role="status">
@@ -237,7 +237,7 @@ export default function ButtonLoadingStableDemo() {
             キャンセル
           </button>
         </Layout.Row>
-        <Content.Measurement>
+        <Content.Measurement salience="secondary">
           防いだ再タップ：{aBlocked}回 ／ キャンセルの横移動：{aShift}px
         </Content.Measurement>
         <Content.Caption salience="secondary" role="status">

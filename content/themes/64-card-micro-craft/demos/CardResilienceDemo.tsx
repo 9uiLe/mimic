@@ -174,7 +174,7 @@ function ResilienceGrid({
           );
         })}
       </div>
-      <Content.Measurement>
+      <Content.Measurement salience="secondary">
         3枚の高さの差：{spread}px
         {heights.length === 3 ? `（${heights.join(" / ")}px）` : ""}
       </Content.Measurement>
