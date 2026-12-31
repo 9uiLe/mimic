@@ -13,7 +13,8 @@ export type InsetRole =
   | "rail"
   | "8/16"
   | "0/16"
-  | "4/8";
+  | "4/8"
+  | "preview";
 
 export type InsetContract =
   | { readonly on: "none" }
@@ -79,6 +80,33 @@ export type ComponentName = keyof typeof COMPONENTS;
 
 export const COMPONENT_NAMES = Object.keys(COMPONENTS) as ComponentName[];
 
+/** Demo kit SSOT. Call sites use Layout.* / Inset.* / Surface.* / Content.*. */
+export const DEMO_COMPONENTS = {
+  DemoRoot: { kind: "layout", inset: { on: "none" }, gap: "cluster" },
+  Stack: { kind: "layout", inset: { on: "none" }, gap: "caller" },
+  Row: { kind: "layout", inset: { on: "none" }, gap: "caller" },
+  Grid: { kind: "layout", inset: { on: "none" }, gap: "caller" },
+
+  Pad: { kind: "inset", inset: { on: "root", role: "group" }, gap: "caller" },
+
+  Preview: { kind: "surface", inset: { on: "root", role: "preview" }, gap: "caller" },
+  Button: { kind: "surface", inset: { on: "root", role: "8/16" }, gap: "none" },
+  PrimaryButton: { kind: "surface", inset: { on: "root", role: "8/16" }, gap: "none" },
+  Field: { kind: "surface", inset: { on: "root", role: "group" }, gap: "caller" },
+  Input: { kind: "surface", inset: { on: "root", role: "8/16" }, gap: "none" },
+  Badge: { kind: "surface", inset: { on: "root", role: "4/8" }, gap: "none" },
+
+  Segmented: { kind: "content", inset: { on: "none" }, gap: "group" },
+  Switch: { kind: "content", inset: { on: "none" }, gap: "pair" },
+  Slider: { kind: "content", inset: { on: "none" }, gap: "pair" },
+  Caption: { kind: "content", inset: { on: "none" }, gap: "none" },
+  Measurement: { kind: "content", inset: { on: "none" }, gap: "none" },
+} as const satisfies Record<string, ComponentContract>;
+
+export type DemoComponentName = keyof typeof DEMO_COMPONENTS;
+
+export const DEMO_COMPONENT_NAMES = Object.keys(DEMO_COMPONENTS) as DemoComponentName[];
+
 export const KIND_NAMESPACE: Record<ComponentKind, "Layout" | "Inset" | "Surface" | "Content"> = {
   layout: "Layout",
   inset: "Inset",
@@ -97,6 +125,37 @@ export function isComponentName(value: string): value is ComponentName {
   return Object.hasOwn(COMPONENTS, value);
 }
 
+export function isDemoComponentName(value: string): value is DemoComponentName {
+  return Object.hasOwn(DEMO_COMPONENTS, value);
+}
+
 export function isComponentKind(value: string): value is ComponentKind {
   return (COMPONENT_KINDS as readonly string[]).includes(value);
 }
+
+export const PREVIEW_FRAME_CLASSES = [
+  "preview-frame",
+  "preview-card",
+  "plan-card",
+  "phone-frame",
+  "activity-list",
+  "a11y-panel",
+  "uxwriting-panel",
+  "chart-preview",
+  "search-preview",
+  "kb-focus-stage",
+  "kb-undo-stage",
+  "gov-stage",
+  "card-demo-stage",
+  "optical-align-stage",
+  "nested-radius-stage",
+  "layered-shadow-stage",
+  "icon-nav-stage",
+  "imagery-media-stage",
+  "ia-ooui-stage",
+  "btn-save-stage",
+  "field-demo-panel",
+  "sel-demo-panel",
+  "phone-map",
+  "dark-elevation-stage",
+] as const;
