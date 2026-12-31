@@ -67,9 +67,14 @@ export default function TextFieldValidationDemo() {
   };
 
   return (
-    <Layout.DemoRoot demoId="text-field-validation" state={lane} theme="65-textfield-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="text-field-validation"
+      state={lane}
+      theme="65-textfield-micro-craft"
+    >
       <Surface.Preview
-        gap="group"
+        gap="pair"
         panel="before"
         hook="tf-mc-panel"
         data-spacing-exempt="before-demo"
@@ -101,7 +106,7 @@ export default function TextFieldValidationDemo() {
         </p>
       </Surface.Preview>
 
-      <Surface.Preview gap="group" panel="after" hook="tf-mc-panel">
+      <Surface.Preview gap="pair" panel="after" hook="tf-mc-panel">
         <p className="tf-mc-head" data-salience="primary">
           After：Reward Early, Punish Late
         </p>

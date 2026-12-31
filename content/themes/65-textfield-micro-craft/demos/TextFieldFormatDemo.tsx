@@ -145,7 +145,12 @@ export default function TextFieldFormatDemo() {
   };
 
   return (
-    <Layout.DemoRoot demoId="text-field-format" state={lane} theme="65-textfield-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="text-field-format"
+      state={lane}
+      theme="65-textfield-micro-craft"
+    >
       <Content.Segmented
         label="入力の種類"
         value={kind}
@@ -161,7 +166,7 @@ export default function TextFieldFormatDemo() {
       </Content.Caption>
 
       <Surface.Preview
-        gap="group"
+        gap="pair"
         panel="before"
         hook="tf-mc-panel"
         data-spacing-exempt="before-demo"
@@ -192,7 +197,7 @@ export default function TextFieldFormatDemo() {
         </Surface.Button>
       </Surface.Preview>
 
-      <Surface.Preview gap="group" panel="after" hook="tf-mc-panel">
+      <Surface.Preview gap="pair" panel="after" hook="tf-mc-panel">
         <p className="tf-mc-head" data-salience="primary">
           After：トリム・半角化・区切り・カーソル保持
         </p>
@@ -208,14 +213,16 @@ export default function TextFieldFormatDemo() {
             placeholder={kind === "phone" ? "090-1234-5678" : "4111 1111 1111 1111"}
           />
         </div>
-        <Content.Measurement salience="secondary">復元したカーソル位置：{aCaret}</Content.Measurement>
+        <Content.Measurement salience="secondary">
+          復元したカーソル位置：{aCaret}
+        </Content.Measurement>
         <Content.Caption salience="secondary">{aNote}</Content.Caption>
         <Surface.Button variant="secondary" type="button" onClick={() => insertSample("after")}>
           サンプルを入れる
         </Surface.Button>
       </Surface.Preview>
 
-      <Surface.Preview gap="group" hook="tf-mc-panel">
+      <Surface.Preview gap="pair" hook="tf-mc-panel">
         <p className="tf-mc-head" data-salience="primary">
           クリアボタンとフォーカス
         </p>

@@ -1,7 +1,6 @@
 [data-theme="65-textfield-micro-craft"] .tf-mc-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
 }
 
 [data-theme="65-textfield-micro-craft"] .tf-mc-head {
@@ -108,7 +107,6 @@
 [data-theme="65-textfield-micro-craft"] .tf-mc-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-8);
 }
 
 [data-theme="65-textfield-micro-craft"] .tf-mc-clear {

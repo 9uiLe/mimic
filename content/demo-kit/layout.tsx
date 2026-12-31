@@ -10,10 +10,27 @@ import type {
 import type { DemoForbiddenCallerProps } from "../../schema/components";
 import type { CouplingLevel } from "../../schema/crap";
 
-type LayoutTag = "div" | "section" | "article" | "form" | "ul" | "ol" | "li" | "nav" | "header";
+type LayoutTag =
+  | "div"
+  | "section"
+  | "article"
+  | "form"
+  | "ul"
+  | "ol"
+  | "li"
+  | "nav"
+  | "header"
+  | "span"
+  | "p"
+  | "button"
+  | "label"
+  | "table"
+  | "main";
 
 type SharedLayout = DemoForbiddenCallerProps &
-  Omit<HTMLAttributes<HTMLDivElement>, "className" | "style"> & {
+  Omit<HTMLAttributes<HTMLElement>, "className" | "style"> & {
+    type?: "button" | "submit" | "reset";
+    htmlFor?: string;
     as?: LayoutTag;
     hook?: string;
     style?: CSSProperties;
@@ -63,10 +80,16 @@ export function Stack({
   hook,
   children,
   ...rest
-}: SharedLayout & { gap: CouplingLevel }) {
+}: SharedLayout & { gap?: CouplingLevel }) {
   const Tag = as as "div";
   return (
-    <Tag {...rest} className={hook} data-component="Stack" data-kind="layout" data-coupling={gap}>
+    <Tag
+      {...rest}
+      className={hook}
+      data-component="Stack"
+      data-kind="layout"
+      {...(gap ? { "data-coupling": gap } : {})}
+    >
       {children}
     </Tag>
   );

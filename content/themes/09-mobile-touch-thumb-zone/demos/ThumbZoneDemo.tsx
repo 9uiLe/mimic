@@ -60,7 +60,6 @@ export default function ThumbZoneDemo() {
       </Content.Segmented>
       <Surface.Preview
         as="svg"
-        gap="group"
         hook="phone-map"
         viewBox="0 0 220 420"
         width="100%"

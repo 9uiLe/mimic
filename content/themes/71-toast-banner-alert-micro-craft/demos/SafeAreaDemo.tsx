@@ -10,7 +10,12 @@ export default function SafeAreaDemo() {
   const scenario = `${place}-${before ? "before" : "after"}${keyboard && place === "bottom" ? "-keyboard" : ""}`;
 
   return (
-    <Layout.DemoRoot demoId="safe-area" state={version} theme="71-toast-banner-alert-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="safe-area"
+      state={version}
+      theme="71-toast-banner-alert-micro-craft"
+    >
       <Content.Segmented label="配置">
         <button
           type="button"

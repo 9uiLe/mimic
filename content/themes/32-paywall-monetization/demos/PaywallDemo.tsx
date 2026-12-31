@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useId, useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -24,7 +24,7 @@ export default function PaywallDemo() {
   const panelBase = useId();
 
   return (
-    <Layout.DemoRoot demoId="paywall-trial" state={mode}>
+    <Layout.DemoRoot data-spacing-exempt="preview-demo" demoId="paywall-trial" state={mode}>
       <Content.Segmented
         label="ペイウォールの Before / After"
         value={mode}
@@ -133,6 +133,7 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
             <Surface.Button
               variant="flat"
               hook="paywall-manage-hidden"
+              inset="4"
               type="button"
               data-salience="metadata"
               onClick={() => {
@@ -190,9 +191,9 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
           </Surface.Button>
         ) : null}
         {log ? (
-          <p className="status" data-inset="group" data-salience="secondary" role="status">
+          <Inset.Pad as="p" inset="group" hook="status" data-salience="secondary" role="status">
             {log}
-          </p>
+          </Inset.Pad>
         ) : null}
         <p data-salience="metadata">
           問題点：更新条件が見えない、解約入口が小さい、引き止めが続き、ボタンの強さが逆転している。
@@ -361,9 +362,9 @@ function PaywallPanel({ variant }: { variant: DemoMode }) {
         </Surface.Button>
       ) : null}
       {log ? (
-        <p className="status" data-inset="group" data-salience="secondary" role="status">
+        <Inset.Pad as="p" inset="group" hook="status" data-salience="secondary" role="status">
           {log}
-        </p>
+        </Inset.Pad>
       ) : null}
       <p data-salience="metadata">
         改善点：請求タイムライン、同条件のプラン比較、一時停止と解約が同じ階層、確認1回で完了。

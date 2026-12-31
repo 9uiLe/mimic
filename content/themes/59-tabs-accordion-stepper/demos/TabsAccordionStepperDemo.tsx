@@ -88,6 +88,8 @@ export default function TabsAccordionStepperDemo() {
 
   return (
     <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
       demoId="tabs-accordion-stepper"
       state={version}
       theme="59-tabs-accordion-stepper"

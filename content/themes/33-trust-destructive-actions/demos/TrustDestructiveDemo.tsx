@@ -64,10 +64,11 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
       </p>
       <Layout.Stack as="ul" gap="atom" hook="plain-list">
         {notes.map((note) => (
-          <li
+          <Inset.Pad
+            as="li"
+            row
+            inset="group"
             key={note}
-            data-layout="row"
-            data-inset="group"
             style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}
           >
             <span data-salience="secondary">{note}</span>
@@ -108,7 +109,7 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
                 アーカイブ
               </button>
             )}
-          </li>
+          </Inset.Pad>
         ))}
         {notes.length === 0 ? (
           <li data-salience="supporting">メモはすべてアーカイブされました。</li>
@@ -262,7 +263,7 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
                   </li>
                   <li>同じメールアドレスで再登録しても、データは戻りません。</li>
                 </Layout.Stack>
-                <label data-coupling="atom" htmlFor={inputId}>
+                <Layout.Stack as="label" gap="atom" htmlFor={inputId}>
                   <span data-salience="supporting">確認のため「削除」と入力</span>
                   <input
                     id={inputId}
@@ -271,7 +272,7 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
                     onChange={(event) => setTyped(event.target.value)}
                     autoComplete="off"
                   />
-                </label>
+                </Layout.Stack>
               </>
             ) : (
               <p className="muted" data-salience="secondary">

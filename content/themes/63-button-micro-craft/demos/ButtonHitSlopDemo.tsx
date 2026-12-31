@@ -39,7 +39,12 @@ export default function ButtonHitSlopDemo() {
   };
 
   return (
-    <Layout.DemoRoot demoId="button-hit-slop" state={lane} theme="63-button-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="button-hit-slop"
+      state={lane}
+      theme="63-button-micro-craft"
+    >
       <Content.Switch>
         <input
           type="checkbox"
@@ -63,7 +68,7 @@ export default function ButtonHitSlopDemo() {
         onChange={setGap}
       />
       <Surface.Preview
-        gap="group"
+        gap={gap === "16" ? "group" : "pair"}
         panel="after"
         hook="btn-mc-hit-stage"
         data-gap={gap}

@@ -106,11 +106,11 @@ function FeedbackDemo({
         <Surface.Preview as="ul" gap="pair" hook="activity-list">
           {IMPL_FIELDS.map((field) => (
             <li key={field.key}>
-              <button
+              <Layout.Row
+                as="button"
+                gap="atom"
+                hook="plan-row"
                 type="button"
-                className="plan-row"
-                data-layout="row"
-                data-coupling="atom"
                 onClick={() =>
                   setNote(
                     `「${field.key}」をタップしました。内部のフィールド名と生の値（${field.value}、${field.note}）がそのまま出ているため、何を変えられるのか、変えるとどうなるのかがわかりません。`,
@@ -121,7 +121,7 @@ function FeedbackDemo({
                 <span className="muted" data-salience="metadata">
                   {field.value}（{field.note}）
                 </span>
-              </button>
+              </Layout.Row>
             </li>
           ))}
         </Surface.Preview>
@@ -134,11 +134,11 @@ function FeedbackDemo({
             <Surface.Preview as="ul" gap="pair" hook="activity-list">
               {group.rows.map((row) => (
                 <li key={row.label}>
-                  <button
+                  <Layout.Row
+                    as="button"
+                    gap="atom"
+                    hook="plan-row"
                     type="button"
-                    className="plan-row"
-                    data-layout="row"
-                    data-coupling="atom"
                     onClick={() =>
                       setNote(
                         `「${row.label}」をタップしました。やりたいこと単位の言葉で書かれ、「${group.title}」のまとまりにあるので、探す場所を予測できます。`,
@@ -149,7 +149,7 @@ function FeedbackDemo({
                     <span className="muted" data-salience="secondary">
                       {row.value} ›
                     </span>
-                  </button>
+                  </Layout.Row>
                 </li>
               ))}
             </Surface.Preview>
@@ -157,9 +157,9 @@ function FeedbackDemo({
         ))
       )}
 
-      <p className="status" data-inset="group" data-salience="secondary" role="status">
+      <Inset.Pad as="p" inset="group" hook="status" data-salience="secondary" role="status">
         {note}
-      </p>
+      </Inset.Pad>
     </Surface.Preview>
   );
 }

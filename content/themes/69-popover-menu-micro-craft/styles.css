@@ -110,7 +110,6 @@
 
 [data-theme="69-popover-menu-micro-craft"] .pmc-safe-actions {
   flex-wrap: wrap;
-  gap: var(--space-8);
 }
 
 [data-theme="69-popover-menu-micro-craft"] .pmc-range-label {
@@ -326,5 +325,4 @@
 
 [data-theme="69-popover-menu-micro-craft"] .pmc-key-row {
   flex-wrap: wrap;
-  gap: var(--space-8);
 }

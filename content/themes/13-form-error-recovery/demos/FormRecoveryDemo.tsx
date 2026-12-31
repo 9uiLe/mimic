@@ -75,9 +75,15 @@ export default function FormRecoveryDemo() {
             />
             <Surface.PrimaryButton type="submit">登録する</Surface.PrimaryButton>
             {beforeAlert ? (
-              <p className="danger-soft" data-inset="group" data-salience="secondary" role="alert">
+              <Inset.Pad
+                as="p"
+                inset="group"
+                hook="danger-soft"
+                data-salience="secondary"
+                role="alert"
+              >
                 入力エラー：正しい値を入力してください。（どの欄がなぜダメなのか不明。入力するとプレースホルダーも消えて項目名が分からない）
-              </p>
+              </Inset.Pad>
             ) : null}
           </Layout.Stack>
         ) : (
@@ -140,19 +146,20 @@ export default function FormRecoveryDemo() {
               {emailValid && passValid ? "登録する" : "条件を満たすと登録できます"}
             </button>
             {afterBlockedHint && (!emailValid || !passValid) ? (
-              <p className="muted" data-inset="group" data-salience="secondary" role="status">
+              <Inset.Pad as="p" inset="group" hook="muted" data-salience="secondary" role="status">
                 まだ修正が必要な項目があります。赤いメッセージに従って入力を直してください。
-              </p>
+              </Inset.Pad>
             ) : null}
             {afterSubmitted ? (
-              <p
-                className="text-success"
-                data-inset="group"
+              <Inset.Pad
+                as="p"
+                inset="group"
+                hook="text-success"
                 data-salience="secondary"
                 role="status"
               >
                 ✓ 入力が正しく検証され、スムーズに完了しました。
-              </p>
+              </Inset.Pad>
             ) : null}
           </Layout.Stack>
         )}

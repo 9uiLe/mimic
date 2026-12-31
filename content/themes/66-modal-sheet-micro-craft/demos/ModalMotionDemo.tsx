@@ -69,7 +69,12 @@ export default function ModalMotionDemo() {
   };
 
   return (
-    <Layout.DemoRoot demoId="modal-motion" state={version} theme="66-modal-sheet-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="modal-motion"
+      state={version}
+      theme="66-modal-sheet-micro-craft"
+    >
       <Content.Segmented label="表示バージョン">
         <button
           type="button"

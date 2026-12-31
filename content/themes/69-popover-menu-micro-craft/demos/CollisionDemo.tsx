@@ -131,7 +131,12 @@ export default function CollisionDemo() {
   const overflowBottom = Math.max(0, Math.round(beforePlace.top + PH - VH));
 
   return (
-    <Layout.DemoRoot demoId="collision" state={panel} theme="69-popover-menu-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="collision"
+      state={panel}
+      theme="69-popover-menu-micro-craft"
+    >
       <Content.Slider
         hook="pmc-range-label"
         salience="supporting"

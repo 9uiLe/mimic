@@ -20,7 +20,12 @@ export default function ChipBadgeTagDemo() {
   };
 
   return (
-    <Layout.DemoRoot demoId="chip-badge-tag" state={version} theme="50-chip-badge-tag-tooltip">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="chip-badge-tag"
+      state={version}
+      theme="50-chip-badge-tag-tooltip"
+    >
       <Content.Segmented
         label="表示バージョン"
         value={version}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type LayoutMode = "before" | "after";
 type Viewport = "se" | "std" | "wide";
@@ -54,11 +54,7 @@ export default function ConstraintCardDemo() {
         onChange={setLayout}
       />
       <div className="scaled-frame" style={{ maxWidth: "100%" }}>
-        <div
-          className="logical-frame"
-          data-inset="group"
-          style={{ width: `min(100%, ${vp.width}px)` }}
-        >
+        <Inset.Pad inset="group" hook="logical-frame" style={{ width: `min(100%, ${vp.width}px)` }}>
           <p className="muted" data-salience="metadata">
             {vp.label}
           </p>
@@ -122,7 +118,7 @@ export default function ConstraintCardDemo() {
               {stacked ? <span className="cta-secondary">あとで見る</span> : null}
             </div>
           </Surface.Preview>
-        </div>
+        </Inset.Pad>
       </div>
       <Content.Caption salience="supporting">
         <strong>

@@ -13,7 +13,12 @@ export default function DarkElevationDemo() {
   const isBefore = mode === "before";
 
   return (
-    <Layout.DemoRoot demoId="dark-elevation" state={mode} hook="dark-elevation-demo">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="dark-elevation"
+      state={mode}
+      hook="dark-elevation-demo"
+    >
       <Content.Segmented
         label="ダークモードのサーフェス戦略"
         value={mode}

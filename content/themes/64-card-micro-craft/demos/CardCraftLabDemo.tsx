@@ -104,7 +104,12 @@ export default function CardCraftLabDemo() {
   }
 
   return (
-    <Layout.DemoRoot demoId="card-craft-lab" state={lane} theme="64-card-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="card-craft-lab"
+      state={lane}
+      theme="64-card-micro-craft"
+    >
       <Layout.Stack gap="group" hook="card-mc-toggles">
         <Content.Switch>
           <input
@@ -150,9 +155,9 @@ export default function CardCraftLabDemo() {
           ホバー応答
         </Content.Switch>
       </Layout.Stack>
-      <Layout.Row gap="cluster" hook="card-mc-compare">
+      <Layout.Row gap="group" hook="card-mc-compare">
         <Surface.Preview
-          gap="group"
+          gap="pair"
           panel="before"
           hook="card-mc-column"
           data-spacing-exempt="before-demo"
@@ -180,7 +185,7 @@ export default function CardCraftLabDemo() {
             photo="pale"
           />
         </Surface.Preview>
-        <Surface.Preview gap="group" panel="after" hook="card-mc-column">
+        <Surface.Preview gap="pair" panel="after" hook="card-mc-column">
           <span className="card-mc-kicker" data-salience="metadata">
             After：クラフト適用（トグルで変化）
           </span>

@@ -72,11 +72,17 @@ export default function TextFieldMessageSlotDemo() {
   const errorText = "メールアドレスの形式が正しくありません。「@」とドメインを確認してください。";
 
   return (
-    <Layout.DemoRoot demoId="text-field-message-slot" state={lane} theme="65-textfield-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="text-field-message-slot"
+      state={lane}
+      theme="65-textfield-micro-craft"
+    >
       <Surface.Preview
-        gap="group"
+        gap="pair"
         panel="before"
         hook="tf-mc-panel"
+        data-crap-exempt="preview-demo"
         data-spacing-exempt="before-demo"
         data-typography-exempt="before-demo"
       >
@@ -133,7 +139,7 @@ export default function TextFieldMessageSlotDemo() {
         </Layout.Row>
       </Surface.Preview>
 
-      <Surface.Preview gap="group" panel="after" hook="tf-mc-panel">
+      <Surface.Preview gap="pair" panel="after" hook="tf-mc-panel" data-crap-exempt="preview-demo">
         <p className="tf-mc-head" data-salience="primary">
           After：メッセージ用の場所を最初から確保する
         </p>

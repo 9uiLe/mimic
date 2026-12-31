@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Content, Inset, Layout, Surface } from "../../../demo-kit";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type Direction = "a" | "b" | "c";
@@ -145,7 +145,7 @@ export default function DivergeConvergeDemo() {
   const best: Direction = ranked[0] ?? "a";
 
   return (
-    <Layout.DemoRoot demoId="diverge-converge" state={version}>
+    <Layout.DemoRoot data-spacing-exempt="preview-demo" demoId="diverge-converge" state={version}>
       <Content.Segmented label="Before / After">
         <button
           type="button"
@@ -277,7 +277,7 @@ export default function DivergeConvergeDemo() {
             評価軸と重みは案を見る前に決めています。点数が最も高い {DIRECTIONS[best].name}{" "}
             を選ぶ理由を、あとから誰でもたどれます。スコアは判断の材料であり、自動的に正解を決めるものではありません。
           </Content.Caption>
-          <table data-coupling="pair">
+          <Layout.Stack as="table" gap="pair">
             <thead>
               <tr>
                 <th scope="col">観点</th>
@@ -302,7 +302,7 @@ export default function DivergeConvergeDemo() {
                 <td>点数と、捨てた理由を示せる</td>
               </tr>
             </tbody>
-          </table>
+          </Layout.Stack>
         </>
       )}
       <Content.Caption salience="supporting">

@@ -14,7 +14,12 @@ export default function CardOrRowDemo() {
   const [layout, setLayout] = useState<LayoutMode>("card");
 
   return (
-    <Layout.DemoRoot demoId="card-or-row" state={layout} theme="42-card">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="card-or-row"
+      state={layout}
+      theme="42-card"
+    >
       <Layout.Row gap="pair" hook="card-radius-pair">
         <RadiusSample bad />
         <RadiusSample bad={false} />

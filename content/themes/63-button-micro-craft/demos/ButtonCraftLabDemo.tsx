@@ -60,8 +60,13 @@ export default function ButtonCraftLabDemo() {
   const releaseAfter = () => setDownAfter(false);
 
   return (
-    <Layout.DemoRoot demoId="button-craft-lab" state={lane} theme="63-button-micro-craft">
-      <Layout.Row gap="cluster" hook="btn-mc-compare">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="button-craft-lab"
+      state={lane}
+      theme="63-button-micro-craft"
+    >
+      <Layout.Row gap="group" hook="btn-mc-compare" data-crap-exempt="preview-demo">
         <Surface.Preview
           gap="group"
           panel="before"
@@ -126,7 +131,7 @@ export default function ButtonCraftLabDemo() {
           </button>
         </Surface.Preview>
       </Layout.Row>
-      <Layout.Stack gap="group" hook="btn-mc-toggles">
+      <Layout.Stack gap="pair" hook="btn-mc-toggles">
         <Content.Switch>
           <input
             type="checkbox"

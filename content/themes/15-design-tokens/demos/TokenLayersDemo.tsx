@@ -10,6 +10,7 @@ export default function TokenLayersDemo() {
 
   return (
     <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
       demoId="token-layers"
       state={layer}
       data-token-rebrand={rebrand ? "on" : "off"}

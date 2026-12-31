@@ -7,14 +7,12 @@
 
 [data-theme="42-card"] .card-demo-grid {
   display: grid;
-  gap: var(--space-16);
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 [data-theme="42-card"] .card-demo-list {
   list-style: none;
   margin: 0;
-  padding: 0;
 }
 
 [data-theme="42-card"] .card-before {
@@ -77,7 +75,6 @@
 
 [data-theme="42-card"] .card-before-metrics {
   flex-wrap: wrap;
-  gap: var(--space-4);
   font-size: var(--type-body-2-size);
   line-height: var(--type-body-2-leading);
 }
@@ -91,7 +88,6 @@
 
 [data-theme="42-card"] .card-before-actions {
   flex-wrap: wrap;
-  gap: var(--space-4);
 }
 
 [data-theme="42-card"] .card-before-action {
@@ -146,7 +142,6 @@
 
 [data-theme="42-card"] .card-radius-pair {
   flex-wrap: wrap;
-  gap: var(--space-16);
 }
 
 [data-theme="42-card"] .card-radius-sample {

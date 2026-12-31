@@ -9,7 +9,12 @@ export default function PersonalityCompareDemo() {
   const [mode, setMode] = useState<DemoMode>("before");
 
   return (
-    <Layout.DemoRoot demoId="personality-compare" state={mode}>
+    <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
+      demoId="personality-compare"
+      state={mode}
+    >
       <Content.Segmented
         label="曖昧な形容詞と This-Not-That の比較"
         value={mode}
@@ -39,6 +44,7 @@ export default function PersonalityCompareDemo() {
 function BeforePanel() {
   return (
     <Surface.Preview
+      gap="pair"
       panel="before"
       hook="preview-card personality-compare-before"
       data-spacing-exempt="before-demo"
@@ -78,7 +84,7 @@ function BeforePanel() {
 function AfterPanel() {
   const profile = PROFILES.sincere;
   return (
-    <Surface.Preview panel="after" hook="preview-card">
+    <Surface.Preview gap="pair" panel="after" hook="preview-card">
       <SpectrumPairs pairs={profile.pairs} />
       <ConfirmCard profile={profile} personality="sincere" />
       <p data-salience="secondary">

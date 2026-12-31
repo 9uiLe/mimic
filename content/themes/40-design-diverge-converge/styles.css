@@ -43,7 +43,6 @@
 [data-theme="40-design-diverge-converge"] .diverge-directions {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
 }
 
 [data-theme="40-design-diverge-converge"] .diverge-direction-card {
@@ -79,7 +78,6 @@
 [data-theme="40-design-diverge-converge"] .diverge-scores {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
 }
 
 [data-theme="40-design-diverge-converge"] .diverge-score-card {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type ScrollMode = "top" | "scrolled";
@@ -21,7 +21,12 @@ export default function NavChromeDemo() {
   const before = version === "before";
 
   return (
-    <Layout.DemoRoot demoId="nav-chrome" state={version} theme="49-app-bar-tab-bar-drawer">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="nav-chrome"
+      state={version}
+      theme="49-app-bar-tab-bar-drawer"
+    >
       <Content.Segmented
         label="表示バージョン"
         value={version}
@@ -47,7 +52,7 @@ export default function NavChromeDemo() {
         data-spacing-exempt={before ? "before-demo" : undefined}
         data-typography-exempt={before ? "before-demo" : undefined}
       >
-        <header className="nav-app-bar" data-layout="row" data-coupling="pair">
+        <Layout.Row as="header" gap="pair" hook="nav-app-bar">
           {before ? (
             <>
               <button type="button" onClick={() => setDrawerOpen((o) => !o)}>
@@ -95,7 +100,7 @@ export default function NavChromeDemo() {
               </Layout.Row>
             </>
           )}
-        </header>
+        </Layout.Row>
         {before && drawerOpen ? (
           <aside className="nav-drawer">
             <p data-salience="metadata">隠れたドロワー</p>
@@ -110,13 +115,13 @@ export default function NavChromeDemo() {
             </button>
           </aside>
         ) : null}
-        <main className="nav-content" data-inset="group">
+        <Inset.Pad as="main" inset="group" hook="nav-content">
           <p data-salience="supporting">
             {before
               ? "6アイコンのみタブと右上4ボタン。主要機能がドロワーに隠れています。"
               : "4ラベル付きタブと右上最大2アクション。スクロールでタイトルが折りたたまれます。"}
           </p>
-        </main>
+        </Inset.Pad>
         <nav className="nav-tab-bar" aria-label="メイン">
           {before ? (
             <div className="nav-tabs-before" data-layout="row">

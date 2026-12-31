@@ -49,7 +49,12 @@ export default function ListCraftLabDemo() {
   }
 
   return (
-    <Layout.DemoRoot demoId="list-craft-lab" state={version} theme="67-list-table-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="list-craft-lab"
+      state={version}
+      theme="67-list-table-micro-craft"
+    >
       <Content.Switch>
         <input
           type="checkbox"

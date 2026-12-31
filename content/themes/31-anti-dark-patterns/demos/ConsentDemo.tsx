@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useId, useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -123,6 +123,7 @@ function ConsentPanel({ variant }: { variant: DemoMode }) {
         <Surface.Button
           variant="flat"
           hook="shame-link"
+          inset="4/0"
           type="button"
           data-salience="metadata"
           onClick={() =>
@@ -134,9 +135,9 @@ function ConsentPanel({ variant }: { variant: DemoMode }) {
           損してもいいので閉じる
         </Surface.Button>
         {darkResult ? (
-          <p className="status" data-inset="group" data-salience="secondary" role="status">
+          <Inset.Pad as="p" inset="group" hook="status" data-salience="secondary" role="status">
             {darkResult}
-          </p>
+          </Inset.Pad>
         ) : null}
         <p data-salience="metadata">
           問題点：同意が事前にチェックされている（既定値の悪用）、拒否の選択肢が小さく目立たないリンクになっている（視覚的干渉）、拒否の文言が利用者を恥じさせる（コンファームシェイミング）。
@@ -208,9 +209,9 @@ function ConsentPanel({ variant }: { variant: DemoMode }) {
         </Surface.Button>
       </Layout.Row>
       {darkResult ? (
-        <p className="status" data-inset="group" data-salience="secondary" role="status">
+        <Inset.Pad as="p" inset="group" hook="status" data-salience="secondary" role="status">
           {darkResult}
-        </p>
+        </Inset.Pad>
       ) : null}
       <p data-salience="metadata">
         改善点：選択は対等、拒否は中立、条件と日付は事前明示、既定値は利用者の利益向き。

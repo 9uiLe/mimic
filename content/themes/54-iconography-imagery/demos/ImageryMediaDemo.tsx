@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Mode = "before" | "after";
 
@@ -14,6 +14,8 @@ export default function ImageryMediaDemo() {
 
   return (
     <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
       demoId="imagery-media"
       state={mode}
       theme="54-iconography-imagery"
@@ -55,7 +57,7 @@ export default function ImageryMediaDemo() {
                       : "画像なし"}
                 </span>
               </div>
-              <Layout.Row gap="pair" hook="imagery-media-meta">
+              <Inset.Pad row inset="pair" gap="pair" hook="imagery-media-meta">
                 <span
                   className={
                     isAfter
@@ -67,7 +69,7 @@ export default function ImageryMediaDemo() {
                   {isAfter ? card.initial : "?"}
                 </span>
                 <p data-salience="primary">{card.title}</p>
-              </Layout.Row>
+              </Inset.Pad>
             </article>
           ))}
         </Layout.Row>

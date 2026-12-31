@@ -54,6 +54,7 @@ type ButtonVariant = "primary" | "secondary" | "flat" | "danger";
 export function Button({
   variant = "secondary",
   hook,
+  inset = "8/16",
   children,
   type = "button",
   ...rest
@@ -61,6 +62,7 @@ export function Button({
   Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> & {
     variant?: ButtonVariant;
     hook?: string;
+    inset?: "8/16" | "4/8" | "4/0" | "4" | "4/16";
     children?: ReactNode;
     ref?: Ref<HTMLButtonElement>;
   }) {
@@ -79,7 +81,7 @@ export function Button({
       className={hook ? `${variantClass} ${hook}` : variantClass}
       data-component="Button"
       data-kind="surface"
-      data-inset="8/16"
+      data-inset={inset}
     >
       {children}
     </button>
@@ -88,12 +90,14 @@ export function Button({
 
 export function PrimaryButton({
   hook,
+  inset = "8/16",
   children,
   type = "button",
   ...rest
 }: DemoForbiddenCallerProps &
   Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> & {
     hook?: string;
+    inset?: "8/16" | "4/8" | "4/0" | "4" | "4/16";
     children?: ReactNode;
     ref?: Ref<HTMLButtonElement>;
   }) {
@@ -104,7 +108,7 @@ export function PrimaryButton({
       className={hook ? `cta-primary ${hook}` : "cta-primary"}
       data-component="PrimaryButton"
       data-kind="surface"
-      data-inset="8/16"
+      data-inset={inset}
     >
       {children}
     </button>

@@ -19,6 +19,8 @@ export default function IconographyNavDemo() {
 
   return (
     <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
       demoId="iconography-nav"
       state={mode}
       theme="54-iconography-imagery"

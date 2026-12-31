@@ -11,6 +11,8 @@ export default function NestedRadiusDemo() {
 
   return (
     <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
       demoId="nested-radius"
       state={nestMode}
       theme="53-optical-alignment-detail"

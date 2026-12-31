@@ -69,7 +69,6 @@
 }
 
 [data-theme="59-tabs-accordion-stepper"] .tas-acc-card-bad {
-  padding: var(--space-8) var(--space-8);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
 }

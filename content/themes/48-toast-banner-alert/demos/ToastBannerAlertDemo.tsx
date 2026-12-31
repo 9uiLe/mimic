@@ -55,7 +55,12 @@ export default function ToastBannerAlertDemo() {
   };
 
   return (
-    <Layout.DemoRoot demoId="toast-banner-alert" state={version} theme="48-toast-banner-alert">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="toast-banner-alert"
+      state={version}
+      theme="48-toast-banner-alert"
+    >
       <Content.Segmented
         label="表示バージョン"
         value={version}

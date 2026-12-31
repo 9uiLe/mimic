@@ -43,7 +43,12 @@ export default function OnboardingFlowDemo() {
   };
 
   return (
-    <Layout.DemoRoot demoId="onboarding-flow" state={mode}>
+    <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
+      demoId="onboarding-flow"
+      state={mode}
+    >
       <Content.Segmented label="オンボーディングの比較">
         <button
           type="button"
@@ -110,9 +115,9 @@ export default function OnboardingFlowDemo() {
         )}
       </Panel>
 
-      <p className="status" data-inset="group" data-salience="secondary" role="status">
+      <Inset.Pad as="p" inset="group" hook="status" data-salience="secondary" role="status">
         {note}
-      </p>
+      </Inset.Pad>
       <Content.Caption salience="supporting">
         Before は起動直後の権限・カルーセル・ログイン壁が連続します。After
         はホーム相当を即表示し、成功体験の直後だけ文脈付きで通知を提案します。

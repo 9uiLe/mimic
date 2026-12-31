@@ -394,6 +394,7 @@ dt[data-salience="primary"] {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
+  gap: var(--space-16);
   background: transparent;
   border: 0;
 }
@@ -582,6 +583,7 @@ html [data-demo-id] [data-component="Switch"] {
 .toggle {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-8);
   min-height: 44px;
   border: 0;
   background: transparent;

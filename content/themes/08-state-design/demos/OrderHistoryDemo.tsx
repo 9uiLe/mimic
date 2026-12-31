@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 type LoadState = "loading" | "empty" | "error" | "partial";
@@ -16,7 +16,7 @@ export default function OrderHistoryDemo() {
   const [note, setNote] = useState("状態を切り替えて、表示の違いを比べてください。");
 
   return (
-    <Layout.DemoRoot demoId="order-history" state={mode}>
+    <Layout.DemoRoot data-spacing-exempt="preview-demo" demoId="order-history" state={mode}>
       <Content.Segmented label="読み込み状態">
         {(
           [
@@ -47,15 +47,16 @@ export default function OrderHistoryDemo() {
         onChange={setMode}
       />
       <StatePanel panel={mode} state={state} onNote={setNote} />
-      <p
-        className="status"
-        data-coupling="atom"
-        data-inset="pair"
+      <Inset.Pad
+        as="p"
+        inset="pair"
+        gap="atom"
+        hook="status"
         data-salience="supporting"
         aria-live="polite"
       >
         {note}
-      </p>
+      </Inset.Pad>
 
       <Content.Caption salience="supporting">
         Loading では、Before は中央のスピナーだけで、何がどれくらいで出るのかわかりません。After
@@ -163,7 +164,7 @@ function StatePanel({
     ),
     partial: (
       <Layout.Stack gap="pair">
-        <p className="status" data-coupling="atom" data-inset="pair" data-salience="supporting">
+        <Inset.Pad as="p" inset="pair" gap="atom" hook="status" data-salience="supporting">
           配達状況を更新できませんでした。表示中の履歴は前回取得した内容です。{" "}
           <Surface.Button
             variant="secondary"
@@ -174,7 +175,7 @@ function StatePanel({
           >
             更新
           </Surface.Button>
-        </p>
+        </Inset.Pad>
         <OrderList />
       </Layout.Stack>
     ),

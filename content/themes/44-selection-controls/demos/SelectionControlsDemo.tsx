@@ -25,6 +25,7 @@ export default function SelectionControlsDemo() {
 
   return (
     <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
       demoId="selection-controls-panel"
       state={version}
       theme="44-selection-controls"

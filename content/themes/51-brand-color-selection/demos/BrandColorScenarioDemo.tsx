@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Scenario = "finance" | "recipe" | "creative";
 type DemoMode = "before" | "after";
@@ -118,7 +118,12 @@ export default function BrandColorScenarioDemo() {
   const current = SCENARIOS[scenario];
 
   return (
-    <Layout.DemoRoot demoId="brand-color-scenarios" state={scenario} data-scenario-mode={mode}>
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="brand-color-scenarios"
+      state={scenario}
+      data-scenario-mode={mode}
+    >
       <Content.Segmented label="シナリオ">
         <button
           type="button"
@@ -156,13 +161,13 @@ export default function BrandColorScenarioDemo() {
       </Content.Segmented>
       <Surface.Preview gap="pair">
         {current.steps.map((step) => (
-          <article key={step.title} className="metric" data-inset="group">
+          <Inset.Pad as="article" inset="group" hook="metric" key={step.title}>
             <p data-salience="primary">{step.title}</p>
             <p className="muted" data-salience="secondary">
               {step.body}
             </p>
             {step.swatches.length > 0 ? (
-              <Layout.Row gap="atom" hook="brand-swatch-row">
+              <Layout.Row gap="pair" hook="brand-swatch-row">
                 {step.swatches.map((swatch) => (
                   <span key={swatch.label} className="brand-swatch-item" data-salience="metadata">
                     <span
@@ -175,7 +180,7 @@ export default function BrandColorScenarioDemo() {
                 ))}
               </Layout.Row>
             ) : null}
-          </article>
+          </Inset.Pad>
         ))}
         <p className="muted" data-salience="supporting">
           {current.result}

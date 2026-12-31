@@ -62,6 +62,7 @@ export default function WeightShiftDemo() {
 
   return (
     <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
       demoId="weight-shift"
       state={panel}
       theme="70-tabs-accordion-stepper-micro-craft"

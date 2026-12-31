@@ -106,7 +106,12 @@ function TablePane({ crafted, label }: { crafted: boolean; label: string }) {
 export default function TableScrollDemo() {
   const [version, setVersion] = useState<Version>("after");
   return (
-    <Layout.DemoRoot demoId="table-scroll" state={version} theme="67-list-table-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="table-scroll"
+      state={version}
+      theme="67-list-table-micro-craft"
+    >
       <Content.Caption salience="supporting">
         表の中を上下・左右にスクロールしてください。After は先頭では影がなく、1px
         でも下がるとヘッダーの下に影が出ます。右にまだ列があるあいだは、右端が薄く消えます。

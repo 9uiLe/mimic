@@ -18,7 +18,7 @@ export default function ButtonVariantDemo() {
   const hasConflict = isOutline && isFilled;
 
   return (
-    <Layout.DemoRoot demoId="button-variant" state={mode}>
+    <Layout.DemoRoot data-spacing-exempt="preview-demo" demoId="button-variant" state={mode}>
       <Content.Segmented
         label="ボタン API の切替"
         value={mode}

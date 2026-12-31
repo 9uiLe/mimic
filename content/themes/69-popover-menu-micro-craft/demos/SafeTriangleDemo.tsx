@@ -179,7 +179,12 @@ export default function SafeTriangleDemo() {
       : `${apex.x},${apex.y} ${SUB_TOP.x},${SUB_TOP.y} ${SUB_BOTTOM.x},${SUB_BOTTOM.y}`;
 
   return (
-    <Layout.DemoRoot demoId="safe-triangle" state={version} theme="69-popover-menu-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="safe-triangle"
+      state={version}
+      theme="69-popover-menu-micro-craft"
+    >
       <Content.Segmented label="表示バージョン">
         <button
           type="button"
@@ -254,7 +259,7 @@ export default function SafeTriangleDemo() {
           ) : null}
         </svg>
       </Surface.Preview>
-      <Layout.Row gap="group" hook="pmc-safe-actions">
+      <Layout.Row gap="pair" hook="pmc-safe-actions">
         <Surface.PrimaryButton type="button" onClick={replay}>
           斜め移動を再生
         </Surface.PrimaryButton>

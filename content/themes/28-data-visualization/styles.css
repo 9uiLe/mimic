@@ -8,7 +8,6 @@
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
-  padding: var(--space-16);
 }
 
 [data-theme="28-data-visualization"] .chart-axis {
@@ -54,7 +53,6 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-16);
   width: 100%;
 }
 

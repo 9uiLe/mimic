@@ -49,7 +49,6 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--space-8);
 }
 
 [data-theme="57-keyboard-focus-undo"] .kb-delete-btn,
@@ -79,8 +78,6 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--space-8);
-  padding: var(--space-16);
   border-radius: var(--radius-md);
   background: var(--color-accent);
   color: var(--color-on-accent);

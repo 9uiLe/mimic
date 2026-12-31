@@ -137,12 +137,11 @@ export function scanDemoKitSource(rel: string, source: string): DemoKitIssue[] {
     }
   }
 
-  // Raw spacing in inline styles outside exempt is handled by spacing-check.
   const sf = ts.createSourceFile(rel, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const visit = (node: ts.Node) => {
     if (ts.isJsxAttribute(node) && node.name.getText() === "style") {
       const text = node.getText();
-      if (SPACING_STYLE_RE.test(text) && !/data-spacing-exempt/.test(source)) {
+      if (SPACING_STYLE_RE.test(text) && !hasSpacingExemptAncestor(node)) {
         issues.push({
           code: "demo.kit.inline-spacing",
           file: rel,
@@ -151,11 +150,42 @@ export function scanDemoKitSource(rel: string, source: string): DemoKitIssue[] {
         });
       }
     }
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tag = node.tagName.getText();
+      if (!/^(Layout|Inset|Surface|Content)\./.test(tag)) {
+        for (const attr of node.attributes.properties) {
+          if (!ts.isJsxAttribute(attr)) continue;
+          const name = attr.name.getText();
+          if (name === "data-inset" || name === "data-coupling") {
+            issues.push({
+              code: "demo.kit.raw-spacing-attr",
+              file: rel,
+              line: lineAt(source, attr.getStart()),
+              message: `${rel} sets ${name} outside the demo kit; use Layout/Inset/Surface/Content.`,
+            });
+          }
+        }
+      }
+    }
     ts.forEachChild(node, visit);
   };
   visit(sf);
 
   return issues;
+}
+
+function hasSpacingExemptAncestor(node: ts.Node): boolean {
+  let current: ts.Node | undefined = node;
+  while (current) {
+    if (ts.isJsxElement(current) || ts.isJsxSelfClosingElement(current)) {
+      const opening = ts.isJsxElement(current) ? current.openingElement : current;
+      for (const attr of opening.attributes.properties) {
+        if (ts.isJsxAttribute(attr) && attr.name.getText() === "data-spacing-exempt") return true;
+      }
+    }
+    current = current.parent;
+  }
+  return false;
 }
 
 export async function checkDemoKit(root = ROOT): Promise<DemoKitIssue[]> {
@@ -195,7 +225,88 @@ export async function checkDemoKit(root = ROOT): Promise<DemoKitIssue[]> {
     }
   }
 
+  issues.push(...(await checkDemoCssOwnership(root)));
   return issues;
+}
+
+async function checkDemoCssOwnership(root: string): Promise<DemoKitIssue[]> {
+  const issues: DemoKitIssue[] = [];
+  const themes = join(root, "content/themes");
+  for (const theme of await readdir(themes)) {
+    const cssPath = join(themes, theme, "styles.css");
+    let css = "";
+    try {
+      css = await readFile(cssPath, "utf8");
+    } catch {
+      continue;
+    }
+    const demoDir = join(themes, theme, "demos");
+    let demoSource = "";
+    try {
+      for (const file of await readdir(demoDir)) {
+        if (file.endsWith(".tsx")) demoSource += `\n${await readFile(join(demoDir, file), "utf8")}`;
+      }
+    } catch {
+      // no demos
+    }
+    const stripped = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    const ruleRe = /([^{}]+)\{([^{}]+)\}/g;
+    for (const match of stripped.matchAll(ruleRe)) {
+      const selector = (match[1] ?? "").trim();
+      const body = match[2] ?? "";
+      if (selector.startsWith("@")) continue;
+      const decls = [
+        ...body.matchAll(
+          /(?:^|;)\s*(padding(?:-[a-z-]+)?|margin(?:-[a-z-]+)?|gap|row-gap|column-gap)\s*:\s*([^;}{]+)/gi,
+        ),
+      ];
+      if (decls.length === 0) continue;
+      const themeExempt =
+        demoSource.includes('data-spacing-exempt="preview-demo"') &&
+        !/<Layout\.DemoRoot\b(?![^>]*data-spacing-exempt="preview-demo")/.test(demoSource);
+      const exemptOnly = themeExempt || selectorTargetsExemptOnly(selector, demoSource);
+      for (const decl of decls) {
+        const property = decl[1] ?? "";
+        const value = (decl[2] ?? "").trim();
+        if (
+          /^(?:margin|padding)/i.test(property) &&
+          /^(?:0|auto)(?:\s+(?:0|auto))*$/i.test(value)
+        ) {
+          continue;
+        }
+        if (exemptOnly) continue;
+        issues.push({
+          code: "demo.css.spacing",
+          file: relative(root, cssPath),
+          message: `${relative(root, cssPath)} declares ${property} on ${selector.replace(/\s+/g, " ")} outside data-spacing-exempt.`,
+        });
+      }
+    }
+  }
+  return issues;
+}
+
+function selectorTargetsExemptOnly(selector: string, demoSource: string): boolean {
+  if (/\[data-spacing-exempt\b/.test(selector)) return true;
+  const classes = [...selector.matchAll(/\.([A-Za-z0-9_-]+)/g)].map((m) => m[1] ?? "");
+  if (classes.length === 0) return false;
+  return classes.every((cls) => classOnlyInExemptDemo(cls, demoSource));
+}
+
+function classOnlyInExemptDemo(cls: string, demoSource: string): boolean {
+  if (!demoSource.includes(cls)) return false;
+  const re = new RegExp(
+    `(?:hook|className)=(?:"[^"]*\\b${cls}\\b[^"]*"|\\{\`[^\`]*\\b${cls}\\b)`,
+    "g",
+  );
+  let found = false;
+  for (const match of demoSource.matchAll(re)) {
+    found = true;
+    const start = Math.max(0, (match.index ?? 0) - 400);
+    const window = demoSource.slice(start, (match.index ?? 0) + 200);
+    if (!window.includes("data-spacing-exempt")) return false;
+  }
+  return found;
 }
 
 if (import.meta.main) {

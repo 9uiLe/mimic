@@ -62,6 +62,22 @@ export function compileCrapCss(): string {
   lines.push("  padding: var(--space-4) var(--space-8);");
   lines.push("}");
   lines.push("");
+  lines.push('[data-inset="4/0"] {');
+  lines.push("  padding: var(--space-4) 0;");
+  lines.push("}");
+  lines.push("");
+  lines.push('[data-inset="4"] {');
+  lines.push("  padding: var(--space-4);");
+  lines.push("}");
+  lines.push("");
+  lines.push('[data-inset="4/16"] {');
+  lines.push("  padding: var(--space-4) var(--space-16);");
+  lines.push("}");
+  lines.push("");
+  lines.push('[data-inset="0"] {');
+  lines.push("  padding: 0;");
+  lines.push("}");
+  lines.push("");
   lines.push('[data-inset="preview"] {');
   lines.push("  padding: var(--demo-preview-inset);");
   lines.push("}");
@@ -170,7 +186,6 @@ export function compileCrapCss(): string {
   lines.push("    grid-template-columns: 1fr;");
   lines.push("  }");
   lines.push("}");
-  lines.push("");
 
   return `${lines.join("\n")}\n`;
 }

@@ -33,7 +33,12 @@ export default function TextFieldStatesDemo() {
   const [scene, setScene] = useState<FieldScene>("default");
 
   return (
-    <Layout.DemoRoot demoId="text-field-states" state={version} theme="43-text-field">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="text-field-states"
+      state={version}
+      theme="43-text-field"
+    >
       <Content.Segmented
         label="表示バージョン"
         value={version}

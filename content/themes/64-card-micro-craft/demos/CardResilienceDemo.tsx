@@ -208,7 +208,12 @@ export default function CardResilienceDemo() {
   const [metaMode, setMetaMode] = useState<MetaMode>("many");
 
   return (
-    <Layout.DemoRoot demoId="card-resilience" state={lane} theme="64-card-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="card-resilience"
+      state={lane}
+      theme="64-card-micro-craft"
+    >
       <Content.Segmented
         label="タイトルの行数"
         value={titleMode}

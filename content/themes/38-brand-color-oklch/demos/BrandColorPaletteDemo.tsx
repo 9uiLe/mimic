@@ -25,7 +25,7 @@ export default function BrandColorPaletteDemo() {
     : "After では土台 60%・ティント面 30%・ブランド強調 10% に抑え、状態色は別トークンです。";
 
   return (
-    <Layout.DemoRoot demoId="brand-color-palette" state={mode}>
+    <Layout.DemoRoot data-spacing-exempt="preview-demo" demoId="brand-color-palette" state={mode}>
       <Content.Segmented label="配色の比較">
         <button type="button" role="tab" aria-selected={before} onClick={() => setMode("before")}>
           Before（彩度過多・均等配分）
@@ -70,7 +70,7 @@ function RecipeScreen({ before, roleFocus }: { before: boolean; roleFocus: RoleF
           <p data-salience="primary">今週の献立</p>
         </div>
       </div>
-      <Inset.Pad inset="group" gap="group" hook="brand-recipe-body">
+      <Inset.Pad inset="group" gap="pair" hook="brand-recipe-body">
         {[
           { title: "鶏むね肉の香味だれ", time: "調理時間 20分", tag: "人気" },
           { title: "鮭ときのこのホイル焼き", time: "調理時間 25分", tag: "新着" },

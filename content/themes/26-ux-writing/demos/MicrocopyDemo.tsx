@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 type Scenario = "dialog" | "error";
@@ -31,7 +31,7 @@ export default function MicrocopyDemo() {
   const isBefore = mode === "before";
 
   return (
-    <Layout.DemoRoot demoId="microcopy" state={mode}>
+    <Layout.DemoRoot data-crap-exempt="preview-demo" demoId="microcopy" state={mode}>
       <Content.Segmented label="マイクロコピーのシナリオ">
         {SCENARIO_TABS.map((key) => (
           <button
@@ -65,48 +65,48 @@ export default function MicrocopyDemo() {
           <h3 className="uxwriting-title" data-salience={isBefore ? "primary" : "primary"}>
             {isBefore ? "確認" : "下書きを削除しますか？"}
           </h3>
-          <Layout.Stack gap="group">
-          <p className="uxwriting-body" data-salience="secondary">
-            {isBefore
-              ? "編集を終了しますか？変更は保存されません。よろしいですか？"
-              : "入力中のメモは完全に削除され、元に戻せません。"}
-          </p>
-          <Layout.Row gap="pair" hook="uxwriting-actions">
-            <Surface.Button
-              variant="secondary"
-              hook="uxwriting-btn"
-              type="button"
-              onClick={() =>
-                setLastAction(
-                  isBefore
-                    ? "「キャンセル」を押した：終了のキャンセル？削除のキャンセル？と一瞬迷う"
-                    : "「編集を続ける」を押した：結果が一目で分かり、迷わず戻れる",
-                )
-              }
-            >
-              {isBefore ? "キャンセル" : "編集を続ける"}
-            </Surface.Button>
-            <button
-              type="button"
-              className={isBefore ? "cta-primary uxwriting-btn" : "cta-danger uxwriting-btn"}
-              onClick={() =>
-                setLastAction(
-                  isBefore
-                    ? "「OK」を押した：本文を最後まで読まないと何が起きるか分からず誤操作しやすい"
-                    : "「下書きを削除」を押した：破壊的操作が動詞で明示され、誤タップを防げる",
-                )
-              }
-            >
-              {isBefore ? "OK" : "下書きを削除"}
-            </button>
-          </Layout.Row>
+          <Layout.Stack gap="group" data-crap-exempt="preview-demo">
+            <p className="uxwriting-body" data-salience="secondary">
+              {isBefore
+                ? "編集を終了しますか？変更は保存されません。よろしいですか？"
+                : "入力中のメモは完全に削除され、元に戻せません。"}
+            </p>
+            <Layout.Row gap="pair" hook="uxwriting-actions">
+              <Surface.Button
+                variant="secondary"
+                hook="uxwriting-btn"
+                type="button"
+                onClick={() =>
+                  setLastAction(
+                    isBefore
+                      ? "「キャンセル」を押した：終了のキャンセル？削除のキャンセル？と一瞬迷う"
+                      : "「編集を続ける」を押した：結果が一目で分かり、迷わず戻れる",
+                  )
+                }
+              >
+                {isBefore ? "キャンセル" : "編集を続ける"}
+              </Surface.Button>
+              <button
+                type="button"
+                className={isBefore ? "cta-primary uxwriting-btn" : "cta-danger uxwriting-btn"}
+                onClick={() =>
+                  setLastAction(
+                    isBefore
+                      ? "「OK」を押した：本文を最後まで読まないと何が起きるか分からず誤操作しやすい"
+                      : "「下書きを削除」を押した：破壊的操作が動詞で明示され、誤タップを防げる",
+                  )
+                }
+              >
+                {isBefore ? "OK" : "下書きを削除"}
+              </button>
+            </Layout.Row>
           </Layout.Stack>
         </Surface.Preview>
       ) : (
         <Surface.Preview gap="group" hook="uxwriting-panel">
-          <div
-            className="uxwriting-error"
-            data-inset="pair"
+          <Inset.Pad
+            inset="pair"
+            hook="uxwriting-error"
             data-typography-exempt={isBefore ? "before-demo" : undefined}
             data-spacing-exempt={isBefore ? "before-demo" : undefined}
           >
@@ -120,7 +120,7 @@ export default function MicrocopyDemo() {
                 ? "INVALID_PAYLOAD_SIZE_EXCEEDED。システムエラーが発生しました。時間を置いてお試しください。"
                 : "ファイルサイズが 10MB を超えています（現在 14.2MB）。別の画像を選ぶか、自動で圧縮して再送信してください。"}
             </p>
-          </div>
+          </Inset.Pad>
           <Layout.Row gap="pair" hook="uxwriting-actions">
             {isBefore ? (
               <Surface.Button

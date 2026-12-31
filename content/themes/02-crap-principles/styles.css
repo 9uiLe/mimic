@@ -1,0 +1,21 @@
+[data-theme="02-crap-principles"] .plan-row {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+[data-theme="02-crap-principles"] .plan-row[data-radius] {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+[data-theme="02-crap-principles"] .plan-row[data-radius="sm"] {
+  border-radius: var(--radius-sm);
+}
+
+[data-theme="02-crap-principles"] .plan-row[data-radius="none"] {
+  border-radius: 0;
+}
+
+[data-theme="02-crap-principles"] .plan-row[data-border="dashed"] {
+  border-style: dashed;
+}

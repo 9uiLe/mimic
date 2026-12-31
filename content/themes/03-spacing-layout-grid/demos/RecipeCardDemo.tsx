@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 type ScaleMode = "scale8" | "scale4" | "arbitrary";
@@ -47,7 +47,7 @@ export default function RecipeCardDemo() {
   const [grid, setGrid] = useState(false);
 
   return (
-    <Layout.DemoRoot demoId="recipe-card" state={mode}>
+    <Layout.DemoRoot data-spacing-exempt="preview-demo" demoId="recipe-card" state={mode}>
       <Content.Segmented
         label="レシピカードの表示切替"
         value={mode}
@@ -169,14 +169,15 @@ function RecipeStack({ panel, scale, grid }: { panel: DemoMode; scale: ScaleMode
       style={{ position: "relative", overflow: "hidden" }}
     >
       {gridOverlay}
-      <div data-coupling={layout.outer} data-inset="pair" style={{ position: "relative" }}>
+      <Inset.Pad inset="pair" gap={layout.outer} style={{ position: "relative" }}>
         <p data-salience="primary">今日のおすすめ</p>
-        <div data-coupling={layout.list}>
+        <Layout.Stack gap={layout.list}>
           {RECIPES.map((recipe) => (
-            <article
+            <Inset.Pad
+              as="article"
+              inset={layout.cardInset}
+              gap={layout.cardInner}
               key={recipe.title}
-              data-coupling={layout.cardInner}
-              data-inset={layout.cardInset}
               style={{ border: "1px solid var(--color-line)", borderRadius: "var(--radius-lg)" }}
             >
               <p data-salience="primary">{recipe.title}</p>
@@ -184,13 +185,13 @@ function RecipeStack({ panel, scale, grid }: { panel: DemoMode; scale: ScaleMode
                 <span data-salience="secondary">{recipe.meta}</span>
                 <span data-salience="metadata">{recipe.kcal}</span>
               </div>
-            </article>
+            </Inset.Pad>
           ))}
-        </div>
+        </Layout.Stack>
         <p className="muted" data-salience="metadata">
           {layout.note}
         </p>
-      </div>
+      </Inset.Pad>
     </Surface.Preview>
   );
 }

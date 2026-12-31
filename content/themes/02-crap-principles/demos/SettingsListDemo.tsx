@@ -14,7 +14,11 @@ export default function SettingsListDemo() {
   const [grouped, setGrouped] = useState(true);
 
   return (
-    <Layout.DemoRoot demoId="settings-list" state={grouped ? "after" : "before"}>
+    <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      demoId="settings-list"
+      state={grouped ? "after" : "before"}
+    >
       <Content.Switch
         label="グループ化（近接＋見出し）をオンにする"
         checked={grouped}

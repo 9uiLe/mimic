@@ -198,6 +198,7 @@ export type ClassGapAllowance = {
 export const CLASS_GAP_ALLOWLIST: Readonly<Record<string, ClassGapAllowance>> = {
   ".theme-layout": { value: "var(--space-32)" },
   ".toggle": { value: "var(--space-8)" },
+  "[data-demo-id] .segmented": { value: "var(--space-16)" },
   ".hub-pillars > summary": { value: "var(--space-8)" },
   ".ref-group-summary": { value: "var(--space-8)" },
   ".status-badge": { value: "var(--space-8)" },

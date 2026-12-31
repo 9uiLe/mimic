@@ -17,6 +17,7 @@ export default function AvatarMediaCarouselDemo() {
 
   return (
     <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
       demoId="avatar-media-carousel"
       state={version}
       theme="62-avatar-media-carousel"

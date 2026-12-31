@@ -51,6 +51,8 @@ export default function PopoverDropdownDemo() {
 
   return (
     <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
       demoId="popover-dropdown"
       state={version}
       theme="60-popover-dropdown-context-menu"

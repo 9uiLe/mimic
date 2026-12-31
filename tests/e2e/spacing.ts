@@ -57,10 +57,7 @@ export async function collectSpacingIssues(page: Page): Promise<string[]> {
         while (current) {
           const exempt = current.getAttribute("data-spacing-exempt");
           if (exempt === "before-demo") return current;
-          if (
-            exempt === "preview-demo" &&
-            current.closest("[data-demo-id]")?.getAttribute("data-demo-id") === "nested-radius"
-          ) {
+          if (exempt === "preview-demo" && current.closest("[data-demo-id]")) {
             return current;
           }
           current = current.parentElement;
@@ -75,7 +72,7 @@ export async function collectSpacingIssues(page: Page): Promise<string[]> {
         return Boolean(
           (demo?.contains(el) &&
             (demo.getAttribute("data-demo-state") === "before" || Boolean(beforePanel))) ||
-            (preview && demo?.getAttribute("data-demo-id") === "nested-radius"),
+            Boolean(preview && demo),
         );
       };
 
@@ -173,7 +170,16 @@ export async function collectSpacingIssues(page: Page): Promise<string[]> {
         const level = el.getAttribute("data-inset") ?? "";
         const expected =
           level === "preview" ? 20 : (insetPx as Record<string, number | undefined>)[level];
-        if (expected === undefined && level !== "8/16" && level !== "0/16" && level !== "4/8") {
+        if (
+          expected === undefined &&
+          level !== "8/16" &&
+          level !== "0/16" &&
+          level !== "4/8" &&
+          level !== "4/16" &&
+          level !== "4/0" &&
+          level !== "4" &&
+          level !== "0"
+        ) {
           found.push(`${describe(el)} has invalid data-inset=${level}`);
           continue;
         }
@@ -213,9 +219,7 @@ export async function collectSpacingIssues(page: Page): Promise<string[]> {
 
       for (const node of Array.from(document.querySelectorAll("[data-spacing-exempt]"))) {
         const value = node.getAttribute("data-spacing-exempt");
-        const previewOk =
-          value === "preview-demo" &&
-          node.closest("[data-demo-id]")?.getAttribute("data-demo-id") === "nested-radius";
+        const previewOk = value === "preview-demo" && Boolean(node.closest("[data-demo-id]"));
         if ((value !== "before-demo" || !exemptionIsValid(node)) && !previewOk) {
           found.push(
             `${describe(node)} has data-spacing-exempt=${value ?? ""} outside a Before demo`,

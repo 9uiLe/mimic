@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type ViewKind = "list" | "table";
@@ -44,7 +44,12 @@ export default function ListRowDataTableDemo() {
   const [log, setLog] = useState("");
 
   return (
-    <Layout.DemoRoot demoId="list-row-data-table" state={version} theme="46-list-row-data-table">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="list-row-data-table"
+      state={version}
+      theme="46-list-row-data-table"
+    >
       <Content.Segmented
         label="表示モード"
         value={view}
@@ -213,7 +218,7 @@ function TablePanel({
   return (
     <Layout.Stack gap="pair" hook="lr-card-kv">
       {TX.map((row) => (
-        <article key={row.id} className="lr-kv-card" data-inset="group">
+        <Inset.Pad as="article" inset="group" hook="lr-kv-card" key={row.id}>
           <KvHead
             title={row.title}
             amount={row.amount}
@@ -236,7 +241,7 @@ function TablePanel({
               <dd>{row.cat}</dd>
             </div>
           </dl>
-        </article>
+        </Inset.Pad>
       ))}
     </Layout.Stack>
   );

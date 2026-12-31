@@ -13,7 +13,12 @@ export default function SpacingScaleDemo() {
   const [active, setActive] = useState<(typeof STEPS)[number]["name"]>("md");
 
   return (
-    <Layout.DemoRoot demoId="spacing-scale" state="after" theme="03-spacing-layout-grid">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="spacing-scale"
+      state="after"
+      theme="03-spacing-layout-grid"
+    >
       <Surface.Preview gap="group">
         <Layout.Stack gap="pair" hook="spacing-scale-ruler">
           {STEPS.map((step) => (

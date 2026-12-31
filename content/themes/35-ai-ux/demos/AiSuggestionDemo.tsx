@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Mode = "before" | "after";
 type AfterPhase = "idle" | "generating" | "proposed" | "editing" | "approved" | "failed";
@@ -87,13 +87,13 @@ export default function AiSuggestionDemo() {
 
             {phase === "generating" ? (
               <>
-                <div className="callout" data-inset="pair" role="status" aria-live="polite">
+                <Inset.Pad inset="pair" hook="callout" role="status" aria-live="polite">
                   <p className="muted" data-salience="secondary">
                     冷蔵庫の材料と調理時間をもとに、候補を組み立てています…
                   </p>
-                  <div
-                    className="metric"
-                    data-inset="atom"
+                  <Inset.Pad
+                    inset="atom"
+                    hook="metric"
                     aria-hidden="true"
                     style={{ height: "var(--space-8)", overflow: "hidden" }}
                   >
@@ -104,8 +104,8 @@ export default function AiSuggestionDemo() {
                         background: "var(--color-accent-soft)",
                       }}
                     />
-                  </div>
-                </div>
+                  </Inset.Pad>
+                </Inset.Pad>
                 <Layout.Row gap="pair">
                   <Surface.Button
                     variant="secondary"
@@ -142,7 +142,7 @@ export default function AiSuggestionDemo() {
                   AI の提案（案 {variant + 1}）
                 </p>
                 {phase === "editing" ? (
-                  <label data-layout="stack" data-coupling="pair">
+                  <Layout.Stack as="label" gap="pair" data-layout="stack">
                     <span className="muted" data-salience="metadata">
                       編集
                     </span>
@@ -152,16 +152,16 @@ export default function AiSuggestionDemo() {
                       onChange={(event) => setDraft(event.target.value)}
                       style={{ width: "100%", minHeight: "8rem" }}
                     />
-                  </label>
+                  </Layout.Stack>
                 ) : (
                   <p data-salience="secondary">{answerText}</p>
                 )}
                 {phase !== "approved" ? (
-                  <div className="callout" data-inset="pair">
+                  <Inset.Pad inset="pair" hook="callout">
                     <p data-salience="supporting">
                       一部に推測が含まれます。加熱時間は肉の厚さで変わるため、中心まで火が通っているか確認してください。
                     </p>
-                  </div>
+                  </Inset.Pad>
                 ) : null}
                 <Layout.Stack gap="pair">
                   <span className="muted" data-salience="metadata">

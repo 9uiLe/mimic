@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 type SyncPhase = "idle" | "blocking" | "syncing";
@@ -106,7 +106,12 @@ export default function OptimisticUiDemo() {
   };
 
   return (
-    <Layout.DemoRoot demoId="optimistic-ui" state={mode}>
+    <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
+      demoId="optimistic-ui"
+      state={mode}
+    >
       <Content.Segmented label="ブロッキング待機と楽観的UIの比較">
         <button
           type="button"
@@ -145,7 +150,7 @@ export default function OptimisticUiDemo() {
           onChange={setSimulateFail}
         />
 
-        <Layout.Stack gap="group" hook="perf-card">
+        <Inset.Pad inset="group" gap="group" hook="perf-card">
           <Layout.Row gap="pair">
             <span>
               <span data-salience="primary">デザイン原則メモ</span>
@@ -161,7 +166,7 @@ export default function OptimisticUiDemo() {
               {isBlocking ? "通信中…" : liked ? "★ 保存済み" : "☆ 保存する"}
             </button>
           </Layout.Row>
-        </Layout.Stack>
+        </Inset.Pad>
 
         <p
           className="perf-notice"

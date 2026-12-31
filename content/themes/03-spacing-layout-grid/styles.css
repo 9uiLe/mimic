@@ -1,7 +1,6 @@
 [data-theme="03-spacing-layout-grid"] .spacing-scale-ruler {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
   width: 100%;
 }
 

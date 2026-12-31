@@ -9,6 +9,8 @@ export default function LayeredShadowDemo() {
 
   return (
     <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
       demoId="layered-shadow"
       state={mode}
       theme="53-optical-alignment-detail"

@@ -13,7 +13,12 @@ export default function IaOouiCompareDemo() {
   const isAfter = mode === "after";
 
   return (
-    <Layout.DemoRoot demoId="ia-ooui-compare" state={mode}>
+    <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
+      demoId="ia-ooui-compare"
+      state={mode}
+    >
       <Content.Segmented label="タスク指向メニューと OOUI の比較">
         <button
           type="button"
@@ -90,10 +95,10 @@ export default function IaOouiCompareDemo() {
                       className="ia-ooui-book-row"
                       onClick={() => setSelectedId(book.id)}
                     >
-                      <span data-coupling="atom">
+                      <Layout.Stack as="span" gap="atom">
                         <span data-salience="primary">{book.title}</span>
                         <span data-salience="metadata">{book.author}</span>
-                      </span>
+                      </Layout.Stack>
                       <span className="ia-ooui-book-status" data-salience="metadata">
                         {book.status} →
                       </span>

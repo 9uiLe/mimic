@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useRef, useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -27,7 +27,12 @@ export default function FocusNavigationDemo() {
   const isAfter = mode === "after";
 
   return (
-    <Layout.DemoRoot demoId="keyboard-focus-navigation" state={mode} theme="57-keyboard-focus-undo">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="keyboard-focus-navigation"
+      state={mode}
+      theme="57-keyboard-focus-undo"
+    >
       <Content.Segmented
         label="フォーカス設計の比較"
         value={mode}
@@ -240,11 +245,12 @@ function FocusPanel({ isAfter }: { isAfter: boolean }) {
       </Layout.Row>
 
       {modalOpen ? (
-        <dialog
-          className="kb-modal"
+        <Inset.Pad
+          as="dialog"
+          inset="group"
+          gap="group"
+          hook="kb-modal"
           aria-label="詳細モーダル"
-          data-coupling="group"
-          data-inset="group"
           onKeyDown={onModalKeyDown}
           onCancel={dismissModalFromEscape}
         >
@@ -271,7 +277,7 @@ function FocusPanel({ isAfter }: { isAfter: boolean }) {
               );
             })}
           </Layout.Row>
-        </dialog>
+        </Inset.Pad>
       ) : null}
 
       <p className="status kb-status" data-salience="secondary" role="status">

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 type Task = "buy" | "track" | "return";
@@ -115,19 +115,19 @@ export default function OrderGoalDemo() {
                   ["payment_txn_ref", "txn_7f3a"],
                 ] as const
               ).map((kv) => (
-                <button
+                <Layout.Row
+                  as="button"
+                  gap="atom"
+                  hook="plan-row"
                   key={kv[0]}
                   type="button"
-                  className="plan-row"
-                  data-layout="row"
-                  data-coupling="atom"
                   onClick={() => implTap(kv[0])}
                 >
                   <code data-salience="secondary">{kv[0]}</code>
                   <code className="muted" data-salience="metadata">
                     {kv[1]}
                   </code>
-                </button>
+                </Layout.Row>
               ))}
             </Layout.Stack>
           </>
@@ -139,28 +139,30 @@ export default function OrderGoalDemo() {
                 配達中
               </span>
             </Layout.Row>
-            <button
+            <Inset.Pad
+              as="button"
+              inset="pair"
+              gap="pair"
+              hook="plan-row"
               type="button"
-              className="plan-row"
-              data-coupling="pair"
-              data-inset="pair"
               onClick={() => taskTap("配達状況")}
             >
               <span data-salience="primary">配達状況：配送センターから出荷済み</span>
               <span className="muted" data-salience="secondary">
                 お届け予定：12月27日（日）
               </span>
-            </button>
-            <button
+            </Inset.Pad>
+            <Layout.Stack
+              as="button"
+              gap="pair"
+              hook="plan-row"
               type="button"
-              className="plan-row"
-              data-coupling="pair"
               onClick={() => taskTap("商品")}
             >
               <span data-salience="secondary">
                 コーヒー豆 200g × 1、マグカップ × 1 ・ 合計 ¥3,480
               </span>
-            </button>
+            </Layout.Stack>
             <p className="muted" data-salience="metadata">
               返品できる期限：2027年1月3日まで
             </p>
@@ -176,9 +178,9 @@ export default function OrderGoalDemo() {
         )}
       </Surface.Preview>
 
-      <p className="status" data-inset="group" data-salience="secondary" role="status">
+      <Inset.Pad as="p" inset="group" hook="status" data-salience="secondary" role="status">
         {note}
-      </p>
+      </Inset.Pad>
       <Content.Caption salience="supporting">
         Before は注文レコードの列をそのまま見せ、After
         は配達・再購入・返品の目的に直結する言葉と操作に組み直しています。

@@ -1,7 +1,6 @@
 [data-theme="68-selection-controls-micro-craft"] .sel-mc-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
 }
 
 [data-theme="68-selection-controls-micro-craft"] .sel-mc-row-before {

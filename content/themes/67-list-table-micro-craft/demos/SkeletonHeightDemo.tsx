@@ -97,7 +97,12 @@ export default function SkeletonHeightDemo() {
   }, [loading]);
 
   return (
-    <Layout.DemoRoot demoId="skeleton-height" state={version} theme="67-list-table-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="skeleton-height"
+      state={version}
+      theme="67-list-table-micro-craft"
+    >
       <Content.Segmented label="読み込み状態">
         <button
           type="button"

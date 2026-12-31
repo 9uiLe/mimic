@@ -24,7 +24,12 @@ export default function CardLayoutDemo() {
     : "After：画像 → タイトル → 補助情報 → ひとつの行動、の順に視線が流れます。カード全体がひとつのタップ対象で、内側の角丸は外側の角丸から余白を引いた値です。";
 
   return (
-    <Layout.DemoRoot demoId="card-layout" state={version} theme="42-card">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="card-layout"
+      state={version}
+      theme="42-card"
+    >
       <Content.Segmented label="表示バージョン">
         <button
           type="button"

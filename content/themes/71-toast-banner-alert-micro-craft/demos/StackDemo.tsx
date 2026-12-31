@@ -55,7 +55,12 @@ export default function StackDemo() {
   const shown = !before && !expanded ? items.slice(0, MAX) : items;
 
   return (
-    <Layout.DemoRoot demoId="stack" state={version} theme="71-toast-banner-alert-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="stack"
+      state={version}
+      theme="71-toast-banner-alert-micro-craft"
+    >
       <Content.Segmented label="表示バージョン">
         <button
           type="button"
@@ -107,7 +112,7 @@ export default function StackDemo() {
           </div>
         ))}
       </Surface.Preview>
-      <Layout.Row gap="group" hook="tba-actions">
+      <Layout.Row gap="pair" hook="tba-actions">
         <Surface.PrimaryButton
           type="button"
           onClick={() => {

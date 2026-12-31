@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -57,7 +57,12 @@ export default function ClsSkeletonDemo() {
   };
 
   return (
-    <Layout.DemoRoot demoId="cls-skeleton" state={mode}>
+    <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
+      demoId="cls-skeleton"
+      state={mode}
+    >
       <Content.Segmented label="CLS とスケルトンの比較">
         <button
           type="button"
@@ -97,7 +102,7 @@ export default function ClsSkeletonDemo() {
           </Surface.Button>
         </Layout.Row>
 
-        <Layout.Stack gap="section" hook="perf-banner-shell">
+        <Inset.Pad inset="group" gap="section" hook="perf-banner-shell">
           {loaded ? (
             <div className="perf-banner perf-banner--loaded">
               バナー画像が読み込まれました（高さ 72px）
@@ -114,7 +119,7 @@ export default function ClsSkeletonDemo() {
           >
             今すぐタップしたいボタン
           </Surface.PrimaryButton>
-        </Layout.Stack>
+        </Inset.Pad>
 
         <p data-salience="metadata">{ctaNote}</p>
       </Surface.Preview>

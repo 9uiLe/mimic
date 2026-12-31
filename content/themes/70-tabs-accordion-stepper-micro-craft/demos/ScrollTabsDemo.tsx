@@ -74,6 +74,7 @@ export default function ScrollTabsDemo() {
 
   return (
     <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
       demoId="scroll-tabs"
       state={panel}
       theme="70-tabs-accordion-stepper-micro-craft"

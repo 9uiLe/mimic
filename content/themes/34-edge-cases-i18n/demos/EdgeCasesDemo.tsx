@@ -189,7 +189,7 @@ function RecipeCard({ dataCase, before }: { dataCase: DataCase; before: boolean 
           </div>
         </MotionBlock>
         <Layout.Row
-          gap="atom"
+          gap="pair"
           hook="ec-recipe-actions"
           style={{
             flexWrap: "wrap",

@@ -19,7 +19,12 @@ export default function DateTimePickerSliderDemo() {
   const [kind, setKind] = useState<DemoKind>("date");
 
   return (
-    <Layout.DemoRoot demoId="date-slider-picker" state={version} theme="61-datetime-picker-slider">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="date-slider-picker"
+      state={version}
+      theme="61-datetime-picker-slider"
+    >
       <Content.Segmented
         label="デモ種別"
         value={kind}

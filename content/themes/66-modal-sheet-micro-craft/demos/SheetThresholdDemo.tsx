@@ -132,7 +132,12 @@ export default function SheetThresholdDemo() {
   const visualUp = finger < 0 ? rubber(-finger, RUBBER_C) : 0;
 
   return (
-    <Layout.DemoRoot demoId="sheet-threshold" state={version} theme="66-modal-sheet-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="sheet-threshold"
+      state={version}
+      theme="66-modal-sheet-micro-craft"
+    >
       <Surface.Preview
         hook="sheet-mc-stage"
         onPointerMove={onMove}

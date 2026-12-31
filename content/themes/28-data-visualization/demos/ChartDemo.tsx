@@ -49,9 +49,13 @@ type ChartPanelProps = {
 
 function ChartPanel({ children, dataCoupling, dataInset }: ChartPanelProps) {
   return (
-    <div className="chart-panel" data-coupling={dataCoupling} data-inset={dataInset}>
+    <Inset.Pad
+      {...(dataInset ? { inset: dataInset === "pair" ? "group" : dataInset } : {})}
+      {...(dataCoupling ? { gap: dataCoupling } : {})}
+      hook="chart-panel"
+    >
       {children}
-    </div>
+    </Inset.Pad>
   );
 }
 
@@ -64,14 +68,14 @@ type ChartRowProps = {
 
 function ChartRow({ children, dataAxis, dataLayout, dataCoupling }: ChartRowProps) {
   return (
-    <div
-      className="chart-row"
+    <Layout.Stack
+      {...(dataCoupling ? { gap: dataCoupling === "atom" ? "group" : dataCoupling } : {})}
+      hook="chart-row"
       data-axis={dataAxis}
       data-layout={dataLayout}
-      data-coupling={dataCoupling}
     >
       {children}
-    </div>
+    </Layout.Stack>
   );
 }
 
@@ -138,7 +142,12 @@ export default function ChartDemo() {
   })();
 
   return (
-    <Layout.DemoRoot demoId="chart-viz" state={mode} gap="section">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="chart-viz"
+      state={mode}
+      gap="section"
+    >
       <Layout.Stack as="form" gap="cluster" onSubmit={(event) => event.preventDefault()}>
         <Surface.Field gap="pair" inset="pair">
           <legend data-salience="supporting">チャートの比較ケース</legend>

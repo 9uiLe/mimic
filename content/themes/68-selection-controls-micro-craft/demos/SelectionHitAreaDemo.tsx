@@ -24,6 +24,7 @@ export default function SelectionHitAreaDemo() {
 
   return (
     <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
       demoId="selection-hit-area"
       state={version}
       theme="68-selection-controls-micro-craft"
@@ -31,6 +32,7 @@ export default function SelectionHitAreaDemo() {
       <Content.Switch label="ヒット領域を色で表示する" checked={showHit} onChange={setShowHit} />
       <Surface.Preview
         panel="before"
+        gap="pair"
         hook="sel-mc-card"
         data-hit={showHit ? "true" : "false"}
         onPointerDown={() => setVersion("before")}
@@ -70,6 +72,7 @@ export default function SelectionHitAreaDemo() {
       </Surface.Preview>
       <Surface.Preview
         panel="after"
+        gap="pair"
         hook="sel-mc-card"
         data-hit={showHit ? "true" : "false"}
         onPointerDown={() => setVersion("after")}

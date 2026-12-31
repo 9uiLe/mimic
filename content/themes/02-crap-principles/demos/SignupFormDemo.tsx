@@ -24,7 +24,7 @@ export default function SignupFormDemo() {
   const [note, setNote] = useState("After では4原則を1つずつ外して、崩れ方を確かめてください。");
 
   return (
-    <Layout.DemoRoot demoId="signup-form" state={mode}>
+    <Layout.DemoRoot data-crap-exempt="preview-demo" demoId="signup-form" state={mode}>
       <Content.Segmented label="登録フォームの表示切替">
         <button
           type="button"
@@ -129,15 +129,16 @@ export default function SignupFormDemo() {
           </Content.Switch>
         </Surface.Field>
       ) : null}
-      <p
-        className="status"
-        data-coupling="atom"
-        data-inset="pair"
+      <Inset.Pad
+        as="p"
+        inset="pair"
+        gap="atom"
+        hook="status"
         data-salience="supporting"
         aria-live="polite"
       >
         {note}
-      </p>
+      </Inset.Pad>
       <Content.Caption salience="supporting">
         Before
         ではラベルと入力欄の間隔が均一で「パスワード」のラベルが上の欄のものにも見えます。After
@@ -321,11 +322,15 @@ function SignupClean({ onNote }: { onNote: (text: string) => void }) {
 }
 
 function SignupFlagged({ f, onNote }: { f: Flags; onNote: (text: string) => void }) {
-  const fieldCoupling = f.proximity ? "atom" : undefined;
   const dashed = !f.repetition;
 
   return (
-    <div data-coupling={f.proximity ? "cluster" : "group"} data-inset="pair">
+    <Inset.Pad
+      inset="pair"
+      gap={f.proximity ? "cluster" : "group"}
+      data-spacing-exempt="preview-demo"
+      data-crap-exempt="preview-demo"
+    >
       <Layout.Stack gap="atom">
         <p data-salience={f.contrast ? "primary" : "secondary"}>アカウントを作成</p>
         <p data-salience={f.contrast ? "secondary" : "supporting"}>
@@ -333,66 +338,49 @@ function SignupFlagged({ f, onNote }: { f: Flags; onNote: (text: string) => void
         </p>
       </Layout.Stack>
       <Layout.Stack gap="pair">
-        <div
-          {...(fieldCoupling ? { "data-coupling": fieldCoupling } : {})}
-          data-inset="pair"
+        <Inset.Pad
+          inset="pair"
+          {...(f.proximity ? { gap: "atom" as const } : {})}
           {...(!f.alignment ? { style: { paddingLeft: "var(--space-16)" } } : {})}
         >
           <p data-salience={f.contrast ? "metadata" : "supporting"}>メールアドレス</p>
-          <input
+          <Surface.Input
             readOnly
             value="you@example.com"
             aria-label="メールアドレス"
-            className="plan-row"
-            style={{
-              width: "100%",
-              boxSizing: "border-box",
-              padding: "var(--space-8) var(--space-16)",
-              borderRadius: f.repetition ? "var(--radius-md)" : "var(--radius-sm)",
-              border: "1px solid var(--color-line)",
-            }}
+            hook="plan-row"
+            data-radius={f.repetition ? "md" : "sm"}
           />
-        </div>
-        <div
-          {...(fieldCoupling ? { "data-coupling": fieldCoupling } : {})}
-          data-inset="pair"
+        </Inset.Pad>
+        <Inset.Pad
+          inset="pair"
+          {...(f.proximity ? { gap: "atom" as const } : {})}
           {...(!f.alignment ? { style: { paddingLeft: "var(--space-8)" } } : {})}
         >
           <p data-salience={f.contrast ? "metadata" : "supporting"}>パスワード</p>
-          <input
+          <Surface.Input
             readOnly
             value="8文字以上"
             aria-label="パスワード"
-            className="plan-row"
-            style={{
-              width: "100%",
-              boxSizing: "border-box",
-              padding: "var(--space-8) var(--space-16)",
-              borderRadius: f.repetition ? "var(--radius-md)" : "0",
-              border: dashed ? "1px dashed var(--color-line)" : "1px solid var(--color-line)",
-            }}
+            hook="plan-row"
+            data-radius={f.repetition ? "md" : "none"}
+            data-border={dashed ? "dashed" : "solid"}
           />
-        </div>
-        <div
-          {...(fieldCoupling ? { "data-coupling": fieldCoupling } : {})}
-          data-inset="pair"
+        </Inset.Pad>
+        <Inset.Pad
+          inset="pair"
+          {...(f.proximity ? { gap: "atom" as const } : {})}
           {...(!f.alignment ? { style: { paddingLeft: "var(--space-24)" } } : {})}
         >
           <p data-salience={f.contrast ? "metadata" : "supporting"}>表示名</p>
-          <input
+          <Surface.Input
             readOnly
             value="ニックネーム"
             aria-label="表示名"
-            className="plan-row"
-            style={{
-              width: "100%",
-              boxSizing: "border-box",
-              padding: "var(--space-8) var(--space-16)",
-              borderRadius: f.repetition ? "var(--radius-md)" : "var(--radius-sm)",
-              border: "1px solid var(--color-line)",
-            }}
+            hook="plan-row"
+            data-radius={f.repetition ? "md" : "sm"}
           />
-        </div>
+        </Inset.Pad>
       </Layout.Stack>
       <Layout.Stack gap="pair" style={{ justifyContent: f.alignment ? undefined : "flex-end" }}>
         <button
@@ -418,7 +406,7 @@ function SignupFlagged({ f, onNote }: { f: Flags; onNote: (text: string) => void
           あとで登録する
         </button>
       </Layout.Stack>
-    </div>
+    </Inset.Pad>
   );
 }
 
@@ -426,17 +414,7 @@ function FormFieldClean({ label, value }: { label: string; value: string }) {
   return (
     <Inset.Pad inset="pair" gap="atom">
       <p data-salience="metadata">{label}</p>
-      <input
-        readOnly
-        value={value}
-        aria-label={label}
-        className="plan-row"
-        style={{
-          width: "100%",
-          boxSizing: "border-box",
-          padding: "var(--space-8) var(--space-16)",
-        }}
-      />
+      <Surface.Input readOnly value={value} aria-label={label} hook="plan-row" />
     </Inset.Pad>
   );
 }

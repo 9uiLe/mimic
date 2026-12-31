@@ -14,7 +14,12 @@ export default function UndoCommandDemo() {
   const isAfter = mode === "after";
 
   return (
-    <Layout.DemoRoot demoId="keyboard-undo-command" state={mode} theme="57-keyboard-focus-undo">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="keyboard-undo-command"
+      state={mode}
+      theme="57-keyboard-focus-undo"
+    >
       <Content.Segmented
         label="Undo 設計の比較"
         value={mode}
@@ -152,12 +157,12 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
       ) : null}
 
       {toastTask && isAfter ? (
-        <Layout.Row gap="pair" hook="kb-toast" role="status">
+        <Inset.Pad row inset="group" gap="pair" hook="kb-toast" role="status">
           <span data-salience="secondary">「{toastTask}」を削除しました</span>
           <Surface.PrimaryButton hook="kb-undo-btn" type="button" onClick={undo}>
             元に戻す（⌘Z）
           </Surface.PrimaryButton>
-        </Layout.Row>
+        </Inset.Pad>
       ) : null}
 
       {status ? (

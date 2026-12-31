@@ -8,7 +8,13 @@ export default function GovernanceMigrationDemo() {
   const isAfter = mode === "after";
 
   return (
-    <Layout.DemoRoot demoId="governance-migration" state={mode} theme="58-design-system-governance">
+    <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
+      demoId="governance-migration"
+      state={mode}
+      theme="58-design-system-governance"
+    >
       <Content.Segmented
         label="ガバナンス設計の比較"
         value={mode}
@@ -45,24 +51,24 @@ function BeforeGovernancePanel() {
         Before：予告なき破壊的変更とシャドーフォークの乱立
       </p>
       <Layout.Stack as="ul" gap="atom" hook="plain-list">
-        <li className="gov-card" data-inset="group">
+        <Inset.Pad as="li" inset="group" gap="atom" hook="gov-card">
           <span data-salience="primary">PrimaryButton.swift</span>
           <span className="muted" data-salience="supporting">
             DS 側が予告なく引数名を変更 → 14 画面でビルドエラー
           </span>
-        </li>
-        <li className="gov-card" data-inset="group">
+        </Inset.Pad>
+        <Inset.Pad as="li" inset="group" gap="atom" hook="gov-card">
           <span data-salience="primary">PrimaryButtonV2_Copy.swift</span>
           <span className="muted" data-salience="supporting">
             機能チームが待ちきれず勝手にコピペ（シャドーフォーク）
           </span>
-        </li>
-        <li className="gov-card" data-inset="group">
+        </Inset.Pad>
+        <Inset.Pad as="li" inset="group" gap="atom" hook="gov-card">
           <span data-salience="primary">CustomPinkButton.swift</span>
           <span className="muted" data-salience="supporting">
             例外ルールがなく、独自色のハードコードが量産される
           </span>
-        </li>
+        </Inset.Pad>
       </Layout.Stack>
     </Surface.Preview>
   );

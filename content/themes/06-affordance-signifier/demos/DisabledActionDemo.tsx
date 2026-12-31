@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 type InputState = "incomplete" | "complete";
@@ -36,15 +36,16 @@ export default function DisabledActionDemo() {
         complete={inputState === "complete"}
         onNote={setNote}
       />
-      <p
-        className="status"
-        data-coupling="atom"
-        data-inset="pair"
+      <Inset.Pad
+        as="p"
+        inset="pair"
+        gap="atom"
+        hook="status"
         data-salience="supporting"
         aria-live="polite"
       >
         {note}
-      </p>
+      </Inset.Pad>
       <Content.Caption salience="supporting">
         Before では、有効でも無効でも同じ青い文字なので、押せない理由がわかりません。After
         では、ボタンの形で「押すもの」だと示し、無効時は塗りを弱め、すぐ下に「ニックネームを入力すると保存できます」と理由を添えています。

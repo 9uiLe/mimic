@@ -54,10 +54,10 @@ export default function MotionDemo() {
           </Surface.PrimaryButton>
         </Inset.Pad>
         <MotionNote mode={mode} reduceMotion={reduceMotion} />
-        <div
-          className={`sheet ${sheetClass(mode, reduceMotion)}`}
+        <Inset.Pad
+          inset="group"
+          hook={`sheet ${sheetClass(mode, reduceMotion)}`}
           style={{ transform: sheetOpen ? "translateY(0)" : "translateY(100%)" }}
-          data-inset="group"
           inert={sheetOpen ? undefined : true}
           aria-hidden={sheetOpen ? undefined : true}
         >
@@ -65,7 +65,7 @@ export default function MotionDemo() {
           <Surface.PrimaryButton type="button" onClick={() => setSheetOpen(false)}>
             閉じる
           </Surface.PrimaryButton>
-        </div>
+        </Inset.Pad>
       </Surface.Preview>
       <Content.Caption salience="secondary">
         3つのモーション設定を切り替えながら、「保存」ボタンと「詳細シート」を何度もタップしてみてください。同じUIでも、時間とイージングだけで軽快さと分かりやすさが大きく変わります。
@@ -83,11 +83,7 @@ function MotionNote({ mode, reduceMotion }: { mode: MotionMode; reduceMotion: bo
     );
   }
   if (mode === "instant") {
-    return (
-      <Content.Caption>
-        突然出現し、元カードとのつながりが切れます。
-      </Content.Caption>
-    );
+    return <Content.Caption>突然出現し、元カードとのつながりが切れます。</Content.Caption>;
   }
   if (mode === "sluggish") {
     return (

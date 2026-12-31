@@ -51,7 +51,12 @@ export default function ModalOverlayDemo() {
   };
 
   return (
-    <Layout.DemoRoot demoId="modal-overlay" state={version} theme="47-modal-dialog-sheet">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="modal-overlay"
+      state={version}
+      theme="47-modal-dialog-sheet"
+    >
       <Content.Segmented label="オーバーレイ種別">
         {(
           [
@@ -320,10 +325,10 @@ function FullscreenForm({ onClose }: { onClose: (msg: string) => void }) {
           保存
         </button>
       </Layout.Row>
-      <label data-layout="stack" data-coupling="atom">
+      <Layout.Stack as="label" gap="atom" data-layout="stack">
         <span data-salience="metadata">タイトル</span>
         <input type="text" defaultValue="請求フローの文言修正" />
-      </label>
+      </Layout.Stack>
     </Layout.Stack>
   );
 }

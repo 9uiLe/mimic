@@ -9,6 +9,8 @@ export default function OpticalAlignDemo() {
 
   return (
     <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
       demoId="optical-align-overshoot"
       state={mode}
       theme="53-optical-alignment-detail"
@@ -29,7 +31,7 @@ export default function OpticalAlignDemo() {
             ? "三角形を視覚重心へ約3px右に寄せ、円は四角より約11%大きくして視覚サイズを揃えています。"
             : "バウンディングボックスを数学的中央に置いたため、三角形は左に寄って見え、円は同寸でも小さく見えます。"}
         </p>
-        <Layout.Row gap="pair" hook="optical-align-play-row">
+        <Layout.Row gap="group" hook="optical-align-play-row">
           <div className="optical-align-play-target" data-salience="focal">
             <svg
               className={
@@ -53,7 +55,7 @@ export default function OpticalAlignDemo() {
               : "座標は中央だが、左に重く見える再生マーク"}
           </p>
         </Layout.Row>
-        <Layout.Row gap="pair" hook="optical-overshoot-row">
+        <Layout.Row gap="group" hook="optical-overshoot-row">
           <span className="optical-shape optical-shape--square" aria-hidden />
           <span
             className={

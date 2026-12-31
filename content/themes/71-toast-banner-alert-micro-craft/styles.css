@@ -124,7 +124,6 @@
 
 [data-theme="71-toast-banner-alert-micro-craft"] .tba-actions {
   flex-wrap: wrap;
-  gap: var(--space-8);
 }
 
 [data-theme="71-toast-banner-alert-micro-craft"] .tba-phone-wrap {

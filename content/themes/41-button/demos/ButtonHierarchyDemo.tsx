@@ -23,7 +23,12 @@ export default function ButtonHierarchyDemo() {
   const [scene, setScene] = useState<BtnScene>("default");
 
   return (
-    <Layout.DemoRoot demoId="button-hierarchy" state={version} theme="41-button">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="button-hierarchy"
+      state={version}
+      theme="41-button"
+    >
       <Content.Segmented
         label="表示バージョン"
         value={version}
@@ -113,12 +118,18 @@ function SaveDialogPanel({ version, scene }: { version: Version; scene: BtnScene
         <p data-salience="primary">変更内容を保存しますか？</p>
         {before ? (
           <Layout.Stack gap="pair">
-            <Surface.PrimaryButton hook="btn-before-ok" type="button" onClick={triggerSave}>
+            <Surface.PrimaryButton
+              hook="btn-before-ok"
+              inset="4/8"
+              type="button"
+              onClick={triggerSave}
+            >
               {showLoading ? <span className="btn-spinner" aria-hidden="true" /> : null}
               <span>{showLoading ? "" : "OK"}</span>
             </Surface.PrimaryButton>
             <Surface.PrimaryButton
               hook="btn-before-ok"
+              inset="4/8"
               type="button"
               onClick={() => setLog("「キャンセル」を押しました。")}
             >
@@ -127,6 +138,7 @@ function SaveDialogPanel({ version, scene }: { version: Version; scene: BtnScene
             <Surface.Button
               variant="secondary"
               hook="btn-before-fake-disabled"
+              inset="4/8"
               type="button"
               onClick={() =>
                 setLog("無効に見えるボタンを押しました。理由はどこにも書かれていません。")

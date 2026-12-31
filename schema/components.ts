@@ -14,6 +14,10 @@ export type InsetRole =
   | "8/16"
   | "0/16"
   | "4/8"
+  | "4/0"
+  | "4"
+  | "4/16"
+  | "0"
   | "preview";
 
 export type InsetContract =

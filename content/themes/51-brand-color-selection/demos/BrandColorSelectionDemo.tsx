@@ -90,7 +90,11 @@ export default function BrandColorSelectionDemo() {
   const before = version === "before";
 
   return (
-    <Layout.DemoRoot demoId="brand-color-selection" state={version}>
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="brand-color-selection"
+      state={version}
+    >
       <Content.Segmented label="ブランド候補の比較">
         <button
           type="button"
@@ -145,7 +149,7 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
 
   const body = (
     <>
-      <Layout.Row gap="atom" hook="brand-candidate">
+      <Layout.Row gap="pair" hook="brand-candidate">
         <span aria-hidden="true" className="brand-swatch" data-brand-palette={candidate.palette} />
         <span data-salience="secondary">{candidate.name}</span>
         <span className="muted brand-oklch" data-salience="metadata">
@@ -160,7 +164,7 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
         <span className="cta-primary brand-cta" data-brand-palette={candidate.palette}>
           はじめる
         </span>
-        <Layout.Row gap="atom" hook="brand-badge-row">
+        <Layout.Row gap="pair" hook="brand-badge-row">
           {badges.map((badge) => (
             <span
               key={badge.label}
@@ -186,7 +190,7 @@ function BrandSimulator({ before, taste }: { before: boolean; taste: Taste }) {
         <p className="muted" data-salience="metadata">
           ホーム画面の 60×60 アイコン
         </p>
-        <Layout.Row gap="atom" hook="brand-icon-row">
+        <Layout.Row gap="pair" hook="brand-icon-row">
           <span className="brand-home-icon neighbor-a" aria-hidden="true" />
           <span className="brand-home-icon neighbor-b" aria-hidden="true" />
           <span

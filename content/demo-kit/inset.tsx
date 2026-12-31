@@ -11,9 +11,11 @@ export function Pad({
   children,
   ...rest
 }: DemoForbiddenCallerProps &
-  Omit<HTMLAttributes<HTMLDivElement>, "className"> & {
-    as?: "div" | "section" | "article" | "li" | "span";
-    inset?: CouplingLevel | "8/16" | "0/16" | "4/8";
+  Omit<HTMLAttributes<HTMLElement>, "className"> & {
+    type?: "button" | "submit" | "reset";
+    onCancel?: (event: { preventDefault: () => void }) => void;
+    as?: "div" | "section" | "article" | "li" | "span" | "p" | "button" | "main" | "dialog" | "ul";
+    inset?: CouplingLevel | "8/16" | "0/16" | "4/8" | "4/0" | "4" | "4/16" | "0";
     gap?: CouplingLevel;
     hook?: string;
     row?: boolean;

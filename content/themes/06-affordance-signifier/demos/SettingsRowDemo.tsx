@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -34,15 +34,16 @@ export default function SettingsRowDemo() {
         onNote={setNote}
         onToggle={setPushOn}
       />
-      <p
-        className="status"
-        data-coupling="atom"
-        data-inset="pair"
+      <Inset.Pad
+        as="p"
+        inset="pair"
+        gap="atom"
+        hook="status"
         data-salience="supporting"
         aria-live="polite"
       >
         {note}
-      </p>
+      </Inset.Pad>
 
       <Content.Caption salience="supporting">
         Before
@@ -154,13 +155,13 @@ function SettingsNavRow({
 }) {
   return (
     <button type="button" onClick={onPress} style={{ width: "100%", textAlign: "left" }}>
-      <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
+      <Layout.Row as="span" gap="pair" style={{ display: "flex", width: "100%" }}>
         <span data-salience="secondary">{label}</span>
         <span data-salience="metadata">
           {meta}
           {after ? " ›" : ""}
         </span>
-      </span>
+      </Layout.Row>
       <RowMeta after={after} showHints={showHints} hint="押せる・遷移" />
     </button>
   );
@@ -184,22 +185,22 @@ function SettingsReadRow({
   if (before) {
     return (
       <button type="button" onClick={onMispress} style={{ width: "100%", textAlign: "left" }}>
-        <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
+        <Layout.Row as="span" gap="pair" style={{ display: "flex", width: "100%" }}>
           <span data-salience="secondary">{label}</span>
           <span data-salience="metadata">{value}</span>
-        </span>
+        </Layout.Row>
       </button>
     );
   }
 
   return (
-    <div data-inset="pair">
-      <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
+    <Inset.Pad inset="pair">
+      <Layout.Row as="span" gap="pair" style={{ display: "flex", width: "100%" }}>
         <span data-salience="secondary">{label}</span>
         <span data-salience="metadata">{value}</span>
-      </span>
+      </Layout.Row>
       <RowMeta after={after} showHints={showHints} hint="押せない" />
-    </div>
+    </Inset.Pad>
   );
 }
 
@@ -222,10 +223,10 @@ function SettingsToggleRow({
   if (before) {
     return (
       <button type="button" onClick={onToggle} style={{ width: "100%", textAlign: "left" }}>
-        <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
+        <Layout.Row as="span" gap="pair" style={{ display: "flex", width: "100%" }}>
           <span data-salience="secondary">{label}</span>
           <span data-salience="metadata">{stateLabel}</span>
-        </span>
+        </Layout.Row>
       </button>
     );
   }
@@ -238,10 +239,10 @@ function SettingsToggleRow({
       onClick={onToggle}
       style={{ width: "100%", textAlign: "left" }}
     >
-      <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
+      <Layout.Row as="span" gap="pair" style={{ display: "flex", width: "100%" }}>
         <span data-salience="secondary">{label}</span>
         <span data-salience="metadata">{stateLabel}</span>
-      </span>
+      </Layout.Row>
       <RowMeta after={after} showHints={showHints} hint="押せる・切替" />
     </button>
   );
@@ -265,9 +266,9 @@ function SettingsDestructiveRow({
       style={{ width: "100%", textAlign: "left" }}
       onClick={onPress}
     >
-      <span data-layout="row" data-coupling="pair" style={{ display: "flex", width: "100%" }}>
+      <Layout.Row as="span" gap="pair" style={{ display: "flex", width: "100%" }}>
         <span data-salience="secondary">{label}</span>
-      </span>
+      </Layout.Row>
       <RowMeta after={after} showHints={showHints} hint="押せる・破壊的" />
     </button>
   );

@@ -116,7 +116,12 @@ export default function TimerDemo() {
   const secs = (remaining / 1000).toFixed(1);
 
   return (
-    <Layout.DemoRoot demoId="timer" state={version} theme="71-toast-banner-alert-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="timer"
+      state={version}
+      theme="71-toast-banner-alert-micro-craft"
+    >
       <Content.Segmented label="表示バージョン">
         <button
           type="button"
@@ -213,7 +218,7 @@ export default function TimerDemo() {
           <p data-salience="tertiary">トーストは出ていません。</p>
         )}
       </Surface.Preview>
-      <Layout.Row gap="group" hook="tba-actions">
+      <Layout.Row gap="pair" hook="tba-actions">
         <Surface.PrimaryButton type="button" onClick={show}>
           トーストを出す
         </Surface.PrimaryButton>

@@ -143,7 +143,12 @@ export default function AccordionDemo() {
   const [mode, setMode] = useState<AccMode>("instant");
 
   return (
-    <Layout.DemoRoot demoId="accordion" state={panel} theme="70-tabs-accordion-stepper-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="accordion"
+      state={panel}
+      theme="70-tabs-accordion-stepper-micro-craft"
+    >
       <Content.Segmented label="Before の種類">
         <button
           type="button"

@@ -33,11 +33,17 @@ export default function SelectionMotionDemo() {
 
   return (
     <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
       demoId="selection-motion"
       state={version}
       theme="68-selection-controls-micro-craft"
     >
-      <Surface.Preview panel="before" hook="sel-mc-card" onPointerDown={() => setVersion("before")}>
+      <Surface.Preview
+        gap="pair"
+        panel="before"
+        hook="sel-mc-card"
+        onPointerDown={() => setVersion("before")}
+      >
         <p data-salience="primary">Before：色と位置が瞬時に入れ替わるだけ</p>
         <div className="sel-mc-switch-row">
           <span id="sel-mc-airplane-before">機内モード</span>
@@ -73,7 +79,12 @@ export default function SelectionMotionDemo() {
           コントロール全体の幅：{bWidth}px（最初の選択からの変化 {bShift}px）
         </Content.Measurement>
       </Surface.Preview>
-      <Surface.Preview panel="after" hook="sel-mc-card" onPointerDown={() => setVersion("after")}>
+      <Surface.Preview
+        gap="pair"
+        panel="after"
+        hook="sel-mc-card"
+        onPointerDown={() => setVersion("after")}
+      >
         <p data-salience="primary">After：押している間サムが伸び、離すとスプリングで滑る</p>
         <div className="sel-mc-switch-row">
           <span id="sel-mc-airplane-after">機内モード</span>

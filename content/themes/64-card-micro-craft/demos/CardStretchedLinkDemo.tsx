@@ -41,7 +41,12 @@ export default function CardStretchedLinkDemo() {
   };
 
   return (
-    <Layout.DemoRoot demoId="card-stretched-link" state={lane} theme="64-card-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="card-stretched-link"
+      state={lane}
+      theme="64-card-micro-craft"
+    >
       <Content.Switch>
         <input
           type="checkbox"

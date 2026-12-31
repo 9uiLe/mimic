@@ -143,7 +143,7 @@ export default function ControlSelectionDemo() {
   })();
 
   return (
-    <Layout.DemoRoot demoId="control-selection" state={version}>
+    <Layout.DemoRoot data-spacing-exempt="preview-demo" demoId="control-selection" state={version}>
       <Content.Segmented label="場面">
         {(
           [
@@ -197,9 +197,9 @@ export default function ControlSelectionDemo() {
         data-spacing-exempt={before ? "before-demo" : undefined}
         data-typography-exempt={before ? "before-demo" : undefined}
       >
-        <p className="demo-kicker" data-salience="metadata" data-inset="group">
+        <Inset.Pad as="p" inset="group" hook="demo-kicker" data-salience="metadata">
           {title}
-        </p>
+        </Inset.Pad>
         <Inset.Pad inset="group" gap="group" hook="phone-body">
           {scenario === "notify" ? (
             <>
@@ -211,13 +211,19 @@ export default function ControlSelectionDemo() {
                   onToggle={() => (before ? setDraft(!draft) : setApplied(!applied))}
                 />
               </Layout.Row>
-              <p className="status" data-inset="group" data-salience="supporting" role="status">
+              <Inset.Pad
+                as="p"
+                inset="group"
+                hook="status"
+                data-salience="supporting"
+                role="status"
+              >
                 {before
                   ? dirty
                     ? `スイッチは動きましたが、実際の通知は「${applied ? "オン" : "オフ"}」のままです。保存を押さないと反映されません。`
                     : `現在の通知：${applied ? "オン" : "オフ"}。スイッチを切り替えてみてください。`
                   : `現在の通知：${applied ? "オン" : "オフ"}。切り替えた瞬間に反映されます。`}
-              </p>
+              </Inset.Pad>
               {before ? (
                 <Surface.PrimaryButton
                   type="button"
@@ -399,10 +405,16 @@ export default function ControlSelectionDemo() {
                   </Layout.Stack>
                 </Surface.Preview>
               ) : null}
-              <p className="status" data-inset="group" data-salience="supporting" role="status">
+              <Inset.Pad
+                as="p"
+                inset="group"
+                hook="status"
+                data-salience="supporting"
+                role="status"
+              >
                 {pref ? `選択中：${pref}。` : "未選択。行をタップしてシートを開いてください。"}
                 フォーム上は1行に収まり、シート内の検索で目的の県まで絞り込めます。
-              </p>
+              </Inset.Pad>
               <p className="muted pref-ghost-field" data-salience="metadata">
                 市区町村・番地（すぐ下に続けて入力できます）
               </p>
@@ -420,7 +432,7 @@ export default function ControlSelectionDemo() {
         {note}
       </Content.Caption>
 
-      <table data-coupling="pair">
+      <Layout.Stack as="table" gap="pair">
         <thead>
           <tr>
             <th scope="col">選択の性質</th>
@@ -450,7 +462,7 @@ export default function ControlSelectionDemo() {
             <td>ラジオボタンの長い一覧</td>
           </tr>
         </tbody>
-      </table>
+      </Layout.Stack>
       <Content.Caption salience="supporting">
         3つの場面と、Before / After
         を切り替えてください。画面の中のスイッチ、ドロップダウン、ラジオボタン、シートは実際に操作できます。最初は「通知ON/OFF」の

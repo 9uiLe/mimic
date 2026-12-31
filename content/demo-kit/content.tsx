@@ -27,7 +27,6 @@ export function Segmented<T extends string>({
       data-component="Segmented"
       data-kind="content"
       data-layout="row"
-      data-coupling="group"
       role="tablist"
       aria-label={label}
     >
@@ -70,7 +69,6 @@ export function Switch({
       data-component="Switch"
       data-kind="content"
       data-layout="row"
-      data-coupling="pair"
     >
       {children ? (
         children

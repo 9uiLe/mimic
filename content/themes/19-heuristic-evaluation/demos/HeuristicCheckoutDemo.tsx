@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -91,9 +91,9 @@ export default function HeuristicCheckoutDemo() {
           </span>
         </p>
         {statusOn ? (
-          <p className="status" data-inset="pair">
+          <Inset.Pad as="p" inset="pair" hook="status">
             ステップ 2 / 3：お届け先の確認（自動保存済み）
-          </p>
+          </Inset.Pad>
         ) : (
           <p className="text-danger">
             違反 #1（状態の視認性）：今どこにいて、あと何ステップあるか分からない。

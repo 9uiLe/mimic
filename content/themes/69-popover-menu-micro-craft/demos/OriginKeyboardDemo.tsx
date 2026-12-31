@@ -107,7 +107,12 @@ export default function OriginKeyboardDemo() {
   };
 
   return (
-    <Layout.DemoRoot demoId="origin-keyboard" state={version} theme="69-popover-menu-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="origin-keyboard"
+      state={version}
+      theme="69-popover-menu-micro-craft"
+    >
       <Content.Segmented label="出現起点">
         <button
           type="button"
@@ -144,8 +149,7 @@ export default function OriginKeyboardDemo() {
         ]}
         onChange={setSide}
       />
-      <Surface.Preview
-        gap="pair" hook="pmc-origin-stage">
+      <Surface.Preview gap="pair" hook="pmc-origin-stage">
         <button
           ref={triggerRef}
           type="button"
@@ -204,7 +208,7 @@ export default function OriginKeyboardDemo() {
           </div>
         ) : null}
       </Surface.Preview>
-      <Layout.Row gap="group" hook="pmc-key-row">
+      <Layout.Row gap="pair" hook="pmc-key-row">
         <button
           type="button"
           className="pmc-key"

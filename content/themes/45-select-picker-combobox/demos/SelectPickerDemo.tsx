@@ -45,7 +45,12 @@ export default function SelectPickerDemo() {
   const [version, setVersion] = useState<Version>("before");
 
   return (
-    <Layout.DemoRoot demoId="select-picker-panel" state={version} theme="45-select-picker-combobox">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="select-picker-panel"
+      state={version}
+      theme="45-select-picker-combobox"
+    >
       <Content.Segmented
         label="表示バージョン"
         value={version}

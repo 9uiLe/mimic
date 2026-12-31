@@ -90,7 +90,6 @@
   max-height: 70%;
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
 }
 
 [data-theme="45-select-picker-combobox"] .picker-search-label {

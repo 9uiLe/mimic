@@ -160,9 +160,9 @@ export default function PlacementDemo() {
           </Inset.Pad>
         ) : null}
       </Surface.Preview>
-      <p className="status" data-inset="group" data-salience="secondary" role="status">
+      <Inset.Pad as="p" inset="group" hook="status" data-salience="secondary" role="status">
         {note}
-      </p>
+      </Inset.Pad>
       <Content.Caption salience="supporting">
         Before は保存が右上、削除が左上にあり、どちらも片手では届きにくい配置です。After
         は保存を下部バーへ移し、削除は「その他」から開くシートの中へ移しています。

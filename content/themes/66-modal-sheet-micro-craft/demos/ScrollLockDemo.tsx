@@ -45,7 +45,12 @@ export default function ScrollLockDemo() {
   }, [open]);
 
   return (
-    <Layout.DemoRoot demoId="scroll-lock" state={version} theme="66-modal-sheet-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="scroll-lock"
+      state={version}
+      theme="66-modal-sheet-micro-craft"
+    >
       <Content.Segmented label="表示バージョン">
         <button
           type="button"

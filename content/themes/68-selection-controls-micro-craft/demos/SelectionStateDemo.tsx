@@ -81,11 +81,12 @@ export default function SelectionStateDemo() {
 
   return (
     <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
       demoId="selection-state"
       state={version}
       theme="68-selection-controls-micro-craft"
     >
-      <Surface.Preview hook="sel-mc-card">
+      <Surface.Preview gap="pair" hook="sel-mc-card">
         <p data-salience="primary">親チェックボックスの中間状態</p>
         {/* biome-ignore lint/a11y/useSemanticElements: mixed parent checkbox demo */}
         <button
@@ -131,7 +132,7 @@ export default function SelectionStateDemo() {
         </div>
         <Content.Measurement>親の状態：{parentText}</Content.Measurement>
       </Surface.Preview>
-      <Surface.Preview hook="sel-mc-card">
+      <Surface.Preview gap="pair" hook="sel-mc-card">
         <p data-salience="primary">非同期保存する Switch の楽観的更新</p>
         <div className="sel-mc-switch-row">
           <span id="sel-mc-icloud-sync">iCloud と同期する</span>

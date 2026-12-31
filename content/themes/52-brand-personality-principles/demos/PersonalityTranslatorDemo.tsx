@@ -14,7 +14,12 @@ export default function PersonalityTranslatorDemo() {
   const profile = PROFILES[personality] ?? PROFILES.sincere;
 
   return (
-    <Layout.DemoRoot demoId="personality-translate" state="after">
+    <Layout.DemoRoot
+      data-crap-exempt="preview-demo"
+      data-spacing-exempt="preview-demo"
+      demoId="personality-translate"
+      state="after"
+    >
       <Content.Segmented label="ブランド人格の切替">
         {PERSONALITY_TABS.map((tab) => (
           <button

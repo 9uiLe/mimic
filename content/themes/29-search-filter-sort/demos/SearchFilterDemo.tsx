@@ -111,7 +111,7 @@ export default function SearchFilterDemo() {
   };
 
   return (
-    <Layout.DemoRoot demoId="search-filter" state={mode}>
+    <Layout.DemoRoot data-spacing-exempt="preview-demo" demoId="search-filter" state={mode}>
       <Content.Segmented
         label="検索 UX の Before / After"
         value={mode}
@@ -138,35 +138,42 @@ export default function SearchFilterDemo() {
         {!isBefore ? (
           <Inset.Pad inset="pair" gap="pair" hook="filter-chips">
             {filter.area !== null ? (
-              <button
+              <Surface.Button
+                variant="secondary"
+                inset="4/16"
+                hook="filter-chip"
                 type="button"
-                className="filter-chip"
                 onClick={() => setFilter((prev) => ({ ...prev, area: null }))}
               >
                 エリア: {filter.area} ×
-              </button>
+              </Surface.Button>
             ) : null}
             {filter.maxPrice !== null ? (
-              <button
+              <Surface.Button
+                variant="secondary"
+                inset="4/16"
+                hook="filter-chip"
                 type="button"
-                className="filter-chip"
                 onClick={() => setFilter((prev) => ({ ...prev, maxPrice: null }))}
               >
                 価格: 〜{filter.maxPrice.toLocaleString()}円 ×
-              </button>
+              </Surface.Button>
             ) : null}
             {filter.openNowOnly ? (
-              <button
+              <Surface.Button
+                variant="secondary"
+                inset="4/16"
+                hook="filter-chip"
                 type="button"
-                className="filter-chip"
                 onClick={() => setFilter((prev) => ({ ...prev, openNowOnly: false }))}
               >
                 営業中のみ ×
-              </button>
+              </Surface.Button>
             ) : null}
             {activeChipCount < 3 ? (
               <Surface.Button
                 variant="secondary"
+                inset="4/16"
                 hook="filter-chip"
                 type="button"
                 onClick={resetToZeroState}
@@ -177,7 +184,7 @@ export default function SearchFilterDemo() {
           </Inset.Pad>
         ) : null}
 
-        <Inset.Pad inset="pair" gap="pair" hook="search-results">
+        <Inset.Pad inset="group" gap="pair" hook="search-results">
           {isBefore ? (
             <div className="search-empty">
               <p data-salience="primary">検索結果は 0 件です</p>
@@ -186,12 +193,12 @@ export default function SearchFilterDemo() {
               </Content.Caption>
             </div>
           ) : filtered.length === 0 ? (
-            <div data-inset="pair">
+            <Inset.Pad inset="pair">
               <p data-salience="primary">3つの条件すべてに一致する店舗がありません</p>
               <p data-salience="secondary">
                 条件を1つ緩めると見つかります（上のチップでも個別に解除可能）：
               </p>
-              <Layout.Stack gap="atom" hook="relax-actions">
+              <Layout.Stack gap="pair" hook="relax-actions">
                 {relaxations.map((suggestion, index) => (
                   <button
                     key={suggestion.id}
@@ -203,11 +210,11 @@ export default function SearchFilterDemo() {
                   </button>
                 ))}
               </Layout.Stack>
-            </div>
+            </Inset.Pad>
           ) : (
-            <Layout.Stack as="ul" gap="pair" hook="shop-list">
+            <Inset.Pad as="ul" inset="0" gap="pair" hook="shop-list">
               {filtered.map((shop) => (
-                <li key={shop.id} data-inset="pair">
+                <Inset.Pad as="li" inset="pair" key={shop.id}>
                   <div className="shop-row" data-layout="row">
                     <div>
                       <strong data-salience="primary">{shop.name}</strong>
@@ -217,9 +224,9 @@ export default function SearchFilterDemo() {
                     </div>
                     <span data-salience="secondary">¥{shop.price.toLocaleString()}</span>
                   </div>
-                </li>
+                </Inset.Pad>
               ))}
-            </Layout.Stack>
+            </Inset.Pad>
           )}
         </Inset.Pad>
       </Surface.Preview>

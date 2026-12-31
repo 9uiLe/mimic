@@ -137,7 +137,12 @@ export default function ButtonLoadingStableDemo() {
   };
 
   return (
-    <Layout.DemoRoot demoId="button-loading-stable" state={lane} theme="63-button-micro-craft">
+    <Layout.DemoRoot
+      data-spacing-exempt="preview-demo"
+      demoId="button-loading-stable"
+      state={lane}
+      theme="63-button-micro-craft"
+    >
       <Content.Segmented label="応答速度">
         <button
           type="button"
