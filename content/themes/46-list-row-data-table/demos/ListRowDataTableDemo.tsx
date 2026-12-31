@@ -1,8 +1,8 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type ViewKind = "list" | "table";
-
 const TX = [
   {
     id: "1",
@@ -35,27 +35,18 @@ const TX = [
     status: "処理中",
   },
 ] as const;
-
 export default function ListRowDataTableDemo() {
   const [version, setVersion] = useState<Version>("before");
   const [view, setView] = useState<ViewKind>("list");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [log, setLog] = useState("");
-
   return (
-    <div
-      className="demo"
-      data-demo-id="list-row-data-table"
-      data-demo-state={version}
-      data-theme="46-list-row-data-table"
+    <Layout.DemoRoot
+      demoId="list-row-data-table"
+      demoState={version}
+      theme="46-list-row-data-table"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示モード"
-      >
+      <Content.Segmented label="表示モード">
         <button
           type="button"
           role="tab"
@@ -72,14 +63,8 @@ export default function ListRowDataTableDemo() {
         >
           データテーブル（Data Table）
         </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
+      </Content.Segmented>
+      <Content.Segmented label="表示バージョン">
         <button
           type="button"
           role="tab"
@@ -96,8 +81,8 @@ export default function ListRowDataTableDemo() {
         >
           After（設計済み）
         </button>
-      </div>
-      <div className="phone-frame" data-inset="group">
+      </Content.Segmented>
+      <Surface.Preview className="phone-frame">
         {view === "list" ? (
           <ListPanel
             before={version === "before"}
@@ -118,13 +103,9 @@ export default function ListRowDataTableDemo() {
             }}
           />
         )}
-      </div>
-      {log ? (
-        <p className="demo-note" data-salience="supporting">
-          {log}
-        </p>
-      ) : null}
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      {log ? <Content.Caption salience="supporting">{log}</Content.Caption> : null}
+      <Content.Caption salience="supporting">
         {version === "before"
           ? view === "list"
             ? "Before：行高34px・全幅罫線・数字が桁揃えされていません。"
@@ -132,16 +113,15 @@ export default function ListRowDataTableDemo() {
           : view === "list"
             ? "After：60pt相当の領域・インセット罫線・tabular-nums・› で走査しやすくなります。"
             : "After：狭い幅ではカード/KVへリフローし、横スクロール地獄を避けます。"}
-      </p>
+      </Content.Caption>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         リスト行（List Row）とデータテーブル（Data Table）それぞれについて、Before と After
         を切り替えてタップ領域・罫線ノイズ・数値の揃い方・モバイル幅での崩れ方を確認してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
-
 function ListPanel({
   before,
   selectedId,
@@ -162,10 +142,10 @@ function ListPanel({
         <span>利用明細</span>
         <span data-salience="metadata">3件</span>
       </header>
-      <ul className="lr-list" data-layout="stack" data-coupling="atom">
+      <Layout.Stack className="lr-list" gap={"atom"} as="ul">
         {TX.map((item) => (
           <li key={item.id}>
-            <button
+            <Surface.Button
               type="button"
               className={before ? "lr-row-before" : "lr-row-after"}
               aria-pressed={selectedId === item.id}
@@ -193,14 +173,13 @@ function ListPanel({
                   ›
                 </span>
               ) : null}
-            </button>
+            </Surface.Button>
           </li>
         ))}
-      </ul>
+      </Layout.Stack>
     </div>
   );
 }
-
 function TablePanel({
   before,
   detailId,
@@ -237,9 +216,9 @@ function TablePanel({
                 <td>{row.status}</td>
                 <td>{row.amount}</td>
                 <td>
-                  <button type="button" onClick={() => onPick(row.id)}>
+                  <Surface.Button type="button" onClick={() => onPick(row.id)}>
                     詳細
-                  </button>
+                  </Surface.Button>
                 </td>
               </tr>
             ))}
@@ -249,9 +228,9 @@ function TablePanel({
     );
   }
   return (
-    <div className="lr-card-kv" data-layout="stack" data-coupling="pair">
+    <Layout.Stack className="lr-card-kv" gap={"pair"}>
       {TX.map((row) => (
-        <article key={row.id} className="lr-kv-card" data-inset="group">
+        <Surface.Card key={row.id} inset={"group"} as="article" className="lr-kv-card">
           <KvHead
             title={row.title}
             amount={row.amount}
@@ -264,22 +243,21 @@ function TablePanel({
               {row.sub}
             </p>
           ) : null}
-          <dl className="lr-kv-meta" data-layout="stack">
-            <div data-layout="row">
+          <Layout.Stack className="lr-kv-meta" as="dl">
+            <Layout.Row>
               <dt data-salience="metadata">日付</dt>
               <dd>{row.date}</dd>
-            </div>
-            <div data-layout="row">
+            </Layout.Row>
+            <Layout.Row>
               <dt data-salience="metadata">区分</dt>
               <dd>{row.cat}</dd>
-            </div>
-          </dl>
-        </article>
+            </Layout.Row>
+          </Layout.Stack>
+        </Surface.Card>
       ))}
-    </div>
+    </Layout.Stack>
   );
 }
-
 function KvHead({
   title,
   amount,
@@ -294,19 +272,19 @@ function KvHead({
   onPick: () => void;
 }) {
   return (
-    <div className="lr-kv-head" data-layout="row" data-coupling="pair">
-      <div data-layout="stack" data-coupling="atom">
+    <Layout.Row className="lr-kv-head" gap={"pair"}>
+      <Layout.Stack gap={"atom"}>
         <p data-salience="primary">{title}</p>
         <p data-salience="metadata">{status}</p>
-      </div>
-      <div data-layout="row" data-coupling="atom">
+      </Layout.Stack>
+      <Layout.Row gap={"atom"}>
         <span className="lr-amount-after" data-salience="primary">
           {amount}
         </span>
         <button type="button" className="lr-kv-detail" aria-pressed={active} onClick={onPick}>
           詳細
         </button>
-      </div>
-    </div>
+      </Layout.Row>
+    </Layout.Row>
   );
 }

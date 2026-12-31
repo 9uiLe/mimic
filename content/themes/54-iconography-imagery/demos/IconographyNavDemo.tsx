@@ -1,35 +1,21 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Mode = "before" | "after";
-
 const NAV_ITEMS = [
   { id: "home", label: "ホーム" },
   { id: "search", label: "探す" },
   { id: "bookmark", label: "保存" },
   { id: "settings", label: "設定" },
 ] as const;
-
 type NavId = (typeof NAV_ITEMS)[number]["id"];
-
 export default function IconographyNavDemo() {
   const [mode, setMode] = useState<Mode>("before");
   const [active, setActive] = useState<NavId>("home");
   const isAfter = mode === "after";
-
   return (
-    <div
-      className="demo icon-nav-demo"
-      data-demo-id="iconography-nav"
-      data-demo-state={mode}
-      data-theme="54-iconography-imagery"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="アイコンの線幅とラベル"
-      >
+    <Layout.DemoRoot demoId="iconography-nav" demoState={mode} theme="54-iconography-imagery">
+      <Content.Segmented label="アイコンの線幅とラベル">
         <button
           type="button"
           role="tab"
@@ -46,8 +32,8 @@ export default function IconographyNavDemo() {
         >
           After（統一・ラベルあり）
         </button>
-      </div>
-      <div className="icon-nav-stage" data-inset="group" data-coupling="cluster">
+      </Content.Segmented>
+      <Surface.Preview gap={"cluster"} className="icon-nav-stage">
         <p className="icon-nav-lead" data-salience="supporting">
           {isAfter
             ? "24px 光学グリッド・線幅 1.8px 統一・選択時は塗りとラベルで状態を伝えます。"
@@ -87,22 +73,20 @@ export default function IconographyNavDemo() {
             ? "タップで選択が明確になり、初見でも各タブの意味が読めます。"
             : "「保存」と「設定」など、記号だけでは意図が伝わりにくい項目が並んでいます。"}
         </p>
-      </div>
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      <Content.Caption salience="supporting">
         光学ボックス 24×24px 内で strokeWidth
         を統一し、汎用記号以外は必ずテキストラベルを併記するルールの Before / After です。
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Content.Caption>
+      <Content.Caption salience="supporting">
         タブを切り替えて、線幅の不揃い・アイコン単体の分かりにくさが After
         でどう解消されるか確認してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
-
 function NavGlyph({ id, filled }: { id: NavId; filled: boolean }) {
   const className = filled ? "icon-nav-glyph icon-nav-glyph--filled" : "icon-nav-glyph";
-
   if (id === "home") {
     return (
       <svg className={className} width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">

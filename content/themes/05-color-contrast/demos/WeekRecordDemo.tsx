@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type CueMode = "colorOnly" | "colorAndLabel";
-
 const DAYS = [
   { day: "月", state: "done" },
   { day: "火", state: "done" },
@@ -9,25 +9,16 @@ const DAYS = [
   { day: "木", state: "done" },
   { day: "金", state: "planned" },
 ] as const;
-
 export default function WeekRecordDemo() {
   const [cue, setCue] = useState<CueMode>("colorAndLabel");
   const [simulate, setSimulate] = useState(false);
-
   return (
-    <div
-      className="demo"
-      data-demo-id="week-record"
-      data-demo-state={cue === "colorOnly" ? "before" : "after"}
-      data-theme="05-color-contrast"
+    <Layout.DemoRoot
+      demoId="week-record"
+      demoState={cue === "colorOnly" ? "before" : "after"}
+      theme="05-color-contrast"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="週間記録の見分け方"
-      >
+      <Content.Segmented label="週間記録の見分け方">
         <button
           type="button"
           role="tab"
@@ -44,23 +35,13 @@ export default function WeekRecordDemo() {
         >
           色＋記号と文字
         </button>
-      </div>
-      <label className="toggle">
-        <input
-          type="checkbox"
-          role="switch"
-          aria-checked={simulate}
-          checked={simulate}
-          onChange={(event) => setSimulate(event.target.checked)}
-        />
-        色覚シミュレーションをオンにする
-      </label>
-      <div
-        className="preview-frame"
-        data-preview-frame=""
-        data-coupling="group"
-        data-simulate={simulate ? "on" : "off"}
-      >
+      </Content.Segmented>
+      <Content.Switch
+        label="色覚シミュレーションをオンにする"
+        checked={simulate}
+        onChange={(checked) => setSimulate(checked)}
+      ></Content.Switch>
+      <Surface.Preview data-simulate={simulate ? "on" : "off"} gap={"group"}>
         <svg width="0" height="0" aria-hidden="true">
           <filter id="week-deuteranopia">
             <feColorMatrix
@@ -70,17 +51,17 @@ export default function WeekRecordDemo() {
           </filter>
         </svg>
         <p data-salience="secondary">今週の調理記録</p>
-        <div data-layout="row" data-coupling="pair">
+        <Layout.Row gap={"pair"}>
           {DAYS.map((item) => {
             const mark = item.state === "done" ? "✓" : item.state === "missed" ? "×" : "–";
             const word = item.state === "done" ? "済" : item.state === "missed" ? "未" : "予定";
             return (
-              <div
+              <Surface.Card
                 key={item.day}
-                className="week-day"
                 data-state={item.state}
-                data-coupling="atom"
-                data-inset="pair"
+                inset={"pair"}
+                gap={"atom"}
+                className="week-day"
               >
                 <div>{item.day}</div>
                 {cue === "colorAndLabel" ? (
@@ -91,14 +72,14 @@ export default function WeekRecordDemo() {
                 ) : (
                   <div aria-hidden="true">●</div>
                 )}
-              </div>
+              </Surface.Card>
             );
           })}
-        </div>
-      </div>
-      <p className="demo-note" data-salience="secondary">
+        </Layout.Row>
+      </Surface.Preview>
+      <Content.Caption salience="secondary">
         色だけで区別していると、シミュレーションをオンにしたときに「済」と「未」の違いがわかりにくくなります。記号と文字を添えると、色の見え方に関係なく、どの日が済んでいてどの日が未実施かを読めます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

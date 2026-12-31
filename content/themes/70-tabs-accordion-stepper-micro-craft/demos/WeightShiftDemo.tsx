@@ -1,15 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 const TAB_LABELS = ["おすすめ", "新着", "人気", "保存済み"];
-
 type Panel = "before" | "after";
-
 function readLefts(row: HTMLDivElement | null, tabs: (HTMLButtonElement | null)[]): number[] {
   if (!row) return [];
   const base = row.getBoundingClientRect().left;
   return tabs.map((tab) => (tab ? tab.getBoundingClientRect().left - base : 0));
 }
-
 function maxDelta(prev: number[] | null, next: number[]): number {
   if (!prev || prev.length !== next.length) return 0;
   let max = 0;
@@ -18,21 +16,18 @@ function maxDelta(prev: number[] | null, next: number[]): number {
   }
   return Math.round(max * 10) / 10;
 }
-
 export default function WeightShiftDemo() {
   const [panel, setPanel] = useState<Panel>("before");
   const [beforeSel, setBeforeSel] = useState(0);
   const [afterSel, setAfterSel] = useState(0);
   const [beforeShift, setBeforeShift] = useState<number | null>(null);
   const [afterShift, setAfterShift] = useState<number | null>(null);
-
   const beforeRow = useRef<HTMLDivElement | null>(null);
   const afterRow = useRef<HTMLDivElement | null>(null);
   const beforeTabs = useRef<(HTMLButtonElement | null)[]>([]);
   const afterTabs = useRef<(HTMLButtonElement | null)[]>([]);
   const beforePrev = useRef<number[] | null>(null);
   const afterPrev = useRef<number[] | null>(null);
-
   useEffect(() => {
     const selectedIndex = beforeSel;
     const now = readLefts(beforeRow.current, beforeTabs.current);
@@ -41,7 +36,6 @@ export default function WeightShiftDemo() {
     }
     beforePrev.current = now;
   }, [beforeSel]);
-
   useEffect(() => {
     const selectedIndex = afterSel;
     const now = readLefts(afterRow.current, afterTabs.current);
@@ -58,21 +52,19 @@ export default function WeightShiftDemo() {
       row.style.setProperty("--tac-ind-w", `${Math.max(0, rect.width - 20)}`);
     }
   }, [afterSel]);
-
   return (
-    <div
-      className="demo"
-      data-demo-id="weight-shift"
-      data-demo-state={panel}
-      data-theme="70-tabs-accordion-stepper-micro-craft"
+    <Layout.DemoRoot
+      demoId="weight-shift"
+      demoState={panel}
+      theme="70-tabs-accordion-stepper-micro-craft"
     >
-      <div
-        className="preview-frame tac-stage"
+      <Surface.Preview
         data-variant="before"
-        data-demo-panel="before"
         data-typography-exempt="before-demo"
-        data-coupling="group"
         onPointerDown={() => setPanel("before")}
+        gap={"group"}
+        data-demo-panel="before"
+        className="tac-stage"
       >
         <p className="tac-tag" data-salience="metadata">
           BEFORE：選択タブを太字にするだけ
@@ -102,19 +94,19 @@ export default function WeightShiftDemo() {
           })}
         </div>
         <p data-salience="secondary">「{TAB_LABELS[beforeSel]}」の内容を表示中</p>
-        <p className="demo-measure" data-salience="metadata">
+        <Content.Measurement salience="metadata">
           {beforeShift === null
             ? "タブを押すと、ほかのタブが動いた量を測ります"
             : `切り替えで動いたタブの最大移動量：${beforeShift.toFixed(1)} px`}
-        </p>
-      </div>
+        </Content.Measurement>
+      </Surface.Preview>
 
-      <div
-        className="preview-frame tac-stage"
+      <Surface.Preview
         data-variant="after"
-        data-demo-panel="after"
-        data-coupling="group"
         onPointerDown={() => setPanel("after")}
+        gap={"group"}
+        data-demo-panel="after"
+        className="tac-stage"
       >
         <p className="tac-tag" data-salience="metadata">
           AFTER：太字ゴーストで幅を予約＋滑る下線
@@ -154,12 +146,12 @@ export default function WeightShiftDemo() {
           <span className="tac-indicator" aria-hidden="true" />
         </div>
         <p data-salience="secondary">「{TAB_LABELS[afterSel]}」の内容を表示中</p>
-        <p className="demo-measure" data-salience="metadata">
+        <Content.Measurement salience="metadata">
           {afterShift === null
             ? "タブを押すと、ほかのタブが動いた量を測ります"
             : `切り替えで動いたタブの最大移動量：${afterShift.toFixed(1)} px`}
-        </p>
-      </div>
-    </div>
+        </Content.Measurement>
+      </Surface.Preview>
+    </Layout.DemoRoot>
   );
 }

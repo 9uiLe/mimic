@@ -5,7 +5,6 @@
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
 }
 
 [data-theme="56-perceived-performance"] .perf-card {
@@ -90,7 +89,7 @@
 }
 
 [data-theme="56-perceived-performance"] .perf-banner-shell .cta-primary {
-  margin-top: var(--space-16);
+  margin-top: 0;
 }
 
 [data-theme="56-perceived-performance"] .demo-measure {

@@ -125,16 +125,19 @@ describe("spacing scanners", () => {
 });
 
 describe("spacing rules (SR-01 & SR-04)", () => {
-  test("rejects non-demo margin other than 0 or auto, allows 0/auto/scroll-margin/demo-scoped", () => {
+  test("rejects margin other than 0 or auto, including demos", () => {
     const bad = scanCss("site/src/styles/global.css", ".card { margin-top: var(--space-16); }");
     expect(bad.some((issue) => issue.message.includes("Rule 1"))).toBe(true);
 
+    const demoBad = scanCss(
+      "site/src/styles/global.css",
+      "[data-demo-id] .swatch { margin-right: var(--space-8); }",
+    );
+    expect(demoBad.some((issue) => issue.message.includes("Rule 1"))).toBe(true);
+
     const ok = scanCss(
       "site/src/styles/global.css",
-      [
-        ".wrap { margin-inline: auto; margin-top: 0; scroll-margin-top: 8rem; }",
-        "[data-demo-id] .swatch { margin-right: var(--space-8); }",
-      ].join("\n"),
+      ".wrap { margin-inline: auto; margin-top: 0; scroll-margin-top: 8rem; }",
     );
     expect(ok).toEqual([]);
   });
@@ -152,11 +155,11 @@ describe("spacing rules (SR-01 & SR-04)", () => {
     );
     expect(badInset.some((issue) => issue.message.includes("Rule 4"))).toBe(true);
 
-    const demoOk = scanCss(
+    const demoOverride = scanCss(
       "site/src/styles/global.css",
       '[data-demo-id] [data-coupling="section"] { gap: var(--space-32); }',
     );
-    expect(demoOk).toEqual([]);
+    expect(demoOverride.some((issue) => issue.message.includes("Rule 4"))).toBe(true);
 
     const roleTargets = collectRoleTargetsFromSources([
       {
@@ -219,7 +222,7 @@ describe("repository spacing", () => {
     expect(okAllowlist).toEqual([]);
   });
 
-  test("rejects non-demo margin in inline styles and scripts while allowing 0/auto and demos (SR-09)", () => {
+  test("rejects margin in inline styles and scripts while allowing 0/auto, including demos (SR-09)", () => {
     const badAstroInline = scanAstro(
       "site/src/pages/sample.astro",
       '<div style={{ marginTop: "var(--space-16)" }}></div>',
@@ -281,12 +284,12 @@ describe("repository spacing", () => {
     );
     expect(okScriptZeroAuto).toEqual([]);
 
-    const okDemoScript = scanScript(
+    const demoScript = scanScript(
       "content/themes/01-sample/demos/SampleDemo.tsx",
       'export function f(el: HTMLElement) { el.style.cssText = "margin-top: var(--space-8)"; el.setAttribute("style", "margin-top: var(--space-8)"); Object.assign(el.style, { marginTop: "var(--space-8)" }); }',
       true,
     );
-    expect(okDemoScript).toEqual([]);
+    expect(demoScript.some((issue) => issue.message.includes("Rule 1"))).toBe(true);
 
     const okZeroAuto = scanScript(
       "site/src/components/Sample.tsx",
@@ -295,11 +298,11 @@ describe("repository spacing", () => {
     );
     expect(okZeroAuto).toEqual([]);
 
-    const okDemo = scanScript(
+    const demoInline = scanScript(
       "content/themes/01-sample/demos/SampleDemo.tsx",
       "export function D() { return <div style={{ marginTop: 16 }} />; }",
       true,
     );
-    expect(okDemo).toEqual([]);
+    expect(demoInline.some((issue) => issue.message.includes("Rule 1"))).toBe(true);
   });
 });

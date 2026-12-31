@@ -1,37 +1,23 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
-
 const FILTERS = ["未対応", "高優先度", "担当のみ"] as const;
-
 export default function ChipBadgeTagDemo() {
   const [version, setVersion] = useState<Version>("before");
   const [selected, setSelected] = useState<string[]>(["未対応"]);
   const [helpOpen, setHelpOpen] = useState(false);
   const [log, setLog] = useState("");
   const before = version === "before";
-
   const toggleFilter = (label: string) => {
     setSelected((prev) =>
       prev.includes(label) ? prev.filter((x) => x !== label) : [...prev, label],
     );
     setLog(`フィルタ「${label}」を切り替えました。`);
   };
-
   return (
-    <div
-      className="demo"
-      data-demo-id="chip-badge-tag"
-      data-demo-state={version}
-      data-theme="50-chip-badge-tag-tooltip"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
+    <Layout.DemoRoot demoId="chip-badge-tag" demoState={version} theme="50-chip-badge-tag-tooltip">
+      <Content.Segmented label="表示バージョン">
         <button
           type="button"
           role="tab"
@@ -48,11 +34,11 @@ export default function ChipBadgeTagDemo() {
         >
           After（設計済み）
         </button>
-      </div>
-      <div className="phone-frame" data-inset="group">
-        <section data-layout="stack" data-coupling="group">
+      </Content.Segmented>
+      <Surface.Preview className="phone-frame">
+        <Layout.Stack gap={"group"} as="section">
           <p data-salience="primary">承認待ちリスト</p>
-          <div className="mc-filter-row" data-layout="row" data-coupling="pair">
+          <Layout.Row className="mc-filter-row" gap={"pair"}>
             {FILTERS.map((label) =>
               before ? (
                 <button
@@ -64,7 +50,7 @@ export default function ChipBadgeTagDemo() {
                   {label}
                 </button>
               ) : (
-                <button
+                <Surface.Button
                   key={label}
                   type="button"
                   className={selected.includes(label) ? "mc-chip mc-chip-on" : "mc-chip"}
@@ -74,7 +60,7 @@ export default function ChipBadgeTagDemo() {
                 >
                   {selected.includes(label) ? "✓ " : null}
                   {label}
-                </button>
+                </Surface.Button>
               ),
             )}
             {before ? (
@@ -92,8 +78,8 @@ export default function ChipBadgeTagDemo() {
                 </span>
               </>
             )}
-          </div>
-          <div className="mc-badges" data-layout="row" data-coupling="pair">
+          </Layout.Row>
+          <Layout.Row className="mc-badges" gap={"pair"}>
             <TabBadge
               before={before}
               label={before ? "受信箱" : "承認待ち"}
@@ -117,8 +103,8 @@ export default function ChipBadgeTagDemo() {
                 onPress={() => setLog("更新を開きます。")}
               />
             ) : null}
-          </div>
-          <div className="mc-fee-row" data-layout="stack" data-coupling="atom">
+          </Layout.Row>
+          <Layout.Stack className="mc-fee-row" gap={"atom"}>
             <p data-salience="secondary">振込手数料: {before ? "無料" : "月3回まで無料"}</p>
             {before ? (
               <p
@@ -144,27 +130,22 @@ export default function ChipBadgeTagDemo() {
                 ) : null}
               </>
             )}
-          </div>
-        </section>
-      </div>
-      {log ? (
-        <p className="demo-note" data-salience="supporting">
-          {log}
-        </p>
-      ) : null}
-      <p className="demo-note" data-salience="supporting">
+          </Layout.Stack>
+        </Layout.Stack>
+      </Surface.Preview>
+      {log ? <Content.Caption salience="supporting">{log}</Content.Caption> : null}
+      <Content.Caption salience="supporting">
         {before
           ? "Before：Chip と Tag が同じ見た目、赤バッジ乱用、重要条件が hover 専用。"
           : "After：ピル Chip と小角丸 Tag を分離、99+ とドット、タップで開くヘルプ。"}
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Content.Caption>
+      <Content.Caption salience="supporting">
         Before と After を切り替え、Chip と Tag の視覚的区別・Badge
         の使い分け・モバイルで開けるヘルプ展開の違いを触って確認してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
-
 function TabBadge({
   before,
   label,

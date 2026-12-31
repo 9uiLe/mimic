@@ -1,8 +1,13 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
-type CraftFlags = { nested: boolean; surface: boolean; aspect: boolean; hover: boolean };
+type CraftFlags = {
+  nested: boolean;
+  surface: boolean;
+  aspect: boolean;
+  hover: boolean;
+};
 type PhotoKind = "warm" | "pale" | "cool";
-
 function PhotoArt({ kind }: { kind: PhotoKind }) {
   return (
     <div className="card-mc-photo" data-kind={kind} aria-hidden="true">
@@ -12,7 +17,6 @@ function PhotoArt({ kind }: { kind: PhotoKind }) {
     </div>
   );
 }
-
 function LabCard({
   crafted,
   flags,
@@ -35,7 +39,6 @@ function LabCard({
   const aspect = crafted && flags.aspect;
   const hover = crafted && flags.hover;
   const lifted = hover && forcedHover;
-
   return (
     <article
       className={crafted ? "card-mc-lab" : "card-mc-lab-before"}
@@ -59,7 +62,6 @@ function LabCard({
     </article>
   );
 }
-
 export default function CardCraftLabDemo() {
   const [lane, setLane] = useState<"before" | "after">("after");
   const [flags, setFlags] = useState<CraftFlags>({
@@ -69,9 +71,7 @@ export default function CardCraftLabDemo() {
     hover: true,
   });
   const [forcedHover, setForcedHover] = useState(false);
-
   const onCount = [flags.nested, flags.surface, flags.aspect, flags.hover].filter(Boolean).length;
-
   let note: string;
   if (onCount === 4) {
     note =
@@ -101,67 +101,40 @@ export default function CardCraftLabDemo() {
     );
     note = `${parts.join("。")}。`;
   }
-
   return (
-    <div
-      className="demo"
-      data-demo-id="card-craft-lab"
-      data-demo-state={lane}
-      data-theme="64-card-micro-craft"
-    >
-      <div className="card-mc-toggles" data-coupling="group">
-        <label className="toggle">
-          <input
-            type="checkbox"
-            role="switch"
-            aria-checked={flags.nested}
-            checked={flags.nested}
-            onChange={(event) => {
-              setLane("after");
-              setFlags({ ...flags, nested: event.target.checked });
-            }}
-          />
-          入れ子角丸 (r_inner = r_outer − p)
-        </label>
-        <label className="toggle">
-          <input
-            type="checkbox"
-            role="switch"
-            aria-checked={flags.surface}
-            checked={flags.surface}
-            onChange={(event) => setFlags({ ...flags, surface: event.target.checked })}
-          />
-          透過ボーダー＋多層影＋上端光
-        </label>
-        <label className="toggle">
-          <input
-            type="checkbox"
-            role="switch"
-            aria-checked={flags.aspect}
-            checked={flags.aspect}
-            onChange={(event) => setFlags({ ...flags, aspect: event.target.checked })}
-          />
-          画像アスペクト比固定
-        </label>
-        <label className="toggle">
-          <input
-            type="checkbox"
-            role="switch"
-            aria-checked={flags.hover}
-            checked={flags.hover}
-            onChange={(event) => setFlags({ ...flags, hover: event.target.checked })}
-          />
-          ホバー応答
-        </label>
-      </div>
-      <div className="card-mc-compare" data-layout="row" data-coupling="cluster">
-        <div
-          className="preview-frame card-mc-column"
-          data-preview-frame=""
-          data-demo-panel="before"
+    <Layout.DemoRoot demoId="card-craft-lab" demoState={lane} theme="64-card-micro-craft">
+      <Layout.Stack className="card-mc-toggles" gap={"group"}>
+        <Content.Switch
+          label="入れ子角丸 (r_inner = r_outer − p)"
+          checked={flags.nested}
+          onChange={(event) => {
+            setLane("after");
+            setFlags({ ...flags, nested: event });
+          }}
+        ></Content.Switch>
+        <Content.Switch
+          label="透過ボーダー＋多層影＋上端光"
+          checked={flags.surface}
+          onChange={(checked) => setFlags({ ...flags, surface: checked })}
+        ></Content.Switch>
+        <Content.Switch
+          label="画像アスペクト比固定"
+          checked={flags.aspect}
+          onChange={(checked) => setFlags({ ...flags, aspect: checked })}
+        ></Content.Switch>
+        <Content.Switch
+          label="ホバー応答"
+          checked={flags.hover}
+          onChange={(checked) => setFlags({ ...flags, hover: checked })}
+        ></Content.Switch>
+      </Layout.Stack>
+      <Layout.Row className="card-mc-compare" gap={"cluster"}>
+        <Surface.Preview
           data-spacing-exempt="before-demo"
           data-typography-exempt="before-demo"
-          data-coupling="group"
+          gap={"group"}
+          data-demo-panel="before"
+          className="card-mc-column"
         >
           <span className="card-mc-kicker" data-salience="metadata">
             Before：素のカード
@@ -184,13 +157,8 @@ export default function CardCraftLabDemo() {
             meta="30分 · 3人分"
             photo="pale"
           />
-        </div>
-        <div
-          className="preview-frame card-mc-column"
-          data-preview-frame=""
-          data-demo-panel="after"
-          data-coupling="group"
-        >
+        </Surface.Preview>
+        <Surface.Preview gap={"group"} data-demo-panel="after" className="card-mc-column">
           <span className="card-mc-kicker" data-salience="metadata">
             After：クラフト適用（トグルで変化）
           </span>
@@ -212,24 +180,22 @@ export default function CardCraftLabDemo() {
             meta="30分 · 3人分"
             photo="pale"
           />
-        </div>
-      </div>
-      <div className="card-mc-hover-row" data-layout="row" data-coupling="pair">
-        <button
+        </Surface.Preview>
+      </Layout.Row>
+      <Layout.Row className="card-mc-hover-row" gap={"pair"}>
+        <Surface.Button
           type="button"
-          className="cta-secondary"
           aria-pressed={forcedHover}
           onClick={() => setForcedHover(!forcedHover)}
+          tone="secondary"
         >
           {forcedHover ? "ホバー状態を解除" : "ホバー状態を再現"}
-        </button>
-        <p className="demo-note" data-salience="secondary">
+        </Surface.Button>
+        <Content.Caption salience="secondary">
           スマホではカーソルを乗せられないので、このボタンでホバー時の見た目を再現できます。
-        </p>
-      </div>
-      <p className="demo-note" data-salience="secondary">
-        {note}
-      </p>
-    </div>
+        </Content.Caption>
+      </Layout.Row>
+      <Content.Caption salience="secondary">{note}</Content.Caption>
+    </Layout.DemoRoot>
   );
 }

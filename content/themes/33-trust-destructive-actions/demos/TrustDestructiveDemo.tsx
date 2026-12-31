@@ -1,23 +1,15 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Scenario = "archive" | "delete";
-
 const INITIAL_NOTES = ["買い物メモ", "旅行の計画", "読書リスト"];
-
 export default function TrustDestructiveDemo() {
   const [scenario, setScenario] = useState<Scenario>("archive");
   const isAfter = true;
-
   return (
-    <div className="demo" data-demo-id="trust-destructive" data-demo-state="after">
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="操作シナリオ"
-      >
+    <Layout.DemoRoot demoId="trust-destructive" demoState="after">
+      <Content.Segmented label="操作シナリオ">
         <button
           type="button"
           role="tab"
@@ -34,66 +26,60 @@ export default function TrustDestructiveDemo() {
         >
           戻せない：アカウント削除
         </button>
-      </div>
+      </Content.Segmented>
       {scenario === "archive" ? (
         <ArchiveScenario isAfter={isAfter} />
       ) : (
         <DeleteAccountScenario isAfter={isAfter} />
       )}
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         切り替えて、2種類の操作を試してください。アーカイブでは、毎回の確認と、実行後の「取り消す」を比べられます。アカウント削除では、影響の説明と入力による確認を体験できます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
-
 function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
   const [notes, setNotes] = useState(INITIAL_NOTES);
   const [confirming, setConfirming] = useState("");
   const [undoNote, setUndoNote] = useState("");
   const [message, setMessage] = useState("");
-
   const archive = (title: string) => {
     setNotes((current) => current.filter((note) => note !== title));
     setUndoNote(title);
     setMessage("取り消しました。確認なしで実行し、直後に戻せるほうが速く、安心できます。");
   };
-
   const reset = () => {
     setNotes(INITIAL_NOTES);
     setConfirming("");
     setUndoNote("");
     setMessage("");
   };
-
   return (
-    <div
-      className="preview-frame"
-      data-preview-frame=""
-      data-coupling="pair"
-      data-inset="group"
+    <Surface.Preview
       data-spacing-exempt={isAfter ? undefined : "before-demo"}
       data-typography-exempt={isAfter ? undefined : "before-demo"}
+      gap={"pair"}
     >
       <p className="muted" data-salience="metadata">
         元に戻せる操作：アーカイブ
       </p>
-      <ul className="plain-list" data-coupling="atom">
+      <Layout.Stack className="plain-list" gap={"atom"} as="ul">
         {notes.map((note) => (
-          <li
+          <Inset.Pad
             key={note}
-            data-layout="row"
-            data-inset="group"
             style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}
+            as="li"
+            inset={"group"}
+            row
           >
             <span data-salience="secondary">{note}</span>
             {!isAfter && confirming === note ? (
-              <span data-layout="row" style={{ flexWrap: "wrap", gap: "var(--space-4)" }}>
+              <Layout.Row gap="atom" style={{ flexWrap: "wrap" }} as="span">
                 <span className="muted" data-salience="supporting">
                   アーカイブしますか？
                 </span>
-                <button
+                <Surface.Button
                   type="button"
                   onClick={() => {
                     setNotes((current) => current.filter((item) => item !== note));
@@ -103,13 +89,13 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
                   }}
                 >
                   はい
-                </button>
-                <button type="button" onClick={() => setConfirming("")}>
+                </Surface.Button>
+                <Surface.Button type="button" onClick={() => setConfirming("")}>
                   いいえ
-                </button>
-              </span>
+                </Surface.Button>
+              </Layout.Row>
             ) : (
-              <button
+              <Surface.Button
                 type="button"
                 onClick={() => {
                   if (isAfter) {
@@ -123,26 +109,24 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
                 }}
               >
                 アーカイブ
-              </button>
+              </Surface.Button>
             )}
-          </li>
+          </Inset.Pad>
         ))}
         {notes.length === 0 ? (
           <li data-salience="supporting">メモはすべてアーカイブされました。</li>
         ) : null}
-      </ul>
+      </Layout.Stack>
       {undoNote ? (
-        <div
-          data-layout="row"
-          data-coupling="atom"
-          data-inset="group"
+        <Inset.Pad
           role="status"
           style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}
+          inset={"group"}
+          gap={"atom"}
+          row
         >
           <span data-salience="secondary">「{undoNote}」をアーカイブしました</span>
-          <button
-            type="button"
-            className="cta-primary"
+          <Surface.PrimaryButton
             onClick={() => {
               setNotes((current) => [...current, undoNote]);
               setUndoNote("");
@@ -154,26 +138,25 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
             }}
           >
             取り消す
-          </button>
-        </div>
+          </Surface.PrimaryButton>
+        </Inset.Pad>
       ) : null}
-      <button type="button" onClick={reset}>
+      <Surface.Button type="button" onClick={reset}>
         リセット
-      </button>
+      </Surface.Button>
       {message ? (
         <p className="status" data-salience="secondary" role="status">
           {message}
         </p>
       ) : null}
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         {isAfter
           ? "After はアーカイブをすぐ実行し、直後の「取り消す」で安全を確保します。確認の rare さが、本当に危険な操作の確認の効き目を守ります。"
           : "Before は毎回「アーカイブしますか？」と聞き、流れが止まります。確認に慣れると、重大な操作のダイアログも読まれなくなります。"}
-      </p>
-    </div>
+      </Content.Caption>
+    </Surface.Preview>
   );
 }
-
 function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
   const [stage, setStage] = useState<"idle" | "confirm" | "deleted">("idle");
   const [typed, setTyped] = useState("");
@@ -206,28 +189,26 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [dialogOpen]);
-
   const closeDialog = () => {
     flushSync(() => {
       setStage("idle");
       setTyped("");
     });
   };
-
   return (
-    <div data-coupling="cluster" data-inset="group">
-      <div
-        className="phone-frame"
+    <Inset.Pad inset={"group"} gap={"cluster"}>
+      <Surface.Preview
         data-spacing-exempt={isAfter ? undefined : "before-demo"}
         data-typography-exempt={isAfter ? undefined : "before-demo"}
+        className="phone-frame"
       >
         {stage !== "deleted" ? (
-          <div
-            className="phone-body"
-            data-coupling="atom"
-            data-inset="group"
+          <Surface.Card
             {...(dialogOpen ? { inert: true } : {})}
             aria-hidden={dialogOpen}
+            inset={"group"}
+            gap={"atom"}
+            className="phone-body"
           >
             <p className="text-danger" data-salience="primary">
               元に戻せない操作：アカウント削除
@@ -248,11 +229,11 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
             >
               アカウントを削除
             </button>
-          </div>
+          </Surface.Card>
         ) : (
-          <div className="phone-body" data-coupling="atom" data-inset="group">
+          <Surface.Card inset={"group"} gap={"atom"} className="phone-body">
             <p data-salience="secondary">アカウントを削除しました。</p>
-            <button
+            <Surface.Button
               type="button"
               onClick={() => {
                 setStage("idle");
@@ -260,57 +241,52 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
               }}
             >
               最初に戻る
-            </button>
-          </div>
+            </Surface.Button>
+          </Surface.Card>
         )}
         {dialogOpen ? (
-          <div
+          <Surface.Preview
             ref={dialogRef}
-            className="preview-card"
-            data-coupling="group"
-            data-inset="group"
             role="dialog"
             aria-labelledby={`${inputId}-title`}
             data-spacing-exempt={isAfter ? undefined : "before-demo"}
             data-typography-exempt={isAfter ? undefined : "before-demo"}
+            gap={"group"}
+            className="preview-card"
           >
             <h3 id={`${inputId}-title`} data-salience="primary">
               {isAfter ? "アカウントを削除しますか？" : "本当に削除しますか？"}
             </h3>
             {isAfter ? (
               <>
-                <ul className="plain-list" data-coupling="atom" data-salience="secondary">
+                <Layout.Stack className="plain-list" data-salience="secondary" gap={"atom"} as="ul">
                   <li>保存したメモ3件と購入履歴が完全に削除され、元に戻せません。</li>
                   <li>
                     有効なプレミアムは自動では解約されません。App Store
                     の設定から別途解約してください。
                   </li>
                   <li>同じメールアドレスで再登録しても、データは戻りません。</li>
-                </ul>
-                <label data-coupling="atom" htmlFor={inputId}>
+                </Layout.Stack>
+                <Layout.Stack htmlFor={inputId} gap={"atom"} as="label">
                   <span data-salience="supporting">確認のため「削除」と入力</span>
-                  <input
+                  <Surface.Field
                     id={inputId}
                     type="text"
                     value={typed}
                     onChange={(event) => setTyped(event.target.value)}
                     autoComplete="off"
                   />
-                </label>
+                </Layout.Stack>
               </>
             ) : (
               <p className="muted" data-salience="secondary">
                 この操作は取り消せません。よろしいですか？
               </p>
             )}
-            <div
-              data-layout="row"
-              data-coupling="atom"
-              style={{ flexWrap: "wrap", gap: "var(--space-8)" }}
-            >
-              <button type="button" onClick={closeDialog}>
+            <Layout.Row style={{ flexWrap: "wrap" }} gap={"pair"}>
+              <Surface.Button type="button" onClick={closeDialog}>
                 キャンセル
-              </button>
+              </Surface.Button>
               <button
                 type="button"
                 className="danger-soft"
@@ -327,25 +303,25 @@ function DeleteAccountScenario({ isAfter }: { isAfter: boolean }) {
               >
                 {isAfter ? "完全に削除" : "削除"}
               </button>
-            </div>
+            </Layout.Row>
             {isAfter ? (
-              <p className="demo-note" data-salience="supporting">
+              <Content.Caption salience="supporting">
                 入力による確認は、元に戻せない操作にだけ使います。軽い操作にまで求めると、ただの邪魔になります。
-              </p>
+              </Content.Caption>
             ) : null}
-          </div>
+          </Surface.Preview>
         ) : null}
-      </div>
+      </Surface.Preview>
       {weakMessage ? (
         <p className="status" data-salience="secondary" role="status">
           {weakMessage}
         </p>
       ) : null}
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         {isAfter
           ? "After は失うものと別途必要な手続きを先に示し、「削除」の再入力で意図を確かめます。引き止めの繰り返しではなく、判断材料を渡しています。"
           : "Before は一文の確認だけで削除へ進めます。重大さに対して摩擦が小さく、確認疲れの副作用も生みやすい設計です。"}
-      </p>
-    </div>
+      </Content.Caption>
+    </Inset.Pad>
   );
 }

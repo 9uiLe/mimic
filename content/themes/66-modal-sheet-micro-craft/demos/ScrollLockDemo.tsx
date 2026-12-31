@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
-
 export default function ScrollLockDemo() {
   const [version, setVersion] = useState<Version>("before");
   const [open, setOpen] = useState(false);
@@ -15,20 +15,17 @@ export default function ScrollLockDemo() {
   const before = version === "before";
   const shift = before && open ? 15 : 0;
   const gutterKept = !before || !open;
-
   const close = () => {
     setOpen(false);
     setLog("閉じました。フォーカスを、開くときに押したボタンへ戻します。");
     triggerRef.current?.focus({ preventScroll: true });
     setFocusWhere("トリガーボタン「詳細を開く」");
   };
-
   const bindDialogRef = (node: HTMLDialogElement | null) => {
     if (!node || !focusDialogOnMount.current) return;
     focusDialogOnMount.current = false;
     closeRef.current?.focus({ preventScroll: true });
   };
-
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
@@ -42,21 +39,9 @@ export default function ScrollLockDemo() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
-
   return (
-    <div
-      className="demo"
-      data-demo-id="scroll-lock"
-      data-demo-state={version}
-      data-theme="66-modal-sheet-micro-craft"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
+    <Layout.DemoRoot demoId="scroll-lock" demoState={version} theme="66-modal-sheet-micro-craft">
+      <Content.Segmented label="表示バージョン">
         <button
           type="button"
           role="tab"
@@ -81,8 +66,8 @@ export default function ScrollLockDemo() {
         >
           After：0pxで固定
         </button>
-      </div>
-      <div className="preview-frame lock-mc-frame">
+      </Content.Segmented>
+      <Surface.Preview className="lock-mc-frame">
         <div className="lock-mc-page" data-shift={shift === 15 ? "true" : "false"}>
           <p data-salience="metadata">
             背景のずれ：{shift}px ／ スクロールバーの場所：
@@ -144,27 +129,25 @@ export default function ScrollLockDemo() {
               <p data-salience="secondary">
                 Esc キーでも閉じられます。Tab キーは、この中のボタンに留まります。
               </p>
-              <button
+              <Surface.Button
                 type="button"
                 ref={closeRef}
                 onClick={close}
                 onFocus={() => setFocusWhere("モーダル内の「閉じる」")}
               >
                 閉じる
-              </button>
+              </Surface.Button>
             </dialog>
           </div>
         ) : null}
-      </div>
-      <p className="demo-measure">いまのフォーカス：{focusWhere}</p>
-      <p className="demo-measure">背景の横ズレ：{shift}px</p>
-      <p className="demo-note" data-salience="supporting">
-        {log}
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      <Content.Measurement>いまのフォーカス：{focusWhere}</Content.Measurement>
+      <Content.Measurement>背景の横ズレ：{shift}px</Content.Measurement>
+      <Content.Caption salience="supporting">{log}</Content.Caption>
+      <Content.Caption salience="supporting">
         スマホではスクロールバーが重なって表示され、幅を取らないことが多いので、このデモは PC
         でよくある「幅15pxのスクロールバー」を再現しています。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

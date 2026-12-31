@@ -1,16 +1,19 @@
 import { useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
-type Item = { key: number; id: string; text: string; rev: number };
-
+type Item = {
+  key: number;
+  id: string;
+  text: string;
+  rev: number;
+};
 const PICKS = [
   { id: "comment", text: "コメントを送信しました" },
   { id: "link", text: "リンクをコピーしました" },
   { id: "follow", text: "フォローしました" },
   { id: "archive", text: "アーカイブしました" },
 ];
-
 const MAX = 3;
-
 export default function StackDemo() {
   const [version, setVersion] = useState<"before" | "after">("before");
   const [items, setItems] = useState<Item[]>([]);
@@ -21,7 +24,6 @@ export default function StackDemo() {
   const seq = useRef(1);
   const cycle = useRef(0);
   const before = version === "before";
-
   const add = (id: string, text: string) => {
     setItems((prev) => {
       if (!before) {
@@ -50,23 +52,10 @@ export default function StackDemo() {
       return next;
     });
   };
-
   const shown = !before && !expanded ? items.slice(0, MAX) : items;
-
   return (
-    <div
-      className="demo"
-      data-demo-id="stack"
-      data-demo-state={version}
-      data-theme="71-toast-banner-alert-micro-craft"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
+    <Layout.DemoRoot demoId="stack" demoState={version} theme="71-toast-banner-alert-micro-craft">
+      <Content.Segmented label="表示バージョン">
         <button
           type="button"
           role="tab"
@@ -95,12 +84,12 @@ export default function StackDemo() {
         >
           After：圧縮して集約
         </button>
-      </div>
-      <div
-        className="preview-frame tba-stack-stage"
-        data-coupling="group"
+      </Content.Segmented>
+      <Surface.Preview
         onPointerEnter={() => !before && setExpanded(true)}
         onPointerLeave={() => !before && setExpanded(false)}
+        gap={"group"}
+        className="tba-stack-stage"
       >
         <p className="tba-stack-caption" data-salience="tertiary">
           作業中の画面
@@ -116,11 +105,9 @@ export default function StackDemo() {
             {item.rev > 1 ? `（${item.rev}回目）` : ""}
           </div>
         ))}
-      </div>
-      <div data-layout="row" data-coupling="group" className="tba-actions">
-        <button
-          type="button"
-          className="cta-primary"
+      </Surface.Preview>
+      <Layout.Row className="tba-actions" gap={"group"}>
+        <Surface.PrimaryButton
           onClick={() => {
             const pick = PICKS[cycle.current % PICKS.length];
             if (!pick) return;
@@ -129,28 +116,28 @@ export default function StackDemo() {
           }}
         >
           通知を追加
-        </button>
-        <button type="button" className="cta-secondary" onClick={() => add("save", "保存しました")}>
+        </Surface.PrimaryButton>
+        <Surface.Button type="button" onClick={() => add("save", "保存しました")} tone="secondary">
           保存完了を出す
-        </button>
+        </Surface.Button>
         {!before ? (
-          <button type="button" className="cta-secondary" onClick={() => setExpanded((v) => !v)}>
+          <Surface.Button type="button" onClick={() => setExpanded((v) => !v)} tone="secondary">
             {expanded ? "重ねて圧縮" : "タップで展開"}
-          </button>
+          </Surface.Button>
         ) : null}
-        <button
+        <Surface.Button
           type="button"
-          className="cta-secondary"
           onClick={() => {
             setItems([]);
             setExpanded(false);
             setNote("消しました。");
           }}
+          tone="secondary"
         >
           リセット
-        </button>
-      </div>
+        </Surface.Button>
+      </Layout.Row>
       <p data-salience="secondary">{note}</p>
-    </div>
+    </Layout.DemoRoot>
   );
 }

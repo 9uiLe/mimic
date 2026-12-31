@@ -1,7 +1,12 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
-type CraftFlags = { optical: boolean; surface: boolean; press: boolean; lock: boolean };
-
+type CraftFlags = {
+  optical: boolean;
+  surface: boolean;
+  press: boolean;
+  lock: boolean;
+};
 function PlayIcon({ optical }: { optical: boolean }) {
   return (
     <svg
@@ -22,11 +27,9 @@ function PlayIcon({ optical }: { optical: boolean }) {
     </svg>
   );
 }
-
 function Spinner() {
   return <span className="btn-mc-spinner" aria-hidden="true" />;
 }
-
 export default function ButtonCraftLabDemo() {
   const [lane, setLane] = useState<"before" | "after">("after");
   const [flags, setFlags] = useState<CraftFlags>({
@@ -38,9 +41,7 @@ export default function ButtonCraftLabDemo() {
   const [loadingView, setLoadingView] = useState(false);
   const [downAfter, setDownAfter] = useState(false);
   const [pressCount, setPressCount] = useState(0);
-
   const onCount = [flags.optical, flags.surface, flags.press, flags.lock].filter(Boolean).length;
-
   let note: string;
   if (loadingView) {
     note = flags.lock
@@ -55,24 +56,16 @@ export default function ButtonCraftLabDemo() {
   } else {
     note = `右側に ${onCount} 個のクラフトを適用中です。押下スケールは、右側のボタンを実際に押している間だけ効きます。`;
   }
-
   const releaseAfter = () => setDownAfter(false);
-
   return (
-    <div
-      className="demo"
-      data-demo-id="button-craft-lab"
-      data-demo-state={lane}
-      data-theme="63-button-micro-craft"
-    >
-      <div className="btn-mc-compare" data-layout="row" data-coupling="cluster">
-        <div
-          className="preview-frame btn-mc-panel"
-          data-preview-frame=""
-          data-demo-panel="before"
+    <Layout.DemoRoot demoId="button-craft-lab" demoState={lane} theme="63-button-micro-craft">
+      <Layout.Row className="btn-mc-compare" gap={"cluster"}>
+        <Surface.Preview
           data-spacing-exempt="before-demo"
           data-typography-exempt="before-demo"
-          data-coupling="group"
+          gap={"group"}
+          data-demo-panel="before"
+          className="btn-mc-panel"
         >
           <span className="btn-mc-kicker" data-salience="metadata">
             Before：素のボタン
@@ -91,13 +84,8 @@ export default function ButtonCraftLabDemo() {
               </span>
             )}
           </button>
-        </div>
-        <div
-          className="preview-frame btn-mc-panel"
-          data-preview-frame=""
-          data-demo-panel="after"
-          data-coupling="group"
-        >
+        </Surface.Preview>
+        <Surface.Preview gap={"group"} data-demo-panel="after" className="btn-mc-panel">
           <span className="btn-mc-kicker" data-salience="metadata">
             After：クラフト仕上げ（{onCount}/4）
           </span>
@@ -134,66 +122,39 @@ export default function ButtonCraftLabDemo() {
               </span>
             ) : null}
           </button>
-        </div>
-      </div>
-      <div className="btn-mc-toggles" data-coupling="group">
-        <label className="toggle">
-          <input
-            type="checkbox"
-            role="switch"
-            aria-checked={flags.optical}
-            checked={flags.optical}
-            onChange={(event) => {
-              setLane("after");
-              setFlags({ ...flags, optical: event.target.checked });
-            }}
-          />
-          光学パディング（アイコン側を 4px 詰める）
-        </label>
-        <label className="toggle">
-          <input
-            type="checkbox"
-            role="switch"
-            aria-checked={flags.surface}
-            checked={flags.surface}
-            onChange={(event) => setFlags({ ...flags, surface: event.target.checked })}
-          />
-          内側ハイライト＋透過枠
-        </label>
-        <label className="toggle">
-          <input
-            type="checkbox"
-            role="switch"
-            aria-checked={flags.press}
-            checked={flags.press}
-            onChange={(event) => setFlags({ ...flags, press: event.target.checked })}
-          />
-          押下スケール（押すと 0.97 倍）
-        </label>
-        <label className="toggle">
-          <input
-            type="checkbox"
-            role="switch"
-            aria-checked={flags.lock}
-            checked={flags.lock}
-            onChange={(event) => setFlags({ ...flags, lock: event.target.checked })}
-          />
-          ローディング幅固定
-        </label>
-        <label className="toggle">
-          <input
-            type="checkbox"
-            role="switch"
-            aria-checked={loadingView}
-            checked={loadingView}
-            onChange={(event) => setLoadingView(event.target.checked)}
-          />
-          ローディング中の見た目にする
-        </label>
-      </div>
-      <p className="demo-note" data-salience="secondary">
-        {note}
-      </p>
-    </div>
+        </Surface.Preview>
+      </Layout.Row>
+      <Layout.Stack className="btn-mc-toggles" gap={"group"}>
+        <Content.Switch
+          label="光学パディング（アイコン側を 4px 詰める）"
+          checked={flags.optical}
+          onChange={(event) => {
+            setLane("after");
+            setFlags({ ...flags, optical: event });
+          }}
+        ></Content.Switch>
+        <Content.Switch
+          label="内側ハイライト＋透過枠"
+          checked={flags.surface}
+          onChange={(checked) => setFlags({ ...flags, surface: checked })}
+        ></Content.Switch>
+        <Content.Switch
+          label="押下スケール（押すと 0.97 倍）"
+          checked={flags.press}
+          onChange={(checked) => setFlags({ ...flags, press: checked })}
+        ></Content.Switch>
+        <Content.Switch
+          label="ローディング幅固定"
+          checked={flags.lock}
+          onChange={(checked) => setFlags({ ...flags, lock: checked })}
+        ></Content.Switch>
+        <Content.Switch
+          label="ローディング中の見た目にする"
+          checked={loadingView}
+          onChange={(checked) => setLoadingView(checked)}
+        ></Content.Switch>
+      </Layout.Stack>
+      <Content.Caption salience="secondary">{note}</Content.Caption>
+    </Layout.DemoRoot>
   );
 }

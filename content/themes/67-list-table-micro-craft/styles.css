@@ -80,7 +80,7 @@
 }
 
 [data-theme="67-list-table-micro-craft"] .list-mc-yen {
-  margin-left: var(--space-4);
+  margin-left: 0;
 }
 
 [data-theme="67-list-table-micro-craft"] .list-mc-list[data-nums="true"] .list-mc-yen {

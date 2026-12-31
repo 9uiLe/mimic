@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 const TIMER_MS = 6000;
-
 function prefersReducedMotion(): boolean {
   return (
     typeof window !== "undefined" &&
@@ -9,7 +9,6 @@ function prefersReducedMotion(): boolean {
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
-
 export default function TimerDemo() {
   const [version, setVersion] = useState<"before" | "after">("before");
   const [visible, setVisible] = useState(false);
@@ -20,7 +19,6 @@ export default function TimerDemo() {
     "「トーストを出す」を押して、読み終わる前に消えるかを見てください。",
   );
   const before = version === "before";
-
   const remainingRef = useRef(TIMER_MS);
   const modeRef = useRef<"before" | "after">("before");
   const hoverRef = useRef(false);
@@ -29,9 +27,7 @@ export default function TimerDemo() {
   const hiddenRef = useRef(false);
   const aliveRef = useRef(false);
   const lastRef = useRef(0);
-
   modeRef.current = version;
-
   const syncPause = () => {
     if (modeRef.current !== "after") {
       setPaused(false);
@@ -46,7 +42,6 @@ export default function TimerDemo() {
     setPaused(reasons.length > 0);
     setReason(reasons.join("、"));
   };
-
   useEffect(() => {
     const onVis = () => {
       hiddenRef.current = document.visibilityState === "hidden";
@@ -66,7 +61,6 @@ export default function TimerDemo() {
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
-
   useEffect(() => {
     if (!visible) return;
     lastRef.current = performance.now();
@@ -93,7 +87,6 @@ export default function TimerDemo() {
     }, tickMs);
     return () => window.clearInterval(id);
   }, [visible]);
-
   const show = () => {
     remainingRef.current = TIMER_MS;
     aliveRef.current = true;
@@ -110,24 +103,11 @@ export default function TimerDemo() {
         : "表示中です。カーソルを乗せる、中のボタンへフォーカスする、指で押さえる、のどれかで止まります。",
     );
   };
-
   const pct = Math.max(0, Math.min(100, (remaining / TIMER_MS) * 100));
   const secs = (remaining / 1000).toFixed(1);
-
   return (
-    <div
-      className="demo"
-      data-demo-id="timer"
-      data-demo-state={version}
-      data-theme="71-toast-banner-alert-micro-craft"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
+    <Layout.DemoRoot demoId="timer" demoState={version} theme="71-toast-banner-alert-micro-craft">
+      <Content.Segmented label="表示バージョン">
         <button
           type="button"
           role="tab"
@@ -158,8 +138,8 @@ export default function TimerDemo() {
         >
           After：読む間は止まる
         </button>
-      </div>
-      <div className="preview-frame tba-timer-stage" data-coupling="group">
+      </Content.Segmented>
+      <Surface.Preview gap={"group"} className="tba-timer-stage">
         {visible ? (
           <div
             className="tba-toast"
@@ -222,21 +202,19 @@ export default function TimerDemo() {
         ) : (
           <p data-salience="tertiary">トーストは出ていません。</p>
         )}
-      </div>
-      <div data-layout="row" data-coupling="group" className="tba-actions">
-        <button type="button" className="cta-primary" onClick={show}>
-          トーストを出す
-        </button>
-        <p className="demo-measure" data-salience="secondary">
+      </Surface.Preview>
+      <Layout.Row className="tba-actions" gap={"group"}>
+        <Surface.PrimaryButton onClick={show}>トーストを出す</Surface.PrimaryButton>
+        <Content.Measurement salience="secondary">
           {visible ? `残り ${secs} 秒` : "残り —"}
           {visible && paused ? "　一時停止中" : ""}
-        </p>
-      </div>
+        </Content.Measurement>
+      </Layout.Row>
       <p data-salience="secondary">
         {visible && paused && reason
           ? `停止の理由：${reason}。離すと、残り ${secs} 秒から再開します。`
           : note}
       </p>
-    </div>
+    </Layout.DemoRoot>
   );
 }

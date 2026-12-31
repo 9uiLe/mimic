@@ -89,7 +89,7 @@
 }
 
 [data-theme="59-tabs-accordion-stepper"] .tas-acc-body-bad {
-  margin: var(--space-8) 0 0;
+  margin: 0;
 }
 
 [data-theme="59-tabs-accordion-stepper"] .tas-acc-list {
@@ -206,7 +206,7 @@
 [data-theme="59-tabs-accordion-stepper"] .tas-step-line {
   flex: 1;
   height: 2px;
-  margin-bottom: var(--space-16);
+  margin-bottom: 0;
   background: var(--color-line);
 }
 

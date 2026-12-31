@@ -1,24 +1,17 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type PlatformKind = "ios" | "android";
 type AdaptationMode = "before" | "after";
 type PatternTab = "nav" | "action" | "dialog";
-
 export default function PlatformCompareDemo() {
   const [platform, setPlatform] = useState<PlatformKind>("ios");
   const [mode, setMode] = useState<AdaptationMode>("before");
   const [tab, setTab] = useState<PatternTab>("nav");
   const isAfter = mode === "after";
-
   return (
-    <div className="demo" data-demo-id="platform-compare" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="実行環境"
-      >
+    <Layout.DemoRoot demoId="platform-compare" demoState={mode}>
+      <Content.Segmented label="実行環境">
         {(
           [
             ["ios", "iOS 端末"],
@@ -35,14 +28,8 @@ export default function PlatformCompareDemo() {
             {label}
           </button>
         ))}
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="適応の切替"
-      >
+      </Content.Segmented>
+      <Content.Segmented label="適応の切替">
         <button
           type="button"
           role="tab"
@@ -59,14 +46,8 @@ export default function PlatformCompareDemo() {
         >
           After（OS準拠）
         </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="比較するパターン"
-      >
+      </Content.Segmented>
+      <Content.Segmented label="比較するパターン">
         {(
           [
             ["nav", "ナビゲーション"],
@@ -84,36 +65,35 @@ export default function PlatformCompareDemo() {
             {label}
           </button>
         ))}
-      </div>
-      <div
-        className="platform-demo"
-        data-coupling="pair"
-        data-inset="group"
+      </Content.Segmented>
+      <Surface.Card
         data-typography-exempt={isAfter ? undefined : "before-demo"}
         data-spacing-exempt={isAfter ? undefined : "before-demo"}
+        inset={"group"}
+        gap={"pair"}
+        className="platform-demo"
       >
-        <p className="demo-kicker" data-salience="metadata">
+        <Content.Caption className="demo-kicker" salience="metadata">
           実行環境: {platform === "ios" ? "iOS (iPhone)" : "Android (Pixel)"} ／{" "}
           {isAfter ? "慣習に適応" : "他環境の流儀を移植"}
-        </p>
+        </Content.Caption>
         {tab === "nav" ? <NavPreview platform={platform} after={isAfter} /> : null}
         {tab === "action" ? <ActionPreview platform={platform} after={isAfter} /> : null}
         {tab === "dialog" ? <DialogPreview platform={platform} after={isAfter} /> : null}
-      </div>
+      </Surface.Card>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         実行環境（iOS / Android）と、Before（他OSの流儀をそのまま移植）/
         After（OS慣習に適応）を切り替えて、ナビゲーション・主要アクション・ダイアログの違和感を比較してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
-
 function NavPreview({ platform, after }: { platform: PlatformKind; after: boolean }) {
   const isIOS = platform === "ios";
   const useIOSIdiom = after ? isIOS : !isIOS;
   return (
-    <div className="preview-card" data-coupling="atom" data-inset="group">
+    <Surface.Preview gap={"atom"} className="preview-card">
       <div className={useIOSIdiom ? "preview-nav ios-like" : "preview-nav android-like"}>
         <span data-salience="metadata">{useIOSIdiom ? "‹ 設定" : "←"}</span>
         <strong data-salience="primary">通知設定</strong>
@@ -124,15 +104,14 @@ function NavPreview({ platform, after }: { platform: PlatformKind; after: boolea
           ? "戻るボタンに前画面名を表示し、左端からのエッジスワイプで戻る。タイトルは中央寄せ、確定操作は右上に配置。"
           : "戻るは左向きの矢印アイコンとシステムバックジェスチャー（左右両端）に委ねる。タイトルは左寄せ、補助操作は右端アイコン。"}
       </p>
-    </div>
+    </Surface.Preview>
   );
 }
-
 function ActionPreview({ platform, after }: { platform: PlatformKind; after: boolean }) {
   const isIOS = platform === "ios";
   const useIOSIdiom = after ? isIOS : !isIOS;
   return (
-    <div className="preview-card" data-coupling="atom" data-inset="group">
+    <Surface.Preview gap={"atom"} className="preview-card">
       <div className="preview-nav">
         <strong data-salience="primary">メモ一覧</strong>
         {useIOSIdiom ? <span data-salience="metadata">＋ 新規</span> : null}
@@ -153,21 +132,20 @@ function ActionPreview({ platform, after }: { platform: PlatformKind; after: boo
             ? "iOS のタブバー上に FAB を浮かせると、リスト末尾の要素を隠し、iOS 標準の操作感と衝突する。"
             : "Android で主要作成ボタンを画面右上に押し込むと、大画面端末で親指が届かず Material の原則に反する。"}
       </p>
-    </div>
+    </Surface.Preview>
   );
 }
-
 function DialogPreview({ platform, after }: { platform: PlatformKind; after: boolean }) {
   const iosLike = after ? platform === "ios" : platform !== "ios";
   return (
-    <div className="preview-card" data-coupling="atom" data-inset="group">
+    <Surface.Preview gap={"atom"} className="preview-card">
       <div className={`dialog-preview ${iosLike && after ? "center" : "start"}`}>
         <strong data-salience="primary">下書きを削除しますか？</strong>
         <p data-salience="secondary">この操作は取り消せません。</p>
         <div className="dialog-actions">
-          <button type="button" data-demo-intentional="preview">
+          <Surface.Button type="button" data-demo-intentional="preview">
             キャンセル
-          </button>
+          </Surface.Button>
           <button type="button" className="danger-soft" data-demo-intentional="preview">
             削除する
           </button>
@@ -180,6 +158,6 @@ function DialogPreview({ platform, after }: { platform: PlatformKind; after: boo
             ? "iOS アラートは中央揃えと均等幅の左右ボタンが基本です。"
             : "Material ダイアログは左揃えテキストと右下のテキストボタンが基本です。"}
       </p>
-    </div>
+    </Surface.Preview>
   );
 }

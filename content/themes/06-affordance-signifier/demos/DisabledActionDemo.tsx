@@ -1,23 +1,16 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 type InputState = "incomplete" | "complete";
-
 export default function DisabledActionDemo() {
   const [mode, setMode] = useState<DemoMode>("before");
   const [inputState, setInputState] = useState<InputState>("incomplete");
   const [note, setNote] = useState("「保存」をタップして反応を確かめてください。");
   const nickname = inputState === "complete" ? "たつや" : "";
-
   return (
-    <div className="demo" data-demo-id="disabled-action" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="無効ボタンの表示切替"
-      >
+    <Layout.DemoRoot demoId="disabled-action" demoState={mode}>
+      <Content.Segmented label="無効ボタンの表示切替">
         <button
           type="button"
           role="tab"
@@ -34,14 +27,8 @@ export default function DisabledActionDemo() {
         >
           After（ボタン＋理由）
         </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="入力状態"
-      >
+      </Content.Segmented>
+      <Content.Segmented label="入力状態">
         <button
           type="button"
           role="tab"
@@ -58,30 +45,30 @@ export default function DisabledActionDemo() {
         >
           入力が完了
         </button>
-      </div>
+      </Content.Segmented>
       <SavePanel
         panel={mode}
         nickname={nickname}
         complete={inputState === "complete"}
         onNote={setNote}
       />
-      <p
-        className="status"
-        data-coupling="atom"
-        data-inset="pair"
+      <Surface.Card
         data-salience="supporting"
         aria-live="polite"
+        inset={"pair"}
+        gap={"atom"}
+        as="p"
+        className="status"
       >
         {note}
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Card>
+      <Content.Caption salience="supporting">
         Before では、有効でも無効でも同じ青い文字なので、押せない理由がわかりません。After
         では、ボタンの形で「押すもの」だと示し、無効時は塗りを弱め、すぐ下に「ニックネームを入力すると保存できます」と理由を添えています。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
-
 function SavePanel({
   panel,
   nickname,
@@ -95,18 +82,16 @@ function SavePanel({
 }) {
   const before = panel === "before";
   const disabled = !complete;
-
   return (
-    <div
-      className="preview-card"
-      data-demo-panel={panel}
+    <Surface.Preview
       data-spacing-exempt={before ? "before-demo" : undefined}
       data-crap-scope={before ? undefined : ""}
-      data-coupling="group"
-      data-inset="group"
+      gap={"group"}
+      data-demo-panel={panel}
+      className="preview-card"
     >
       <p data-salience="primary">ニックネーム</p>
-      <input
+      <Surface.Field
         readOnly
         value={nickname}
         placeholder="未入力"
@@ -114,7 +99,6 @@ function SavePanel({
         style={{
           width: "100%",
           boxSizing: "border-box",
-          padding: "var(--space-8) var(--space-16)",
           borderRadius: "var(--radius-md)",
           border: "1px solid var(--color-line)",
         }}
@@ -136,9 +120,7 @@ function SavePanel({
         </button>
       ) : (
         <>
-          <button
-            type="button"
-            className="cta-primary"
+          <Surface.PrimaryButton
             disabled={disabled}
             style={{ opacity: disabled ? 0.45 : 1 }}
             onClick={() =>
@@ -148,14 +130,14 @@ function SavePanel({
             }
           >
             保存
-          </button>
+          </Surface.PrimaryButton>
           {disabled ? (
-            <p className="demo-note" data-salience="supporting">
+            <Content.Caption salience="supporting">
               ニックネームを入力すると保存できます
-            </p>
+            </Content.Caption>
           ) : null}
         </>
       )}
-    </div>
+    </Surface.Preview>
   );
 }

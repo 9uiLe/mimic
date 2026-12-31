@@ -37,7 +37,7 @@ export function collectOverflowAndDemoFrame(): { overflow: number; demoIssues: s
   for (const demo of Array.from(document.querySelectorAll("[data-demo-id]"))) {
     if (!isVisible(demo)) continue;
     const preview = demo.querySelector(
-      "[data-preview-frame], .preview-frame, .preview-card, .plan-card, .phone-frame, .activity-list, .a11y-panel, .uxwriting-panel, .dark-elevation-stage, .chart-preview, .search-preview, .kb-focus-stage, .kb-undo-stage, .gov-stage, .card-demo-stage, .optical-align-stage, .nested-radius-stage, .layered-shadow-stage, .icon-nav-stage, .imagery-media-stage, .ia-ooui-stage, .btn-save-stage, .field-demo-panel, .sel-demo-panel, .phone-map",
+      "[data-component='Preview'], [data-preview-frame], [data-inset='preview'], .preview-card, .preview-frame",
     );
     const frame = preview ?? demo;
     const demoStyle = getComputedStyle(demo);

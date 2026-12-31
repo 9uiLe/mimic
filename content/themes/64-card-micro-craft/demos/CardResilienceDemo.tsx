@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type TitleMode = "one" | "three";
 type ImageMode = "loaded" | "loading" | "failed";
 type MetaMode = "few" | "many";
 type PhotoKind = "warm" | "pale" | "cool";
-
 type SampleCard = {
   title: string;
   metaFew: string;
@@ -12,7 +12,6 @@ type SampleCard = {
   photo: PhotoKind;
   footer: string;
 };
-
 const SAMPLES: SampleCard[] = [
   {
     title: "味噌汁",
@@ -36,7 +35,6 @@ const SAMPLES: SampleCard[] = [
     footer: "レシピを見る",
   },
 ];
-
 function PhotoArt({ kind }: { kind: PhotoKind }) {
   return (
     <div className="card-mc-photo" data-kind={kind} aria-hidden="true">
@@ -46,7 +44,6 @@ function PhotoArt({ kind }: { kind: PhotoKind }) {
     </div>
   );
 }
-
 function BrokenIcon() {
   return (
     <svg className="card-mc-broken" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
@@ -71,7 +68,6 @@ function BrokenIcon() {
     </svg>
   );
 }
-
 function MediaBox({ mode, fixed, photo }: { mode: ImageMode; fixed: boolean; photo: PhotoKind }) {
   return (
     <div
@@ -95,7 +91,6 @@ function MediaBox({ mode, fixed, photo }: { mode: ImageMode; fixed: boolean; pho
     </div>
   );
 }
-
 function ResilienceGrid({
   crafted,
   titleMode,
@@ -109,7 +104,6 @@ function ResilienceGrid({
 }) {
   const refs = useRef<(HTMLElement | null)[]>([]);
   const [heights, setHeights] = useState<number[]>([]);
-
   useEffect(() => {
     const measure = () => {
       void crafted;
@@ -125,9 +119,7 @@ function ResilienceGrid({
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, [crafted, titleMode, imageMode, metaMode]);
-
   const spread = heights.length === 3 ? Math.max(...heights) - Math.min(...heights) : 0;
-
   const body = (
     <>
       <span className="card-mc-kicker" data-salience="metadata">
@@ -173,13 +165,12 @@ function ResilienceGrid({
           );
         })}
       </div>
-      <p className="demo-measure" data-salience="secondary">
+      <Content.Measurement salience="secondary">
         3枚の高さの差：{spread}px
         {heights.length === 3 ? `（${heights.join(" / ")}px）` : ""}
-      </p>
+      </Content.Measurement>
     </>
   );
-
   if (!crafted) {
     return (
       <div
@@ -192,34 +183,20 @@ function ResilienceGrid({
       </div>
     );
   }
-
   return (
     <div className="card-mc-res-block" data-demo-panel="after">
       {body}
     </div>
   );
 }
-
 export default function CardResilienceDemo() {
   const [lane, setLane] = useState<"before" | "after">("after");
   const [titleMode, setTitleMode] = useState<TitleMode>("three");
   const [imageMode, setImageMode] = useState<ImageMode>("failed");
   const [metaMode, setMetaMode] = useState<MetaMode>("many");
-
   return (
-    <div
-      className="demo"
-      data-demo-id="card-resilience"
-      data-demo-state={lane}
-      data-theme="64-card-micro-craft"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="タイトルの行数"
-      >
+    <Layout.DemoRoot demoId="card-resilience" demoState={lane} theme="64-card-micro-craft">
+      <Content.Segmented label="タイトルの行数">
         <button
           type="button"
           role="tab"
@@ -239,14 +216,8 @@ export default function CardResilienceDemo() {
         >
           タイトル3行
         </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="画像の状態"
-      >
+      </Content.Segmented>
+      <Content.Segmented label="画像の状態">
         <button
           type="button"
           role="tab"
@@ -271,14 +242,8 @@ export default function CardResilienceDemo() {
         >
           画像失敗
         </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="メタ情報の量"
-      >
+      </Content.Segmented>
+      <Content.Segmented label="メタ情報の量">
         <button
           type="button"
           role="tab"
@@ -295,8 +260,8 @@ export default function CardResilienceDemo() {
         >
           メタ情報 多
         </button>
-      </div>
-      <div className="preview-frame card-mc-res-stage" data-preview-frame="" data-coupling="group">
+      </Content.Segmented>
+      <Surface.Preview gap={"group"} className="card-mc-res-stage">
         <ResilienceGrid
           crafted={false}
           titleMode={titleMode}
@@ -309,13 +274,13 @@ export default function CardResilienceDemo() {
           imageMode={imageMode}
           metaMode={metaMode}
         />
-      </div>
-      <p className="demo-note" data-salience="secondary">
+      </Surface.Preview>
+      <Content.Caption salience="secondary">
         Before
         は、画像の縦横比がまちまちで、失敗すると画像の場所がつぶれ、長いタイトルがそのまま伸びます。After
         は、画像の枠を 16:9
         で確保し、タイトルを2行で止めて2行分の高さを予約し、フッターを下端に寄せるので、3枚の下端とフッターの位置が揃います。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

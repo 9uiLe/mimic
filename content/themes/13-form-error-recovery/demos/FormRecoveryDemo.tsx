@@ -1,37 +1,27 @@
 import { type ChangeEvent, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
-
 function emailLooksValid(value: string) {
   return value.includes("@") && /\.\w/.test(value);
 }
-
 export default function FormRecoveryDemo() {
   const [mode, setMode] = useState<DemoMode>("before");
   const [beforeEmail, setBeforeEmail] = useState("tatsuya@example");
   const [beforePass, setBeforePass] = useState("1234");
   const [beforeAlert, setBeforeAlert] = useState(false);
-
   const [afterEmail, setAfterEmail] = useState("tatsuya@example");
   const [afterPass, setAfterPass] = useState("1234");
   const [emailBlurred, setEmailBlurred] = useState(true);
   const [passBlurred, setPassBlurred] = useState(true);
   const [afterSubmitted, setAfterSubmitted] = useState(false);
   const [afterBlockedHint, setAfterBlockedHint] = useState(false);
-
   const emailValid = emailLooksValid(afterEmail);
   const passValid = afterPass.length >= 8;
   const isAfter = mode === "after";
-
   return (
-    <div className="demo" data-demo-id="form-recovery" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="フォームエラー回復の比較"
-      >
+    <Layout.DemoRoot demoId="form-recovery" demoState={mode}>
+      <Content.Segmented label="フォームエラー回復の比較">
         <button
           type="button"
           role="tab"
@@ -51,14 +41,13 @@ export default function FormRecoveryDemo() {
         >
           After（具体的な回復ガイド）
         </button>
-      </div>
+      </Content.Segmented>
 
-      <div
-        className="preview-card"
-        data-coupling="cluster"
-        data-inset="group"
+      <Surface.Preview
         data-typography-exempt={isAfter ? undefined : "before-demo"}
         data-spacing-exempt={isAfter ? undefined : "before-demo"}
+        gap={"cluster"}
+        className="preview-card"
       >
         <p className={isAfter ? "text-success" : "text-danger"} data-salience="supporting">
           {isAfter
@@ -67,14 +56,15 @@ export default function FormRecoveryDemo() {
         </p>
 
         {!isAfter ? (
-          <form
-            data-coupling="pair"
+          <Layout.Stack
             onSubmit={(event) => {
               event.preventDefault();
               setBeforeAlert(true);
             }}
+            gap={"pair"}
+            as="form"
           >
-            <input
+            <Surface.Field
               id="before-email"
               type="text"
               autoComplete="email"
@@ -82,7 +72,7 @@ export default function FormRecoveryDemo() {
               placeholder="メールアドレス"
               onChange={(e: ChangeEvent<HTMLInputElement>) => setBeforeEmail(e.target.value)}
             />
-            <input
+            <Surface.Field
               id="before-pass"
               type="password"
               autoComplete="new-password"
@@ -90,18 +80,21 @@ export default function FormRecoveryDemo() {
               placeholder="パスワード"
               onChange={(e: ChangeEvent<HTMLInputElement>) => setBeforePass(e.target.value)}
             />
-            <button type="submit" className="cta-primary">
-              登録する
-            </button>
+            <Surface.PrimaryButton type="submit">登録する</Surface.PrimaryButton>
             {beforeAlert ? (
-              <p className="danger-soft" data-inset="group" data-salience="secondary" role="alert">
+              <Surface.Card
+                data-salience="secondary"
+                role="alert"
+                inset={"group"}
+                as="p"
+                className="danger-soft"
+              >
                 入力エラー：正しい値を入力してください。（どの欄がなぜダメなのか不明。入力するとプレースホルダーも消えて項目名が分からない）
-              </p>
+              </Surface.Card>
             ) : null}
-          </form>
+          </Layout.Stack>
         ) : (
-          <form
-            data-coupling="pair"
+          <Layout.Stack
             onSubmit={(event) => {
               event.preventDefault();
               setEmailBlurred(true);
@@ -113,6 +106,8 @@ export default function FormRecoveryDemo() {
               }
               setAfterBlockedHint(true);
             }}
+            gap={"pair"}
+            as="form"
           >
             <FieldGroup
               label="メールアドレス"
@@ -150,45 +145,51 @@ export default function FormRecoveryDemo() {
               errorText={`あと ${Math.max(0, 8 - afterPass.length)} 文字追加してください（現在 ${afterPass.length} 文字）。`}
               okText="✓ 8文字以上の条件を満たしています"
             />
-            <button
+            <Surface.Button
               type="submit"
               className={emailValid && passValid ? "cta-primary" : "cta-secondary"}
               aria-disabled={!emailValid || !passValid}
             >
               {emailValid && passValid ? "登録する" : "条件を満たすと登録できます"}
-            </button>
+            </Surface.Button>
             {afterBlockedHint && (!emailValid || !passValid) ? (
-              <p className="muted" data-inset="group" data-salience="secondary" role="status">
-                まだ修正が必要な項目があります。赤いメッセージに従って入力を直してください。
-              </p>
-            ) : null}
-            {afterSubmitted ? (
-              <p
-                className="text-success"
-                data-inset="group"
+              <Surface.Card
                 data-salience="secondary"
                 role="status"
+                inset={"group"}
+                as="p"
+                className="muted"
+              >
+                まだ修正が必要な項目があります。赤いメッセージに従って入力を直してください。
+              </Surface.Card>
+            ) : null}
+            {afterSubmitted ? (
+              <Surface.Card
+                data-salience="secondary"
+                role="status"
+                inset={"group"}
+                as="p"
+                className="text-success"
               >
                 ✓ 入力が正しく検証され、スムーズに完了しました。
-              </p>
+              </Surface.Card>
             ) : null}
-          </form>
+          </Layout.Stack>
         )}
-      </div>
+      </Surface.Preview>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         After ではフィールド直下に修復手順を置き、値が通った瞬間に成功表示へ切り替えます。Before
         はプレースホルダーだけが項目名の代わりになり、送信後の一括エラーで原因が分かりません。
-      </p>
+      </Content.Caption>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         入力欄を実際に書き換えてみてください。After
         では「あと何文字足りないか」「ドメインが必要か」がフィールド直下で即座に分かり、直した瞬間にエラーが消えます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
-
 function FieldGroup({
   label,
   inputId,
@@ -217,11 +218,11 @@ function FieldGroup({
   okText: string;
 }) {
   return (
-    <div data-coupling="atom" data-inset="atom">
+    <Inset.Pad inset={"atom"} gap={"atom"}>
       <label htmlFor={inputId} data-salience="primary">
         {label}
       </label>
-      <input
+      <Surface.Field
         id={inputId}
         className="plan-row"
         type={type}
@@ -241,6 +242,6 @@ function FieldGroup({
       >
         {valid ? okText : showFeedback ? errorText : "\u00a0"}
       </p>
-    </div>
+    </Inset.Pad>
   );
 }

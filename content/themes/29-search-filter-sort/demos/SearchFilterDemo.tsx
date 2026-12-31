@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
-
 interface ShopItem {
   id: string;
   name: string;
@@ -9,41 +9,34 @@ interface ShopItem {
   price: number;
   openNow: boolean;
 }
-
 interface SearchFilter {
   area: string | null;
   maxPrice: number | null;
   openNowOnly: boolean;
 }
-
 interface RelaxationSuggestion {
   id: string;
   label: string;
   expectedCount: number;
   apply: () => void;
 }
-
 const SHOPS: ShopItem[] = [
   { id: "1", name: "焙煎珈琲 クラフト", area: "渋谷", price: 1200, openNow: true },
   { id: "2", name: "スタンド・エスプレッソ", area: "渋谷", price: 850, openNow: false },
   { id: "3", name: "静寂カフェ ノルディック", area: "新宿", price: 950, openNow: true },
   { id: "4", name: "ロースタリー 24", area: "渋谷", price: 1450, openNow: true },
 ];
-
 const DEFAULT_AREA = "渋谷";
 const DEFAULT_MAX_PRICE = 1000;
-
 function matchesFilter(shop: ShopItem, filter: SearchFilter): boolean {
   if (filter.area && shop.area !== filter.area) return false;
   if (filter.maxPrice !== null && shop.price > filter.maxPrice) return false;
   if (filter.openNowOnly && !shop.openNow) return false;
   return true;
 }
-
 function countFor(filter: SearchFilter): number {
   return SHOPS.filter((shop) => matchesFilter(shop, filter)).length;
 }
-
 function buildRelaxations(
   current: SearchFilter,
   apply: (next: SearchFilter) => void,
@@ -75,7 +68,6 @@ function buildRelaxations(
   }
   return list.sort((a, b) => b.expectedCount - a.expectedCount);
 }
-
 export default function SearchFilterDemo() {
   const [mode, setMode] = useState<DemoMode>("after");
   const [filter, setFilter] = useState<SearchFilter>({
@@ -84,23 +76,19 @@ export default function SearchFilterDemo() {
     openNowOnly: true,
   });
   const isBefore = mode === "before";
-
   const filtered = useMemo(
     () => (isBefore ? [] : SHOPS.filter((shop) => matchesFilter(shop, filter))),
     [filter, isBefore],
   );
-
   const relaxations = useMemo(
     () => (isBefore ? [] : buildRelaxations(filter, setFilter)),
     [filter, isBefore],
   );
-
   const activeChipCount = [
     filter.area !== null,
     filter.maxPrice !== null,
     filter.openNowOnly,
   ].filter(Boolean).length;
-
   const resetToZeroState = () => {
     setFilter({
       area: DEFAULT_AREA,
@@ -108,21 +96,9 @@ export default function SearchFilterDemo() {
       openNowOnly: true,
     });
   };
-
   return (
-    <div
-      className="demo"
-      data-demo-id="search-filter"
-      data-demo-state={mode}
-      data-coupling="cluster"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="検索 UX の Before / After"
-      >
+    <Layout.DemoRoot demoId="search-filter" demoState={mode}>
+      <Content.Segmented label="検索 UX の Before / After">
         <button
           type="button"
           role="tab"
@@ -139,24 +115,23 @@ export default function SearchFilterDemo() {
         >
           After: チップ＋回復提案
         </button>
-      </div>
+      </Content.Segmented>
 
-      <div
-        className="search-preview"
-        data-coupling="group"
-        data-inset="group"
+      <Surface.Preview
         data-spacing-exempt={isBefore ? "before-demo" : undefined}
         data-typography-exempt={isBefore ? "before-demo" : undefined}
+        gap={"group"}
+        className="search-preview"
       >
-        <div className="search-bar" data-layout="row" data-coupling="pair" data-inset="pair">
+        <Inset.Pad className="search-bar" inset={"pair"} gap={"pair"} row>
           <span data-salience="secondary">検索: 「カフェ」</span>
           <span data-salience="metadata">
             {isBefore ? "絞込アイコンのみ" : `${filtered.length}件ヒット`}
           </span>
-        </div>
+        </Inset.Pad>
 
         {!isBefore ? (
-          <div className="filter-chips" data-coupling="pair" data-inset="pair">
+          <Surface.Card inset={"pair"} gap={"pair"} className="filter-chips">
             {filter.area !== null ? (
               <button
                 type="button"
@@ -185,49 +160,50 @@ export default function SearchFilterDemo() {
               </button>
             ) : null}
             {activeChipCount < 3 ? (
-              <button
+              <Surface.Button
                 type="button"
-                className="cta-secondary filter-chip"
                 onClick={resetToZeroState}
+                className="filter-chip"
+                tone="secondary"
               >
                 0件状態に戻す
-              </button>
+              </Surface.Button>
             ) : null}
-          </div>
+          </Surface.Card>
         ) : null}
 
-        <div className="search-results" data-coupling="pair" data-inset="pair">
+        <Surface.Card inset={"pair"} gap={"pair"} className="search-results">
           {isBefore ? (
             <div className="search-empty">
               <p data-salience="primary">検索結果は 0 件です</p>
-              <p className="demo-note" data-salience="supporting">
+              <Content.Caption salience="supporting">
                 どの条件が効いているのか見えず、ユーザーはアプリに店舗がないと誤解して離脱する。
-              </p>
+              </Content.Caption>
             </div>
           ) : filtered.length === 0 ? (
-            <div data-inset="pair">
+            <Inset.Pad inset={"pair"}>
               <p data-salience="primary">3つの条件すべてに一致する店舗がありません</p>
               <p data-salience="secondary">
                 条件を1つ緩めると見つかります（上のチップでも個別に解除可能）：
               </p>
-              <div className="relax-actions" data-coupling="atom">
+              <Layout.Stack className="relax-actions" gap={"atom"}>
                 {relaxations.map((suggestion, index) => (
-                  <button
+                  <Surface.Button
                     key={suggestion.id}
                     type="button"
                     className={index === 0 ? "cta-primary" : "cta-secondary"}
                     onClick={suggestion.apply}
                   >
                     {suggestion.label}（{suggestion.expectedCount}件）
-                  </button>
+                  </Surface.Button>
                 ))}
-              </div>
-            </div>
+              </Layout.Stack>
+            </Inset.Pad>
           ) : (
-            <ul className="shop-list" data-coupling="atom">
+            <Layout.Stack className="shop-list" gap={"atom"} as="ul">
               {filtered.map((shop) => (
-                <li key={shop.id} data-inset="pair">
-                  <div className="shop-row" data-layout="row">
+                <Inset.Pad key={shop.id} inset={"pair"} as="li">
+                  <Layout.Row className="shop-row">
                     <div>
                       <strong data-salience="primary">{shop.name}</strong>
                       <span data-salience="metadata">
@@ -235,22 +211,22 @@ export default function SearchFilterDemo() {
                       </span>
                     </div>
                     <span data-salience="secondary">¥{shop.price.toLocaleString()}</span>
-                  </div>
-                </li>
+                  </Layout.Row>
+                </Inset.Pad>
               ))}
-            </ul>
+            </Layout.Stack>
           )}
-        </div>
-      </div>
+        </Surface.Card>
+      </Surface.Preview>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         After ではチップの ×
         と件数付き緩和ボタンが同じフィルター状態を更新します。リスト件数とボタン表示の件数が一致するか確認してください。
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Content.Caption>
+      <Content.Caption salience="supporting">
         3つの条件が重なって 0 件になっている検索画面です。After
         に切り替えて、チップの「×」や条件緩和ボタンを実際にタップして回復体験を確かめてみてください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

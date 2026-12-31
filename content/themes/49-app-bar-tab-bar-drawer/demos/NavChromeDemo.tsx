@@ -1,8 +1,8 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type ScrollMode = "top" | "scrolled";
-
 const TABS_BEFORE = ["🏠", "🔍", "💾", "📦", "🔔", "👤"] as const;
 const TABS_AFTER = [
   { id: "home", label: "ホーム", icon: "⌂" },
@@ -10,7 +10,6 @@ const TABS_AFTER = [
   { id: "orders", label: "注文", icon: "☰" },
   { id: "account", label: "マイ", icon: "◎" },
 ] as const;
-
 export default function NavChromeDemo() {
   const [version, setVersion] = useState<Version>("before");
   const [scroll, setScroll] = useState<ScrollMode>("top");
@@ -18,21 +17,9 @@ export default function NavChromeDemo() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [log, setLog] = useState("");
   const before = version === "before";
-
   return (
-    <div
-      className="demo"
-      data-demo-id="nav-chrome"
-      data-demo-state={version}
-      data-theme="49-app-bar-tab-bar-drawer"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
+    <Layout.DemoRoot demoId="nav-chrome" demoState={version} theme="49-app-bar-tab-bar-drawer">
+      <Content.Segmented label="表示バージョン">
         <button
           type="button"
           role="tab"
@@ -49,15 +36,9 @@ export default function NavChromeDemo() {
         >
           After（設計済み）
         </button>
-      </div>
+      </Content.Segmented>
       {!before ? (
-        <div
-          className="segmented"
-          data-layout="row"
-          data-coupling="group"
-          role="tablist"
-          aria-label="スクロール状態"
-        >
+        <Content.Segmented label="スクロール状態">
           <button
             type="button"
             role="tab"
@@ -74,34 +55,34 @@ export default function NavChromeDemo() {
           >
             スクロール後（Inline）
           </button>
-        </div>
+        </Content.Segmented>
       ) : null}
-      <div
-        className="phone-frame nav-shell"
+      <Surface.Preview
         data-spacing-exempt={before ? "before-demo" : undefined}
         data-typography-exempt={before ? "before-demo" : undefined}
+        className="phone-frame nav-shell"
       >
-        <header className="nav-app-bar" data-layout="row" data-coupling="pair">
+        <Layout.Row className="nav-app-bar" gap={"pair"} as="header">
           {before ? (
             <>
-              <button type="button" onClick={() => setDrawerOpen((o) => !o)}>
+              <Surface.Button type="button" onClick={() => setDrawerOpen((o) => !o)}>
                 ☰
-              </button>
+              </Surface.Button>
               <span data-salience="primary">ホーム</span>
-              <div className="nav-actions-crowded" data-layout="row" data-coupling="atom">
-                <button type="button" onClick={() => setLog("検索アイコンを押しました。")}>
+              <Layout.Row className="nav-actions-crowded" gap={"atom"}>
+                <Surface.Button type="button" onClick={() => setLog("検索アイコンを押しました。")}>
                   ⌕
-                </button>
-                <button type="button" onClick={() => setLog("保存アイコンを押しました。")}>
+                </Surface.Button>
+                <Surface.Button type="button" onClick={() => setLog("保存アイコンを押しました。")}>
                   ⬇
-                </button>
-                <button type="button" onClick={() => setLog("共有アイコンを押しました。")}>
+                </Surface.Button>
+                <Surface.Button type="button" onClick={() => setLog("共有アイコンを押しました。")}>
                   ↗
-                </button>
-                <button type="button" onClick={() => setLog("設定アイコンを押しました。")}>
+                </Surface.Button>
+                <Surface.Button type="button" onClick={() => setLog("設定アイコンを押しました。")}>
                   ⚙
-                </button>
-              </div>
+                </Surface.Button>
+              </Layout.Row>
             </>
           ) : (
             <>
@@ -111,49 +92,49 @@ export default function NavChromeDemo() {
               >
                 ホーム
               </p>
-              <div data-layout="row" data-coupling="atom">
-                <button
+              <Layout.Row gap={"atom"}>
+                <Surface.Button
                   type="button"
                   onClick={() => setLog("主要アクション「＋」。")}
                   aria-label="作成"
                 >
                   ＋
-                </button>
-                <button
+                </Surface.Button>
+                <Surface.Button
                   type="button"
                   onClick={() => setLog("その他メニューへ。")}
                   aria-label="その他"
                 >
                   ⋯
-                </button>
-              </div>
+                </Surface.Button>
+              </Layout.Row>
             </>
           )}
-        </header>
+        </Layout.Row>
         {before && drawerOpen ? (
           <aside className="nav-drawer">
             <p data-salience="metadata">隠れたドロワー</p>
-            <button
+            <Surface.Button
               type="button"
               onClick={() => setLog("注文履歴（本来は主要機能）を開きました。")}
             >
               注文履歴
-            </button>
-            <button type="button" onClick={() => setLog("クーポンを開きました。")}>
+            </Surface.Button>
+            <Surface.Button type="button" onClick={() => setLog("クーポンを開きました。")}>
               クーポン
-            </button>
+            </Surface.Button>
           </aside>
         ) : null}
-        <main className="nav-content" data-inset="group">
+        <Surface.Card inset={"group"} as="main" className="nav-content">
           <p data-salience="supporting">
             {before
               ? "6アイコンのみタブと右上4ボタン。主要機能がドロワーに隠れています。"
               : "4ラベル付きタブと右上最大2アクション。スクロールでタイトルが折りたたまれます。"}
           </p>
-        </main>
+        </Surface.Card>
         <nav className="nav-tab-bar" aria-label="メイン">
           {before ? (
-            <div className="nav-tabs-before" data-layout="row">
+            <Layout.Row className="nav-tabs-before">
               {TABS_BEFORE.map((icon, i) => (
                 <button
                   key={icon}
@@ -165,11 +146,11 @@ export default function NavChromeDemo() {
                   {icon}
                 </button>
               ))}
-            </div>
+            </Layout.Row>
           ) : (
-            <div className="nav-tabs-after" data-layout="row">
+            <Layout.Row className="nav-tabs-after">
               {TABS_AFTER.map((tab) => (
-                <button
+                <Surface.Button
                   key={tab.id}
                   type="button"
                   className={activeTab === tab.id ? "nav-tab-active" : "nav-tab-inactive"}
@@ -185,22 +166,18 @@ export default function NavChromeDemo() {
                   <span data-salience={activeTab === tab.id ? "primary" : "metadata"}>
                     {tab.label}
                   </span>
-                </button>
+                </Surface.Button>
               ))}
-            </div>
+            </Layout.Row>
           )}
         </nav>
-      </div>
-      {log ? (
-        <p className="demo-note" data-salience="supporting">
-          {log}
-        </p>
-      ) : null}
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      {log ? <Content.Caption salience="supporting">{log}</Content.Caption> : null}
+      <Content.Caption salience="supporting">
         Before（6アイコンのみタブ＋右上4ボタン＋ドロワー隠蔽）と
         After（4ラベル付きタブ＋右上2アクション＋Large
         Title折りたたみ）を切り替えて操作性を比較してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

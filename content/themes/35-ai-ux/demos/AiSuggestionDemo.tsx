@@ -1,38 +1,28 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Mode = "before" | "after";
 type AfterPhase = "idle" | "generating" | "proposed" | "editing" | "approved" | "failed";
-
 const ANSWERS = [
   "鶏むね肉の香味だれ。鶏むね肉をそぎ切りにし、しょうゆ、酢、ねぎ、しょうがで作っただれに10分ほど漬けます。焼く前に片栗粉を薄くまぶすと、しっとり仕上がります。",
   "鶏むね肉とキャベツのレンジ蒸し。耐熱皿にそぎ切りの鶏むね肉とざく切りのキャベツを重ね、酒をふってラップをし、600Wで5分加熱します。ポン酢で食べます。",
 ];
-
 export default function AiSuggestionDemo() {
   const [mode, setMode] = useState<Mode>("before");
   const [saved, setSaved] = useState(false);
   const [phase, setPhase] = useState<AfterPhase>("idle");
   const [variant, setVariant] = useState(0);
   const [draft, setDraft] = useState("");
-
   const resetAfter = () => {
     setPhase("idle");
     setVariant(0);
     setDraft("");
   };
-
   const answerText = draft !== "" ? draft : (ANSWERS[variant] ?? "");
   const before = mode === "before";
-
   return (
-    <div className="demo" data-demo-id="ai-suggestion" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="AI 提案 UI の比較"
-      >
+    <Layout.DemoRoot demoId="ai-suggestion" demoState={mode}>
+      <Content.Segmented label="AI 提案 UI の比較">
         <button
           type="button"
           role="tab"
@@ -57,23 +47,23 @@ export default function AiSuggestionDemo() {
         >
           After（提案・検証できる）
         </button>
-      </div>
+      </Content.Segmented>
 
-      <div className="plan-card" data-coupling="group" data-inset="group">
-        <p className="demo-kicker" data-salience="metadata">
+      <Surface.Preview gap={"group"} className="plan-card">
+        <Content.Caption className="demo-kicker" salience="metadata">
           質問：冷蔵庫の鶏むね肉で、15分で作れる夕食を教えて
-        </p>
+        </Content.Caption>
 
         {before ? (
           <>
             <p data-salience="secondary">
               これが最適です。鶏むね肉の香味だれを作ってください。調理時間は必ず12分で、失敗することはありません。塩分は1.2gです。
             </p>
-            <div data-layout="row" data-coupling="pair">
-              <button type="button" className="cta-primary" onClick={() => setSaved(true)}>
+            <Layout.Row gap={"pair"}>
+              <Surface.PrimaryButton onClick={() => setSaved(true)}>
                 献立に保存
-              </button>
-            </div>
+              </Surface.PrimaryButton>
+            </Layout.Row>
             {saved ? (
               <p className="muted" data-salience="supporting">
                 保存しました。内容を確かめる手段も、あとで直す手段もありません。
@@ -83,28 +73,24 @@ export default function AiSuggestionDemo() {
         ) : (
           <>
             {phase === "idle" ? (
-              <div data-layout="row" data-coupling="pair">
-                <button
-                  type="button"
-                  className="cta-primary"
-                  onClick={() => setPhase("generating")}
-                >
+              <Layout.Row gap={"pair"}>
+                <Surface.PrimaryButton onClick={() => setPhase("generating")}>
                   提案を作る
-                </button>
-              </div>
+                </Surface.PrimaryButton>
+              </Layout.Row>
             ) : null}
 
             {phase === "generating" ? (
               <>
-                <div className="callout" data-inset="pair" role="status" aria-live="polite">
+                <Surface.Card role="status" aria-live="polite" inset={"pair"} className="callout">
                   <p className="muted" data-salience="secondary">
                     冷蔵庫の材料と調理時間をもとに、候補を組み立てています…
                   </p>
-                  <div
-                    className="metric"
-                    data-inset="atom"
+                  <Surface.Card
                     aria-hidden="true"
-                    style={{ height: "var(--space-8)", padding: 0, overflow: "hidden" }}
+                    style={{ height: "var(--space-8)", overflow: "hidden" }}
+                    inset={"atom"}
+                    className="metric"
                   >
                     <div
                       style={{
@@ -113,20 +99,20 @@ export default function AiSuggestionDemo() {
                         background: "var(--color-accent-soft)",
                       }}
                     />
-                  </div>
-                </div>
-                <div data-layout="row" data-coupling="pair">
-                  <button
+                  </Surface.Card>
+                </Surface.Card>
+                <Layout.Row gap={"pair"}>
+                  <Surface.Button
                     type="button"
-                    className="cta-secondary"
                     onClick={() => setPhase("proposed")}
+                    tone="secondary"
                   >
                     生成を進める
-                  </button>
-                  <button type="button" className="cta-secondary" onClick={() => setPhase("idle")}>
+                  </Surface.Button>
+                  <Surface.Button type="button" onClick={() => setPhase("idle")} tone="secondary">
                     中止
-                  </button>
-                </div>
+                  </Surface.Button>
+                </Layout.Row>
               </>
             ) : null}
 
@@ -135,13 +121,9 @@ export default function AiSuggestionDemo() {
                 <p data-salience="secondary">
                   提案を取得できませんでした。ネットワークが不安定な可能性があります。
                 </p>
-                <button
-                  type="button"
-                  className="cta-primary"
-                  onClick={() => setPhase("generating")}
-                >
+                <Surface.PrimaryButton onClick={() => setPhase("generating")}>
                   もう一度試す
-                </button>
+                </Surface.PrimaryButton>
               </>
             ) : null}
 
@@ -151,28 +133,29 @@ export default function AiSuggestionDemo() {
                   AI の提案（案 {variant + 1}）
                 </p>
                 {phase === "editing" ? (
-                  <label data-layout="stack" data-coupling="pair">
+                  <Layout.Stack gap={"pair"} as="label">
                     <span className="muted" data-salience="metadata">
                       編集
                     </span>
-                    <textarea
+                    <Surface.Field
                       value={answerText}
                       rows={5}
                       onChange={(event) => setDraft(event.target.value)}
                       style={{ width: "100%", minHeight: "8rem" }}
+                      as="textarea"
                     />
-                  </label>
+                  </Layout.Stack>
                 ) : (
                   <p data-salience="secondary">{answerText}</p>
                 )}
                 {phase !== "approved" ? (
-                  <div className="callout" data-inset="pair">
+                  <Surface.Card inset={"pair"} className="callout">
                     <p data-salience="supporting">
                       一部に推測が含まれます。加熱時間は肉の厚さで変わるため、中心まで火が通っているか確認してください。
                     </p>
-                  </div>
+                  </Surface.Card>
                 ) : null}
-                <div data-layout="stack" data-coupling="pair">
+                <Layout.Stack gap={"pair"}>
                   <span className="muted" data-salience="metadata">
                     参照した情報
                   </span>
@@ -182,7 +165,7 @@ export default function AiSuggestionDemo() {
                   <a href="https://example.com/pantry" data-salience="supporting">
                     登録した冷蔵庫の材料リスト
                   </a>
-                </div>
+                </Layout.Stack>
                 {phase === "approved" ? (
                   <p className="muted" data-salience="supporting">
                     {draft !== ""
@@ -190,46 +173,44 @@ export default function AiSuggestionDemo() {
                       : "提案を確認のうえで保存しました。"}
                   </p>
                 ) : (
-                  <div data-layout="row" data-coupling="pair">
-                    <button
+                  <Layout.Row gap={"pair"}>
+                    <Surface.Button
                       type="button"
-                      className="cta-secondary"
                       onClick={() =>
                         setPhase((current) => (current === "editing" ? "proposed" : "editing"))
                       }
+                      tone="secondary"
                     >
                       {phase === "editing" ? "編集を終える" : "編集"}
-                    </button>
-                    <button
+                    </Surface.Button>
+                    <Surface.Button
                       type="button"
-                      className="cta-secondary"
                       onClick={() => {
                         setVariant(variant === 0 ? 1 : 0);
                         setDraft("");
                         setPhase("proposed");
                       }}
+                      tone="secondary"
                     >
                       作り直す
-                    </button>
-                    <button
-                      type="button"
-                      className="cta-primary"
+                    </Surface.Button>
+                    <Surface.PrimaryButton
                       onClick={() => {
                         setPhase("approved");
                         if (phase === "editing") setDraft(answerText);
                       }}
                     >
                       この内容で保存
-                    </button>
-                  </div>
+                    </Surface.PrimaryButton>
+                  </Layout.Row>
                 )}
               </>
             ) : null}
           </>
         )}
-      </div>
+      </Surface.Preview>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         <strong>
           {before
             ? "Before：根拠も修正手段もない断定的な回答"
@@ -239,11 +220,11 @@ export default function AiSuggestionDemo() {
         {before
           ? "「最適」「必ず」と断定しているのに根拠は示されず、生成中かどうかも分かりません。誤りがあってもそのまま保存されます。"
           : "生成中の状態と中止、提案であることの明示、参照元、編集・作り直し・承認で、人が最後に決められます。失敗時はやり直しを試してください。"}
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Content.Caption>
+      <Content.Caption salience="supporting">
         冷蔵庫の材料から夕食を提案する AI アシスタントです。Before と After を切り替え、After
         では「提案を作る」から生成の流れを進めて、編集や作り直しも試してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

@@ -1,12 +1,11 @@
 import { useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type EdgePos = "left" | "right" | "bottom";
 type SurfaceMode = "desktop" | "mobile";
-
 const LIGHT_DISMISS_SKIP =
   ".pdc-menu, .pdc-trigger, .pdc-sheet, .pdc-sheet-scrim, .pdc-stage-scrim";
-
 export default function PopoverDropdownDemo() {
   const [version, setVersion] = useState<Version>("before");
   const [edge, setEdge] = useState<EdgePos>("right");
@@ -16,18 +15,15 @@ export default function PopoverDropdownDemo() {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const before = version === "before";
   const isMobileSheet = !before && surface === "mobile";
-
   const closeMenu = (message: string) => {
     setOpen(false);
     setLog(message);
     triggerRef.current?.focus({ preventScroll: true });
   };
-
   const onDemoKeyDown = (event: { key: string }) => {
     if (event.key !== "Escape" || !open) return;
     closeMenu("Escape でメニューを閉じ、トリガーへフォーカスを戻しました。");
   };
-
   const onDemoMouseDown = (event: { target: EventTarget | null }) => {
     if (!open) return;
     const target = event.target as HTMLElement | null;
@@ -35,7 +31,6 @@ export default function PopoverDropdownDemo() {
     if (target.closest(".pdc-stage")) return;
     closeMenu("デモ領域の外側（ステージ外）をタップしてメニューを閉じました。");
   };
-
   const note = isMobileSheet
     ? "After（モバイル）：ボトムシート化し各行 44px 以上・削除を分離しました。"
     : before && edge === "right"
@@ -47,25 +42,16 @@ export default function PopoverDropdownDemo() {
           : edge === "bottom"
             ? "After：下端トリガーでは上方向へフリップし、水平クランプを適用しました。"
             : "After：衝突回避と破壊的操作の分離を適用しました。";
-
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: demo shell captures Escape and exterior taps for light dismiss
-    <div
-      className="demo"
-      data-demo-id="popover-dropdown"
-      data-demo-state={version}
-      data-theme="60-popover-dropdown-context-menu"
+    <Layout.DemoRoot
+      demoId="popover-dropdown"
+      demoState={version}
+      theme="60-popover-dropdown-context-menu"
       onKeyDown={onDemoKeyDown}
       onMouseDown={onDemoMouseDown}
     >
-      <div data-layout="stack" data-coupling="cluster">
-        <div
-          className="segmented"
-          data-layout="row"
-          data-coupling="group"
-          role="tablist"
-          aria-label="表示バージョン"
-        >
+      <Layout.Stack gap={"cluster"}>
+        <Content.Segmented label="表示バージョン">
           <button
             type="button"
             role="tab"
@@ -88,14 +74,8 @@ export default function PopoverDropdownDemo() {
           >
             After（衝突回避＆分離）
           </button>
-        </div>
-        <div
-          className="segmented"
-          data-layout="row"
-          data-coupling="group"
-          role="tablist"
-          aria-label="トリガー位置"
-        >
+        </Content.Segmented>
+        <Content.Segmented label="トリガー位置">
           {(
             [
               ["right", "右端トリガー"],
@@ -116,14 +96,8 @@ export default function PopoverDropdownDemo() {
               {label}
             </button>
           ))}
-        </div>
-        <div
-          className="segmented"
-          data-layout="row"
-          data-coupling="group"
-          role="tablist"
-          aria-label="画面モード"
-        >
+        </Content.Segmented>
+        <Content.Segmented label="画面モード">
           <button
             type="button"
             role="tab"
@@ -146,14 +120,13 @@ export default function PopoverDropdownDemo() {
           >
             モバイル適応
           </button>
-        </div>
+        </Content.Segmented>
 
-        <div
-          className="phone-frame pdc-stage"
-          data-inset="group"
+        <Surface.Preview
           data-pdc-edge={edge}
           data-pdc-placement={before ? "before" : "after"}
           data-spacing-exempt={before ? "before-demo" : undefined}
+          className="phone-frame pdc-stage"
         >
           <p className="pdc-viewport-label" data-salience="metadata">
             Viewport
@@ -182,7 +155,7 @@ export default function PopoverDropdownDemo() {
           </button>
 
           {open && !isMobileSheet ? (
-            <div role="menu" className="pdc-menu" data-layout="stack" data-coupling="atom">
+            <Layout.Stack role="menu" className="pdc-menu" gap={"atom"}>
               <button
                 type="button"
                 role="menuitem"
@@ -229,7 +202,7 @@ export default function PopoverDropdownDemo() {
                   </button>
                 </>
               )}
-            </div>
+            </Layout.Stack>
           ) : null}
 
           {open && isMobileSheet ? (
@@ -240,7 +213,7 @@ export default function PopoverDropdownDemo() {
                 aria-label="シートの外側をタップして閉じる"
                 onClick={() => closeMenu("モバイルのスクリムをタップしてシートを閉じました。")}
               />
-              <div className="pdc-sheet" role="menu" data-layout="stack" data-coupling="atom">
+              <Layout.Stack className="pdc-sheet" role="menu" gap={"atom"}>
                 <button
                   type="button"
                   role="menuitem"
@@ -266,11 +239,11 @@ export default function PopoverDropdownDemo() {
                 >
                   削除する
                 </button>
-              </div>
+              </Layout.Stack>
             </>
           ) : null}
-        </div>
-      </div>
+        </Surface.Preview>
+      </Layout.Stack>
 
       {log ? (
         <p role="status" data-salience="metadata">
@@ -278,10 +251,10 @@ export default function PopoverDropdownDemo() {
         </p>
       ) : null}
       <p data-salience="supporting">{note}</p>
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         トリガーの位置（右端・下端・左端）と画面モード（PC /
         モバイル）を切り替えて、画面端でのはみ出し回避とボトムシート適応を確認してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

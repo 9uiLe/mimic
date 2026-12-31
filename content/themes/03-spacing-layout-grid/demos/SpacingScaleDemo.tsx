@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Layout, Surface } from "../../../demo-kit";
 
 const STEPS = [
   { name: "xs", px: 4 },
@@ -7,19 +8,12 @@ const STEPS = [
   { name: "lg", px: 24 },
   { name: "xl", px: 32 },
 ] as const;
-
 export default function SpacingScaleDemo() {
   const [active, setActive] = useState<(typeof STEPS)[number]["name"]>("md");
-
   return (
-    <div
-      className="demo"
-      data-demo-id="spacing-scale"
-      data-demo-state="after"
-      data-theme="03-spacing-layout-grid"
-    >
-      <div className="preview-frame" data-preview-frame="" data-coupling="group">
-        <div className="spacing-scale-ruler" data-coupling="pair">
+    <Layout.DemoRoot demoId="spacing-scale" demoState="after" theme="03-spacing-layout-grid">
+      <Surface.Preview gap={"group"}>
+        <Layout.Stack className="spacing-scale-ruler" gap={"pair"}>
           {STEPS.map((step) => (
             <button
               key={step.name}
@@ -38,8 +32,8 @@ export default function SpacingScaleDemo() {
               />
             </button>
           ))}
-        </div>
-      </div>
-    </div>
+        </Layout.Stack>
+      </Surface.Preview>
+    </Layout.DemoRoot>
   );
 }

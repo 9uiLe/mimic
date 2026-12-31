@@ -48,10 +48,8 @@ describe("demo chrome aligned to Canvas", () => {
     expect(section).toContain("data-demo-section");
     expect(section).not.toContain("article");
     expect(css).not.toMatch(/article\.demo\s*\{/);
-    expect(css).toMatch(
-      /html \[data-demo-id\] \[data-preview-frame\][\s\S]*padding:\s*var\(--demo-preview-inset\);/,
-    );
-    expect(css).toMatch(/html \[data-demo-id\] \.preview-frame/);
+    expect(css).toMatch(/html \[data-demo-id\] \[data-component="Preview"\]/);
+    expect(css).toMatch(/html \[data-demo-id\] \[data-preview-frame\]/);
     expect(css).toMatch(/\.demo-note[\s\S]*font-size:\s*var\(--type-body-2-size\);/);
     expect(css).toMatch(/\.demo-section h2[\s\S]*font-size:\s*var\(--type-h2-size\);/);
     expect(css).toMatch(/\.demo-intro[\s\S]*font-size:\s*var\(--type-body-1-size\);/);

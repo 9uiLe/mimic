@@ -1,11 +1,10 @@
 import { useId, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Tone = "neutral" | "error" | "ok";
-
 function isEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
-
 function emailProblem(value: string): string {
   const trimmed = value.trim();
   if (trimmed.length === 0) return "メールアドレスを入力してください。";
@@ -14,11 +13,9 @@ function emailProblem(value: string): string {
   if (!isEmail(trimmed)) return "「@」の後ろにドメイン（example.com など）を続けてください。";
   return "";
 }
-
 function statusWord(tone: Tone) {
   return tone === "error" ? "エラー" : tone === "ok" ? "OK" : "まだ判定しない";
 }
-
 export default function TextFieldValidationDemo() {
   const [lane, setLane] = useState<"before" | "after">("after");
   const [bValue, setBValue] = useState("");
@@ -27,7 +24,6 @@ export default function TextFieldValidationDemo() {
   const [aHadError, setAHadError] = useState(false);
   const bId = useId();
   const aId = useId();
-
   const bTone: Tone = bValue.length === 0 ? "neutral" : isEmail(bValue) ? "ok" : "error";
   const bMessage =
     bValue.length === 0
@@ -35,7 +31,6 @@ export default function TextFieldValidationDemo() {
       : bTone === "ok"
         ? "使える形式です。"
         : "メールアドレスの形式が正しくありません。";
-
   let aTone: Tone = "neutral";
   let aMessage = "入力例：name@example.com";
   const aValid = isEmail(aValue);
@@ -56,7 +51,6 @@ export default function TextFieldValidationDemo() {
       aMessage = emailProblem(aValue);
     }
   }
-
   const reset = () => {
     setLane("after");
     setBValue("");
@@ -64,21 +58,18 @@ export default function TextFieldValidationDemo() {
     setABlurred(false);
     setAHadError(false);
   };
-
   return (
-    <div
-      className="demo"
-      data-demo-id="text-field-validation"
-      data-demo-state={lane}
-      data-theme="65-textfield-micro-craft"
+    <Layout.DemoRoot
+      demoId="text-field-validation"
+      demoState={lane}
+      theme="65-textfield-micro-craft"
     >
-      <div
-        className="preview-frame tf-mc-panel"
-        data-preview-frame=""
-        data-demo-panel="before"
+      <Surface.Preview
         data-spacing-exempt="before-demo"
         data-typography-exempt="before-demo"
-        data-coupling="group"
+        gap={"group"}
+        data-demo-panel="before"
+        className="tf-mc-panel"
       >
         <p className="tf-mc-head" data-salience="primary">
           Before：1文字目から毎回チェックする
@@ -87,7 +78,7 @@ export default function TextFieldValidationDemo() {
           メールアドレス
         </label>
         <div className="tf-mc-shell" data-tone={bTone}>
-          <input
+          <Surface.Field
             id={bId}
             className="tf-mc-input"
             type="email"
@@ -104,14 +95,9 @@ export default function TextFieldValidationDemo() {
         <p className="tf-mc-msg" data-tone={bTone} data-salience="secondary" aria-live="polite">
           {statusWord(bTone)}：{bMessage}
         </p>
-      </div>
+      </Surface.Preview>
 
-      <div
-        className="preview-frame tf-mc-panel"
-        data-preview-frame=""
-        data-demo-panel="after"
-        data-coupling="group"
-      >
+      <Surface.Preview gap={"group"} data-demo-panel="after" className="tf-mc-panel">
         <p className="tf-mc-head" data-salience="primary">
           After：Reward Early, Punish Late
         </p>
@@ -119,7 +105,7 @@ export default function TextFieldValidationDemo() {
           メールアドレス
         </label>
         <div className="tf-mc-shell" data-tone={aTone}>
-          <input
+          <Surface.Field
             id={aId}
             className="tf-mc-input"
             type="email"
@@ -144,23 +130,23 @@ export default function TextFieldValidationDemo() {
         <p className="tf-mc-msg" data-tone={aTone} data-salience="secondary" aria-live="polite">
           {statusWord(aTone)}：{aMessage}
         </p>
-      </div>
+      </Surface.Preview>
 
-      <button
+      <Surface.Button
         type="button"
-        className="cta-secondary"
         onClick={() => {
           setLane("after");
           reset();
         }}
+        tone="secondary"
       >
         両方を空に戻す
-      </button>
-      <p className="demo-note" data-salience="secondary">
+      </Surface.Button>
+      <Content.Caption salience="secondary">
         試し方：両方に「t」と1文字だけ入れてください。Before はすぐ赤くなります。After
         は入力中は何も言いません。続けて「taro@example」まで打ち、欄の外をタップしてフォーカスを外すと、After
         も初めてエラーを出します。そのあと「.com」を足すと、フォーカスを外さなくても、条件を満たした瞬間に緑へ戻ります。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

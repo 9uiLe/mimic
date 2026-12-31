@@ -316,7 +316,7 @@
 
 [data-theme="69-popover-menu-micro-craft"] .pmc-menu-divider {
   height: 1px;
-  margin: var(--space-4) var(--space-8);
+  margin: 0;
   background: var(--color-line);
 }
 

@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
-
 const ROWS = [
   { title: "請求書の確認", meta: "経理 ・ 今日", value: "12,800円" },
   { title: "アイコンの差し替え", meta: "デザイン ・ 昨日", value: "3,200円" },
   { title: "月次レポート", meta: "企画 ・ 12/20", value: "8,640円" },
   { title: "問い合わせ対応", meta: "サポート ・ 12/18", value: "1,500円" },
 ];
-
 function SkeletonPane({
   crafted,
   loading,
@@ -27,7 +26,7 @@ function SkeletonPane({
       <p data-salience="primary">
         {crafted ? "After：行の高さを実データと一致" : "Before：スケルトンの行が低い"}
       </p>
-      <div className="preview-frame skel-mc-panel" ref={paneRef}>
+      <Surface.Preview ref={paneRef} className="skel-mc-panel">
         {ROWS.map((row) => (
           <div
             key={row.title}
@@ -60,15 +59,14 @@ function SkeletonPane({
             )}
           </div>
         ))}
-      </div>
-      <p className="demo-measure">
+      </Surface.Preview>
+      <Content.Measurement>
         いまの高さ {height}px
         {jump !== null ? ` ／ 読み込み中からの変化 ${jump > 0 ? "+" : ""}${jump}px` : ""}
-      </p>
+      </Content.Measurement>
     </div>
   );
 }
-
 export default function SkeletonHeightDemo() {
   const [version, setVersion] = useState<Version>("after");
   const [loading, setLoading] = useState(true);
@@ -80,7 +78,6 @@ export default function SkeletonHeightDemo() {
   const afterLoad = useRef(0);
   const [beforeJump, setBeforeJump] = useState<number | null>(null);
   const [afterJump, setAfterJump] = useState<number | null>(null);
-
   useEffect(() => {
     const before = beforeRef.current ? beforeRef.current.getBoundingClientRect().height : 0;
     const after = afterRef.current ? afterRef.current.getBoundingClientRect().height : 0;
@@ -94,21 +91,9 @@ export default function SkeletonHeightDemo() {
       afterLoad.current = after;
     }
   }, [loading]);
-
   return (
-    <div
-      className="demo"
-      data-demo-id="skeleton-height"
-      data-demo-state={version}
-      data-theme="67-list-table-micro-craft"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="読み込み状態"
-      >
+    <Layout.DemoRoot demoId="skeleton-height" demoState={version} theme="67-list-table-micro-craft">
+      <Content.Segmented label="読み込み状態">
         <button
           type="button"
           role="tab"
@@ -131,7 +116,7 @@ export default function SkeletonHeightDemo() {
         >
           実データ
         </button>
-      </div>
+      </Content.Segmented>
       <SkeletonPane
         crafted={false}
         loading={loading}
@@ -150,10 +135,10 @@ export default function SkeletonHeightDemo() {
           afterRef.current = node;
         }}
       />
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         この線より下は、リストの高さが変わると一緒に動きます。Before
         で「実データ」に切り替えると、この位置が下がります。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

@@ -1,21 +1,25 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
-type Layout = "before" | "after";
+type LayoutMode = "before" | "after";
 type Viewport = "se" | "std" | "wide";
-
-const VIEWPORTS: Record<Viewport, { width: number; label: string }> = {
+const VIEWPORTS: Record<
+  Viewport,
+  {
+    width: number;
+    label: string;
+  }
+> = {
   se: { width: 320, label: "SE 320px相当" },
   std: { width: 390, label: "標準 390px相当" },
   wide: { width: 640, label: "iPad・横向き 640px相当" },
 };
-
 export default function ConstraintCardDemo() {
   const [viewport, setViewport] = useState<Viewport>("se");
-  const [layout, setLayout] = useState<Layout>("before");
+  const [layout, setLayout] = useState<LayoutMode>("before");
   const vp = VIEWPORTS[viewport];
   const before = layout === "before";
   const stacked = !before && vp.width < 360;
-
   const note = before
     ? viewport === "se"
       ? "カード幅を 360px で固定しているため、320px の画面では右側がはみ出し、ボタンが途中で切れています。"
@@ -27,16 +31,9 @@ export default function ConstraintCardDemo() {
       : viewport === "std"
         ? "カードは画面幅まで広がります（Fill）。ボタンは横並びで収まり、バッジは内容の幅だけを取ります（Hug）。"
         : "カードは読みやすい最大幅までに抑え、中央に置いています。";
-
   return (
-    <div className="demo" data-demo-id="constraint-card" data-demo-state={layout}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="画面幅"
-      >
+    <Layout.DemoRoot demoId="constraint-card" demoState={layout}>
+      <Content.Segmented label="画面幅">
         {(Object.keys(VIEWPORTS) as Viewport[]).map((key) => (
           <button
             key={key}
@@ -48,14 +45,8 @@ export default function ConstraintCardDemo() {
             {VIEWPORTS[key].label}
           </button>
         ))}
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="レイアウト切替"
-      >
+      </Content.Segmented>
+      <Content.Segmented label="レイアウト切替">
         <button
           type="button"
           role="tab"
@@ -72,20 +63,17 @@ export default function ConstraintCardDemo() {
         >
           After（Hug / Fill / Reflow）
         </button>
-      </div>
+      </Content.Segmented>
       <div className="scaled-frame" style={{ maxWidth: "100%" }}>
-        <div
-          className="logical-frame"
-          data-inset="group"
+        <Surface.Card
           style={{ width: `min(100%, ${vp.width}px)` }}
+          inset={"group"}
+          className="logical-frame"
         >
           <p className="muted" data-salience="metadata">
             {vp.label}
           </p>
-          <article
-            className="plan-card"
-            data-coupling="pair"
-            data-inset="group"
+          <Surface.Preview
             data-spacing-exempt={before ? "before-demo" : undefined}
             data-typography-exempt={before ? "before-demo" : undefined}
             data-crap-exempt={before ? "before-demo" : undefined}
@@ -94,12 +82,11 @@ export default function ConstraintCardDemo() {
               maxWidth: before ? undefined : 560,
               marginInline: before ? undefined : "auto",
             }}
+            gap={"pair"}
+            className="plan-card"
+            as="article"
           >
-            <div
-              className="plan-head"
-              data-layout="row"
-              style={{ flexWrap: before ? "nowrap" : "wrap" }}
-            >
+            <Layout.Row className="plan-head" style={{ flexWrap: before ? "nowrap" : "wrap" }}>
               <strong
                 data-salience="primary"
                 style={{
@@ -112,16 +99,13 @@ export default function ConstraintCardDemo() {
               >
                 週末の作り置きプラン
               </strong>
-              <span className="badge" data-salience="metadata">
-                人気
-              </span>
-            </div>
+              <Surface.Badge data-salience="metadata">人気</Surface.Badge>
+            </Layout.Row>
             <p className="muted" data-salience="secondary">
               毎週の献立を自動で提案します。買い物リストもまとめて作れます。
             </p>
-            <div
+            <Layout.Stack
               className="plan-actions"
-              data-layout={stacked ? "stack" : "row"}
               style={{ flexDirection: stacked ? "column" : "row" }}
             >
               {stacked ? (
@@ -140,22 +124,22 @@ export default function ConstraintCardDemo() {
                 </>
               )}
               {stacked ? <span className="cta-secondary">あとで見る</span> : null}
-            </div>
-          </article>
-        </div>
+            </Layout.Stack>
+          </Surface.Preview>
+        </Surface.Card>
       </div>
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         <strong>
           {before ? "Before：固定幅・絶対座標の発想" : "After：Auto Layout・Hug / Fill / Reflow"}
         </strong>
         <br />
         {note}
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Content.Caption>
+      <Content.Caption salience="supporting">
         画面幅と、Before / After
         を切り替えて比べてください。枠は実際の論理幅で組み、このページの列に収まるよう縮小して表示しています。最初は
         SE 相当の狭い幅と Before を表示しています。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
