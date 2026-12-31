@@ -125,7 +125,7 @@ function Grid({
 type InsetProps = CommonProps &
   Omit<HTMLAttributes<HTMLElement>, "className" | "color"> & {
     as?: LayoutTag;
-    inset: CouplingLevel;
+    inset: CouplingLevel | "preview";
     gap?: CouplingLevel | undefined;
     row?: boolean;
   };
