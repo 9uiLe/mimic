@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useRef, useState } from "react";
-import { Content, Layout } from "../../../demo-kit";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -280,24 +280,23 @@ function FocusPanel({ isAfter }: { isAfter: boolean }) {
     </>
   );
 
-  const stageProps = {
-    className: "kb-focus-stage",
-    "data-coupling": "group" as const,
-    "data-inset": "group" as const,
-    onKeyDown: onStageKeyDown,
-  };
-
   if (isAfter) {
     return (
-      <div {...stageProps} data-demo-panel="after">
+      <Surface.Preview gap="group" hook="kb-focus-stage" panel="after" onKeyDown={onStageKeyDown}>
         {body}
-      </div>
+      </Surface.Preview>
     );
   }
 
   return (
-    <div {...stageProps} data-demo-panel="before" data-spacing-exempt="before-demo">
+    <Surface.Preview
+      gap="group"
+      hook="kb-focus-stage"
+      panel="before"
+      data-spacing-exempt="before-demo"
+      onKeyDown={onStageKeyDown}
+    >
       {body}
-    </div>
+    </Surface.Preview>
   );
 }

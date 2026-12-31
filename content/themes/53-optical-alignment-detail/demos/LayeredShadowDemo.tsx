@@ -12,7 +12,7 @@ export default function LayeredShadowDemo() {
       demoId="layered-shadow"
       state={mode}
       theme="53-optical-alignment-detail"
-      data-hook="layered-shadow-demo"
+      hook="layered-shadow-demo"
     >
       <Content.Segmented
         label="単一シャドウと多層シャドウ"

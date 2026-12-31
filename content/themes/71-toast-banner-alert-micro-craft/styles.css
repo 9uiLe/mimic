@@ -1,6 +1,7 @@
 [data-theme="71-toast-banner-alert-micro-craft"] .preview-frame {
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
 }
 
 [data-theme="71-toast-banner-alert-micro-craft"] .demo-measure {
@@ -28,6 +29,8 @@
 [data-theme="71-toast-banner-alert-micro-craft"] .tba-toast-row {
   display: flex;
   align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-16);
   font-size: var(--type-body-2-size);
   line-height: var(--type-body-2-leading);
 }
@@ -68,6 +71,7 @@
 }
 
 [data-theme="71-toast-banner-alert-micro-craft"] .tba-stack-caption {
+  padding: var(--space-16);
   margin: 0;
 }
 
@@ -79,6 +83,7 @@
   min-height: 48px;
   display: flex;
   align-items: center;
+  padding: 0 var(--space-16);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-line);
@@ -125,6 +130,7 @@
 
 [data-theme="71-toast-banner-alert-micro-craft"] .tba-actions {
   flex-wrap: wrap;
+  gap: var(--space-8);
 }
 
 [data-theme="71-toast-banner-alert-micro-craft"] .tba-phone-wrap {
@@ -151,6 +157,11 @@
   font-size: var(--type-body-2-size);
   line-height: var(--type-body-2-leading);
 }
+
+[data-theme="71-toast-banner-alert-micro-craft"] .tba-phone-content {
+  padding: var(--space-16);
+}
+
 [data-theme="71-toast-banner-alert-micro-craft"] .tba-fab {
   position: absolute;
   right: var(--space-16);
@@ -206,6 +217,7 @@
   min-height: 44px;
   display: flex;
   align-items: center;
+  padding: 0 var(--space-16);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-line);

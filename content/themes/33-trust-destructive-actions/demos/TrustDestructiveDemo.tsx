@@ -118,6 +118,7 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
         <Inset.Pad
           inset="group"
           gap="atom"
+          row
           role="status"
           style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}
         >

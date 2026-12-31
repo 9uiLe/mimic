@@ -39,7 +39,7 @@ export default function TokenLayersDemo() {
           {rebrand ? "テーマ切替: 新ブランド適用中" : "テーマ切替: 標準"}
         </p>
 
-        <Inset.Pad inset="group" gap="atom">
+        <Inset.Pad inset="group" gap="atom" row>
           {isSemantic ? (
             <>
               <Surface.PrimaryButton type="button" data-demo-intentional="preview">

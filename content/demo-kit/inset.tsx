@@ -7,6 +7,7 @@ export function Pad({
   inset = "group",
   gap,
   hook,
+  row,
   children,
   ...rest
 }: DemoForbiddenCallerProps &
@@ -15,6 +16,7 @@ export function Pad({
     inset?: CouplingLevel | "8/16" | "0/16" | "4/8";
     gap?: CouplingLevel;
     hook?: string;
+    row?: boolean;
     style?: CSSProperties;
     ref?: Ref<HTMLDivElement>;
     children?: ReactNode;
@@ -27,6 +29,7 @@ export function Pad({
       data-component="Pad"
       data-kind="inset"
       data-inset={inset}
+      data-layout={row ? "row" : undefined}
       data-coupling={gap}
     >
       {children}

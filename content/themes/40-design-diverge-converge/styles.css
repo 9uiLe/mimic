@@ -25,31 +25,37 @@
 [data-theme="40-design-diverge-converge"] .diverge-week {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-4);
 }
 
 [data-theme="40-design-diverge-converge"] .diverge-day {
   text-align: center;
+  padding: var(--space-4);
   border-radius: var(--radius-sm);
   background: var(--color-bg-subtle);
 }
 
 [data-theme="40-design-diverge-converge"] .diverge-nav {
   border-top: 1px solid var(--color-line);
+  padding-top: var(--space-8);
 }
 
 [data-theme="40-design-diverge-converge"] .diverge-directions {
   display: flex;
   flex-direction: column;
+  gap: var(--space-16);
 }
 
 [data-theme="40-design-diverge-converge"] .diverge-direction-card {
   width: 100%;
   text-align: left;
+  padding: var(--space-16);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-line);
   background: var(--color-bg-elevated);
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
 }
 
 [data-theme="40-design-diverge-converge"] .diverge-direction-heading {
@@ -62,6 +68,7 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
 }
 
 [data-theme="40-design-diverge-converge"] .diverge-direction-card[data-selected="true"] {
@@ -72,14 +79,17 @@
 [data-theme="40-design-diverge-converge"] .diverge-scores {
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
 }
 
 [data-theme="40-design-diverge-converge"] .diverge-score-card {
+  padding: var(--space-16);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-line);
   background: var(--color-bg-subtle);
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
 }
 
 [data-theme="40-design-diverge-converge"] .diverge-score-card[data-selected="true"] {

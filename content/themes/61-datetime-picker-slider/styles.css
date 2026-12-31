@@ -4,9 +4,11 @@
   background: var(--color-bg);
   display: flex;
   flex-direction: column;
+  gap: var(--space-16);
 }
 
 [data-theme="61-datetime-picker-slider"] .dtp-warn {
+  padding: var(--space-8);
   border-radius: var(--radius-md);
   background: var(--color-danger-soft);
   color: var(--color-danger);
@@ -16,6 +18,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-8);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
 }
@@ -33,6 +37,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--space-8);
 }
 
 [data-theme="61-datetime-picker-slider"] .dtp-range-row {
@@ -40,11 +45,13 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-8);
 }
 
 [data-theme="61-datetime-picker-slider"] .dtp-num-input {
   box-sizing: border-box;
   min-height: 44px;
+  padding: 0 var(--space-8);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
@@ -72,6 +79,7 @@
 [data-theme="61-datetime-picker-slider"] .dtp-cal-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-4);
   text-align: center;
 }
 
@@ -86,6 +94,7 @@
 
 [data-theme="61-datetime-picker-slider"] .dtp-day-btn {
   min-height: var(--space-32);
+  padding: 0 var(--space-4);
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -135,6 +144,7 @@
 [data-theme="61-datetime-picker-slider"] .dtp-step-row {
   display: flex;
   align-items: center;
+  gap: var(--space-8);
   width: 100%;
 }
 

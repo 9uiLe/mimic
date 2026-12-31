@@ -57,6 +57,7 @@
   z-index: 3;
   width: calc(var(--space-32) * 5 + var(--space-8));
   max-width: calc(100% - var(--space-16));
+  padding: var(--space-4);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--color-bg-elevated);
@@ -129,6 +130,7 @@
 [data-theme="60-popover-dropdown-context-menu"] .pdc-item {
   width: 100%;
   min-height: 44px;
+  padding: 0 var(--space-8);
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -147,6 +149,7 @@
 
 [data-theme="60-popover-dropdown-context-menu"] .pdc-divider {
   height: 1px;
+  margin: 0;
   border: none;
   background: var(--color-line);
 }
@@ -161,6 +164,7 @@
   left: var(--space-8);
   right: var(--space-8);
   bottom: var(--space-8);
+  padding: var(--space-8);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--color-bg-elevated);
@@ -170,6 +174,7 @@
 [data-theme="60-popover-dropdown-context-menu"] .pdc-sheet-item {
   width: 100%;
   min-height: 44px;
+  padding: 0 var(--space-8);
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;

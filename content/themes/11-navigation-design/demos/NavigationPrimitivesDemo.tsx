@@ -86,7 +86,7 @@ function TabPatternDemo({
           タブを切り替えても各タブ内の閲覧状態が独立して維持されます。並列なトップ階層は3〜5個に限定します。
         </p>
       </Inset.Pad>
-      <Inset.Pad inset="group" gap="atom" hook="phone-bottom">
+      <Inset.Pad inset="group" gap="atom" hook="phone-bottom" row>
         {TABS.map((tab) => (
           <button
             key={tab}

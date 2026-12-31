@@ -128,7 +128,7 @@ export default function SearchFilterDemo() {
         data-spacing-exempt={isBefore ? "before-demo" : undefined}
         data-typography-exempt={isBefore ? "before-demo" : undefined}
       >
-        <Inset.Pad inset="pair" gap="pair" hook="search-bar">
+        <Inset.Pad inset="pair" gap="pair" hook="search-bar" row>
           <span data-salience="secondary">検索: 「カフェ」</span>
           <span data-salience="metadata">
             {isBefore ? "絞込アイコンのみ" : `${filtered.length}件ヒット`}
@@ -205,7 +205,7 @@ export default function SearchFilterDemo() {
               </Layout.Stack>
             </div>
           ) : (
-            <Layout.Stack as="ul" gap="atom" hook="shop-list">
+            <Layout.Stack as="ul" gap="pair" hook="shop-list">
               {filtered.map((shop) => (
                 <li key={shop.id} data-inset="pair">
                   <div className="shop-row" data-layout="row">

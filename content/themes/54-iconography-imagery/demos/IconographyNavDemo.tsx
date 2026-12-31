@@ -22,7 +22,7 @@ export default function IconographyNavDemo() {
       demoId="iconography-nav"
       state={mode}
       theme="54-iconography-imagery"
-      data-hook="icon-nav-demo"
+      hook="icon-nav-demo"
     >
       <Content.Segmented
         label="アイコンの線幅とラベル"

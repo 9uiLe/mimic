@@ -14,7 +14,7 @@ export default function NestedRadiusDemo() {
       demoId="nested-radius"
       state={nestMode}
       theme="53-optical-alignment-detail"
-      data-hook="nested-radius-demo"
+      hook="nested-radius-demo"
     >
       <Content.Segmented
         label="入れ子角丸の比較"

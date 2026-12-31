@@ -12,7 +12,7 @@ export default function OpticalAlignDemo() {
       demoId="optical-align-overshoot"
       state={mode}
       theme="53-optical-alignment-detail"
-      data-hook="optical-align-demo"
+      hook="optical-align-demo"
     >
       <Content.Segmented
         label="光学補正とオーバーシュート"

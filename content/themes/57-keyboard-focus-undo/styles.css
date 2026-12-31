@@ -10,6 +10,7 @@
 [data-theme="57-keyboard-focus-undo"] .kb-modal-btn {
   min-height: 44px;
   min-width: 44px;
+  padding: var(--space-8) var(--space-16);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
@@ -38,15 +39,22 @@
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
 }
+
+[data-theme="57-keyboard-focus-undo"] .kb-status {
+  margin-top: 0;
+}
+
 [data-theme="57-keyboard-focus-undo"] .kb-task-row {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
+  gap: var(--space-8);
 }
 
 [data-theme="57-keyboard-focus-undo"] .kb-delete-btn,
 [data-theme="57-keyboard-focus-undo"] .kb-delete-confirm {
   min-height: 44px;
+  padding: var(--space-8) var(--space-16);
   color: var(--color-danger);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
@@ -62,6 +70,7 @@
 [data-theme="57-keyboard-focus-undo"] .kb-confirm {
   border: 1px solid var(--color-danger);
   border-radius: var(--radius-md);
+  padding: var(--space-16);
   background: var(--color-bg-elevated);
 }
 
@@ -69,6 +78,8 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: var(--space-16);
   border-radius: var(--radius-md);
   background: var(--color-accent);
   color: var(--color-on-accent);

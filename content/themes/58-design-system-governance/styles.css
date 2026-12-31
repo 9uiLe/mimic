@@ -18,11 +18,13 @@
   background: var(--color-bg-elevated);
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
 }
 
 [data-theme="58-design-system-governance"] .gov-step,
 [data-theme="58-design-system-governance"] .gov-step-active {
   min-height: 44px;
+  padding: var(--space-8) var(--space-16);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
@@ -55,9 +57,15 @@
 [data-theme="58-design-system-governance"] .gov-dl {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
   margin: 0;
 }
 
 [data-theme="58-design-system-governance"] .gov-dl dt {
   margin: 0;
+}
+
+[data-theme="58-design-system-governance"] .gov-dl dd {
+  margin: 0;
+  padding-bottom: var(--space-8);
 }

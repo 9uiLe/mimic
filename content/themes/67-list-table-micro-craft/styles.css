@@ -6,8 +6,10 @@
 [data-theme="67-list-table-micro-craft"] .list-mc-main {
   display: flex;
   align-items: center;
+  gap: var(--space-8);
   width: 100%;
   min-height: 44px;
+  padding: var(--space-8) var(--space-16);
 }
 
 [data-theme="67-list-table-micro-craft"] .list-mc-head {
@@ -76,6 +78,11 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+[data-theme="67-list-table-micro-craft"] .list-mc-yen {
+  margin-left: 0;
+}
+
 [data-theme="67-list-table-micro-craft"] .list-mc-list[data-nums="true"] .list-mc-yen {
   color: var(--color-ink-tertiary);
   font-size: var(--type-body-2-size);
@@ -132,6 +139,7 @@
 [data-theme="67-list-table-micro-craft"] .table-mc-switch {
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
   min-width: 0;
 }
 
@@ -155,6 +163,7 @@
 
 [data-theme="67-list-table-micro-craft"] .table-mc-th,
 [data-theme="67-list-table-micro-craft"] .table-mc-grid td {
+  padding: var(--space-8);
   white-space: nowrap;
   text-align: left;
 }
@@ -202,12 +211,15 @@
 [data-theme="67-list-table-micro-craft"] .skel-mc-row {
   display: flex;
   align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-16);
   border-bottom: 1px solid var(--color-line);
   box-sizing: border-box;
 }
 
 [data-theme="67-list-table-micro-craft"] .skel-mc-row[data-variant="before"][data-loading="true"] {
   min-height: 36px;
+  padding: var(--space-4) var(--space-16);
 }
 
 [data-theme="67-list-table-micro-craft"] .skel-mc-row[data-variant="after"] {
@@ -223,6 +235,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
 }
 
 [data-theme="67-list-table-micro-craft"] .skel-mc-avatar {

@@ -7,6 +7,7 @@
 [data-theme="63-button-micro-craft"] .btn-mc-compare {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
 }
 
 @media (max-width: 640px) {
@@ -18,6 +19,7 @@
 [data-theme="63-button-micro-craft"] .btn-mc-panel {
   display: flex;
   flex-direction: column;
+  gap: var(--space-16);
   min-width: 0;
 }
 
@@ -33,12 +35,14 @@
 [data-theme="63-button-micro-craft"] .btn-mc-toggles {
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
 }
 
 [data-theme="63-button-micro-craft"] .btn-mc-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--space-8);
 }
 
 [data-theme="63-button-micro-craft"] .btn-mc-plain,
@@ -48,7 +52,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-8);
   min-height: 44px;
+  padding: 0 var(--space-16);
   border-radius: var(--radius-md);
   cursor: pointer;
 }
@@ -64,6 +70,11 @@
   background: var(--color-ink);
   color: var(--color-bg);
 }
+
+[data-theme="63-button-micro-craft"] .btn-mc-craft[data-optical="true"] {
+  padding-inline-start: var(--space-8);
+}
+
 [data-theme="63-button-micro-craft"] .btn-mc-craft[data-surface="true"] {
   border-color: color-mix(in oklch, var(--color-ink) 14%, transparent);
   box-shadow:
@@ -89,6 +100,7 @@
 [data-theme="63-button-micro-craft"] .btn-mc-label {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-8);
 }
 
 [data-theme="63-button-micro-craft"] .btn-mc-label[data-hidden="true"] {
@@ -101,6 +113,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-8);
 }
 
 [data-theme="63-button-micro-craft"] .btn-mc-busy {
@@ -156,12 +169,20 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--space-8);
+  padding-block: var(--space-32);
 }
+
+[data-theme="63-button-micro-craft"] .btn-mc-hit-stage[data-gap="16"] {
+  gap: var(--space-16);
+}
+
 [data-theme="63-button-micro-craft"] .btn-mc-hit {
   position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  padding: var(--space-8) 0;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -174,6 +195,7 @@
   align-items: center;
   justify-content: center;
   min-height: 32px;
+  padding: 0 var(--space-16);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-line);
   background: var(--color-bg-elevated);

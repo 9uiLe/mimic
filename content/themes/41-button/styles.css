@@ -6,14 +6,17 @@
 
 [data-theme="41-button"] .btn-before-ok {
   min-height: 32px;
+  padding: var(--space-4) var(--space-8);
   width: 100%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-8);
 }
 
 [data-theme="41-button"] .btn-before-fake-disabled {
   min-height: 32px;
+  padding: var(--space-4) var(--space-8);
   width: 100%;
 }
 
@@ -24,6 +27,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-8);
 }
 
 [data-theme="41-button"] .btn-pressed {
@@ -55,6 +59,7 @@
   letter-spacing: var(--type-body-2-tracking);
   border: 1px dashed var(--color-line-strong);
   border-radius: var(--space-4);
+  padding: 0 var(--space-4);
   align-self: flex-start;
 }
 

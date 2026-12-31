@@ -1,0 +1,5 @@
+[data-theme="12-onboarding-ftue"]
+  [data-demo-id="onboarding-flow"]
+  [data-layout="row"].onboarding-reminder-actions {
+  gap: var(--space-4);
+}

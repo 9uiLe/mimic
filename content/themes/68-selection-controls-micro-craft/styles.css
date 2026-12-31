@@ -1,12 +1,15 @@
 [data-theme="68-selection-controls-micro-craft"] .sel-mc-card {
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
 }
 
 [data-theme="68-selection-controls-micro-craft"] .sel-mc-row-before {
   display: flex;
   align-items: center;
+  gap: var(--space-8);
   min-height: 44px;
+  padding: 0 var(--space-4);
   border-radius: var(--radius-sm);
 }
 
@@ -29,8 +32,10 @@
 [data-theme="68-selection-controls-micro-craft"] .sel-mc-row-after {
   display: flex;
   align-items: center;
+  gap: var(--space-8);
   width: 100%;
   min-height: 44px;
+  padding: 0 var(--space-4);
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -69,6 +74,7 @@
   align-items: center;
   justify-content: space-between;
   min-height: 44px;
+  gap: var(--space-16);
 }
 
 [data-theme="68-selection-controls-micro-craft"] .sel-mc-track {
@@ -141,6 +147,7 @@
 [data-theme="68-selection-controls-micro-craft"] .sel-mc-seg-after {
   display: flex;
   align-self: flex-start;
+  padding: var(--space-4);
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--color-ink) 7%, transparent);
   position: relative;
@@ -149,6 +156,7 @@
 [data-theme="68-selection-controls-micro-craft"] .sel-mc-seg-before button,
 [data-theme="68-selection-controls-micro-craft"] .sel-mc-seg-after button {
   min-height: 44px;
+  padding: 0 var(--space-16);
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -170,6 +178,7 @@
 [data-theme="68-selection-controls-micro-craft"] .sel-mc-seg-after button {
   display: grid;
   place-items: center;
+  padding: 0 var(--space-16);
 }
 
 [data-theme="68-selection-controls-micro-craft"] .sel-mc-seg-ghost {
@@ -211,6 +220,8 @@
 }
 
 [data-theme="68-selection-controls-micro-craft"] .sel-mc-nested {
+  margin-left: 0;
+  padding-left: var(--space-32);
   border-left: 1px solid var(--color-line);
 }
 

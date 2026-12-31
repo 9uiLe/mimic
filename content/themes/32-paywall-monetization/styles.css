@@ -3,6 +3,7 @@
   color: var(--color-ink-tertiary);
   align-self: flex-end;
   min-height: auto;
+  padding: var(--space-4);
 }
 
 [data-theme="32-paywall-monetization"] .paywall-leave-weak {
@@ -13,4 +14,5 @@
 
 [data-theme="32-paywall-monetization"] .trial-timeline {
   margin: 0;
+  padding-left: var(--space-16);
 }

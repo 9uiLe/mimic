@@ -5,6 +5,7 @@
 }
 
 [data-theme="49-app-bar-tab-bar-drawer"] .nav-app-bar {
+  padding: var(--space-8) var(--space-16);
   border-bottom: 1px solid var(--color-line);
   align-items: center;
   justify-content: space-between;
@@ -13,6 +14,7 @@
 [data-theme="49-app-bar-tab-bar-drawer"] .nav-actions-crowded button {
   min-width: 32px;
   min-height: 32px;
+  padding: var(--space-4);
 }
 
 [data-theme="49-app-bar-tab-bar-drawer"] .nav-large-title,
@@ -21,10 +23,12 @@
 }
 
 [data-theme="49-app-bar-tab-bar-drawer"] .nav-drawer {
+  padding: var(--space-16);
   border-bottom: 1px solid var(--color-line);
   background: var(--color-bg-subtle);
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
 }
 
 [data-theme="49-app-bar-tab-bar-drawer"] .nav-content {
@@ -59,6 +63,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: var(--space-4);
   border: none;
   background: transparent;
 }

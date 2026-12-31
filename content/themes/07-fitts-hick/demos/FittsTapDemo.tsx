@@ -103,7 +103,7 @@ function FittsPanel({
         }
       }}
     >
-      <Inset.Pad inset="group" gap="pair">
+      <Inset.Pad inset="group" gap="pair" row>
         <span data-salience="primary">注文内容の確認</span>
         {!after ? (
           <button
@@ -133,7 +133,7 @@ function FittsPanel({
         ))}
       </Inset.Pad>
       {after ? (
-        <Inset.Pad inset="group" gap="pair" hook="phone-bottom">
+        <Inset.Pad inset="group" gap="pair" hook="phone-bottom" row>
           <button
             type="button"
             style={{ minHeight: 44, outline }}

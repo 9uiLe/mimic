@@ -17,7 +17,7 @@ export default function ImageryMediaDemo() {
       demoId="imagery-media"
       state={mode}
       theme="54-iconography-imagery"
-      data-hook="imagery-media-demo"
+      hook="imagery-media-demo"
     >
       <Content.Segmented
         label="サムネイルとフォールバック"

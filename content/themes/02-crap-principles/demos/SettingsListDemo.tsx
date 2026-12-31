@@ -32,7 +32,7 @@ function SettingsPanel({ grouped }: { grouped: boolean }) {
   return (
     <Surface.Preview
       as="article"
-      gap="group"
+      gap={grouped ? "cluster" : "group"}
       panel={grouped ? "after" : "before"}
       hook="plan-card"
       data-crap-scope={grouped ? "" : undefined}

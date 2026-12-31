@@ -5,6 +5,8 @@
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-16);
 }
 
 [data-theme="54-iconography-imagery"] .icon-nav-bar {
@@ -12,7 +14,9 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   display: grid;
+  gap: var(--space-4);
   grid-template-columns: repeat(4, 1fr);
+  padding: var(--space-8);
 }
 
 [data-theme="54-iconography-imagery"] .icon-nav-item {
@@ -24,9 +28,11 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
   justify-content: center;
   min-height: 44px;
   min-width: 44px;
+  padding: var(--space-8) var(--space-4);
 }
 
 [data-theme="54-iconography-imagery"] .icon-nav-item--active {
@@ -79,6 +85,7 @@
 
 [data-theme="54-iconography-imagery"] .imagery-media-grid {
   display: grid;
+  gap: var(--space-8);
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -98,6 +105,7 @@
   display: flex;
   font-size: var(--type-body-2-size);
   justify-content: center;
+  padding: var(--space-8);
 }
 
 [data-theme="54-iconography-imagery"] .imagery-media-thumb--fixed {
@@ -116,6 +124,7 @@
 
 [data-theme="54-iconography-imagery"] .imagery-media-meta {
   align-items: center;
+  padding: var(--space-8);
 }
 
 [data-theme="54-iconography-imagery"] .imagery-avatar {

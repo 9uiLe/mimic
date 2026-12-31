@@ -1,6 +1,7 @@
 [data-theme="69-popover-menu-micro-craft"] .preview-frame {
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
 }
 
 [data-theme="69-popover-menu-micro-craft"] .demo-measure {
@@ -25,6 +26,7 @@
 
 [data-theme="69-popover-menu-micro-craft"] .pmc-btn {
   min-height: 44px;
+  padding: 0 var(--space-16);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-line);
   background: var(--color-bg-elevated);
@@ -56,8 +58,10 @@
   border-radius: 10px;
   border: 1px solid var(--color-line);
   background: var(--color-bg-elevated);
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
   box-shadow: 0 8px 20px color-mix(in srgb, var(--color-ink-primary) 12%, transparent);
 }
 
@@ -81,6 +85,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 0 var(--space-8);
   color: var(--color-ink-primary);
 }
 
@@ -111,11 +116,13 @@
 
 [data-theme="69-popover-menu-micro-craft"] .pmc-safe-actions {
   flex-wrap: wrap;
+  gap: var(--space-8);
 }
 
 [data-theme="69-popover-menu-micro-craft"] .pmc-range-label {
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
   color: var(--color-ink-secondary);
 }
 
@@ -152,9 +159,11 @@
   border: 1px solid var(--color-line);
   background: var(--color-bg-elevated);
   box-shadow: 0 6px 16px color-mix(in srgb, var(--color-ink-primary) 14%, transparent);
+  padding: var(--space-8);
   color: var(--color-ink-primary);
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
   overflow: hidden;
 }
 
@@ -192,6 +201,7 @@
 [data-theme="69-popover-menu-micro-craft"] .pmc-origin-trigger {
   position: absolute;
   min-height: 44px;
+  padding: 0 var(--space-16);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-line-strong);
   background: var(--color-accent);
@@ -224,6 +234,7 @@
 [data-theme="69-popover-menu-micro-craft"] .pmc-origin-menu {
   position: absolute;
   width: 168px;
+  padding: var(--space-8);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-line);
   background: var(--color-bg-elevated);
@@ -281,6 +292,7 @@
   border: none;
   border-radius: var(--radius-md);
   text-align: left;
+  padding: 0 var(--space-8);
   cursor: pointer;
   background: transparent;
   color: var(--color-ink-primary);
@@ -304,12 +316,14 @@
 
 [data-theme="69-popover-menu-micro-craft"] .pmc-menu-divider {
   height: 1px;
+  margin: 0;
   background: var(--color-line);
 }
 
 [data-theme="69-popover-menu-micro-craft"] .pmc-key {
   min-height: 44px;
   min-width: 44px;
+  padding: 0 var(--space-8);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-line);
   background: var(--color-accent-soft);
@@ -318,4 +332,5 @@
 
 [data-theme="69-popover-menu-micro-craft"] .pmc-key-row {
   flex-wrap: wrap;
+  gap: var(--space-8);
 }

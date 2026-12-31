@@ -7,6 +7,7 @@
 [data-theme="44-selection-controls"] .sel-before-row {
   display: flex;
   align-items: center;
+  gap: var(--space-8);
   min-height: 32px;
 }
 
@@ -17,6 +18,7 @@
 
 [data-theme="44-selection-controls"] .sel-before-switch {
   min-height: 24px;
+  padding: 0 var(--space-8);
   border: 1px solid var(--color-line);
   border-radius: 9999px;
 }
@@ -33,6 +35,8 @@
   min-height: 44px;
   display: flex;
   align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) 0;
   border: none;
   background: transparent;
   text-align: left;
@@ -68,6 +72,7 @@
   align-items: center;
   justify-content: space-between;
   min-height: 44px;
+  gap: var(--space-16);
 }
 
 [data-theme="44-selection-controls"] .sel-switch-input {

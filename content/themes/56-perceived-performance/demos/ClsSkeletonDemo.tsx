@@ -97,7 +97,7 @@ export default function ClsSkeletonDemo() {
           </Surface.Button>
         </Layout.Row>
 
-        <Layout.Stack gap="group" hook="perf-banner-shell">
+        <Layout.Stack gap="section" hook="perf-banner-shell">
           {loaded ? (
             <div className="perf-banner perf-banner--loaded">
               バナー画像が読み込まれました（高さ 72px）

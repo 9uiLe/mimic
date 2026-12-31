@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useRef, useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 
@@ -100,9 +100,8 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
 
   const stageProps = {
     ref: panelRef,
-    className: "kb-undo-stage",
-    "data-coupling": "group" as const,
-    "data-inset": "group" as const,
+    gap: "group" as const,
+    hook: "kb-undo-stage",
     tabIndex: 0,
     onKeyDown: onPanelKeyDown,
     "aria-label": "タスク一覧。After では Ctrl+Z で元に戻せます。",
@@ -126,12 +125,12 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
 
       <Layout.Stack as="ul" gap="atom" hook="plain-list kb-task-list">
         {tasks.map((task) => (
-          <li key={task} data-layout="row" data-inset="group" className="kb-task-row">
+          <Inset.Pad as="li" row inset="group" hook="kb-task-row" key={task}>
             <span data-salience="secondary">{task}</span>
             <button type="button" className="kb-delete-btn" onClick={() => deleteTask(task)}>
               削除
             </button>
-          </li>
+          </Inset.Pad>
         ))}
         {tasks.length === 0 ? <li data-salience="supporting">タスクはありません。</li> : null}
       </Layout.Stack>
@@ -177,15 +176,15 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
 
   if (isAfter) {
     return (
-      <div {...stageProps} data-demo-panel="after">
+      <Surface.Preview {...stageProps} panel="after">
         {body}
-      </div>
+      </Surface.Preview>
     );
   }
 
   return (
-    <div {...stageProps} data-demo-panel="before" data-spacing-exempt="before-demo">
+    <Surface.Preview {...stageProps} panel="before" data-spacing-exempt="before-demo">
       {body}
-    </div>
+    </Surface.Preview>
   );
 }

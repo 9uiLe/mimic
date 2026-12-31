@@ -8,10 +8,12 @@
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
+  padding: var(--space-16);
 }
 
 [data-theme="28-data-visualization"] .chart-axis {
   display: flex;
+  gap: var(--space-8);
   width: 100%;
 }
 
@@ -19,6 +21,7 @@
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  gap: var(--space-8);
   height: 152px;
   justify-content: space-between;
   width: 40px;
@@ -35,6 +38,7 @@
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
+  gap: var(--space-8);
   min-width: 0;
 }
 
@@ -50,6 +54,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--space-16);
   width: 100%;
 }
 
@@ -66,6 +71,7 @@
   flex: 1 1 130px;
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
 }
 
 [data-theme="28-data-visualization"] .chart-legend li {
@@ -73,6 +79,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-8);
 }
 
 [data-theme="28-data-visualization"] .chart-swatch {
@@ -80,6 +87,7 @@
   height: 8px;
   border-radius: 2px;
   display: inline-block;
+  margin-right: 0;
 }
 
 [data-theme="28-data-visualization"] .chart-bar-track {

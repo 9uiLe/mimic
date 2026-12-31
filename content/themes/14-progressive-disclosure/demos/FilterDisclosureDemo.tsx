@@ -37,7 +37,10 @@ export default function FilterDisclosureDemo() {
           { value: "before", label: "Before（12項目を全表示）" },
           { value: "after", label: "After（段階的開示）" },
         ]}
-        onChange={setMode}
+        onChange={(next) => {
+          setMode(next);
+          if (next === "before") setShowAdvanced(false);
+        }}
       />
 
       {!isAfter ? (
@@ -104,7 +107,7 @@ export default function FilterDisclosureDemo() {
 
 function FilterChipGrid({ options, subdued }: { options: readonly string[]; subdued?: boolean }) {
   return (
-    <Inset.Pad inset="group" gap="atom">
+    <Inset.Pad inset="group" gap="atom" row>
       {options.map((opt) => (
         <span key={opt} className="status-pill" data-salience={subdued ? "secondary" : "primary"}>
           {opt}

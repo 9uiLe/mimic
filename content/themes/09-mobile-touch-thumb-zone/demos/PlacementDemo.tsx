@@ -57,7 +57,7 @@ export default function PlacementDemo() {
         data-typography-exempt={isAfter ? undefined : "before-demo"}
         data-spacing-exempt={isAfter ? undefined : "before-demo"}
       >
-        <Inset.Pad inset="group" gap="pair" hook="phone-nav">
+        <Inset.Pad inset="group" gap="pair" hook="phone-nav" row>
           {!isAfter ? (
             <button
               type="button"
@@ -101,7 +101,7 @@ export default function PlacementDemo() {
           ))}
         </Inset.Pad>
         {isAfter ? (
-          <Inset.Pad inset="group" gap="pair" hook="phone-bottom">
+          <Inset.Pad inset="group" gap="pair" hook="phone-bottom" row>
             <button
               ref={moreRef}
               type="button"

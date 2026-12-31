@@ -1,0 +1,8 @@
+[data-theme="08-state-design"]
+  [data-demo-id="order-history"]
+  [data-layout="row"].order-history-summary-row,
+[data-theme="08-state-design"]
+  [data-demo-id="order-history"]
+  [data-layout="row"].order-history-error-actions {
+  gap: var(--space-8);
+}
