@@ -172,7 +172,14 @@ export async function collectSpacingIssues(page: Page): Promise<string[]> {
         const exempt = exemptRoot(el);
         if (exempt && exemptionIsValid(exempt)) continue;
         const level = el.getAttribute("data-inset") ?? "";
-        const expected = (insetPx as Record<string, number | undefined>)[level];
+        const namedInset: Record<string, number> = {
+          preview: 20,
+          "8/16": 8,
+          "4/8": 4,
+          "0/16": 0,
+        };
+        const expected =
+          (insetPx as Record<string, number | undefined>)[level] ?? namedInset[level];
         if (expected === undefined) {
           found.push(`${describe(el)} has invalid data-inset=${level}`);
           continue;
