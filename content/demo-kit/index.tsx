@@ -156,23 +156,17 @@ type SurfaceBase = CommonProps & {
 function Preview({
   as = "div",
   gap = "group",
-  panel,
   className,
   children,
   inset: _inset,
   ...rest
-}: SurfaceBase &
-  Omit<HTMLAttributes<HTMLElement>, "className" | "color"> & {
-    panel?: "before" | "after" | undefined;
-  }) {
+}: SurfaceBase & Omit<HTMLAttributes<HTMLElement>, "className" | "color">) {
   const Tag = as as ElementType;
-  const panel = rest["data-demo-panel"] as "before" | "after" | undefined;
   return (
     <Tag
       {...rest}
       className={cx("preview-frame", className)}
       data-preview-frame=""
-      data-demo-panel={panel}
       data-component="Preview"
       data-kind="surface"
       data-inset="preview"
