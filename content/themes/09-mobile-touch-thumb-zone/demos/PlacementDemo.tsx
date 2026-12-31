@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 export default function PlacementDemo() {
@@ -54,7 +54,7 @@ export default function PlacementDemo() {
         data-spacing-exempt={isAfter ? undefined : "before-demo"}
         className="phone-frame"
       >
-        <Layout.Row className="phone-nav" gap={"pair"}>
+        <Inset.Pad className="phone-nav" inset={"group"} gap={"pair"} row>
           {!isAfter ? (
             <button
               type="button"
@@ -88,7 +88,7 @@ export default function PlacementDemo() {
           ) : (
             <span />
           )}
-        </Layout.Row>
+        </Inset.Pad>
         <Surface.Card inset={"group"} gap={"atom"} className="phone-body">
           <h3 data-salience="primary">週末の買い物リスト</h3>
           {["牛乳", "卵", "トマト", "食パン", "コーヒー豆"].map((item) => (
@@ -98,7 +98,7 @@ export default function PlacementDemo() {
           ))}
         </Surface.Card>
         {isAfter ? (
-          <Layout.Row className="phone-bottom" gap={"pair"}>
+          <Inset.Pad className="phone-bottom" inset={"group"} gap={"pair"} row>
             <Surface.Button
               ref={moreRef}
               type="button"
@@ -118,7 +118,7 @@ export default function PlacementDemo() {
             >
               保存
             </Surface.PrimaryButton>
-          </Layout.Row>
+          </Inset.Pad>
         ) : null}
         {isAfter && sheetOpen ? (
           <Surface.Card

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type PatternKind = "tab" | "stack" | "modal";
 type CompareMode = "before" | "after";
@@ -96,7 +96,7 @@ function TabPatternDemo({
           タブを切り替えても各タブ内の閲覧状態が独立して維持されます。並列なトップ階層は3〜5個に限定します。
         </p>
       </Surface.Card>
-      <Layout.Row className="phone-bottom" gap={"atom"}>
+      <Inset.Pad className="phone-bottom" inset={"group"} gap={"atom"} row>
         {TABS.map((tab) => (
           <Surface.Button
             key={tab}
@@ -108,7 +108,7 @@ function TabPatternDemo({
             {tab}
           </Surface.Button>
         ))}
-      </Layout.Row>
+      </Inset.Pad>
     </Surface.Preview>
   );
 }

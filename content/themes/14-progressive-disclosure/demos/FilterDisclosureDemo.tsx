@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 const ALL_OPTIONS = [
@@ -93,11 +93,14 @@ export default function FilterDisclosureDemo() {
               </button>
             ))}
           </Content.Segmented>
-          <Content.Switch
-            label="詳細条件を表示する（残り9項目）"
-            checked={showAdvanced}
-            onChange={(checked) => setShowAdvanced(checked)}
-          ></Content.Switch>
+          <Inset.Pad inset={"group"}>
+            <Content.Switch
+              gap={"atom"}
+              label="詳細条件を表示する（残り9項目）"
+              checked={showAdvanced}
+              onChange={(checked) => setShowAdvanced(checked)}
+            ></Content.Switch>
+          </Inset.Pad>
           {showAdvanced ? <FilterChipGrid options={ALL_OPTIONS.slice(3)} subdued /> : null}
         </Surface.Preview>
       )}
@@ -111,7 +114,7 @@ export default function FilterDisclosureDemo() {
 }
 function FilterChipGrid({ options, subdued }: { options: readonly string[]; subdued?: boolean }) {
   return (
-    <Layout.Row gap={"atom"}>
+    <Inset.Pad inset={"group"} gap={"atom"} row>
       {options.map((opt) => (
         <Surface.Badge
           key={opt}
@@ -121,6 +124,6 @@ function FilterChipGrid({ options, subdued }: { options: readonly string[]; subd
           {opt}
         </Surface.Badge>
       ))}
-    </Layout.Row>
+    </Inset.Pad>
   );
 }

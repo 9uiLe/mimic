@@ -123,12 +123,12 @@ export default function SearchFilterDemo() {
         gap={"group"}
         className="search-preview"
       >
-        <Layout.Row className="search-bar" gap={"pair"}>
+        <Inset.Pad className="search-bar" inset={"pair"} gap={"pair"} row>
           <span data-salience="secondary">検索: 「カフェ」</span>
           <span data-salience="metadata">
             {isBefore ? "絞込アイコンのみ" : `${filtered.length}件ヒット`}
           </span>
-        </Layout.Row>
+        </Inset.Pad>
 
         {!isBefore ? (
           <Surface.Card inset={"pair"} gap={"pair"} className="filter-chips">

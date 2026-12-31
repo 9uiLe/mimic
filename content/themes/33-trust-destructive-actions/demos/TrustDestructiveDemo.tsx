@@ -66,10 +66,12 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
       </p>
       <Layout.Stack className="plain-list" gap={"atom"} as="ul">
         {notes.map((note) => (
-          <Layout.Row
+          <Inset.Pad
             key={note}
             style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}
             as="li"
+            inset={"group"}
+            row
           >
             <span data-salience="secondary">{note}</span>
             {!isAfter && confirming === note ? (
@@ -109,17 +111,19 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
                 アーカイブ
               </Surface.Button>
             )}
-          </Layout.Row>
+          </Inset.Pad>
         ))}
         {notes.length === 0 ? (
           <li data-salience="supporting">メモはすべてアーカイブされました。</li>
         ) : null}
       </Layout.Stack>
       {undoNote ? (
-        <Layout.Row
+        <Inset.Pad
           role="status"
           style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}
+          inset={"group"}
           gap={"atom"}
+          row
         >
           <span data-salience="secondary">「{undoNote}」をアーカイブしました</span>
           <Surface.PrimaryButton
@@ -135,7 +139,7 @@ function ArchiveScenario({ isAfter }: { isAfter: boolean }) {
           >
             取り消す
           </Surface.PrimaryButton>
-        </Layout.Row>
+        </Inset.Pad>
       ) : null}
       <Surface.Button type="button" onClick={reset}>
         リセット

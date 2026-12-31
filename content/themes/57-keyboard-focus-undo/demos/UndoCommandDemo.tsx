@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useRef, useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 const INITIAL_TASKS = ["仕様書レビュー", "デザインシステム整理", "週次レポート"] as const;
@@ -121,12 +121,12 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
 
       <Layout.Stack className="plain-list kb-task-list" gap={"atom"} as="ul">
         {tasks.map((task) => (
-          <Layout.Row key={task} className="kb-task-row" as="li">
+          <Inset.Pad key={task} className="kb-task-row" as="li" inset={"group"} row>
             <span data-salience="secondary">{task}</span>
             <button type="button" className="kb-delete-btn" onClick={() => deleteTask(task)}>
               削除
             </button>
-          </Layout.Row>
+          </Inset.Pad>
         ))}
         {tasks.length === 0 ? <li data-salience="supporting">タスクはありません。</li> : null}
       </Layout.Stack>

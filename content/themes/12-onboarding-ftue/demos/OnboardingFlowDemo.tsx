@@ -156,12 +156,12 @@ function BeforePanel({ slide, onAdvance }: { slide: number; onAdvance: () => voi
   const { title, body } = SLIDE_COPY[slide - 1] ?? fallback;
   return (
     <Layout.Stack gap={"pair"}>
-      <Layout.Row gap={"atom"}>
+      <Inset.Pad inset={"atom"} gap={"atom"} row>
         <span data-salience="metadata">機能紹介スライド {slide} / 5</span>
         <Surface.Badge data-salience="metadata" className="text-danger">
           スキップ不可
         </Surface.Badge>
-      </Layout.Row>
+      </Inset.Pad>
       <Inset.Pad inset={"group"} gap={"atom"}>
         <strong data-salience="primary">{title}</strong>
         <p data-salience="secondary">{body}</p>

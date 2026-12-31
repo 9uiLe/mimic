@@ -106,7 +106,7 @@ function FittsPanel({
       data-demo-panel={panel}
       className="phone-frame"
     >
-      <Layout.Row gap={"pair"}>
+      <Inset.Pad inset={"group"} gap={"pair"} row>
         <span data-salience="primary">注文内容の確認</span>
         {!after ? (
           <Surface.Button
@@ -123,7 +123,7 @@ function FittsPanel({
             ×
           </Surface.Button>
         ) : null}
-      </Layout.Row>
+      </Inset.Pad>
       <Inset.Pad style={{ flex: 1 }} inset={"group"} gap={"group"}>
         {[
           ["トマトパスタ", "¥1,200"],
@@ -163,7 +163,13 @@ function FittsPanel({
           </Surface.PrimaryButton>
         </Surface.Card>
       ) : (
-        <Layout.Row className="phone-bottom" style={{ justifyContent: "flex-end" }} gap={"pair"}>
+        <Inset.Pad
+          className="phone-bottom"
+          style={{ justifyContent: "flex-end" }}
+          inset={"group"}
+          gap={"pair"}
+          row
+        >
           <Surface.Button
             type="button"
             style={{ height: 24, outline }}
@@ -186,7 +192,7 @@ function FittsPanel({
           >
             確定
           </Surface.Button>
-        </Layout.Row>
+        </Inset.Pad>
       )}
     </Surface.Preview>
   );

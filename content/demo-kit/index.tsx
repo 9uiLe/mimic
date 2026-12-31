@@ -127,9 +127,10 @@ type InsetProps = CommonProps &
     as?: LayoutTag;
     inset: CouplingLevel;
     gap?: CouplingLevel | undefined;
+    row?: boolean;
   };
 
-function Pad({ as = "div", inset, gap, className, children, ...rest }: InsetProps) {
+function Pad({ as = "div", inset, gap, row, className, children, ...rest }: InsetProps) {
   const Tag = as as ElementType;
   return (
     <Tag
@@ -139,6 +140,7 @@ function Pad({ as = "div", inset, gap, className, children, ...rest }: InsetProp
       data-kind="inset"
       data-inset={inset}
       {...(gap ? { "data-coupling": gap } : {})}
+      {...(row ? { "data-layout": "row" } : {})}
     >
       {children}
     </Tag>
@@ -373,18 +375,21 @@ function Switch({
   onChange,
   className,
   disabled,
+  gap,
 }: {
   label: ReactNode;
   checked: boolean;
   onChange: (checked: boolean) => void;
   className?: string;
   disabled?: boolean;
+  gap?: CouplingLevel;
 }) {
   return (
     <label
       className={cx("toggle", className)}
       data-component="Switch"
       data-kind="content"
+      {...(gap ? { "data-coupling": gap } : {})}
     >
       <input
         type="checkbox"

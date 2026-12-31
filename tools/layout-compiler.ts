@@ -66,6 +66,10 @@ export function compileCrapCss(): string {
   lines.push("  padding: var(--demo-preview-inset);");
   lines.push("}");
   lines.push("");
+  lines.push('html [data-demo-id] [data-inset="preview"] {');
+  lines.push("  padding: var(--demo-preview-inset);");
+  lines.push("}");
+  lines.push("");
 
   lines.push('[data-layout="row"] {');
   lines.push("  display: flex;");

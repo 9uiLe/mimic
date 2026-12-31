@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Content, Layout, Surface } from "../../../demo-kit";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type LayerMode = "before" | "after";
 export default function TokenLayersDemo() {
@@ -30,11 +30,14 @@ export default function TokenLayersDemo() {
           After（Semantic参照）
         </button>
       </Content.Segmented>
-      <Content.Switch
-        label="ブランドテーマを切り替える（リブランド / テーマ変更を模擬）"
-        checked={rebrand}
-        onChange={(checked) => setRebrand(checked)}
-      ></Content.Switch>
+      <Inset.Pad inset={"group"}>
+        <Content.Switch
+          gap={"atom"}
+          label="ブランドテーマを切り替える（リブランド / テーマ変更を模擬）"
+          checked={rebrand}
+          onChange={(checked) => setRebrand(checked)}
+        ></Content.Switch>
+      </Inset.Pad>
 
       <Surface.Preview gap={"pair"} className="preview-card">
         <p className={isSemantic ? "text-success" : "text-danger"} data-salience="supporting">
@@ -46,7 +49,7 @@ export default function TokenLayersDemo() {
           {rebrand ? "テーマ切替: 新ブランド適用中" : "テーマ切替: 標準"}
         </p>
 
-        <Layout.Row gap={"atom"}>
+        <Inset.Pad inset={"group"} gap={"atom"} row>
           {isSemantic ? (
             <>
               <Surface.PrimaryButton data-demo-intentional="preview">
@@ -75,7 +78,7 @@ export default function TokenLayersDemo() {
               </Surface.Button>
             </>
           )}
-        </Layout.Row>
+        </Inset.Pad>
 
         {isSemantic ? (
           <Content.Caption salience="secondary" as="dl">

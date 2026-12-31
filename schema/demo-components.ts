@@ -29,7 +29,7 @@ export const DEMO_COMPONENTS = {
   Chip: { kind: "surface", inset: { on: "root", role: "4/8" }, gap: "none" },
 
   Segmented: { kind: "content", inset: { on: "none" }, gap: "group" },
-  Switch: { kind: "content", inset: { on: "none" }, gap: "pair" },
+  Switch: { kind: "content", inset: { on: "none" }, gap: "caller" },
   Slider: { kind: "content", inset: { on: "none" }, gap: "none" },
   Caption: { kind: "content", inset: { on: "none" }, gap: "none" },
   Measurement: { kind: "content", inset: { on: "none" }, gap: "none" },
