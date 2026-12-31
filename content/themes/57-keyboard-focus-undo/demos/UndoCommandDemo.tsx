@@ -97,8 +97,8 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
   const stageProps = {
     ref: panelRef,
     className: "kb-undo-stage",
+    inset: "group" as const,
     gap: "group" as const,
-    "data-inset": "group" as const,
     tabIndex: 0,
     onKeyDown: onPanelKeyDown,
     "aria-label": "タスク一覧。After では Ctrl+Z で元に戻せます。",
@@ -171,14 +171,14 @@ function UndoPanel({ isAfter }: { isAfter: boolean }) {
   );
   if (isAfter) {
     return (
-      <div {...stageProps} data-demo-panel="after">
+      <Inset.Pad {...stageProps} data-demo-panel="after">
         {body}
-      </div>
+      </Inset.Pad>
     );
   }
   return (
-    <div {...stageProps} data-demo-panel="before" data-spacing-exempt="before-demo">
+    <Inset.Pad {...stageProps} data-demo-panel="before" data-spacing-exempt="before-demo">
       {body}
-    </div>
+    </Inset.Pad>
   );
 }
