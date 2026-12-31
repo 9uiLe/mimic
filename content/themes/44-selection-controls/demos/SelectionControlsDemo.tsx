@@ -1,41 +1,29 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type Meal = "breakfast" | "lunch" | "dinner";
-
 const MEAL_OPTIONS = ["breakfast", "lunch", "dinner"] as const satisfies readonly Meal[];
-
 const MEAL_LABEL: Record<Meal, string> = {
   breakfast: "朝食のリマインド",
   lunch: "昼食のリマインド",
   dinner: "夕食のリマインド",
 };
-
 type Period = "day" | "week" | "month";
-
 const PERIOD_OPTIONS = [
   ["day", "日"],
   ["week", "週"],
   ["month", "月"],
 ] as const satisfies readonly (readonly [Period, string])[];
-
 export default function SelectionControlsDemo() {
   const [version, setVersion] = useState<Version>("before");
-
   return (
-    <div
-      className="demo"
-      data-demo-id="selection-controls-panel"
-      data-demo-state={version}
-      data-theme="44-selection-controls"
+    <Layout.DemoRoot
+      demoId="selection-controls-panel"
+      demoState={version}
+      theme="44-selection-controls"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
+      <Content.Segmented label="表示バージョン">
         <button
           type="button"
           role="tab"
@@ -52,19 +40,17 @@ export default function SelectionControlsDemo() {
         >
           After（使い分けあり）
         </button>
-      </div>
+      </Content.Segmented>
       <SettingsPanel version={version} />
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before と After
         を切り替えて、同じ通知設定の画面を比べてください。各コントロールは実際に操作できます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
-
 type ParentMealState = "unchecked" | "checked" | "indeterminate";
-
 function ParentMealCheckbox({
   parentState,
   onToggle,
@@ -73,12 +59,10 @@ function ParentMealCheckbox({
   onToggle: () => void;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
-
   useEffect(() => {
     const el = inputRef.current;
     if (el) el.indeterminate = parentState === "indeterminate";
   }, [parentState]);
-
   return (
     <label className="sel-check-row">
       <input
@@ -97,14 +81,11 @@ function ParentMealCheckbox({
     </label>
   );
 }
-
 function SettingsPanel({ version }: { version: Version }) {
   const before = version === "before";
   const [log, setLog] = useState("");
-
   const [notifyCheck, setNotifyCheck] = useState(false);
   const [darkSwitch, setDarkSwitch] = useState(false);
-
   const [meals, setMeals] = useState<Record<Meal, boolean>>({
     breakfast: true,
     lunch: false,
@@ -117,23 +98,19 @@ function SettingsPanel({ version }: { version: Version }) {
     if (n === vals.length) return "checked" as const;
     return "indeterminate" as const;
   }, [meals]);
-
   const [delivery, setDelivery] = useState<"push" | "email">("push");
   const [period, setPeriod] = useState<Period>("week");
-
   const toggleParent = () => {
     const allOn = parentState === "checked";
     setMeals({ breakfast: !allOn, lunch: !allOn, dinner: !allOn });
     setLog(allOn ? "「すべて」を押して3つ解除しました。" : "「すべて」を押して3つ選択しました。");
   };
-
   return (
-    <div data-coupling="group" data-inset="group">
-      <div
-        className="sel-demo-panel"
-        data-inset="group"
-        data-coupling="pair"
+    <Inset.Pad inset={"group"} gap={"group"}>
+      <Surface.Preview
         data-spacing-exempt={before ? "before-demo" : undefined}
+        gap={"pair"}
+        className="sel-demo-panel"
       >
         {before ? (
           <>
@@ -166,15 +143,14 @@ function SettingsPanel({ version }: { version: Version }) {
                 }}
               />
             </label>
-            <button
-              type="button"
-              className="cta-primary sel-before-save"
+            <Surface.PrimaryButton
               onClick={() =>
                 setLog("「保存」を押しました。スイッチは切り替えた時点で反映されるべきです。")
               }
+              className="sel-before-save"
             >
               保存
-            </button>
+            </Surface.PrimaryButton>
           </>
         ) : (
           <>
@@ -218,12 +194,7 @@ function SettingsPanel({ version }: { version: Version }) {
             ))}
 
             <p data-salience="primary">受け取り方法（排他的な1つ）</p>
-            <div
-              role="radiogroup"
-              aria-label="受け取り方法"
-              data-layout="stack"
-              data-coupling="atom"
-            >
+            <Layout.Stack role="radiogroup" aria-label="受け取り方法" gap={"atom"}>
               {(
                 [
                   ["push", "プッシュ通知"],
@@ -243,16 +214,10 @@ function SettingsPanel({ version }: { version: Version }) {
                   {label}
                 </label>
               ))}
-            </div>
+            </Layout.Stack>
 
             <p data-salience="primary">表示期間（セグメンテッド）</p>
-            <div
-              className="sel-segmented segmented"
-              role="tablist"
-              aria-label="表示期間"
-              data-layout="row"
-              data-coupling="atom"
-            >
+            <Content.Segmented label="表示期間" className="sel-segmented">
               {PERIOD_OPTIONS.map(([id, label]) => (
                 <button
                   key={id}
@@ -267,20 +232,20 @@ function SettingsPanel({ version }: { version: Version }) {
                   {label}
                 </button>
               ))}
-            </div>
+            </Content.Segmented>
           </>
         )}
-      </div>
+      </Surface.Preview>
       {log ? (
-        <p className="demo-note" data-salience="supporting" role="status">
+        <Content.Caption role="status" salience="supporting">
           {log}
-        </p>
+        </Content.Caption>
       ) : null}
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         {before
           ? "Before：即時設定にチェックボックス、スイッチの下に保存ボタン。印は小さく、親に一部選択がありません。"
           : "After：スイッチ・チェックボックス・ラジオ・セグメントで形と反映タイミングが一致します。行全体が 44px 以上です。"}
-      </p>
-    </div>
+      </Content.Caption>
+    </Inset.Pad>
   );
 }

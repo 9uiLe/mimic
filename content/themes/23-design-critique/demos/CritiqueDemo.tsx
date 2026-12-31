@@ -1,8 +1,8 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 type Scene = "filter" | "paywall";
-
 type SceneSpec = {
   beforeNg: string;
   goal: string;
@@ -10,7 +10,6 @@ type SceneSpec = {
   impact: string;
   question: string;
 };
-
 const SCENES = {
   filter: {
     beforeNg:
@@ -29,36 +28,22 @@ const SCENES = {
     question: "価格と CTA を一段強め、注記を薄くする階層はどう思いますか？",
   },
 } satisfies Record<Scene, SceneSpec>;
-
 export default function CritiqueDemo() {
   const [mode, setMode] = useState<DemoMode>("before");
   const [scene, setScene] = useState<Scene>("filter");
   const ng = mode === "before";
   const spec = SCENES[scene];
-
   return (
-    <div className="demo" data-demo-id="design-critique" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="批評スタイルの切替"
-      >
+    <Layout.DemoRoot demoId="design-critique" demoState={mode}>
+      <Content.Segmented label="批評スタイルの切替">
         <button type="button" role="tab" aria-selected={ng} onClick={() => setMode("before")}>
           Before（NGフィードバック）
         </button>
         <button type="button" role="tab" aria-selected={!ng} onClick={() => setMode("after")}>
           After（構造化 Critique）
         </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="シーン"
-      >
+      </Content.Segmented>
+      <Content.Segmented label="シーン">
         <button
           type="button"
           role="tab"
@@ -75,8 +60,8 @@ export default function CritiqueDemo() {
         >
           例2：課金画面
         </button>
-      </div>
-      <div className="a11y-panel" data-coupling="group" data-inset="group">
+      </Content.Segmented>
+      <Surface.Preview gap={"group"} className="a11y-panel">
         {ng ? (
           <p className="text-danger">{spec.beforeNg}</p>
         ) : (
@@ -87,11 +72,11 @@ export default function CritiqueDemo() {
             <li>Question：{spec.question}</li>
           </ul>
         )}
-      </div>
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      <Content.Caption salience="supporting">
         Before（曖昧なダメ出し＋処方箋押し付け）と After（4段階の構造化
         Critique）を2つの実務シーンで切り替えて比較してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

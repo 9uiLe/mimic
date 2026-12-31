@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 function BookmarkIcon({ filled }: { filled: boolean }) {
   return (
@@ -13,7 +14,6 @@ function BookmarkIcon({ filled }: { filled: boolean }) {
     </svg>
   );
 }
-
 export default function CardStretchedLinkDemo() {
   const [lane, setLane] = useState<"before" | "after">("after");
   const [showHit, setShowHit] = useState(false);
@@ -23,12 +23,10 @@ export default function CardStretchedLinkDemo() {
   );
   const [detailCount, setDetailCount] = useState(0);
   const [saveCount, setSaveCount] = useState(0);
-
   const openDetail = () => {
     setDetailCount(detailCount + 1);
     setLog("カード本体のリンクが反応しました → 詳細ページへ遷移（デモなので画面は移動しません）");
   };
-
   const toggleSave = () => {
     setSaved(!saved);
     setSaveCount(saveCount + 1);
@@ -38,33 +36,17 @@ export default function CardStretchedLinkDemo() {
         : "保存ボタンだけが反応しました → 保存しました。詳細へは遷移していません。",
     );
   };
-
   return (
-    <div
-      className="demo"
-      data-demo-id="card-stretched-link"
-      data-demo-state={lane}
-      data-theme="64-card-micro-craft"
-    >
-      <label className="toggle">
-        <input
-          type="checkbox"
-          role="switch"
-          aria-checked={showHit}
-          checked={showHit}
-          onChange={(event) => {
-            setLane("after");
-            setShowHit(event.target.checked);
-          }}
-        />
-        当たり判定を表示
-      </label>
-      <div
-        className="preview-frame"
-        data-preview-frame=""
-        data-demo-panel="after"
-        data-coupling="group"
-      >
+    <Layout.DemoRoot demoId="card-stretched-link" demoState={lane} theme="64-card-micro-craft">
+      <Content.Switch
+        label="当たり判定を表示"
+        checked={showHit}
+        onChange={(event) => {
+          setLane("after");
+          setShowHit(event);
+        }}
+      ></Content.Switch>
+      <Surface.Preview gap={"group"} data-demo-panel="after">
         <article className="card-mc-stretch" data-show-hit={showHit ? "true" : undefined}>
           <div className="card-mc-stretch-media">
             <div className="card-mc-photo" data-kind="cool" aria-hidden="true">
@@ -93,23 +75,23 @@ export default function CardStretchedLinkDemo() {
             </button>
           </div>
         </article>
-      </div>
-      <p
-        className="demo-note card-mc-status"
-        data-salience="secondary"
+      </Surface.Preview>
+      <Content.Caption
         role="status"
         aria-live="polite"
+        className="card-mc-status"
+        salience="secondary"
       >
         {log}
-      </p>
-      <p className="demo-measure" data-salience="secondary">
+      </Content.Caption>
+      <Content.Measurement salience="secondary">
         詳細への遷移 {detailCount} 回 ／ 保存ボタン {saveCount} 回
-      </p>
-      <p className="demo-note" data-salience="secondary">
+      </Content.Measurement>
+      <Content.Caption salience="secondary">
         {showHit
           ? "色のついた範囲が、タイトルのリンクの ::after がカード全体に広げた当たり判定です。保存ボタンはその上に z-index で重なっているので、ボタンの範囲（破線）だけは独立して反応します。"
           : "「当たり判定を表示」を ON にすると、リンクの ::after がどこまで広がっているかと、保存ボタンが上に重なっている様子が見えます。キーボードの Tab キーでも、リンクと保存ボタンが別々にフォーカスされることを確かめられます。"}
-      </p>
+      </Content.Caption>
       <pre className="card-mc-code">{`<article class="card">
   <img src="..." alt="" />
   <h3><a class="card-link" href="/recipes/42">週末の作り置き 5品</a></h3>
@@ -121,6 +103,6 @@ export default function CardStretchedLinkDemo() {
 .card { position: relative; }
 .card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .save { position: relative; z-index: 2; }`}</pre>
-    </div>
+    </Layout.DemoRoot>
   );
 }

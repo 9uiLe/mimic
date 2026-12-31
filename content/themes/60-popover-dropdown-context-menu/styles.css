@@ -149,7 +149,7 @@
 
 [data-theme="60-popover-dropdown-context-menu"] .pdc-divider {
   height: 1px;
-  margin: var(--space-4) var(--space-8);
+  margin: 0;
   border: none;
   background: var(--color-line);
 }

@@ -1,25 +1,17 @@
 import { useState } from "react";
+import { Content, Inset, Layout } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
-
 const MODE_LABELS = {
   before: "Before: 単純反転・同輝度",
   after: "After: 段階的エレベーション",
 } satisfies Record<DemoMode, string>;
-
 export default function DarkElevationDemo() {
   const [mode, setMode] = useState<DemoMode>("after");
   const isBefore = mode === "before";
-
   return (
-    <div className="demo dark-elevation-demo" data-demo-id="dark-elevation" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="ダークモードのサーフェス戦略"
-      >
+    <Layout.DemoRoot demoId="dark-elevation" demoState={mode}>
+      <Content.Segmented label="ダークモードのサーフェス戦略">
         <button
           type="button"
           role="tab"
@@ -36,14 +28,14 @@ export default function DarkElevationDemo() {
         >
           {MODE_LABELS.after}
         </button>
-      </div>
+      </Content.Segmented>
 
-      <div
+      <Inset.Pad
         className={`dark-elevation-stage${isBefore ? " is-before" : " is-elevated"}`}
-        data-coupling="group"
-        data-inset="group"
         data-typography-exempt={isBefore ? "before-demo" : undefined}
         data-spacing-exempt={isBefore ? "before-demo" : undefined}
+        inset={"group"}
+        gap={"group"}
       >
         <header className="dark-elevation-layer dark-elevation-layer-0">
           <span className="dark-elevation-label" data-salience="primary">
@@ -65,7 +57,7 @@ export default function DarkElevationDemo() {
           </p>
 
           <article className="dark-elevation-layer dark-elevation-layer-2">
-            <div className="dark-elevation-card-head" data-layout="row" data-coupling="atom">
+            <Layout.Row className="dark-elevation-card-head" gap={"atom"}>
               <span className="dark-elevation-label" data-salience="primary">
                 Layer 2: 浮き上がるカード / シート
               </span>
@@ -75,7 +67,7 @@ export default function DarkElevationDemo() {
               >
                 {isBefore ? "埋没" : "Elevated"}
               </span>
-            </div>
+            </Layout.Row>
             <p className="dark-elevation-copy" data-salience={isBefore ? "primary" : "secondary"}>
               {isBefore
                 ? "暗い背景ではドロップシャドウが見えないため、影だけに頼るとカードが手前にあることが伝わらない。"
@@ -90,11 +82,11 @@ export default function DarkElevationDemo() {
             文字階層: {isBefore ? "均一でハレーション" : "primary / secondary / tertiary"}
           </span>
         </footer>
-      </div>
-      <p className="demo-note" data-salience="supporting">
+      </Inset.Pad>
+      <Content.Caption salience="supporting">
         3重のレイヤー（背景 → グループ →
         浮き上がるカード）を、単純なフラット反転と、段階的エレベーション設計で切り替えて比較してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

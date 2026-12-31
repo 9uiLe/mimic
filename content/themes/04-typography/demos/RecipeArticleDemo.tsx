@@ -1,31 +1,18 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Leading = "tight" | "comfortable";
 type BodySize = "sm" | "md" | "lg";
 type Tracking = "tight" | "normal" | "wide";
-
 const BODY =
   "鍋に湯を沸かし、塩をひとつまみ入れます。パスタを表示時間より1分短く茹で、茹で汁を少し取り分けておきます。フライパンでにんにくとオリーブオイルを弱火で熱し、香りが立ったら茹でたパスタと茹で汁を加えて手早く和えます。";
-
 export default function RecipeArticleDemo() {
   const [leading, setLeading] = useState<Leading>("comfortable");
   const [bodySize, setBodySize] = useState<BodySize>("md");
   const [tracking, setTracking] = useState<Tracking>("normal");
-
   return (
-    <div
-      className="demo"
-      data-demo-id="recipe-article"
-      data-demo-state="after"
-      data-theme="04-typography"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="行間"
-      >
+    <Layout.DemoRoot demoId="recipe-article" demoState="after" theme="04-typography">
+      <Content.Segmented label="行間">
         <button
           type="button"
           role="tab"
@@ -42,14 +29,8 @@ export default function RecipeArticleDemo() {
         >
           行間 1.75
         </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="本文サイズ"
-      >
+      </Content.Segmented>
+      <Content.Segmented label="本文サイズ">
         {(
           [
             ["sm", "本文 13px"],
@@ -67,14 +48,8 @@ export default function RecipeArticleDemo() {
             {label}
           </button>
         ))}
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="字間"
-      >
+      </Content.Segmented>
+      <Content.Segmented label="字間">
         {(
           [
             ["tight", "字間 詰め"],
@@ -92,12 +67,12 @@ export default function RecipeArticleDemo() {
             {label}
           </button>
         ))}
-      </div>
-      <article
-        className="preview-card"
-        data-coupling="group"
-        data-inset="group"
+      </Content.Segmented>
+      <Surface.Preview
         data-typography-exempt="typography-demo"
+        gap={"group"}
+        className="preview-card"
+        as="article"
       >
         <p data-salience="metadata">基本のレシピ · 15分</p>
         <p data-salience="primary">にんにくとオリーブオイルのパスタ</p>
@@ -114,20 +89,20 @@ export default function RecipeArticleDemo() {
           {leading === "tight" ? "1.2" : "1.75"} ／ 字間{" "}
           {tracking === "tight" ? "詰め" : tracking === "wide" ? "広げ" : "標準"}
         </p>
-      </article>
-      <p className="demo-note" data-salience="secondary">
+      </Surface.Preview>
+      <Content.Caption salience="secondary">
         行間 1.2 では、行と行の隙間がほとんどなく、漢字の塊が上下にくっついて見えます。1.75
         にすると行の通り道ができ、目が自然に次の行へ進みます。
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Content.Caption>
+      <Content.Caption salience="supporting">
         行間 1.2
         では、行と行の隙間がほとんどなく、漢字の塊が上下にくっついて見えます。次の行へ視線を移すときに、同じ行を読み返したり行を飛ばしたりしやすくなります。1.75
         にすると行の通り道ができ、目が自然に次の行へ進みます。
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Content.Caption>
+      <Content.Caption salience="supporting">
         本文 13px
         は一覧の補足なら使えますが、手順を読む文章としては小さく、行間を広げても疲れやすくなります。字間を詰めると漢字同士が窮屈になり、広げすぎると一文字ずつ拾う読み方になって、文章のまとまりが弱くなります。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

@@ -1,19 +1,23 @@
 import { useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type Direction = "a" | "b" | "c";
 type Accent = "blue" | "green" | "orange";
-
 const CRITERIA = [
   { key: "find", label: "あとで見つけやすい", weight: 3 },
   { key: "effort", label: "保存の手間が少ない", weight: 2 },
   { key: "remember", label: "作る日まで忘れない", weight: 3 },
   { key: "cost", label: "既存の構造に無理なく載る", weight: 1 },
 ];
-
 const DIRECTIONS: Record<
   Direction,
-  { name: string; idea: string; scores: number[]; note: string }
+  {
+    name: string;
+    idea: string;
+    scores: number[];
+    note: string;
+  }
 > = {
   a: {
     name: "A. 保存リスト型",
@@ -34,45 +38,40 @@ const DIRECTIONS: Record<
     note: "買い物という実際の行動に結びつく。ただし買い物リストを使わない利用者には届かず、既存機能との連携コストが大きい。",
   },
 };
-
 const DIRECTION_IDS = ["a", "b", "c"] as const satisfies readonly Direction[];
-
 function total(direction: Direction): number {
   return DIRECTIONS[direction].scores.reduce((sum, score, index) => {
     const criterion = CRITERIA[index];
     return sum + (criterion ? score * criterion.weight : 0);
   }, 0);
 }
-
 function MiniPreview({ direction, accent }: { direction: Direction | "single"; accent: Accent }) {
   const accentClass =
     accent === "green" ? "accent-green" : accent === "orange" ? "accent-orange" : "accent-blue";
-
   if (direction === "single") {
     return (
-      <div
+      <Inset.Pad
         className={`preview-card diverge-single ${accentClass}`}
-        data-coupling="pair"
-        data-inset="group"
+        inset={"group"}
+        gap={"pair"}
       >
         <p className="muted" data-salience="metadata">
           レシピ詳細
         </p>
         <div className="preview-media" aria-hidden />
-        <button
+        <Surface.Button
           type="button"
           className={`cta-primary diverge-save ${accentClass}`}
           data-demo-intentional="preview"
         >
           保存する
-        </button>
-      </div>
+        </Surface.Button>
+      </Inset.Pad>
     );
   }
-
   if (direction === "a") {
     return (
-      <div className="preview-card" data-coupling="pair" data-inset="group">
+      <Surface.Preview gap={"pair"} className="preview-card">
         <p className="muted" data-salience="metadata">
           保存済みタブ
         </p>
@@ -87,13 +86,12 @@ function MiniPreview({ direction, accent }: { direction: Direction | "single"; a
         <p className="muted diverge-nav" data-salience="metadata">
           ホーム · 保存済み · 検索
         </p>
-      </div>
+      </Surface.Preview>
     );
   }
-
   if (direction === "b") {
     return (
-      <div className="preview-card" data-coupling="pair" data-inset="group">
+      <Surface.Preview gap={"pair"} className="preview-card">
         <p className="muted" data-salience="metadata">
           今週の献立
         </p>
@@ -109,12 +107,11 @@ function MiniPreview({ direction, accent }: { direction: Direction | "single"; a
         <p className="muted" data-salience="metadata">
           保存時に「作る日」を選ぶ
         </p>
-      </div>
+      </Surface.Preview>
     );
   }
-
   return (
-    <div className="preview-card" data-coupling="pair" data-inset="group">
+    <Surface.Preview gap={"pair"} className="preview-card">
       <p className="muted" data-salience="metadata">
         買い物リスト
       </p>
@@ -131,31 +128,21 @@ function MiniPreview({ direction, accent }: { direction: Direction | "single"; a
       <p className="muted" data-salience="metadata">
         保存すると材料がリストに追加される
       </p>
-    </div>
+    </Surface.Preview>
   );
 }
-
 export default function DivergeConvergeDemo() {
   const [version, setVersion] = useState<Version>("before");
   const [accent, setAccent] = useState<Accent>("blue");
   const [focus, setFocus] = useState<Direction>("b");
   const before = version === "before";
-
   const resetAccent = () => setAccent("blue");
   const resetFocus = () => setFocus("b");
-
   const ranked = [...DIRECTION_IDS].sort((left, right) => total(right) - total(left));
   const best: Direction = ranked[0] ?? "a";
-
   return (
-    <div className="demo" data-demo-id="diverge-converge" data-demo-state={version}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="Before / After"
-      >
+    <Layout.DemoRoot demoId="diverge-converge" demoState={version}>
+      <Content.Segmented label="Before / After">
         <button
           type="button"
           role="tab"
@@ -180,7 +167,7 @@ export default function DivergeConvergeDemo() {
         >
           After（3方向の発散と評価）
         </button>
-      </div>
+      </Content.Segmented>
 
       {before ? (
         <>
@@ -194,13 +181,7 @@ export default function DivergeConvergeDemo() {
           <p className="muted" data-salience="supporting">
             レビューで議論されていること：保存ボタンの色
           </p>
-          <div
-            className="segmented"
-            data-layout="row"
-            data-coupling="group"
-            role="tablist"
-            aria-label="ボタンの色"
-          >
+          <Content.Segmented label="ボタンの色">
             {(
               [
                 ["blue", "青"],
@@ -218,18 +199,18 @@ export default function DivergeConvergeDemo() {
                 {label}
               </button>
             ))}
-          </div>
-          <p className="demo-note" data-salience="supporting">
+          </Content.Segmented>
+          <Content.Caption salience="supporting">
             <strong>Before：早期収束（Premature Convergence）</strong>{" "}
             最初に思いついた「詳細画面に保存ボタンを置く」案だけを仕上げています。議論はボタンの色に偏り、保存したレシピをあとでどう見つけるかという構造は検討されません。
-          </p>
+          </Content.Caption>
         </>
       ) : (
         <>
           <p className="muted" data-salience="supporting">
             課題：レシピを保存しても、あとで見返されず作られない。構造の異なる3案をタップして、評価の内訳を比べてください。
           </p>
-          <div className="diverge-directions" data-coupling="pair">
+          <Layout.Stack className="diverge-directions" gap={"pair"}>
             {DIRECTION_IDS.map((direction) => {
               const selected = direction === focus;
               return (
@@ -256,9 +237,9 @@ export default function DivergeConvergeDemo() {
                 </div>
               );
             })}
-          </div>
+          </Layout.Stack>
           <h3 data-salience="primary">評価軸と加重スコア</h3>
-          <div className="diverge-scores" data-coupling="pair">
+          <Layout.Stack className="diverge-scores" gap={"pair"}>
             {DIRECTION_IDS.map((direction) => {
               const selected = direction === focus;
               return (
@@ -267,10 +248,10 @@ export default function DivergeConvergeDemo() {
                   className="diverge-score-card"
                   data-selected={selected ? "true" : undefined}
                 >
-                  <div data-layout="row" data-coupling="atom">
+                  <Layout.Row gap={"atom"}>
                     <strong data-salience="primary">{DIRECTIONS[direction].name}</strong>
                     <span data-salience="secondary">合計 {total(direction)} / 45</span>
-                  </div>
+                  </Layout.Row>
                   <p className="muted" data-salience="supporting">
                     {CRITERIA.map((criterion, index) => (
                       <span key={criterion.key}>
@@ -286,13 +267,13 @@ export default function DivergeConvergeDemo() {
                 </div>
               );
             })}
-          </div>
-          <p className="demo-note" data-salience="supporting">
+          </Layout.Stack>
+          <Content.Caption salience="supporting">
             <strong>After：発散してから、明示した基準で収束</strong>{" "}
             評価軸と重みは案を見る前に決めています。点数が最も高い {DIRECTIONS[best].name}{" "}
             を選ぶ理由を、あとから誰でもたどれます。スコアは判断の材料であり、自動的に正解を決めるものではありません。
-          </p>
-          <table data-coupling="pair">
+          </Content.Caption>
+          <Layout.Stack gap={"pair"} as="table">
             <thead>
               <tr>
                 <th scope="col">観点</th>
@@ -317,14 +298,14 @@ export default function DivergeConvergeDemo() {
                 <td>点数と、捨てた理由を示せる</td>
               </tr>
             </tbody>
-          </table>
+          </Layout.Stack>
         </>
       )}
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before / After を切り替えてください。Before
         ではボタンの色を変えられますが、画面の構造は変わりません。After
         では3つの構造案をタップして、評価の内訳を比べられます。最初は Before を表示しています。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

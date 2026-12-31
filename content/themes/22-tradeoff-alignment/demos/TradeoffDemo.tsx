@@ -1,23 +1,15 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
-
 type OptionTab = "optA" | "optB";
-
 export default function TradeoffDemo() {
   const [mode, setMode] = useState<DemoMode>("before");
   const [option, setOption] = useState<OptionTab>("optB");
   const structured = mode === "after";
-
   return (
-    <div className="demo" data-demo-id="tradeoff-ddr" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="合意形成の切替"
-      >
+    <Layout.DemoRoot demoId="tradeoff-ddr" demoState={mode}>
+      <Content.Segmented label="合意形成の切替">
         <button
           type="button"
           role="tab"
@@ -34,15 +26,9 @@ export default function TradeoffDemo() {
         >
           After（DDR で合意）
         </button>
-      </div>
+      </Content.Segmented>
       {structured ? (
-        <div
-          className="segmented"
-          data-layout="row"
-          data-coupling="group"
-          role="tablist"
-          aria-label="採用案と不採用案"
-        >
+        <Content.Segmented label="採用案と不採用案">
           <button
             type="button"
             role="tab"
@@ -59,15 +45,16 @@ export default function TradeoffDemo() {
           >
             不採用案 A（必須壁）
           </button>
-        </div>
+        </Content.Segmented>
       ) : null}
-      <div
-        className="a11y-panel"
-        data-coupling="group"
-        data-inset="group"
+      <Surface.Preview
         data-spacing-exempt={!structured ? "before-demo" : undefined}
+        gap={"group"}
+        className="a11y-panel"
       >
-        <p className="demo-kicker">議題：初回起動のログイン壁をスキップ可能にするか</p>
+        <Content.Caption className="demo-kicker">
+          議題：初回起動のログイン壁をスキップ可能にするか
+        </Content.Caption>
         {!structured ? (
           <>
             <p>PM：「登録数を増やしたいからログイン必須に」</p>
@@ -95,11 +82,11 @@ export default function TradeoffDemo() {
             </ul>
           </>
         )}
-      </div>
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      <Content.Caption salience="supporting">
         Before（主観のぶつけ合い）と After（DDR
         によるトレードオフの構造化）を切り替えて、議論の解像度と合意しやすさの違いを比較してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

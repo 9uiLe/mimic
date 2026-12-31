@@ -1,12 +1,24 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Scenario = "finance" | "recipe" | "creative";
 type DemoMode = "before" | "after";
-
-type Swatch = { label: string; tone: string };
-type StepCard = { title: string; body: string; swatches: Swatch[] };
-
-const SCENARIOS: Record<Scenario, { steps: StepCard[]; result: string }> = {
+type Swatch = {
+  label: string;
+  tone: string;
+};
+type StepCard = {
+  title: string;
+  body: string;
+  swatches: Swatch[];
+};
+const SCENARIOS: Record<
+  Scenario,
+  {
+    steps: StepCard[];
+    result: string;
+  }
+> = {
   finance: {
     steps: [
       {
@@ -110,26 +122,13 @@ const SCENARIOS: Record<Scenario, { steps: StepCard[]; result: string }> = {
       "創作・AIツールの確定候補は、紫の H 305°、L 0.56、C 0.16。青の密集から離れ、ボタンとしても読めます。",
   },
 };
-
 export default function BrandColorScenarioDemo() {
   const [scenario, setScenario] = useState<Scenario>("finance");
   const [mode, setMode] = useState<DemoMode>("before");
   const current = SCENARIOS[scenario];
-
   return (
-    <div
-      className="demo"
-      data-demo-id="brand-color-scenarios"
-      data-demo-state={scenario}
-      data-scenario-mode={mode}
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="シナリオ"
-      >
+    <Layout.DemoRoot demoId="brand-color-scenarios" demoState={scenario} data-scenario-mode={mode}>
+      <Content.Segmented label="シナリオ">
         <button
           type="button"
           role="tab"
@@ -163,16 +162,16 @@ export default function BrandColorScenarioDemo() {
         >
           創作・AIツール（先進・シャープ）
         </button>
-      </div>
-      <div className="preview-frame" data-preview-frame="" data-coupling="pair" data-inset="group">
+      </Content.Segmented>
+      <Surface.Preview gap={"pair"}>
         {current.steps.map((step) => (
-          <article key={step.title} className="metric" data-inset="group">
+          <Surface.Card key={step.title} inset={"group"} as="article" className="metric">
             <p data-salience="primary">{step.title}</p>
             <p className="muted" data-salience="secondary">
               {step.body}
             </p>
             {step.swatches.length > 0 ? (
-              <div className="brand-swatch-row" data-layout="row" data-coupling="atom">
+              <Layout.Row className="brand-swatch-row" gap={"atom"}>
                 {step.swatches.map((swatch) => (
                   <span key={swatch.label} className="brand-swatch-item" data-salience="metadata">
                     <span
@@ -183,14 +182,14 @@ export default function BrandColorScenarioDemo() {
                     {swatch.label}
                   </span>
                 ))}
-              </div>
+              </Layout.Row>
             ) : null}
-          </article>
+          </Surface.Card>
         ))}
         <p className="muted" data-salience="supporting">
           {current.result}
         </p>
-      </div>
-    </div>
+      </Surface.Preview>
+    </Layout.DemoRoot>
   );
 }

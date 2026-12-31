@@ -1,27 +1,19 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type NestMode = "before" | "after";
-
 export default function NestedRadiusDemo() {
   const [nestMode, setNestMode] = useState<NestMode>("after");
   const [outerRadius, setOuterRadius] = useState(24);
   const [padding, setPadding] = useState(12);
   const innerRadius = nestMode === "after" ? Math.max(0, outerRadius - padding) : outerRadius;
-
   return (
-    <div
-      className="demo nested-radius-demo"
-      data-demo-id="nested-radius"
-      data-demo-state={nestMode}
-      data-theme="53-optical-alignment-detail"
+    <Layout.DemoRoot
+      demoId="nested-radius"
+      demoState={nestMode}
+      theme="53-optical-alignment-detail"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="入れ子角丸の比較"
-      >
+      <Content.Segmented label="入れ子角丸の比較">
         <button
           type="button"
           role="tab"
@@ -38,13 +30,13 @@ export default function NestedRadiusDemo() {
         >
           After（R_in = R_out - padding）
         </button>
-      </div>
-      <div className="nested-radius-stage" data-inset="group" data-coupling="cluster">
-        <div className="nested-radius-controls" data-layout="stack" data-coupling="pair">
+      </Content.Segmented>
+      <Surface.Preview gap={"cluster"} className="nested-radius-stage">
+        <Layout.Stack className="nested-radius-controls" gap={"pair"}>
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: kit Field/Slider renders the native control */}
           <label className="nested-radius-field">
             <span data-salience="secondary">外側の角丸 R_out：{outerRadius}px</span>
-            <input
-              type="range"
+            <Content.Slider
               min={8}
               max={36}
               value={outerRadius}
@@ -52,10 +44,10 @@ export default function NestedRadiusDemo() {
               onChange={(event) => setOuterRadius(Number(event.target.value))}
             />
           </label>
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: kit Field/Slider renders the native control */}
           <label className="nested-radius-field">
             <span data-salience="secondary">内側余白 padding：{padding}px</span>
-            <input
-              type="range"
+            <Content.Slider
               min={4}
               max={24}
               value={padding}
@@ -63,7 +55,7 @@ export default function NestedRadiusDemo() {
               onChange={(event) => setPadding(Number(event.target.value))}
             />
           </label>
-        </div>
+        </Layout.Stack>
         <div
           className="nested-radius-outer"
           data-outer={String(outerRadius)}
@@ -81,10 +73,10 @@ export default function NestedRadiusDemo() {
             </p>
           </div>
         </div>
-      </div>
-      <p className="demo-note" data-salience="secondary">
+      </Surface.Preview>
+      <Content.Caption salience="secondary">
         外側の角丸（R_out）と内側余白（padding）を動かしてみてください。Before（内外同じ角丸）では四隅の隙間が不自然に太くなることが分かります。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

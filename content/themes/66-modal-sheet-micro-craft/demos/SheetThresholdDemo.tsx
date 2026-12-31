@@ -1,18 +1,19 @@
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 const SHEET_H = 196;
 const DISMISS_RATIO = 0.35;
 const VELOCITY_LIMIT = 500;
 const RUBBER_C = 72;
-
 type Version = "before" | "after";
-type DragSample = { y: number; t: number };
-
+type DragSample = {
+  y: number;
+  t: number;
+};
 function rubber(distance: number, c: number): number {
   if (distance <= 0) return 0;
   return c * Math.log(1 + distance / c);
 }
-
 export default function SheetThresholdDemo() {
   const [version, setVersion] = useState<Version>("after");
   const [offset, setOffset] = useState(0);
@@ -28,11 +29,9 @@ export default function SheetThresholdDemo() {
   const last = useRef<DragSample | null>(null);
   const prev = useRef<DragSample | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
-
   useEffect(() => {
     panelRef.current?.style.setProperty("--sheet-shift", `${offset}px`);
   }, [offset]);
-
   const decide = (dy: number, vy: number, source: string) => {
     const byDistance = dy > SHEET_H * DISMISS_RATIO;
     const byVelocity = vy > VELOCITY_LIMIT;
@@ -52,7 +51,6 @@ export default function SheetThresholdDemo() {
       );
     }
   };
-
   const onDown = (event: PointerEvent<HTMLButtonElement>) => {
     event.currentTarget.setPointerCapture(event.pointerId);
     const sample = { y: event.clientY, t: performance.now() };
@@ -62,7 +60,6 @@ export default function SheetThresholdDemo() {
     setDragging(true);
     setFinger(0);
   };
-
   const onMove = (event: PointerEvent<HTMLDivElement>) => {
     if (!dragging || start.current === null) return;
     const now = performance.now();
@@ -73,7 +70,6 @@ export default function SheetThresholdDemo() {
     prev.current = last.current;
     last.current = { y: event.clientY, t: now };
   };
-
   const onUp = () => {
     if (!dragging || start.current === null || last.current === null) return;
     setDragging(false);
@@ -94,13 +90,11 @@ export default function SheetThresholdDemo() {
     }
     decide(dy, Math.max(0, vy), "ドラッグ");
   };
-
   const applySlider = () => {
     const dy = (distancePct / 100) * SHEET_H;
     setFinger(dy);
     decide(dy, flick, "スライダー");
   };
-
   const reset = () => {
     setOffset(0);
     setFinger(0);
@@ -108,7 +102,6 @@ export default function SheetThresholdDemo() {
     setVersion("after");
     setResult("元に戻しました。もう一度試してください。");
   };
-
   const onHandleKey = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -127,22 +120,18 @@ export default function SheetThresholdDemo() {
       decide(Math.max(0, finger), 0, "キーボード");
     }
   };
-
   const visualUp = finger < 0 ? rubber(-finger, RUBBER_C) : 0;
-
   return (
-    <div
-      className="demo"
-      data-demo-id="sheet-threshold"
-      data-demo-state={version}
-      data-theme="66-modal-sheet-micro-craft"
+    <Layout.DemoRoot
+      demoId="sheet-threshold"
+      demoState={version}
+      theme="66-modal-sheet-micro-craft"
     >
-      <div
-        className="preview-frame sheet-mc-stage"
-        data-inset="group"
+      <Surface.Preview
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
+        className="sheet-mc-stage"
       >
         <p data-salience="metadata">背景：地図と一覧</p>
         <div ref={panelRef} className="sheet-mc-panel" data-dragging={dragging ? "true" : "false"}>
@@ -160,15 +149,15 @@ export default function SheetThresholdDemo() {
             上のハンドル（高さ44pxの範囲）をつかんで上下に動かします。
           </p>
         </div>
-      </div>
+      </Surface.Preview>
+      {/* biome-ignore lint/a11y/noLabelWithoutControl: kit Field/Slider renders the native control */}
       <label className="sheet-mc-label">
         <span data-salience="secondary">
           離したときの移動距離：シート高さの {distancePct}%（
           {Math.round((distancePct / 100) * SHEET_H)}
           px）
         </span>
-        <input
-          type="range"
+        <Content.Slider
           min={0}
           max={80}
           value={distancePct}
@@ -176,10 +165,10 @@ export default function SheetThresholdDemo() {
           onChange={(event) => setDistancePct(Number(event.currentTarget.value))}
         />
       </label>
+      {/* biome-ignore lint/a11y/noLabelWithoutControl: kit Field/Slider renders the native control */}
       <label className="sheet-mc-label">
         <span data-salience="secondary">離したときの下向き速度：{flick}px/s</span>
-        <input
-          type="range"
+        <Content.Slider
           min={0}
           max={1200}
           step={20}
@@ -189,44 +178,40 @@ export default function SheetThresholdDemo() {
         />
       </label>
       <div className="sheet-mc-actions">
-        <button
-          type="button"
-          className="cta-primary"
+        <Surface.PrimaryButton
           onClick={() => {
             applySlider();
             setVersion("after");
           }}
         >
           この距離と速度で離す
-        </button>
-        <button
+        </Surface.PrimaryButton>
+        <Surface.Button
           type="button"
-          className="cta-secondary"
           onClick={() => {
             reset();
             setVersion("before");
           }}
+          tone="secondary"
         >
           シートを戻す
-        </button>
+        </Surface.Button>
       </div>
-      <p className="demo-measure">
+      <Content.Measurement>
         閉じる距離のしきい値：シート高さ {SHEET_H}px の 35% ＝ {Math.round(SHEET_H * DISMISS_RATIO)}
         px を超えたら閉じる
-      </p>
-      <p className="demo-measure">
+      </Content.Measurement>
+      <Content.Measurement>
         閉じる速度のしきい値：下向きに 500px/s を超えたら、距離が足りなくても閉じる
-      </p>
-      <p className="demo-measure">直前の速度：{velocity}px/s</p>
-      <p className="demo-measure">
+      </Content.Measurement>
+      <Content.Measurement>直前の速度：{velocity}px/s</Content.Measurement>
+      <Content.Measurement>
         上方向のラバーバンド：
         {finger < 0
           ? `指 ${Math.round(-finger)}px → 見た目 ${Math.round(visualUp)}px`
           : "上へ引っ張ると、指よりシートの動きが小さくなります"}
-      </p>
-      <p className="demo-note" data-salience="supporting">
-        {result}
-      </p>
-    </div>
+      </Content.Measurement>
+      <Content.Caption salience="supporting">{result}</Content.Caption>
+    </Layout.DemoRoot>
   );
 }

@@ -1,8 +1,8 @@
 import { useId, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type FieldScene = "default" | "focus" | "error" | "valid" | "disabled";
-
 const SCENE_KEYS = [
   "default",
   "focus",
@@ -10,7 +10,6 @@ const SCENE_KEYS = [
   "valid",
   "disabled",
 ] as const satisfies readonly FieldScene[];
-
 const SCENE_LABELS: Record<FieldScene, string> = {
   default: "Default",
   focus: "Focus",
@@ -18,7 +17,6 @@ const SCENE_LABELS: Record<FieldScene, string> = {
   valid: "Valid",
   disabled: "Disabled",
 };
-
 function validateEmail(value: string): string | null {
   if (!value.includes("@")) return "「@」より後ろにドメイン（example.com など）を入れてください。";
   const parts = value.split("@");
@@ -26,25 +24,12 @@ function validateEmail(value: string): string | null {
     return "「@」より後ろにドメイン（example.com など）を入れてください。";
   return null;
 }
-
 export default function TextFieldStatesDemo() {
   const [version, setVersion] = useState<Version>("after");
   const [scene, setScene] = useState<FieldScene>("default");
-
   return (
-    <div
-      className="demo"
-      data-demo-id="text-field-states"
-      data-demo-state={version}
-      data-theme="43-text-field"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
+    <Layout.DemoRoot demoId="text-field-states" demoState={version} theme="43-text-field">
+      <Content.Segmented label="表示バージョン">
         <button
           type="button"
           role="tab"
@@ -61,14 +46,8 @@ export default function TextFieldStatesDemo() {
         >
           After（ラベルと補助文あり）
         </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="入力状態"
-      >
+      </Content.Segmented>
+      <Content.Segmented label="入力状態">
         {SCENE_KEYS.map((key) => (
           <button
             key={key}
@@ -80,18 +59,17 @@ export default function TextFieldStatesDemo() {
             {SCENE_LABELS[key]}
           </button>
         ))}
-      </div>
+      </Content.Segmented>
       <EmailFieldPanel version={version} scene={scene} />
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before と After
         を切り替えて、同じメールアドレスの入力欄を比べてください。入力欄には実際に文字を入れられます。After
         では状態も切り替えられます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
-
 function EmailFieldPanel({ version, scene }: { version: Version; scene: FieldScene }) {
   const before = version === "before";
   const inputId = useId();
@@ -99,12 +77,10 @@ function EmailFieldPanel({ version, scene }: { version: Version; scene: FieldSce
   const [text, setText] = useState("");
   const [touched, setTouched] = useState(false);
   const [focused, setFocused] = useState(false);
-
   const forcedError = scene === "error";
   const forcedValid = scene === "valid";
   const forcedDisabled = scene === "disabled";
   const forcedFocus = scene === "focus";
-
   const liveError = before
     ? text.length > 0
       ? "エラー：E-1023"
@@ -112,12 +88,10 @@ function EmailFieldPanel({ version, scene }: { version: Version; scene: FieldSce
     : touched || forcedError
       ? validateEmail(text)
       : null;
-
   const showError = before ? Boolean(liveError) : forcedError || (touched && Boolean(liveError));
   const showValid = !before && forcedValid && !showError && text.length > 0;
   const disabled = !before && forcedDisabled;
   const isFocused = before ? false : forcedFocus || focused;
-
   const note = before
     ? "Before：1文字で赤枠と意味不明なエラーコード。プレースホルダーだけが欄の意味を示します。"
     : disabled
@@ -129,20 +103,18 @@ function EmailFieldPanel({ version, scene }: { version: Version; scene: FieldSce
           : isFocused
             ? "Focus：枠を太くし、外側に少し離してフォーカスリングを描きます。今どの欄に入力しているかが分かります。"
             : "Default：ラベルは入力欄の上に常に表示され、入力しても消えません。補助文が、何に使われるかを先に伝えます。先頭の「@」は入力の種類を示す接頭辞です。";
-
   return (
-    <div data-coupling="group" data-inset="group">
-      <div
-        className="field-demo-panel"
-        data-inset="group"
-        data-coupling="pair"
+    <Inset.Pad inset={"group"} gap={"group"}>
+      <Surface.Preview
         data-spacing-exempt={before ? "before-demo" : undefined}
         data-typography-exempt={before ? "before-demo" : undefined}
+        gap={"pair"}
+        className="field-demo-panel"
       >
         <p data-salience="primary">アカウント登録</p>
         {before ? (
-          <div data-layout="stack" data-coupling="atom">
-            <input
+          <Layout.Stack gap={"atom"}>
+            <Surface.Field
               id={inputId}
               className="field-before-input"
               type="text"
@@ -156,13 +128,13 @@ function EmailFieldPanel({ version, scene }: { version: Version; scene: FieldSce
                 {liveError}
               </p>
             ) : (
-              <p className="demo-note" data-salience="supporting">
+              <Content.Caption salience="supporting">
                 入力欄に文字を入れてみてください。
-              </p>
+              </Content.Caption>
             )}
-          </div>
+          </Layout.Stack>
         ) : (
-          <div className="field-after" data-layout="stack" data-coupling="atom">
+          <Layout.Stack className="field-after" gap={"atom"}>
             <label htmlFor={inputId} data-salience="secondary">
               メールアドレス <span data-salience="metadata">必須</span>
             </label>
@@ -172,7 +144,7 @@ function EmailFieldPanel({ version, scene }: { version: Version; scene: FieldSce
               <span className="field-affix" data-salience="metadata" aria-hidden="true">
                 @
               </span>
-              <input
+              <Surface.Field
                 id={inputId}
                 className="field-after-input"
                 type="email"
@@ -216,12 +188,10 @@ function EmailFieldPanel({ version, scene }: { version: Version; scene: FieldSce
                 <>確認メールをこのアドレスに送ります。</>
               )}
             </p>
-          </div>
+          </Layout.Stack>
         )}
-      </div>
-      <p className="demo-note" data-salience="supporting">
-        {note}
-      </p>
-    </div>
+      </Surface.Preview>
+      <Content.Caption salience="supporting">{note}</Content.Caption>
+    </Inset.Pad>
   );
 }

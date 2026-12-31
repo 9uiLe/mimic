@@ -1,36 +1,23 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
 type Panel = "task" | "log";
-
 export default function UsabilityTestDemo() {
   const [mode, setMode] = useState<DemoMode>("before");
   const [panel, setPanel] = useState<Panel>("task");
   const before = mode === "before";
-
   return (
-    <div className="demo" data-demo-id="usability-test" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="テスト設計の切替"
-      >
+    <Layout.DemoRoot demoId="usability-test" demoState={mode}>
+      <Content.Segmented label="テスト設計の切替">
         <button type="button" role="tab" aria-selected={before} onClick={() => setMode("before")}>
           Before（誘導尋問）
         </button>
         <button type="button" role="tab" aria-selected={!before} onClick={() => setMode("after")}>
           After（シナリオ観察）
         </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="記録パネル"
-      >
+      </Content.Segmented>
+      <Content.Segmented label="記録パネル">
         <button
           type="button"
           role="tab"
@@ -47,22 +34,23 @@ export default function UsabilityTestDemo() {
         >
           2. 観察ログと結論
         </button>
-      </div>
-      <div
-        className="a11y-panel"
-        data-coupling="group"
-        data-inset="group"
+      </Content.Segmented>
+      <Surface.Preview
         data-spacing-exempt={before ? "before-demo" : undefined}
+        gap={"group"}
+        className="a11y-panel"
       >
-        <p className="demo-kicker">検証対象：家計簿アプリの「固定費の自動登録」</p>
+        <Content.Caption className="demo-kicker">
+          検証対象：家計簿アプリの「固定費の自動登録」
+        </Content.Caption>
         {before ? (
           <>
             <p className="text-danger">
               ファシリテーター（NG）：「右上の自動ルールボタン、便利ですよね？」
             </p>
-            <p className="demo-note">
+            <Content.Caption>
               ボタン名を先に教え、同意を促すため発見性の検証が成立せず、お世辞回答が増えます。
-            </p>
+            </Content.Caption>
             <p className="muted">
               メモ：「すごく便利」「色をもっと緑に」→ 結論：好評なのでリリース。
             </p>
@@ -73,9 +61,9 @@ export default function UsabilityTestDemo() {
             <p>
               毎月25日に引き落とされる家賃8万円を、毎回手入力しなくて済むように設定したいとします。普段の使い方で、声に出しながら操作してください。正解はありません。
             </p>
-            <p className="demo-note">
+            <Content.Caption>
               UI上のボタン名を口にしないため、本当に見つけられるかを検証できます。
-            </p>
+            </Content.Caption>
           </>
         ) : (
           <>
@@ -87,16 +75,16 @@ export default function UsabilityTestDemo() {
               <li>00:34 — 「設定タブかな？」と発話し設定へ。</li>
               <li>00:51 — 「自動ルール」に気づかず断念。</li>
             </ul>
-            <p className="demo-note">
+            <Content.Caption>
               結論：支出追加フォーム内に「毎月繰り返す」トグルを置く情報設計修正へ（色変更ではない）。
-            </p>
+            </Content.Caption>
           </>
         )}
-      </div>
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      <Content.Caption salience="supporting">
         Before（誘導質問）と
         After（シナリオタスク）を切り替え、さらに「タスク指示」と「観察ログ」タブを見比べて、得られる発見の質がどう激変するか確認してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

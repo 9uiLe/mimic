@@ -196,7 +196,7 @@
 
 [data-theme="62-avatar-media-carousel"] .amc-count {
   font-variant-numeric: tabular-nums;
-  margin-left: var(--space-8);
+  margin-left: 0;
 }
 
 [data-theme="62-avatar-media-carousel"] .amc-note {

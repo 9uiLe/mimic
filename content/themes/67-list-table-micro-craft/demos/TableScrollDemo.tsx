@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
-
 function TableScrollRegion({
   children,
   onScroll,
@@ -26,7 +26,6 @@ function TableScrollRegion({
     </section>
   );
 }
-
 function TablePane({ crafted, label }: { crafted: boolean; label: string }) {
   const ref = useRef<HTMLElement | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -41,23 +40,20 @@ function TablePane({ crafted, label }: { crafted: boolean; label: string }) {
     ["伊藤", "進行中", "1/12", "4.0h", "22,000", "12/24"],
     ["渡辺", "完了", "12/15", "7.5h", "54,100", "12/16"],
   ];
-
   const measure = (el: HTMLElement) => {
     setScrollTop(el.scrollTop);
     setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
   };
-
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     setScrollTop(el.scrollTop);
     setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
   }, []);
-
   return (
     <div className="table-mc-pane" data-demo-panel={crafted ? "after" : "before"}>
       <p data-salience="primary">{label}</p>
-      <div className="preview-frame table-mc-wrap">
+      <Surface.Preview className="table-mc-wrap">
         <TableScrollRegion
           label={`${label}（横スクロール）`}
           regionRef={(node) => {
@@ -92,37 +88,31 @@ function TablePane({ crafted, label }: { crafted: boolean; label: string }) {
           </table>
         </TableScrollRegion>
         {crafted && canRight ? <div className="table-mc-fade" aria-hidden="true" /> : null}
-      </div>
-      <p className="demo-measure">
+      </Surface.Preview>
+      <Content.Measurement>
         scrollTop = {Math.round(scrollTop)}px ／ 影：
         {crafted ? (scrolled ? "表示" : "なし") : "枠線は常時"} ／ 右端フェード：
         {crafted ? (canRight ? "表示" : "右端なので消灯") : "なし"}
-      </p>
+      </Content.Measurement>
     </div>
   );
 }
-
 export default function TableScrollDemo() {
   const [version, setVersion] = useState<Version>("after");
   return (
-    <div
-      className="demo"
-      data-demo-id="table-scroll"
-      data-demo-state={version}
-      data-theme="67-list-table-micro-craft"
-    >
-      <p className="demo-note" data-salience="supporting">
+    <Layout.DemoRoot demoId="table-scroll" demoState={version} theme="67-list-table-micro-craft">
+      <Content.Caption salience="supporting">
         表の中を上下・左右にスクロールしてください。After は先頭では影がなく、1px
         でも下がるとヘッダーの下に影が出ます。右にまだ列があるあいだは、右端が薄く消えます。
-      </p>
+      </Content.Caption>
       <TablePane crafted={false} label="Before：最初から濃い枠線" />
       <TablePane crafted label="After：スクロールしたときだけ影" />
-      <button type="button" className="cta-secondary" onClick={() => setVersion("before")}>
+      <Surface.Button type="button" onClick={() => setVersion("before")} tone="secondary">
         Before の表を確認する
-      </button>
-      <button type="button" className="cta-secondary" onClick={() => setVersion("after")}>
+      </Surface.Button>
+      <Surface.Button type="button" onClick={() => setVersion("after")} tone="secondary">
         After の表を確認する
-      </button>
-    </div>
+      </Surface.Button>
+    </Layout.DemoRoot>
   );
 }

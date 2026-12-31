@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Scenario = "notify" | "sort" | "pref";
 type Version = "before" | "after";
-
 const PREFS = [
   "北海道",
   "青森県",
@@ -52,9 +52,7 @@ const PREFS = [
   "鹿児島県",
   "沖縄県",
 ];
-
 const SORTS = ["新しい順", "人気順", "調理時間が短い順"];
-
 function SwitchControl({
   on,
   onToggle,
@@ -77,12 +75,10 @@ function SwitchControl({
     </button>
   );
 }
-
 export default function ControlSelectionDemo() {
   const [scenario, setScenario] = useState<Scenario>("notify");
   const [version, setVersion] = useState<Version>("before");
   const before = version === "before";
-
   const [applied, setApplied] = useState(true);
   const [draft, setDraft] = useState(true);
   const [sort, setSort] = useState(SORTS[0]);
@@ -93,7 +89,6 @@ export default function ControlSelectionDemo() {
   const openPrefRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-
   const resetDemoState = () => {
     setApplied(true);
     setDraft(true);
@@ -103,7 +98,6 @@ export default function ControlSelectionDemo() {
     setSheetOpen(false);
     setQuery("");
   };
-
   useEffect(() => {
     if (!sheetOpen) return;
     const dialog = dialogRef.current;
@@ -117,14 +111,11 @@ export default function ControlSelectionDemo() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [sheetOpen]);
-
   const dirty = draft !== applied;
   const filtered = PREFS.filter((p) => query.trim() === "" || p.includes(query.trim()));
-
   let title = "設定";
   if (scenario === "sort") title = "レシピ一覧";
   if (scenario === "pref") title = "配送先の入力";
-
   const note = (() => {
     if (scenario === "notify") {
       return before
@@ -140,16 +131,9 @@ export default function ControlSelectionDemo() {
       ? "47個のラジオボタンを画面に並べています。フォームが長くなり、下の入力欄が画面外へ押し出されます。"
       : "6個以上の排他選択は1行に畳み、検索付きシートで選びます。フォームは短く保たれます。";
   })();
-
   return (
-    <div className="demo" data-demo-id="control-selection" data-demo-state={version}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="場面"
-      >
+    <Layout.DemoRoot demoId="control-selection" demoState={version}>
+      <Content.Segmented label="場面">
         {(
           [
             ["notify", "通知ON/OFF（即時反映）"],
@@ -170,14 +154,8 @@ export default function ControlSelectionDemo() {
             {label}
           </button>
         ))}
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="Before / After"
-      >
+      </Content.Segmented>
+      <Content.Segmented label="Before / After">
         <button
           type="button"
           role="tab"
@@ -200,44 +178,45 @@ export default function ControlSelectionDemo() {
         >
           After（合うコントロール）
         </button>
-      </div>
+      </Content.Segmented>
 
-      <div
-        className="phone-frame control-phone"
-        data-demo-panel={before ? "before" : undefined}
+      <Surface.Preview
         data-spacing-exempt={before ? "before-demo" : undefined}
         data-typography-exempt={before ? "before-demo" : undefined}
+        data-demo-panel={before ? "before" : undefined}
+        className="phone-frame control-phone"
       >
-        <p className="demo-kicker" data-salience="metadata" data-inset="group">
+        <Content.Caption className="demo-kicker" salience="metadata">
           {title}
-        </p>
-        <div className="phone-body" data-coupling="group" data-inset="group">
+        </Content.Caption>
+        <Surface.Card inset={"group"} gap={"group"} className="phone-body">
           {scenario === "notify" ? (
             <>
-              <div className="settings-row" data-layout="row" data-coupling="atom">
+              <Layout.Row className="settings-row" gap={"atom"}>
                 <span data-salience="secondary">新着レシピの通知</span>
                 <SwitchControl
                   label="新着レシピの通知"
                   on={before ? draft : applied}
                   onToggle={() => (before ? setDraft(!draft) : setApplied(!applied))}
                 />
-              </div>
-              <p className="status" data-inset="group" data-salience="supporting" role="status">
+              </Layout.Row>
+              <Surface.Card
+                data-salience="supporting"
+                role="status"
+                inset={"group"}
+                as="p"
+                className="status"
+              >
                 {before
                   ? dirty
                     ? `スイッチは動きましたが、実際の通知は「${applied ? "オン" : "オフ"}」のままです。保存を押さないと反映されません。`
                     : `現在の通知：${applied ? "オン" : "オフ"}。スイッチを切り替えてみてください。`
                   : `現在の通知：${applied ? "オン" : "オフ"}。切り替えた瞬間に反映されます。`}
-              </p>
+              </Surface.Card>
               {before ? (
-                <button
-                  type="button"
-                  className="cta-primary"
-                  disabled={!dirty}
-                  onClick={() => setApplied(draft)}
-                >
+                <Surface.PrimaryButton disabled={!dirty} onClick={() => setApplied(draft)}>
                   保存
-                </button>
+                </Surface.PrimaryButton>
               ) : null}
             </>
           ) : null}
@@ -261,14 +240,14 @@ export default function ControlSelectionDemo() {
                     </span>
                   </button>
                   {menuOpen ? (
-                    <div
+                    <Layout.Stack
                       className="dropdown-panel"
-                      data-coupling="atom"
                       role="listbox"
                       aria-label="並び順"
+                      gap={"atom"}
                     >
                       {SORTS.map((s) => (
-                        <button
+                        <Surface.Button
                           key={s}
                           type="button"
                           role="option"
@@ -279,9 +258,9 @@ export default function ControlSelectionDemo() {
                           }}
                         >
                           {s}
-                        </button>
+                        </Surface.Button>
                       ))}
-                    </div>
+                    </Layout.Stack>
                   ) : null}
                   <p className="muted" data-salience="supporting" role="status">
                     表示中：{sort}。3つの選択肢のうち2つは、ドロップダウンを開くまで見えません。
@@ -289,13 +268,7 @@ export default function ControlSelectionDemo() {
                 </>
               ) : (
                 <>
-                  <div
-                    className="segmented sort-segments"
-                    data-layout="row"
-                    data-coupling="atom"
-                    role="radiogroup"
-                    aria-label="並び順"
-                  >
+                  <Content.Segmented label="並び順" className="sort-segments">
                     {SORTS.map((s) => (
                       // biome-ignore lint/a11y/useSemanticElements: segmented sort control uses radio pattern
                       <button
@@ -308,7 +281,7 @@ export default function ControlSelectionDemo() {
                         {s}
                       </button>
                     ))}
-                  </div>
+                  </Content.Segmented>
                   <p className="muted text-success" data-salience="supporting" role="status">
                     表示中：{sort}。3つの選択肢が常に見えていて、1タップで切り替えられます。
                   </p>
@@ -363,17 +336,16 @@ export default function ControlSelectionDemo() {
                 <span className="muted">{pref ?? "選択してください"} ›</span>
               </button>
               {sheetOpen ? (
-                <div
+                <Surface.Preview
                   ref={dialogRef}
-                  className="preview-card pref-sheet"
-                  data-coupling="pair"
-                  data-inset="pair"
                   role="dialog"
                   aria-label="都道府県を選択"
+                  gap={"pair"}
+                  className="preview-card pref-sheet"
                 >
-                  <div data-layout="row" data-coupling="atom">
+                  <Layout.Row gap={"atom"}>
                     <strong data-salience="primary">都道府県を選択</strong>
-                    <button
+                    <Surface.Button
                       type="button"
                       onClick={() => {
                         setSheetOpen(false);
@@ -381,11 +353,12 @@ export default function ControlSelectionDemo() {
                       }}
                     >
                       閉じる
-                    </button>
-                  </div>
-                  <label className="toggle" data-coupling="atom" data-salience="secondary">
+                    </Surface.Button>
+                  </Layout.Row>
+                  {/* biome-ignore lint/a11y/noLabelWithoutControl: kit Field/Slider renders the native control */}
+                  <label className="pref-search" data-salience="secondary">
                     <span>検索</span>
-                    <input
+                    <Surface.Field
                       ref={searchRef}
                       type="search"
                       value={query}
@@ -393,14 +366,14 @@ export default function ControlSelectionDemo() {
                       placeholder="例：東京"
                     />
                   </label>
-                  <div className="pref-sheet-list" data-coupling="atom">
+                  <Layout.Stack className="pref-sheet-list" gap={"atom"}>
                     {filtered.length === 0 ? (
                       <p className="muted" data-salience="supporting">
                         一致する都道府県がありません。
                       </p>
                     ) : (
                       filtered.map((p) => (
-                        <button
+                        <Surface.Button
                           key={p}
                           type="button"
                           onClick={() => {
@@ -412,34 +385,40 @@ export default function ControlSelectionDemo() {
                         >
                           <span>{p}</span>
                           {p === pref ? <span className="text-accent">✓</span> : null}
-                        </button>
+                        </Surface.Button>
                       ))
                     )}
-                  </div>
-                </div>
+                  </Layout.Stack>
+                </Surface.Preview>
               ) : null}
-              <p className="status" data-inset="group" data-salience="supporting" role="status">
+              <Surface.Card
+                data-salience="supporting"
+                role="status"
+                inset={"group"}
+                as="p"
+                className="status"
+              >
                 {pref ? `選択中：${pref}。` : "未選択。行をタップしてシートを開いてください。"}
                 フォーム上は1行に収まり、シート内の検索で目的の県まで絞り込めます。
-              </p>
+              </Surface.Card>
               <p className="muted pref-ghost-field" data-salience="metadata">
                 市区町村・番地（すぐ下に続けて入力できます）
               </p>
             </>
           ) : null}
-        </div>
-      </div>
+        </Surface.Card>
+      </Surface.Preview>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         <strong>
           {before
             ? "Before：選択の性質に合わないコントロール"
             : "After：選択の性質に合うコントロール"}
         </strong>{" "}
         {note}
-      </p>
+      </Content.Caption>
 
-      <table data-coupling="pair">
+      <Layout.Stack gap={"pair"} as="table">
         <thead>
           <tr>
             <th scope="col">選択の性質</th>
@@ -469,12 +448,12 @@ export default function ControlSelectionDemo() {
             <td>ラジオボタンの長い一覧</td>
           </tr>
         </tbody>
-      </table>
-      <p className="demo-note" data-salience="supporting">
+      </Layout.Stack>
+      <Content.Caption salience="supporting">
         3つの場面と、Before / After
         を切り替えてください。画面の中のスイッチ、ドロップダウン、ラジオボタン、シートは実際に操作できます。最初は「通知ON/OFF」の
         Before を表示しています。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

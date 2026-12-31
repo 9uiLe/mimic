@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
-
 const LAYERS = [
   {
     id: "tokens",
@@ -29,7 +29,6 @@ const LAYERS = [
     leak: "離脱・レイジタップ悪化",
   },
 ] as const;
-
 export default function QualityLayersDemo() {
   const [mode, setMode] = useState<DemoMode>("before");
   const [enabled, setEnabled] = useState<Record<string, boolean>>({
@@ -40,20 +39,12 @@ export default function QualityLayersDemo() {
     telemetry: true,
   });
   const humanOnly = mode === "before";
-
   const leaks = humanOnly
     ? LAYERS.map((l) => l.leak)
     : LAYERS.filter((l) => !enabled[l.id]).map((l) => l.leak);
-
   return (
-    <div className="demo" data-demo-id="quality-layers" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="品質システムの切替"
-      >
+    <Layout.DemoRoot demoId="quality-layers" demoState={mode}>
+      <Content.Segmented label="品質システムの切替">
         <button
           type="button"
           role="tab"
@@ -70,33 +61,28 @@ export default function QualityLayersDemo() {
         >
           After（5層品質システム）
         </button>
-      </div>
+      </Content.Segmented>
       {!humanOnly ? (
-        <fieldset className="demo-vars" data-coupling="pair" data-inset="group">
+        <Surface.Fieldset gap={"pair"} inset={"group"}>
           <legend>レイヤーのオン・オフ</legend>
-          <div data-layout="row" data-coupling="atom">
+          <Layout.Row gap={"atom"}>
             {LAYERS.map((layer) => (
-              <label key={layer.id} className="toggle">
-                <input
-                  type="checkbox"
-                  role="switch"
-                  aria-checked={enabled[layer.id]}
-                  checked={enabled[layer.id]}
-                  onChange={(e) => setEnabled((s) => ({ ...s, [layer.id]: e.target.checked }))}
-                />
-                {layer.label}
-              </label>
+              <Content.Switch
+                key={layer.id}
+                label={layer.label}
+                checked={Boolean(enabled[layer.id])}
+                onChange={(checked) => setEnabled({ ...enabled, [layer.id]: checked })}
+              ></Content.Switch>
             ))}
-          </div>
-        </fieldset>
+          </Layout.Row>
+        </Surface.Fieldset>
       ) : null}
-      <div
-        className="a11y-panel"
-        data-coupling="group"
-        data-inset="group"
+      <Surface.Preview
         data-spacing-exempt={humanOnly ? "before-demo" : undefined}
+        gap={"group"}
+        className="a11y-panel"
       >
-        <p className="demo-kicker">本番へ流出する欠陥</p>
+        <Content.Caption className="demo-kicker">本番へ流出する欠陥</Content.Caption>
         {leaks.length ? (
           <ul>
             {leaks.map((leak) => (
@@ -108,11 +94,11 @@ export default function QualityLayersDemo() {
         ) : (
           <p className="text-success">機械層で崩壊を弾き、人間は目的整合と批評に集中できます。</p>
         )}
-      </div>
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      <Content.Caption salience="supporting">
         Before（属人的な目視頼み）と
         After（5層の品質システム）を切り替え、各レイヤーのトグルをオン・オフして「どの層が外れると、どの欠陥が本番へ流出するか」を確かめてください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

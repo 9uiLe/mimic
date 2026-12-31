@@ -265,7 +265,9 @@ describe("site surface and accent CSS", () => {
     expect(css).toMatch(
       /\.theme-card\[data-status="planned"\] \{[^}]*background: var\(--color-bg-subtle\);/s,
     );
-    expect(css).toMatch(/\.preview-frame,[\s\S]*border: 1px solid var\(--color-line\);/);
+    expect(css).toMatch(
+      /\[data-component="Preview"\][\s\S]*border: 1px solid var\(--color-line\);/,
+    );
     expect(css).not.toMatch(/article\.demo \{/);
     expect(css).toMatch(/dt\[data-salience="primary"\] \{[^}]*color: var\(--color-ink\);/s);
     expect(css).toMatch(/\.metric strong \{[^}]*color: var\(--color-ink\);/s);

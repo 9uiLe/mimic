@@ -1,20 +1,13 @@
 import { type ReactNode, useEffect, useId, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
-
 export default function ConsentDemo() {
   const [mode, setMode] = useState<DemoMode>("before");
   const panelBase = useId();
-
   return (
-    <div className="demo" data-demo-id="consent-trial" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="無料トライアル同意画面の Before / After"
-      >
+    <Layout.DemoRoot demoId="consent-trial" demoState={mode}>
+      <Content.Segmented label="無料トライアル同意画面の Before / After">
         <button
           type="button"
           role="tab"
@@ -35,7 +28,7 @@ export default function ConsentDemo() {
         >
           After（倫理的ナッジ）
         </button>
-      </div>
+      </Content.Segmented>
 
       <TabPanel
         id={`${panelBase}-panel-before`}
@@ -52,18 +45,17 @@ export default function ConsentDemo() {
         <ConsentPanel variant="after" />
       </TabPanel>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         ボタンやチェックを押して、事前同意・コンファームシェイミングと、対等な選択の差を比べてください。
-      </p>
+      </Content.Caption>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         無料トライアル登録の画面です。Before と After
         を切り替え、ボタンやチェックを実際に押して、それぞれの選択がどう扱われるかを比べてください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
-
 function TabPanel({
   id,
   labelledBy,
@@ -88,7 +80,6 @@ function TabPanel({
     </div>
   );
 }
-
 function ConsentPanel({ variant }: { variant: DemoMode }) {
   const before = variant === "before";
   const exempt = before ? "before-demo" : undefined;
@@ -96,7 +87,6 @@ function ConsentPanel({ variant }: { variant: DemoMode }) {
   const [darkResult, setDarkResult] = useState("");
   const [ethical, setEthical] = useState<"none" | "yes" | "no">("none");
   const [reminder, setReminder] = useState(true);
-
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset interactive state when Before/After changes
   useEffect(() => {
     setDarkOptIn(true);
@@ -104,34 +94,28 @@ function ConsentPanel({ variant }: { variant: DemoMode }) {
     setEthical("none");
     setReminder(true);
   }, [before]);
-
   if (before) {
     return (
-      <article
-        className="plan-card"
-        data-demo-panel="before"
-        data-coupling="pair"
-        data-inset="group"
+      <Surface.Preview
         data-spacing-exempt={exempt}
         data-typography-exempt={exempt}
         data-crap-exempt={exempt}
+        gap={"pair"}
+        data-demo-panel="before"
+        className="plan-card"
+        as="article"
       >
         <p className="text-danger" data-salience="metadata">
           Before：ダークパターン
         </p>
         <p data-salience="primary">プレミアムを7日間無料で試す</p>
         <p data-salience="secondary">限定オファー。今だけ特別価格でご案内します。</p>
-        <label className="toggle">
-          <input
-            type="checkbox"
-            checked={darkOptIn}
-            onChange={(event) => setDarkOptIn(event.target.checked)}
-          />
-          パートナー企業からのお得な情報メールを受け取る（初期状態でチェック済み）
-        </label>
-        <button
-          type="button"
-          className="cta-primary"
+        <Content.Switch
+          label="パートナー企業からのお得な情報メールを受け取る（初期状態でチェック済み）"
+          checked={darkOptIn}
+          onChange={(checked) => setDarkOptIn(checked)}
+        ></Content.Switch>
+        <Surface.PrimaryButton
           onClick={() =>
             setDarkResult(
               darkOptIn
@@ -141,38 +125,44 @@ function ConsentPanel({ variant }: { variant: DemoMode }) {
           }
         >
           無料で始める
-        </button>
-        <button
+        </Surface.PrimaryButton>
+        <Surface.Button
           type="button"
-          className="cta-flat shame-link"
           data-salience="metadata"
           onClick={() =>
             setDarkResult(
               "閉じました。ただし「損してもいい」と自分で宣言させられた感覚が残ります。",
             )
           }
+          className="shame-link"
+          tone="flat"
         >
           損してもいいので閉じる
-        </button>
+        </Surface.Button>
         {darkResult ? (
-          <p className="status" data-inset="group" data-salience="secondary" role="status">
+          <Surface.Card
+            data-salience="secondary"
+            role="status"
+            inset={"group"}
+            as="p"
+            className="status"
+          >
             {darkResult}
-          </p>
+          </Surface.Card>
         ) : null}
         <p data-salience="metadata">
           問題点：同意が事前にチェックされている（既定値の悪用）、拒否の選択肢が小さく目立たないリンクになっている（視覚的干渉）、拒否の文言が利用者を恥じさせる（コンファームシェイミング）。
         </p>
-      </article>
+      </Surface.Preview>
     );
   }
-
   return (
-    <article
-      className="plan-card"
-      data-demo-panel="after"
-      data-coupling="pair"
-      data-inset="group"
+    <Surface.Preview
       data-crap-scope=""
+      gap={"pair"}
+      data-demo-panel="after"
+      className="plan-card"
+      as="article"
     >
       <p className="text-accent" data-salience="metadata">
         After：倫理的なナッジ
@@ -182,39 +172,34 @@ function ConsentPanel({ variant }: { variant: DemoMode }) {
         無料期間は今日から7日間。終了の2日前にお知らせします。期間中に解約すれば料金はかかりません。
       </p>
       <p data-salience="primary">パートナー企業からの情報メールを受け取りますか？</p>
-      <div data-layout="row" data-coupling="atom">
-        <button
+      <Layout.Row gap={"atom"}>
+        <Surface.Button
           type="button"
-          className="cta-secondary"
           aria-pressed={ethical === "yes"}
           onClick={() => setEthical((current) => (current === "yes" ? "none" : "yes"))}
+          tone="secondary"
         >
           受け取る{ethical === "yes" ? "（選択中）" : ""}
-        </button>
-        <button
+        </Surface.Button>
+        <Surface.Button
           type="button"
-          className="cta-secondary"
           aria-pressed={ethical === "no"}
           onClick={() => setEthical((current) => (current === "no" ? "none" : "no"))}
+          tone="secondary"
         >
           受け取らない{ethical === "no" ? "（選択中）" : ""}
-        </button>
-      </div>
+        </Surface.Button>
+      </Layout.Row>
       <p data-salience="metadata">
         どちらも同じ見た目・同じ大きさです。初期状態は未選択で、選ばなくても登録できます。
       </p>
-      <label className="toggle">
-        <input
-          type="checkbox"
-          checked={reminder}
-          onChange={(event) => setReminder(event.target.checked)}
-        />
-        無料期間が終わる2日前に、自分宛てにリマインドを送る（利用者のための既定値）
-      </label>
-      <div data-layout="row" data-coupling="atom">
-        <button
-          type="button"
-          className="cta-primary"
+      <Content.Switch
+        label="無料期間が終わる2日前に、自分宛てにリマインドを送る（利用者のための既定値）"
+        checked={reminder}
+        onChange={(checked) => setReminder(checked)}
+      ></Content.Switch>
+      <Layout.Row gap={"atom"}>
+        <Surface.PrimaryButton
           onClick={() =>
             setDarkResult(
               ethical === "none"
@@ -226,26 +211,32 @@ function ConsentPanel({ variant }: { variant: DemoMode }) {
           }
         >
           無料で始める
-        </button>
-        <button
+        </Surface.PrimaryButton>
+        <Surface.Button
           type="button"
-          className="cta-secondary"
           onClick={() => {
             setEthical("none");
             setDarkResult("今は見送ります。いつでも設定から再開できます。");
           }}
+          tone="secondary"
         >
           今はしない
-        </button>
-      </div>
+        </Surface.Button>
+      </Layout.Row>
       {darkResult ? (
-        <p className="status" data-inset="group" data-salience="secondary" role="status">
+        <Surface.Card
+          data-salience="secondary"
+          role="status"
+          inset={"group"}
+          as="p"
+          className="status"
+        >
           {darkResult}
-        </p>
+        </Surface.Card>
       ) : null}
       <p data-salience="metadata">
         改善点：選択は対等、拒否は中立、条件と日付は事前明示、既定値は利用者の利益向き。
       </p>
-    </article>
+    </Surface.Preview>
   );
 }

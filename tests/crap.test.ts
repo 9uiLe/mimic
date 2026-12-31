@@ -50,8 +50,8 @@ describe("CRAP static invariants", () => {
     const css = compileCrapCss();
     expect(css).toContain('[data-coupling="atom"]');
     expect(css).toContain('[data-coupling="section"] {\n  gap: var(--space-32);');
-    expect(css).toContain('[data-demo-id] [data-coupling="section"] {\n  gap: var(--space-32);');
-    expect(css).toContain("h3 + p");
+    expect(css).toContain('[data-inset="preview"] {\n  padding: var(--demo-preview-inset);');
+    expect(css).not.toContain("margin-block-start");
     expect(css).toContain('[data-inset="section"] {\n  padding: var(--space-32);');
     expect(css).toContain('[data-inset="group"] {\n  padding: var(--space-16);');
     expect(css).toContain('[data-inset="cluster"] {\n  padding: var(--space-24);');

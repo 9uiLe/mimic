@@ -1,7 +1,7 @@
 import { type MouseEvent, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
-
 export default function FittsTapDemo() {
   const [mode, setMode] = useState<DemoMode>("before");
   const [showArea, setShowArea] = useState(false);
@@ -10,22 +10,14 @@ export default function FittsTapDemo() {
   const [note, setNote] = useState(
     "カードの中をタップしてみてください。ボタン以外をタップするとミスとして数えます。",
   );
-
   const reset = () => {
     setHits(0);
     setMisses(0);
     setNote("カウントをリセットしました。");
   };
-
   return (
-    <div className="demo" data-demo-id="fitts-tap" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="フィッツデモの表示切替"
-      >
+    <Layout.DemoRoot demoId="fitts-tap" demoState={mode}>
+      <Content.Segmented label="フィッツデモの表示切替">
         <button
           type="button"
           role="tab"
@@ -42,17 +34,12 @@ export default function FittsTapDemo() {
         >
           After（44pt以上・下部）
         </button>
-      </div>
-      <label className="toggle">
-        <input
-          type="checkbox"
-          role="switch"
-          aria-checked={showArea}
-          checked={showArea}
-          onChange={(event) => setShowArea(event.target.checked)}
-        />
-        タップ領域の輪郭を表示する
-      </label>
+      </Content.Segmented>
+      <Content.Switch
+        label="タップ領域の輪郭を表示する"
+        checked={showArea}
+        onChange={(checked) => setShowArea(checked)}
+      ></Content.Switch>
       <p className="muted" data-salience="metadata">
         当たり {hits} ／ ミス {misses}
       </p>
@@ -68,23 +55,20 @@ export default function FittsTapDemo() {
         }}
         onNote={setNote}
       />
-      <button type="button" className="cta-secondary" onClick={reset}>
+      <Surface.Button type="button" onClick={reset} tone="secondary">
         リセット
-      </button>
-      <p className="demo-note" data-salience="supporting">
-        {note}
-      </p>
+      </Surface.Button>
+      <Content.Caption salience="supporting">{note}</Content.Caption>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before
         では、閉じるボタンが右上の約20px四方、確定と戻るが右下に高さ24pxで並んでいます。小さく、主要ボタン同士が近いため、狙いを定める必要があり、押し間違いも起きます。After
         では、確定ボタンを画面下部の横幅いっぱい・高さ52pxにし、閉じるも下部に44px以上で置いています。幅
         W が大きくなり距離 D も縮むので、フィッツの法則のとおり到達が速く正確になります。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
-
 function FittsPanel({
   panel,
   showArea,
@@ -100,18 +84,13 @@ function FittsPanel({
 }) {
   const after = panel === "after";
   const outline = showArea ? "2px dashed var(--color-accent)" : undefined;
-
   const missUnlessButton = (event: MouseEvent) => {
     const target = event.target;
     if (target instanceof Element && target.closest("button")) return;
     onMiss();
   };
-
   return (
-    // biome-ignore lint/a11y/useSemanticElements: nested buttons; div keeps .phone-frame chrome without fieldset keyboard capture
-    <div
-      className="phone-frame"
-      data-demo-panel={panel}
+    <Surface.Preview
       data-spacing-exempt={!after ? "before-demo" : undefined}
       data-typography-exempt={!after ? "before-demo" : undefined}
       role="group"
@@ -124,13 +103,16 @@ function FittsPanel({
           onMiss();
         }
       }}
+      data-demo-panel={panel}
+      className="phone-frame"
     >
-      <div data-layout="row" data-coupling="pair" data-inset="group">
+      <Layout.Row gap={"pair"}>
         <span data-salience="primary">注文内容の確認</span>
         {!after ? (
-          <button
+          <Surface.Button
             type="button"
             aria-label="閉じる"
+            data-spacing-exempt={!after ? "before-demo" : undefined}
             style={{ width: 20, height: 20, padding: 0, outline }}
             onClick={(event) => {
               event.stopPropagation();
@@ -139,24 +121,24 @@ function FittsPanel({
             }}
           >
             ×
-          </button>
+          </Surface.Button>
         ) : null}
-      </div>
-      <div data-coupling="group" data-inset="group" style={{ flex: 1 }}>
+      </Layout.Row>
+      <Inset.Pad style={{ flex: 1 }} inset={"group"} gap={"group"}>
         {[
           ["トマトパスタ", "¥1,200"],
           ["サラダ", "¥480"],
           ["配達手数料", "¥300"],
         ].map(([name, price]) => (
-          <div key={name} data-layout="row" data-coupling="atom">
+          <Layout.Row key={name} gap={"atom"}>
             <span data-salience="secondary">{name}</span>
             <span data-salience="metadata">{price}</span>
-          </div>
+          </Layout.Row>
         ))}
-      </div>
+      </Inset.Pad>
       {after ? (
-        <div className="phone-bottom" data-coupling="pair" data-inset="group">
-          <button
+        <Surface.Card inset={"group"} gap={"pair"} className="phone-bottom">
+          <Surface.Button
             type="button"
             style={{ minHeight: 44, outline }}
             onClick={(event) => {
@@ -166,10 +148,8 @@ function FittsPanel({
             }}
           >
             閉じる
-          </button>
-          <button
-            type="button"
-            className="cta-primary"
+          </Surface.Button>
+          <Surface.PrimaryButton
             style={{ minHeight: 52, outline }}
             onClick={(event) => {
               event.stopPropagation();
@@ -180,19 +160,13 @@ function FittsPanel({
             }}
           >
             注文を確定する · ¥1,980
-          </button>
-        </div>
+          </Surface.PrimaryButton>
+        </Surface.Card>
       ) : (
-        <div
-          className="phone-bottom"
-          data-layout="row"
-          data-coupling="pair"
-          data-inset="group"
-          style={{ justifyContent: "flex-end" }}
-        >
-          <button
+        <Layout.Row className="phone-bottom" style={{ justifyContent: "flex-end" }} gap={"pair"}>
+          <Surface.Button
             type="button"
-            style={{ height: 24, padding: "0 var(--space-8)", outline }}
+            style={{ height: 24, outline }}
             onClick={(event) => {
               event.stopPropagation();
               onHit();
@@ -200,10 +174,10 @@ function FittsPanel({
             }}
           >
             戻る
-          </button>
-          <button
+          </Surface.Button>
+          <Surface.Button
             type="button"
-            style={{ height: 24, padding: "0 var(--space-8)", outline }}
+            style={{ height: 24, outline }}
             onClick={(event) => {
               event.stopPropagation();
               onHit();
@@ -211,9 +185,9 @@ function FittsPanel({
             }}
           >
             確定
-          </button>
-        </div>
+          </Surface.Button>
+        </Layout.Row>
       )}
-    </div>
+    </Surface.Preview>
   );
 }

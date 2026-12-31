@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type AccMode = "instant" | "maxheight";
 type Panel = "before" | "after";
-
 const ITEMS = [
   {
     title: "配送について",
@@ -17,7 +17,6 @@ const ITEMS = [
     body: "クレジットカード、コンビニ払い、代金引換に対応しています。領収書は注文履歴から発行できます。法人のお客様は請求書払いも選べます。",
   },
 ];
-
 function prefersReducedMotion(): boolean {
   return (
     typeof window !== "undefined" &&
@@ -25,7 +24,6 @@ function prefersReducedMotion(): boolean {
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
-
 function Chevron({ open }: { open: boolean }) {
   return (
     <svg
@@ -46,7 +44,6 @@ function Chevron({ open }: { open: boolean }) {
     </svg>
   );
 }
-
 function AccordionColumn({
   variant,
   mode,
@@ -59,7 +56,6 @@ function AccordionColumn({
   const [open, setOpen] = useState<number | null>(0);
   const [ms, setMs] = useState<number | null>(null);
   const started = useRef(0);
-
   const toggle = (i: number) => {
     onFocusPanel();
     started.current = performance.now();
@@ -74,21 +70,19 @@ function AccordionColumn({
       started.current = 0;
     }
   };
-
   const onEnd = () => {
     if (started.current > 0) {
       setMs(Math.round(performance.now() - started.current));
       started.current = 0;
     }
   };
-
   return (
-    <div
-      className="preview-frame tac-acc-col"
+    <Surface.Preview
       data-variant={variant}
       data-mode={mode}
-      data-coupling="group"
       onPointerDown={onFocusPanel}
+      gap={"group"}
+      className="tac-acc-col"
     >
       <p className="tac-tag" data-salience="metadata">
         {variant === "before"
@@ -126,35 +120,26 @@ function AccordionColumn({
           );
         })}
       </div>
-      <p className="demo-measure" data-salience="metadata">
+      <Content.Measurement salience="metadata">
         {variant === "before" && mode === "instant"
           ? "開閉は一瞬で切り替わり、動きの時間は 0 ms"
           : ms === null
             ? "開閉すると、動き終わるまでの時間を測ります"
             : `直前の開閉にかかった時間：約 ${ms} ms`}
-      </p>
-    </div>
+      </Content.Measurement>
+    </Surface.Preview>
   );
 }
-
 export default function AccordionDemo() {
   const [panel, setPanel] = useState<Panel>("before");
   const [mode, setMode] = useState<AccMode>("instant");
-
   return (
-    <div
-      className="demo"
-      data-demo-id="accordion"
-      data-demo-state={panel}
-      data-theme="70-tabs-accordion-stepper-micro-craft"
+    <Layout.DemoRoot
+      demoId="accordion"
+      demoState={panel}
+      theme="70-tabs-accordion-stepper-micro-craft"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="Before の種類"
-      >
+      <Content.Segmented label="Before の種類">
         <button
           type="button"
           role="tab"
@@ -177,7 +162,7 @@ export default function AccordionDemo() {
         >
           Before：max-height 固定
         </button>
-      </div>
+      </Content.Segmented>
       <p data-salience="secondary">
         {mode === "instant"
           ? "Before は display の切り替えなので、中身が突然現れたり消えたりします。シェブロンも回りません。"
@@ -195,6 +180,6 @@ export default function AccordionDemo() {
         mode={mode}
         onFocusPanel={() => setPanel("after")}
       />
-    </div>
+    </Layout.DemoRoot>
   );
 }

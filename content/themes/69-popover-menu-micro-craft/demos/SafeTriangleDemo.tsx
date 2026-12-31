@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
-
 const STAGE_W = 340;
 const STAGE_H = 248;
 const MOVE = { x: 10, y: 78, w: 128, h: 42 };
@@ -9,13 +9,13 @@ const PARENT = { x: 10, y: 32, w: 128, h: 188 };
 const SUB = { x: 176, y: 70, w: 152, h: 132 };
 const SUB_TOP = { x: SUB.x, y: SUB.y };
 const SUB_BOTTOM = { x: SUB.x, y: SUB.y + SUB.h };
-
-type Pt = { x: number; y: number };
-
+type Pt = {
+  x: number;
+  y: number;
+};
 function cross(a: Pt, b: Pt, p: Pt): number {
   return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
 }
-
 function inTriangle(p: Pt, a: Pt, b: Pt, c: Pt): boolean {
   const d1 = cross(a, b, p);
   const d2 = cross(b, c, p);
@@ -24,11 +24,17 @@ function inTriangle(p: Pt, a: Pt, b: Pt, c: Pt): boolean {
   const hasPos = d1 > 0 || d2 > 0 || d3 > 0;
   return !(hasNeg && hasPos);
 }
-
-function inside(p: Pt, r: { x: number; y: number; w: number; h: number }): boolean {
+function inside(
+  p: Pt,
+  r: {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+  },
+): boolean {
   return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
 }
-
 const REPLAY_PATH: Pt[] = [
   { x: 108, y: 98 },
   { x: 150, y: 118 },
@@ -37,7 +43,6 @@ const REPLAY_PATH: Pt[] = [
   { x: 236, y: 184 },
 ];
 const REPLAY_MS = 1400;
-
 function prefersReducedMotion(): boolean {
   return (
     typeof window !== "undefined" &&
@@ -45,7 +50,6 @@ function prefersReducedMotion(): boolean {
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
-
 export default function SafeTriangleDemo() {
   const [version, setVersion] = useState<Version>("after");
   const [showTri, setShowTri] = useState(true);
@@ -63,33 +67,34 @@ export default function SafeTriangleDemo() {
   const versionRef = useRef<Version>("after");
   const before = version === "before";
   versionRef.current = version;
-
   const setOpenBoth = (next: boolean) => {
     openRef.current = next;
     setOpen(next);
   };
-
   useEffect(() => {
     return () => {
       if (playRef.current !== null) window.cancelAnimationFrame(playRef.current);
     };
   }, []);
-
-  const localFromEvent = (event: { clientX: number; clientY: number }, el: HTMLDivElement): Pt => {
+  const localFromEvent = (
+    event: {
+      clientX: number;
+      clientY: number;
+    },
+    el: HTMLElement,
+  ): Pt => {
     const r = el.getBoundingClientRect();
     return {
       x: ((event.clientX - r.left) / r.width) * STAGE_W,
       y: ((event.clientY - r.top) / r.height) * STAGE_H,
     };
   };
-
   const applyPoint = (p: Pt, fromReplay: boolean) => {
     setCursor(p);
     const overMove = inside(p, MOVE);
     const overSub = inside(p, SUB);
     const overParent = inside(p, PARENT);
     const overSibling = overParent && !overMove;
-
     if (overMove) {
       apexRef.current = p;
       setApex(p);
@@ -99,23 +104,18 @@ export default function SafeTriangleDemo() {
       }
       return;
     }
-
     if (!openRef.current) return;
-
     if (overSub) {
       setNote(fromReplay ? "サブメニューに届きました。" : "サブメニューの中です。項目を選べます。");
       if (fromReplay) setKept((n) => n + 1);
       return;
     }
-
     const tri = apexRef.current;
     const safe = tri !== null && inTriangle(p, tri, SUB_TOP, SUB_BOTTOM);
-
     if (versionRef.current === "after" && safe) {
       setNote("三角形の中を移動中です。サブメニューは閉じません。");
       return;
     }
-
     setOpenBoth(false);
     setClosed((n) => n + 1);
     setNote(
@@ -126,22 +126,15 @@ export default function SafeTriangleDemo() {
           : "三角形の外に出たので、サブメニューを閉じました。",
     );
   };
-
-  const onPointer = (event: {
-    clientX: number;
-    clientY: number;
-    currentTarget: HTMLDivElement;
-  }) => {
+  const onPointer = (event: { clientX: number; clientY: number; currentTarget: HTMLElement }) => {
     applyPoint(localFromEvent(event, event.currentTarget), false);
   };
-
   const onLeave = () => {
     setCursor(null);
     if (!openRef.current) return;
     setOpenBoth(false);
     setNote("ステージの外に出たので、サブメニューを閉じました。");
   };
-
   const replay = () => {
     if (playRef.current !== null) window.cancelAnimationFrame(playRef.current);
     const start = REPLAY_PATH[0];
@@ -175,26 +168,13 @@ export default function SafeTriangleDemo() {
     };
     playRef.current = window.requestAnimationFrame(step);
   };
-
   const triPoints =
     apex === null
       ? ""
       : `${apex.x},${apex.y} ${SUB_TOP.x},${SUB_TOP.y} ${SUB_BOTTOM.x},${SUB_BOTTOM.y}`;
-
   return (
-    <div
-      className="demo"
-      data-demo-id="safe-triangle"
-      data-demo-state={version}
-      data-theme="69-popover-menu-micro-craft"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
+    <Layout.DemoRoot demoId="safe-triangle" demoState={version} theme="69-popover-menu-micro-craft">
+      <Content.Segmented label="表示バージョン">
         <button
           type="button"
           role="tab"
@@ -219,12 +199,12 @@ export default function SafeTriangleDemo() {
         >
           After（Safe Triangle）
         </button>
-      </div>
-      <div
-        className="preview-frame pmc-safe-stage"
+      </Content.Segmented>
+      <Surface.Preview
         onPointerMove={onPointer}
         onPointerDown={onPointer}
         onPointerLeave={onLeave}
+        className="pmc-safe-stage"
       >
         <div className="pmc-parent-menu" aria-hidden={open ? undefined : true}>
           <div className="pmc-menu-row" data-salience="supporting">
@@ -266,19 +246,17 @@ export default function SafeTriangleDemo() {
             <circle className="pmc-cursor-dot" cx={cursor.x} cy={cursor.y} r={5} />
           ) : null}
         </svg>
-      </div>
-      <div data-layout="row" data-coupling="group" className="pmc-safe-actions">
-        <button type="button" className="cta-primary" onClick={replay}>
-          斜め移動を再生
-        </button>
+      </Surface.Preview>
+      <Layout.Row className="pmc-safe-actions" gap={"group"}>
+        <Surface.PrimaryButton onClick={replay}>斜め移動を再生</Surface.PrimaryButton>
         <button type="button" className="pmc-btn" onClick={() => setShowTri((v) => !v)}>
           {showTri ? "三角形を隠す" : "三角形を表示"}
         </button>
-      </div>
+      </Layout.Row>
       <p data-salience="secondary">{note}</p>
       <p data-salience="metadata">
         再生でサブメニューに届いた回数 {kept} ／ 途中で閉じた回数 {closed}
       </p>
-    </div>
+    </Layout.DemoRoot>
   );
 }

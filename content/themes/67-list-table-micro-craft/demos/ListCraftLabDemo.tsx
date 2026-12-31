@@ -1,8 +1,13 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
-type Flags = { inset: boolean; nums: boolean; hover: boolean; reserve: boolean };
+type Flags = {
+  inset: boolean;
+  nums: boolean;
+  hover: boolean;
+  reserve: boolean;
+};
 type Version = "before" | "after";
-
 const ROWS = [
   { name: "青山 花子", sub: "デザインレビュー", amount: "1,280", initial: "青" },
   { name: "佐藤 健", sub: "請求の確認", amount: "96", initial: "佐" },
@@ -14,7 +19,6 @@ const ROWS = [
   },
   { name: "鈴木 蓮", sub: "アイコン差し替え", amount: "308", initial: "鈴" },
 ];
-
 export default function ListCraftLabDemo() {
   const [version, setVersion] = useState<Version>("before");
   const [flags, setFlags] = useState<Flags>({
@@ -32,12 +36,10 @@ export default function ListCraftLabDemo() {
   const avatar = 32;
   const gap = 8;
   const insetLeft = padX + avatar + gap;
-
   const setFlag = (key: keyof Flags, value: boolean) => {
     const next = { ...flags, [key]: value };
     setFlags(next);
   };
-
   let note =
     "4つとも OFF です。区切り線が左端まで伸び、数字の桁が揃わず、ホバーが強く、アクションが出ると金額が横へ動きます。";
   if (onCount === 4) {
@@ -46,69 +48,51 @@ export default function ListCraftLabDemo() {
   } else if (onCount > 0) {
     note = `${onCount} / 4 が ON です。OFF の項目だけが、まだ野暮ったさを残しています。`;
   }
-
   return (
-    <div
-      className="demo"
-      data-demo-id="list-craft-lab"
-      data-demo-state={version}
-      data-theme="67-list-table-micro-craft"
-    >
-      <label className="toggle">
-        <input
-          type="checkbox"
-          checked={flags.inset}
-          onChange={(event) => {
-            setFlag("inset", event.target.checked);
-            if (event.target.checked) setVersion("after");
-            else if (!flags.nums && !flags.hover && !flags.reserve) setVersion("before");
-          }}
-        />
-        インセット区切り線（テキスト開始位置に揃える）
-      </label>
-      <label className="toggle">
-        <input
-          type="checkbox"
-          checked={flags.nums}
-          onChange={(event) => {
-            setFlag("nums", event.target.checked);
-            if (event.target.checked) setVersion("after");
-            else if (!flags.inset && !flags.hover && !flags.reserve) setVersion("before");
-          }}
-        />
-        数値右揃え＋tabular-nums
-      </label>
-      <label className="toggle">
-        <input
-          type="checkbox"
-          checked={flags.hover}
-          onChange={(event) => {
-            setFlag("hover", event.target.checked);
-            if (event.target.checked) setVersion("after");
-            else if (!flags.inset && !flags.nums && !flags.reserve) setVersion("before");
-          }}
-        />
-        行ホバーの控えめなハイライト
-      </label>
-      <label className="toggle">
-        <input
-          type="checkbox"
-          checked={flags.reserve}
-          onChange={(event) => {
-            setFlag("reserve", event.target.checked);
-            if (event.target.checked) setVersion("after");
-            else if (!flags.inset && !flags.nums && !flags.hover) setVersion("before");
-          }}
-        />
-        行末アクションの横ズレ防止
-      </label>
-      <button type="button" className="cta-secondary" onClick={() => setPreview((value) => !value)}>
+    <Layout.DemoRoot demoId="list-craft-lab" demoState={version} theme="67-list-table-micro-craft">
+      <Content.Switch
+        label="インセット区切り線（テキスト開始位置に揃える）"
+        checked={flags.inset}
+        onChange={(event) => {
+          setFlag("inset", event);
+          if (event) setVersion("after");
+          else if (!flags.nums && !flags.hover && !flags.reserve) setVersion("before");
+        }}
+      ></Content.Switch>
+      <Content.Switch
+        label="数値右揃え＋tabular-nums"
+        checked={flags.nums}
+        onChange={(event) => {
+          setFlag("nums", event);
+          if (event) setVersion("after");
+          else if (!flags.inset && !flags.hover && !flags.reserve) setVersion("before");
+        }}
+      ></Content.Switch>
+      <Content.Switch
+        label="行ホバーの控えめなハイライト"
+        checked={flags.hover}
+        onChange={(event) => {
+          setFlag("hover", event);
+          if (event) setVersion("after");
+          else if (!flags.inset && !flags.nums && !flags.reserve) setVersion("before");
+        }}
+      ></Content.Switch>
+      <Content.Switch
+        label="行末アクションの横ズレ防止"
+        checked={flags.reserve}
+        onChange={(event) => {
+          setFlag("reserve", event);
+          if (event) setVersion("after");
+          else if (!flags.inset && !flags.nums && !flags.hover) setVersion("before");
+        }}
+      ></Content.Switch>
+      <Surface.Button type="button" onClick={() => setPreview((value) => !value)} tone="secondary">
         {preview ? "ホバー再現をやめる" : "2行目のホバーを再現する"}
-      </button>
-      <div
-        className="preview-frame list-mc-list"
+      </Surface.Button>
+      <Surface.Preview
         data-inset-line={flags.inset ? "true" : "false"}
         data-nums={flags.nums ? "true" : "false"}
+        className="list-mc-list"
       >
         <div className="list-mc-head">
           <span className="list-mc-avatar-slot" />
@@ -170,16 +154,12 @@ export default function ListCraftLabDemo() {
             </div>
           );
         })}
-      </div>
-      <p className="demo-note" data-salience="supporting">
-        {note}
-      </p>
-      <p className="demo-note" data-salience="supporting">
-        {log}
-      </p>
-      <p className="demo-measure">
+      </Surface.Preview>
+      <Content.Caption salience="supporting">{note}</Content.Caption>
+      <Content.Caption salience="supporting">{log}</Content.Caption>
+      <Content.Measurement>
         insetLeft = {padX} + {avatar} + {gap} = {insetLeft}px
-      </p>
-    </div>
+      </Content.Measurement>
+    </Layout.DemoRoot>
   );
 }

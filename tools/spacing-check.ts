@@ -27,6 +27,8 @@ const SKIP_FILES = new Set([
   "tools/layout-compiler.ts",
   "tools/ast-scan.ts",
   "schema/tokens.ts",
+  "site/src/styles/crap.css",
+  "site/src/styles/tokens.css",
 ]);
 
 export type RoleTargets = {
@@ -172,22 +174,6 @@ function isZeroOrAutoOnly(rawValue: string): boolean {
   return tokens.every((token) => /^(?:0(?:\.0+)?(?:px|rem|em)?|auto)$/i.test(token));
 }
 
-function isDemoScopedSelector(selector: string): boolean {
-  return selector
-    .split(",")
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .every((part) => part.includes("[data-demo-id]"));
-}
-
-function isNonDemoCssFile(file: string): boolean {
-  return (
-    !file.startsWith("content/themes/") &&
-    file !== "site/src/styles/crap.css" &&
-    file !== "site/src/styles/tokens.css"
-  );
-}
-
 function selectorSubject(selector: string): string {
   let depth = 0;
   let lastCombinator = -1;
@@ -241,10 +227,6 @@ function isSiteCssFile(file: string): boolean {
   );
 }
 
-function isNonDemoScriptFile(file: string): boolean {
-  return !file.startsWith("content/themes/");
-}
-
 export function scanCss(file: string, source: string, roleTargets?: RoleTargets): SpacingIssue[] {
   const issues: SpacingIssue[] = [];
   const stripped = stripCssCommentsPreservingLines(source);
@@ -267,15 +249,14 @@ export function scanCss(file: string, source: string, roleTargets?: RoleTargets)
     });
   }
 
-  if (isNonDemoCssFile(file)) {
+  {
     const declRe =
       /(?:^|;)\s*(padding(?:-[a-z-]+)?|margin(?:-[a-z-]+)?|gap|row-gap|column-gap|grid-gap|grid-row-gap|grid-column-gap)\s*:\s*([^;}{]+)/gi;
     for (const block of extractCssRuleBlocks(stripped)) {
-      if (isDemoScopedSelector(block.selector)) continue;
       const parts = block.selector
         .split(",")
         .map((part) => part.trim())
-        .filter((part) => part && !part.includes("[data-demo-id]"));
+        .filter(Boolean);
       const targetsCoupling = parts.some((part) => {
         const subj = selectorSubject(part);
         if (/\[data-coupling\b/.test(subj)) return true;
@@ -308,14 +289,14 @@ export function scanCss(file: string, source: string, roleTargets?: RoleTargets)
         if (!property) continue;
         const line = lineAt(source, block.bodyOffset + (match.index ?? 0));
 
-        // Rule 1: Non-demo margin must be 0 or auto only.
+        // Rule 1: Margin must be 0 or auto only, including demos.
         if (isMarginProperty(property) && !isZeroOrAutoOnly(rawValue)) {
           issues.push({
             file,
             line,
             property,
             value: rawValue.trim(),
-            message: `Rule 1: non-demo margin must be 0 or auto (found on ${block.selector.replace(/\s+/g, " ")})`,
+            message: `Rule 1: margin must be 0 or auto (found on ${block.selector.replace(/\s+/g, " ")})`,
           });
         }
 
@@ -450,13 +431,13 @@ function hitsToIssues(file: string, hits: ReturnType<typeof scanScriptStyles>): 
         });
         continue;
       }
-      if (isNonDemoScriptFile(file) && isMarginProperty(property) && !isZeroOrAutoOnly(raw)) {
+      if (isMarginProperty(property) && !isZeroOrAutoOnly(raw)) {
         issues.push({
           file,
           line: hit.line,
           property,
           value: raw,
-          message: "Rule 1: non-demo inline/script margin must be 0 or auto",
+          message: "Rule 1: inline/script margin must be 0 or auto",
         });
       }
     }

@@ -1,26 +1,22 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 import { ConfirmCard, SpectrumRow, TokenLines } from "../PersonalityShared";
 import { type Personality, PROFILES, type Profile } from "./personalityProfiles";
 
-const PERSONALITY_TABS: { value: Personality; label: string }[] = [
+const PERSONALITY_TABS: {
+  value: Personality;
+  label: string;
+}[] = [
   { value: "sincere", label: "誠実・実務的" },
   { value: "warm", label: "温かみ・日常的" },
   { value: "sharp", label: "先進・シャープ" },
 ];
-
 export default function PersonalityTranslatorDemo() {
   const [personality, setPersonality] = useState<Personality>("sincere");
   const profile = PROFILES[personality] ?? PROFILES.sincere;
-
   return (
-    <div className="demo" data-demo-id="personality-translate" data-demo-state="after">
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="ブランド人格の切替"
-      >
+    <Layout.DemoRoot demoId="personality-translate" demoState="after">
+      <Content.Segmented label="ブランド人格の切替">
         {PERSONALITY_TABS.map((tab) => (
           <button
             key={tab.value}
@@ -32,25 +28,18 @@ export default function PersonalityTranslatorDemo() {
             {tab.label}
           </button>
         ))}
-      </div>
-      <div
-        className="preview-frame"
-        data-preview-frame=""
-        data-coupling="cluster"
-        data-inset="group"
-        data-crap-scope=""
-      >
+      </Content.Segmented>
+      <Surface.Preview data-crap-scope="" gap={"cluster"}>
         <div data-demo-panel="after">
           <TranslatorBody profile={profile} personality={personality} before={false} />
         </div>
-      </div>
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Preview>
+      <Content.Caption salience="supporting">
         同じ確認カードの骨格のまま、人格だけを切り替えます。カードの中身、4軸、This-Not-That、トークン値が一緒に変わります。人格が変わると、角丸とコピーの調子が先に変わることを見てください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
-
 function TranslatorBody({
   profile,
   personality,

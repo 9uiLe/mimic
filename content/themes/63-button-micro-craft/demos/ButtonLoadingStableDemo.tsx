@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type LoadPhase = "idle" | "loading" | "success";
 type Speed = "slow" | "fast";
-
 function Spinner() {
   return <span className="btn-mc-spinner" aria-hidden="true" />;
 }
-
 function CheckIcon() {
   return (
     <svg className="btn-mc-check" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
@@ -21,7 +20,6 @@ function CheckIcon() {
     </svg>
   );
 }
-
 export default function ButtonLoadingStableDemo() {
   const [lane, setLane] = useState<"before" | "after">("after");
   const [speed, setSpeed] = useState<Speed>("slow");
@@ -34,7 +32,6 @@ export default function ButtonLoadingStableDemo() {
   const [aSpinner, setASpinner] = useState(false);
   const [bLog, setBLog] = useState("まだ押していません。");
   const [aLog, setALog] = useState("まだ押していません。");
-
   const bBtn = useRef<HTMLButtonElement | null>(null);
   const bCancel = useRef<HTMLButtonElement | null>(null);
   const aBtn = useRef<HTMLButtonElement | null>(null);
@@ -42,24 +39,22 @@ export default function ButtonLoadingStableDemo() {
   const bBase = useRef<number | null>(null);
   const aBase = useRef<number | null>(null);
   const timers = useRef<number[]>([]);
-
   useEffect(() => {
     return () => {
       for (const id of timers.current) window.clearTimeout(id);
     };
   }, []);
-
   const later = (fn: () => void, ms: number) => {
     const id = window.setTimeout(fn, ms);
     timers.current.push(id);
   };
-
   const duration = speed === "fast" ? 200 : 1200;
-
   const measure = (
     btn: HTMLButtonElement | null,
     cancel: HTMLButtonElement | null,
-    base: { current: number | null },
+    base: {
+      current: number | null;
+    },
     set: (n: number) => void,
   ) => {
     if (!btn || !cancel) return;
@@ -73,7 +68,6 @@ export default function ButtonLoadingStableDemo() {
       set(now - base.current);
     });
   };
-
   const pressBefore = () => {
     const next = bCount + 1;
     setBCount(next);
@@ -89,7 +83,6 @@ export default function ButtonLoadingStableDemo() {
       later(() => measure(bBtn.current, bCancel.current, bBase, setBShift), 60);
     }, duration);
   };
-
   const pressAfter = () => {
     if (aPhase === "loading") {
       setABlocked(aBlocked + 1);
@@ -118,7 +111,6 @@ export default function ButtonLoadingStableDemo() {
       }, 1600);
     }, duration);
   };
-
   const reset = () => {
     for (const id of timers.current) window.clearTimeout(id);
     timers.current = [];
@@ -134,21 +126,9 @@ export default function ButtonLoadingStableDemo() {
     setBLog("まだ押していません。");
     setALog("まだ押していません。");
   };
-
   return (
-    <div
-      className="demo"
-      data-demo-id="button-loading-stable"
-      data-demo-state={lane}
-      data-theme="63-button-micro-craft"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="応答速度"
-      >
+    <Layout.DemoRoot demoId="button-loading-stable" demoState={lane} theme="63-button-micro-craft">
+      <Content.Segmented label="応答速度">
         <button
           type="button"
           role="tab"
@@ -172,20 +152,19 @@ export default function ButtonLoadingStableDemo() {
         >
           速い応答（0.2秒）
         </button>
-      </div>
+      </Content.Segmented>
 
-      <div
-        className="preview-frame btn-mc-panel"
-        data-preview-frame=""
-        data-demo-panel="before"
+      <Surface.Preview
         data-spacing-exempt="before-demo"
         data-typography-exempt="before-demo"
-        data-coupling="group"
+        gap={"group"}
+        data-demo-panel="before"
+        className="btn-mc-panel"
       >
         <p className="btn-mc-head" data-salience="primary">
           Before：ラベルをスピナーに置き換える
         </p>
-        <div className="btn-mc-row" data-layout="row" data-coupling="pair">
+        <Layout.Row className="btn-mc-row" gap={"pair"}>
           <button ref={bBtn} type="button" className="btn-mc-plain" onClick={pressBefore}>
             {bPhase === "loading" ? <Spinner /> : "変更を保存"}
           </button>
@@ -197,25 +176,20 @@ export default function ButtonLoadingStableDemo() {
           >
             キャンセル
           </button>
-        </div>
-        <p className="demo-measure" data-salience="secondary">
+        </Layout.Row>
+        <Content.Measurement salience="secondary">
           送信回数：{bCount} 回 ／ キャンセルの横移動：{bShift}px
-        </p>
-        <p className="demo-note" data-salience="secondary" role="status">
+        </Content.Measurement>
+        <Content.Caption role="status" salience="secondary">
           {bLog}
-        </p>
-      </div>
+        </Content.Caption>
+      </Surface.Preview>
 
-      <div
-        className="preview-frame btn-mc-panel"
-        data-preview-frame=""
-        data-demo-panel="after"
-        data-coupling="group"
-      >
+      <Surface.Preview gap={"group"} data-demo-panel="after" className="btn-mc-panel">
         <p className="btn-mc-head" data-salience="primary">
           After：幅を固定し、二重送信を防ぐ
         </p>
-        <div className="btn-mc-row" data-layout="row" data-coupling="pair">
+        <Layout.Row className="btn-mc-row" gap={"pair"}>
           <button
             ref={aBtn}
             type="button"
@@ -252,24 +226,24 @@ export default function ButtonLoadingStableDemo() {
           >
             キャンセル
           </button>
-        </div>
-        <p className="demo-measure" data-salience="secondary">
+        </Layout.Row>
+        <Content.Measurement salience="secondary">
           防いだ再タップ：{aBlocked} 回 ／ キャンセルの横移動：{aShift}px
-        </p>
-        <p className="demo-note" data-salience="secondary" role="status">
+        </Content.Measurement>
+        <Content.Caption role="status" salience="secondary">
           {aLog}
-        </p>
-      </div>
+        </Content.Caption>
+      </Surface.Preview>
 
-      <button type="button" className="cta-secondary" onClick={reset}>
+      <Surface.Button type="button" onClick={reset} tone="secondary">
         デモをリセット
-      </button>
-      <p className="demo-note" data-salience="secondary">
+      </Surface.Button>
+      <Content.Caption salience="secondary">
         両方の「変更を保存」を押し、処理中にもう一度押してみてください。Before
         は処理中にラベルがスピナーへ置き換わって幅が縮み、隣の「キャンセル」が左へ動きます。動いた先を押そうとして、もう一度保存してしまうこともあります。After
         はラベルを透明にして場所だけ残すので幅が変わらず、処理中の再タップは数えて弾きます。「速い応答」では、After
         はスピナーを出さずに成功表示へ進みます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }

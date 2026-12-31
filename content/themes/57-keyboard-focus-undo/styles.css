@@ -41,7 +41,7 @@
 }
 
 [data-theme="57-keyboard-focus-undo"] .kb-status {
-  margin-top: var(--space-8);
+  margin-top: 0;
 }
 
 [data-theme="57-keyboard-focus-undo"] .kb-task-row {

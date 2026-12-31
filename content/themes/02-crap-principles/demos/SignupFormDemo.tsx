@@ -1,14 +1,13 @@
 import { useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
-
 type Flags = {
   proximity: boolean;
   alignment: boolean;
   repetition: boolean;
   contrast: boolean;
 };
-
 const ALL_ON: Flags = { proximity: true, alignment: true, repetition: true, contrast: true };
 const ALL_OFF: Flags = {
   proximity: false,
@@ -16,21 +15,13 @@ const ALL_OFF: Flags = {
   repetition: false,
   contrast: false,
 };
-
 export default function SignupFormDemo() {
   const [mode, setMode] = useState<DemoMode>("after");
   const [flags, setFlags] = useState<Flags>(ALL_ON);
   const [note, setNote] = useState("After では4原則を1つずつ外して、崩れ方を確かめてください。");
-
   return (
-    <div className="demo" data-demo-id="signup-form" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="登録フォームの表示切替"
-      >
+    <Layout.DemoRoot demoId="signup-form" demoState={mode}>
+      <Content.Segmented label="登録フォームの表示切替">
         <button
           type="button"
           role="tab"
@@ -55,103 +46,79 @@ export default function SignupFormDemo() {
         >
           After（4原則あり）
         </button>
-      </div>
+      </Content.Segmented>
       <SignupPanel panel={mode} flags={flags} onNote={setNote} />
       {mode === "after" ? (
-        <fieldset className="demo-vars" data-coupling="pair" data-inset="group">
+        <Surface.Fieldset gap={"pair"} inset={"group"}>
           <legend>4つの原則を個別にオン・オフして試す</legend>
-          <label className="toggle">
-            <input
-              type="checkbox"
-              role="switch"
-              aria-checked={flags.proximity}
-              checked={flags.proximity}
-              onChange={(event) => {
-                const proximity = event.target.checked;
-                setFlags({ ...flags, proximity });
-                setNote(
-                  proximity
-                    ? "近接オン：各ラベルが自分の入力欄のすぐ上に付きます。"
-                    : "近接オフ：フィールド間隔が均一になり、どのラベルがどの欄か迷いやすくなります。",
-                );
-              }}
-            />
-            近接：ラベルを自分の入力欄に近づける
-          </label>
-          <label className="toggle">
-            <input
-              type="checkbox"
-              role="switch"
-              aria-checked={flags.alignment}
-              checked={flags.alignment}
-              onChange={(event) => {
-                const alignment = event.target.checked;
-                setFlags({ ...flags, alignment });
-                setNote(
-                  alignment
-                    ? "整列オン：左端とボタン幅が揃います。"
-                    : "整列オフ：行ごとに左のずれが出ます。",
-                );
-              }}
-            />
-            整列：左端とボタン幅を揃える
-          </label>
-          <label className="toggle">
-            <input
-              type="checkbox"
-              role="switch"
-              aria-checked={flags.repetition}
-              checked={flags.repetition}
-              onChange={(event) => {
-                const repetition = event.target.checked;
-                setFlags({ ...flags, repetition });
-                setNote(
-                  repetition
-                    ? "反復オン：入力欄とボタンの角丸・枠線が統一されます。"
-                    : "反復オフ：同じフォーム内で部品の形がバラバラになります。",
-                );
-              }}
-            />
-            反復：入力欄とボタンの角丸・枠線を統一する
-          </label>
-          <label className="toggle">
-            <input
-              type="checkbox"
-              role="switch"
-              aria-checked={flags.contrast}
-              checked={flags.contrast}
-              onChange={(event) => {
-                const contrast = event.target.checked;
-                setFlags({ ...flags, contrast });
-                setNote(
-                  contrast
-                    ? "対比オン：見出しと主ボタンがはっきり、補助は弱めになります。"
-                    : "対比オフ：すべての文字とボタンが同じ強さに見えます。",
-                );
-              }}
-            />
-            対比：見出しと主ボタンを強く、補助を弱くする
-          </label>
-        </fieldset>
+          <Content.Switch
+            label="近接：ラベルを自分の入力欄に近づける"
+            checked={flags.proximity}
+            onChange={(proximity) => {
+              setFlags({ ...flags, proximity });
+              setNote(
+                proximity
+                  ? "近接オン：各ラベルが自分の入力欄のすぐ上に付きます。"
+                  : "近接オフ：フィールド間隔が均一になり、どのラベルがどの欄か迷いやすくなります。",
+              );
+            }}
+          ></Content.Switch>
+          <Content.Switch
+            label="整列：左端とボタン幅を揃える"
+            checked={flags.alignment}
+            onChange={(alignment) => {
+              setFlags({ ...flags, alignment });
+              setNote(
+                alignment
+                  ? "整列オン：左端とボタン幅が揃います。"
+                  : "整列オフ：行ごとに左のずれが出ます。",
+              );
+            }}
+          ></Content.Switch>
+          <Content.Switch
+            label="反復：入力欄とボタンの角丸・枠線を統一する"
+            checked={flags.repetition}
+            onChange={(repetition) => {
+              setFlags({ ...flags, repetition });
+              setNote(
+                repetition
+                  ? "反復オン：入力欄とボタンの角丸・枠線が統一されます。"
+                  : "反復オフ：同じフォーム内で部品の形がバラバラになります。",
+              );
+            }}
+          ></Content.Switch>
+          <Content.Switch
+            label="対比：見出しと主ボタンを強く、補助を弱くする"
+            checked={flags.contrast}
+            onChange={(contrast) => {
+              setFlags({ ...flags, contrast });
+              setNote(
+                contrast
+                  ? "対比オン：見出しと主ボタンがはっきり、補助は弱めになります。"
+                  : "対比オフ：すべての文字とボタンが同じ強さに見えます。",
+              );
+            }}
+          ></Content.Switch>
+        </Surface.Fieldset>
       ) : null}
-      <p
-        className="status"
-        data-coupling="atom"
-        data-inset="pair"
+      <Surface.Card
         data-salience="supporting"
         aria-live="polite"
+        inset={"pair"}
+        gap={"atom"}
+        as="p"
+        className="status"
       >
         {note}
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Card>
+      <Content.Caption salience="supporting">
         Before
         ではラベルと入力欄の間隔が均一で「パスワード」のラベルが上の欄のものにも見えます。After
         では4原則を1つずつ外すと、どの崩れを防いでいるかがはっきりします。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
-
 function SignupPanel({
   panel,
   flags,
@@ -164,17 +131,16 @@ function SignupPanel({
   const before = panel === "before";
   const f = before ? ALL_OFF : flags;
   const allOn = f.proximity && f.alignment && f.repetition && f.contrast;
-
   return (
-    <article
-      className="plan-card"
-      data-demo-panel={panel}
+    <Surface.Preview
       data-spacing-exempt={before ? "before-demo" : undefined}
       data-typography-exempt={before ? "before-demo" : undefined}
       data-crap-exempt={before ? "before-demo" : undefined}
       data-crap-scope={before ? undefined : ""}
-      data-coupling="group"
-      data-inset="group"
+      gap={"group"}
+      data-demo-panel={panel}
+      className="plan-card"
+      as="article"
     >
       {before ? (
         <div>
@@ -238,10 +204,11 @@ function SignupPanel({
                 >
                   {field.label}
                 </p>
-                <input
+                <Surface.Field
                   readOnly
                   value={field.value}
                   aria-label={field.label}
+                  data-spacing-exempt={before ? "before-demo" : undefined}
                   style={{
                     width: "100%",
                     boxSizing: "border-box",
@@ -255,17 +222,17 @@ function SignupPanel({
               </div>
             );
           })}
-          <div
-            data-coupling="pair"
-            data-layout="row"
+          <Layout.Row
+            data-spacing-exempt={before ? "before-demo" : undefined}
             style={{
               marginTop: f.proximity ? 8 : 0,
               flexDirection: f.alignment ? "column" : "row",
               gap: 8,
               justifyContent: f.alignment ? "stretch" : "flex-end",
             }}
+            gap={"pair"}
           >
-            <button
+            <Surface.Button
               type="button"
               className={f.contrast ? "cta-primary" : "cta-flat"}
               style={{
@@ -275,10 +242,11 @@ function SignupPanel({
               onClick={() => onNote("「登録する」をタップしました。")}
             >
               登録する
-            </button>
-            <button
+            </Surface.Button>
+            <Surface.Button
               type="button"
               className={f.contrast ? "cta-secondary" : "cta-flat"}
+              data-spacing-exempt={before ? "before-demo" : undefined}
               style={{
                 width: f.alignment ? "100%" : "auto",
                 borderRadius: f.repetition ? 8 : 2,
@@ -287,68 +255,61 @@ function SignupPanel({
               onClick={() => onNote("「あとで登録する」をタップしました。")}
             >
               あとで登録する
-            </button>
-          </div>
+            </Surface.Button>
+          </Layout.Row>
         </div>
       ) : allOn ? (
         <SignupClean onNote={onNote} />
       ) : (
         <SignupFlagged f={f} onNote={onNote} />
       )}
-    </article>
+    </Surface.Preview>
   );
 }
-
 function SignupClean({ onNote }: { onNote: (text: string) => void }) {
   return (
     <>
-      <div data-coupling="atom" data-inset="pair">
+      <Inset.Pad inset={"pair"} gap={"atom"}>
         <p data-salience="primary">アカウントを作成</p>
         <p data-salience="secondary">レシピの保存と買い物リストの同期が使えます。</p>
-      </div>
+      </Inset.Pad>
       <FormFieldClean label="メールアドレス" value="you@example.com" />
       <FormFieldClean label="パスワード" value="8文字以上" />
       <FormFieldClean label="表示名" value="ニックネーム" />
-      <div data-coupling="pair" data-layout="column">
-        <button
-          type="button"
-          className="cta-primary"
-          onClick={() => onNote("「登録する」をタップしました。")}
-        >
+      <Layout.Stack gap={"pair"}>
+        <Surface.PrimaryButton onClick={() => onNote("「登録する」をタップしました。")}>
           登録する
-        </button>
-        <button
+        </Surface.PrimaryButton>
+        <Surface.Button
           type="button"
-          className="cta-secondary"
           onClick={() => onNote("「あとで登録する」をタップしました。")}
+          tone="secondary"
         >
           あとで登録する
-        </button>
-      </div>
+        </Surface.Button>
+      </Layout.Stack>
     </>
   );
 }
-
 function SignupFlagged({ f, onNote }: { f: Flags; onNote: (text: string) => void }) {
   const fieldCoupling = f.proximity ? "atom" : undefined;
   const dashed = !f.repetition;
-
   return (
-    <div data-coupling={f.proximity ? "cluster" : "group"} data-inset="pair">
-      <div data-coupling="atom">
+    <Inset.Pad inset={"pair"} gap={f.proximity ? "cluster" : "group"}>
+      <Layout.Stack gap={"atom"}>
         <p data-salience={f.contrast ? "primary" : "secondary"}>アカウントを作成</p>
         <p data-salience={f.contrast ? "secondary" : "supporting"}>
           レシピの保存と買い物リストの同期が使えます。
         </p>
-      </div>
-      <div data-coupling="pair">
-        <div
-          {...(fieldCoupling ? { "data-coupling": fieldCoupling } : {})}
-          data-inset="pair"
+      </Layout.Stack>
+      <Layout.Stack gap={"pair"}>
+        <Inset.Pad
+          {...(fieldCoupling ? { gap: fieldCoupling } : {})}
           {...(!f.alignment ? { style: { paddingLeft: "var(--space-16)" } } : {})}
+          inset={"pair"}
         >
           <p data-salience={f.contrast ? "metadata" : "supporting"}>メールアドレス</p>
-          <input
+          <Surface.Field
             readOnly
             value="you@example.com"
             aria-label="メールアドレス"
@@ -356,19 +317,18 @@ function SignupFlagged({ f, onNote }: { f: Flags; onNote: (text: string) => void
             style={{
               width: "100%",
               boxSizing: "border-box",
-              padding: "var(--space-8) var(--space-16)",
               borderRadius: f.repetition ? "var(--radius-md)" : "var(--radius-sm)",
               border: "1px solid var(--color-line)",
             }}
           />
-        </div>
-        <div
-          {...(fieldCoupling ? { "data-coupling": fieldCoupling } : {})}
-          data-inset="pair"
+        </Inset.Pad>
+        <Inset.Pad
+          {...(fieldCoupling ? { gap: fieldCoupling } : {})}
           {...(!f.alignment ? { style: { paddingLeft: "var(--space-8)" } } : {})}
+          inset={"pair"}
         >
           <p data-salience={f.contrast ? "metadata" : "supporting"}>パスワード</p>
-          <input
+          <Surface.Field
             readOnly
             value="8文字以上"
             aria-label="パスワード"
@@ -376,19 +336,18 @@ function SignupFlagged({ f, onNote }: { f: Flags; onNote: (text: string) => void
             style={{
               width: "100%",
               boxSizing: "border-box",
-              padding: "var(--space-8) var(--space-16)",
               borderRadius: f.repetition ? "var(--radius-md)" : "0",
               border: dashed ? "1px dashed var(--color-line)" : "1px solid var(--color-line)",
             }}
           />
-        </div>
-        <div
-          {...(fieldCoupling ? { "data-coupling": fieldCoupling } : {})}
-          data-inset="pair"
+        </Inset.Pad>
+        <Inset.Pad
+          {...(fieldCoupling ? { gap: fieldCoupling } : {})}
           {...(!f.alignment ? { style: { paddingLeft: "var(--space-24)" } } : {})}
+          inset={"pair"}
         >
           <p data-salience={f.contrast ? "metadata" : "supporting"}>表示名</p>
-          <input
+          <Surface.Field
             readOnly
             value="ニックネーム"
             aria-label="表示名"
@@ -396,19 +355,14 @@ function SignupFlagged({ f, onNote }: { f: Flags; onNote: (text: string) => void
             style={{
               width: "100%",
               boxSizing: "border-box",
-              padding: "var(--space-8) var(--space-16)",
               borderRadius: f.repetition ? "var(--radius-md)" : "var(--radius-sm)",
               border: "1px solid var(--color-line)",
             }}
           />
-        </div>
-      </div>
-      <div
-        data-coupling="pair"
-        data-layout={f.alignment ? "column" : "row"}
-        style={{ justifyContent: f.alignment ? undefined : "flex-end" }}
-      >
-        <button
+        </Inset.Pad>
+      </Layout.Stack>
+      <Layout.Stack style={{ justifyContent: f.alignment ? undefined : "flex-end" }} gap={"pair"}>
+        <Surface.Button
           type="button"
           className={f.contrast ? "cta-primary" : "cta-flat"}
           style={{
@@ -418,8 +372,8 @@ function SignupFlagged({ f, onNote }: { f: Flags; onNote: (text: string) => void
           onClick={() => onNote("「登録する」をタップしました。")}
         >
           登録する
-        </button>
-        <button
+        </Surface.Button>
+        <Surface.Button
           type="button"
           className={f.contrast ? "cta-secondary" : "cta-flat"}
           style={{
@@ -429,17 +383,16 @@ function SignupFlagged({ f, onNote }: { f: Flags; onNote: (text: string) => void
           onClick={() => onNote("「あとで登録する」をタップしました。")}
         >
           あとで登録する
-        </button>
-      </div>
-    </div>
+        </Surface.Button>
+      </Layout.Stack>
+    </Inset.Pad>
   );
 }
-
 function FormFieldClean({ label, value }: { label: string; value: string }) {
   return (
-    <div data-coupling="atom" data-inset="pair">
+    <Inset.Pad inset={"pair"} gap={"atom"}>
       <p data-salience="metadata">{label}</p>
-      <input
+      <Surface.Field
         readOnly
         value={value}
         aria-label={label}
@@ -447,9 +400,8 @@ function FormFieldClean({ label, value }: { label: string; value: string }) {
         style={{
           width: "100%",
           boxSizing: "border-box",
-          padding: "var(--space-8) var(--space-16)",
         }}
       />
-    </div>
+    </Inset.Pad>
   );
 }

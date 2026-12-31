@@ -33,16 +33,15 @@ describe("quiet surfaces and proximity grouping", () => {
     expect(css).not.toMatch(/main h2\[data-salience\] \{[^}]*border-bottom:/s);
     expect(css).not.toMatch(/\.card \{[^}]*border-bottom:/s);
     expect(css).not.toMatch(/dl > div \{[^}]*border-bottom:/s);
-    expect(css).toMatch(/\.preview-frame,[\s\S]*border: 1px solid var\(--color-line\);/);
+    expect(css).toMatch(
+      /\[data-component="Preview"\][\s\S]*border: 1px solid var\(--color-line\);/,
+    );
     expect(css).not.toMatch(/article\.demo \{/);
     expect(css).toMatch(/\.site-header \{[^}]*padding-block: var\(--space-8\);/s);
     expect(css).toMatch(/main\.wrap \{[^}]*padding-block-end: var\(--space-24\);/s);
     expect(css).not.toMatch(/\.theme-pager \{[^}]*padding-block: var\(--space-4\);/s);
     expect(css).toMatch(/\[data-demo-id\] \{[^}]*border: 0;[^}]*border-radius: 0;/s);
-    expect(css).toMatch(/\[data-demo-id\]:not\(\[data-inset\]\) \{[^}]*padding: 0;/s);
-    expect(css).toMatch(
-      /\[data-demo-id\]:not\(\[data-coupling\]\) \{[^}]*gap: var\(--space-24\);/s,
-    );
+    expect(css).toMatch(/\[data-component="DemoRoot"\] \{[^}]*padding: 0;/s);
     expect(css).toMatch(/\.theme-card \{[^}]*border: 1px solid var\(--color-line\);/s);
     expect(css).toMatch(/th,\s*td \{[^}]*border-bottom: 1px solid var\(--color-line\);/s);
     expect(css).toMatch(

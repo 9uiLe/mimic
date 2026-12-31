@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
-
 const PREFECTURES = [
   "北海道",
   "青森県",
@@ -18,7 +18,6 @@ const PREFECTURES = [
   "東京都",
   "神奈川県",
 ];
-
 const INGREDIENTS = [
   "鶏むね肉",
   "鶏もも肉",
@@ -39,24 +38,15 @@ const INGREDIENTS = [
   "チーズ",
   "バター",
 ];
-
 export default function SelectPickerDemo() {
   const [version, setVersion] = useState<Version>("before");
-
   return (
-    <div
-      className="demo"
-      data-demo-id="select-picker-panel"
-      data-demo-state={version}
-      data-theme="45-select-picker-combobox"
+    <Layout.DemoRoot
+      demoId="select-picker-panel"
+      demoState={version}
+      theme="45-select-picker-combobox"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
+      <Content.Segmented label="表示バージョン">
         <button
           type="button"
           role="tab"
@@ -73,24 +63,21 @@ export default function SelectPickerDemo() {
         >
           After（数に応じた提示）
         </button>
-      </div>
+      </Content.Segmented>
       <PickerPanel version={version} />
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before と After
         を切り替えて、選択の場面を比べてください。一覧を開き、検索し、項目を選び、チップで外せます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
-
 function PickerPanel({ version }: { version: Version }) {
   const before = version === "before";
   const [log, setLog] = useState("");
-
   const [beforeOpen, setBeforeOpen] = useState(false);
   const [beforePick, setBeforePick] = useState("");
-
   const [timing, setTiming] = useState("平日の夜");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -98,7 +85,6 @@ function PickerPanel({ version }: { version: Version }) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const wasSheetOpenRef = useRef(false);
-
   useEffect(() => {
     if (!sheetOpen) {
       if (wasSheetOpenRef.current) triggerRef.current?.focus({ preventScroll: true });
@@ -118,20 +104,18 @@ function PickerPanel({ version }: { version: Version }) {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [sheetOpen]);
-
   const q = query.trim();
   const filtered = INGREDIENTS.filter((it) => q === "" || it.includes(q));
-
   return (
-    <div data-coupling="group" data-inset="group">
-      <div className="phone-frame" data-inset="group">
-        <div
-          className="picker-demo-main"
-          data-coupling="pair"
-          data-inset="group"
+    <Inset.Pad inset={"group"} gap={"group"}>
+      <Surface.Preview className="phone-frame">
+        <Surface.Card
           inert={sheetOpen ? true : undefined}
           aria-hidden={sheetOpen ? true : undefined}
           data-spacing-exempt={before ? "before-demo" : undefined}
+          inset={"group"}
+          gap={"pair"}
+          className="picker-demo-main"
         >
           {before ? (
             <>
@@ -173,13 +157,7 @@ function PickerPanel({ version }: { version: Version }) {
           ) : (
             <>
               <p data-salience="primary">献立を考えるタイミング（3択）</p>
-              <div
-                className="picker-segmented segmented"
-                role="tablist"
-                aria-label="献立を考えるタイミング"
-                data-layout="row"
-                data-coupling="atom"
-              >
+              <Content.Segmented label="献立を考えるタイミング" className="picker-segmented">
                 {["平日の夜", "週末", "いつでも"].map((n) => (
                   <button
                     key={n}
@@ -194,15 +172,15 @@ function PickerPanel({ version }: { version: Version }) {
                     {n}
                   </button>
                 ))}
-              </div>
+              </Content.Segmented>
 
               <p data-salience="primary">よく使う食材（複数選択・47件相当）</p>
               {selected.length > 0 ? (
-                <div className="picker-chips" data-layout="row" data-coupling="atom">
+                <Layout.Row className="picker-chips" gap={"atom"}>
                   {selected.map((s) => (
                     <span key={s} className="picker-chip" data-salience="metadata">
                       {s}
-                      <button
+                      <Surface.Button
                         type="button"
                         aria-label={`${s} を選択から外す`}
                         onClick={() => {
@@ -211,10 +189,10 @@ function PickerPanel({ version }: { version: Version }) {
                         }}
                       >
                         ×
-                      </button>
+                      </Surface.Button>
                     </span>
                   ))}
-                </div>
+                </Layout.Row>
               ) : null}
               <button
                 ref={triggerRef}
@@ -233,7 +211,7 @@ function PickerPanel({ version }: { version: Version }) {
               </button>
             </>
           )}
-        </div>
+        </Surface.Card>
 
         {sheetOpen && !before ? (
           <>
@@ -242,21 +220,22 @@ function PickerPanel({ version }: { version: Version }) {
               aria-hidden="true"
               onClick={() => setSheetOpen(false)}
             ></div>
-            <div
+            <Surface.Card
               ref={sheetRef}
-              className="picker-sheet"
               role="dialog"
               aria-modal="true"
               aria-labelledby="picker-sheet-title"
-              data-coupling="pair"
-              data-inset="group"
+              inset={"group"}
+              gap={"pair"}
+              className="picker-sheet"
             >
               <p id="picker-sheet-title" data-salience="primary">
                 食材を選ぶ（シート）
               </p>
+              {/* biome-ignore lint/a11y/noLabelWithoutControl: kit Field/Slider renders the native control */}
               <label className="picker-search-label" data-salience="secondary">
                 食材名で検索
-                <input
+                <Surface.Field
                   type="search"
                   className="picker-search"
                   placeholder="例：鶏"
@@ -297,31 +276,30 @@ function PickerPanel({ version }: { version: Version }) {
                   </p>
                 ) : null}
               </div>
-              <button
-                type="button"
-                className="cta-primary picker-done"
+              <Surface.PrimaryButton
                 onClick={() => {
                   setSheetOpen(false);
                   setQuery("");
                   setLog(`完了（${selected.length}件）。シートを閉じました。`);
                 }}
+                className="picker-done"
               >
                 完了（{selected.length}件）
-              </button>
-            </div>
+              </Surface.PrimaryButton>
+            </Surface.Card>
           </>
         ) : null}
-      </div>
+      </Surface.Preview>
       {log ? (
-        <p className="demo-note" data-salience="supporting" role="status">
+        <Content.Caption role="status" salience="supporting">
           {log}
-        </p>
+        </Content.Caption>
       ) : null}
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         {before
           ? "Before：長い一覧をスクロールし、表示は省略され、複数選択もできません。"
           : "After：3択はセグメント、食材は検索シートとチップ。シート中は背面を inert にしています。"}
-      </p>
-    </div>
+      </Content.Caption>
+    </Inset.Pad>
   );
 }

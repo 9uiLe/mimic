@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
-
 function prefersReducedMotion(): boolean {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 }
-
 export default function ModalMotionDemo() {
   const [version, setVersion] = useState<Version>("after");
   const [mounted, setMounted] = useState(false);
@@ -15,20 +14,17 @@ export default function ModalMotionDemo() {
   const frame = useRef<number | null>(null);
   const focusDialogOnMount = useRef(false);
   const before = version === "before";
-
   useEffect(() => {
     return () => {
       if (frame.current !== null) window.cancelAnimationFrame(frame.current);
     };
   }, []);
-
   const closeModal = () => {
     setShown(false);
     setMounted(false);
     setNote("閉じました。もう一度開いて、開く速さと閉じる速さを比べてください。");
     triggerRef.current?.focus({ preventScroll: true });
   };
-
   useEffect(() => {
     if (!mounted) return;
     const onKey = (event: KeyboardEvent) => {
@@ -42,7 +38,6 @@ export default function ModalMotionDemo() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [mounted]);
-
   const openModal = () => {
     focusDialogOnMount.current = true;
     setMounted(true);
@@ -60,27 +55,14 @@ export default function ModalMotionDemo() {
       frame.current = window.requestAnimationFrame(() => setShown(true));
     });
   };
-
   const bindDialogRef = (node: HTMLDialogElement | null) => {
     if (!node || !focusDialogOnMount.current) return;
     focusDialogOnMount.current = false;
     node.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
   };
-
   return (
-    <div
-      className="demo"
-      data-demo-id="modal-motion"
-      data-demo-state={version}
-      data-theme="66-modal-sheet-micro-craft"
-    >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="表示バージョン"
-      >
+    <Layout.DemoRoot demoId="modal-motion" demoState={version} theme="66-modal-sheet-micro-craft">
+      <Content.Segmented label="表示バージョン">
         <button
           type="button"
           role="tab"
@@ -107,8 +89,8 @@ export default function ModalMotionDemo() {
         >
           After：開閉を非対称に
         </button>
-      </div>
-      <div className="preview-frame modal-mc-stage" data-inset="group">
+      </Content.Segmented>
+      <Surface.Preview className="modal-mc-stage">
         <p data-salience="primary">背景の画面</p>
         <p data-salience="secondary">予定の一覧</p>
         <p data-salience="metadata">明日 10:00 デザインレビュー</p>
@@ -157,21 +139,17 @@ export default function ModalMotionDemo() {
             </button>
           </dialog>
         ) : null}
-      </div>
-      <button
-        type="button"
+      </Surface.Preview>
+      <Surface.PrimaryButton
         ref={triggerRef}
-        className="cta-primary"
         onClick={() => {
           if (mounted && shown) closeModal();
           else if (!mounted) openModal();
         }}
       >
         {mounted ? "モーダルを閉じる" : "モーダルを開く"}
-      </button>
-      <p className="demo-note" data-salience="supporting">
-        {note}
-      </p>
-    </div>
+      </Surface.PrimaryButton>
+      <Content.Caption salience="supporting">{note}</Content.Caption>
+    </Layout.DemoRoot>
   );
 }

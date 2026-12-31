@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Version = "before" | "after";
 type Align = "start" | "end";
 type Side = "bottom" | "top";
-
-const MENU_ITEMS: { label: string; keys: string[]; danger?: boolean }[] = [
+const MENU_ITEMS: {
+  label: string;
+  keys: string[];
+  danger?: boolean;
+}[] = [
   { label: "複製", keys: ["ふ", "c"] },
   { label: "共有", keys: ["き", "s"] },
   { label: "名前を変更", keys: ["な", "n"] },
   { label: "アーカイブ", keys: ["あ", "a"] },
   { label: "削除", keys: ["さ", "d"], danger: true },
 ];
-
 export default function OriginKeyboardDemo() {
   const [version, setVersion] = useState<Version>("after");
   const [align, setAlign] = useState<Align>("end");
@@ -25,14 +28,12 @@ export default function OriginKeyboardDemo() {
   const buffer = useRef("");
   const bufferTimer = useRef<number | null>(null);
   const before = version === "before";
-
   useEffect(
     () => () => {
       if (bufferTimer.current !== null) window.clearTimeout(bufferTimer.current);
     },
     [],
   );
-
   useEffect(() => {
     if (!open) return;
     const frame = window.requestAnimationFrame(() => {
@@ -40,23 +41,19 @@ export default function OriginKeyboardDemo() {
     });
     return () => window.cancelAnimationFrame(frame);
   }, [open, active]);
-
   const origin = before
     ? "center center"
     : `${side === "bottom" ? "top" : "bottom"} ${align === "start" ? "left" : "right"}`;
-
   const closeMenu = (message: string) => {
     setOpen(false);
     buffer.current = "";
     setNote(message);
     triggerRef.current?.focus({ preventScroll: true });
   };
-
   const moveActive = (next: number) => {
     const i = (next + MENU_ITEMS.length) % MENU_ITEMS.length;
     setActive(i);
   };
-
   const typeahead = (ch: string) => {
     buffer.current += ch.toLowerCase();
     if (bufferTimer.current !== null) window.clearTimeout(bufferTimer.current);
@@ -77,11 +74,12 @@ export default function OriginKeyboardDemo() {
       setNote(`「${q}」に一致する項目はありません。`);
     }
   };
-
   const onMenuKeyDown = (event: {
     key: string;
     preventDefault: () => void;
-    nativeEvent: { isComposing: boolean };
+    nativeEvent: {
+      isComposing: boolean;
+    };
   }) => {
     if (event.nativeEvent.isComposing) return;
     if (event.key === "ArrowDown") {
@@ -104,21 +102,13 @@ export default function OriginKeyboardDemo() {
       typeahead(event.key);
     }
   };
-
   return (
-    <div
-      className="demo"
-      data-demo-id="origin-keyboard"
-      data-demo-state={version}
-      data-theme="69-popover-menu-micro-craft"
+    <Layout.DemoRoot
+      demoId="origin-keyboard"
+      demoState={version}
+      theme="69-popover-menu-micro-craft"
     >
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="pair"
-        role="tablist"
-        aria-label="出現起点"
-      >
+      <Content.Segmented label="出現起点">
         <button
           type="button"
           role="tab"
@@ -135,14 +125,8 @@ export default function OriginKeyboardDemo() {
         >
           After（トリガー側から）
         </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="トリガー位置"
-      >
+      </Content.Segmented>
+      <Content.Segmented label="トリガー位置">
         <button
           type="button"
           role="tab"
@@ -159,14 +143,8 @@ export default function OriginKeyboardDemo() {
         >
           トリガー右
         </button>
-      </div>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="開く向き"
-      >
+      </Content.Segmented>
+      <Content.Segmented label="開く向き">
         <button
           type="button"
           role="tab"
@@ -183,8 +161,8 @@ export default function OriginKeyboardDemo() {
         >
           上に開く
         </button>
-      </div>
-      <div className="preview-frame pmc-origin-stage">
+      </Content.Segmented>
+      <Surface.Preview className="pmc-origin-stage">
         <button
           ref={triggerRef}
           type="button"
@@ -242,8 +220,8 @@ export default function OriginKeyboardDemo() {
             ))}
           </div>
         ) : null}
-      </div>
-      <div data-layout="row" data-coupling="group" className="pmc-key-row">
+      </Surface.Preview>
+      <Layout.Row className="pmc-key-row" gap={"group"}>
         <button
           type="button"
           className="pmc-key"
@@ -297,11 +275,11 @@ export default function OriginKeyboardDemo() {
         >
           Esc
         </button>
-      </div>
+      </Layout.Row>
       <p data-salience="secondary">{note}</p>
       <p data-salience="metadata">
         今の起点は {origin}。After は開く約 180ms・閉じる約 110ms（CSS）です。
       </p>
-    </div>
+    </Layout.DemoRoot>
   );
 }

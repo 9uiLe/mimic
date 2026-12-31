@@ -468,7 +468,7 @@
 }
 
 [data-theme="64-card-micro-craft"] .card-mc-res-footer {
-  margin-top: var(--space-4);
+  margin-top: 0;
   padding-top: var(--space-4);
   border-top: 1px solid var(--color-line);
   color: var(--color-ink-secondary);

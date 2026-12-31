@@ -1,8 +1,12 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
-
-const IMPL_FIELDS: { key: string; value: string; note: string }[] = [
+const IMPL_FIELDS: {
+  key: string;
+  value: string;
+  note: string;
+}[] = [
   { key: "user.notification_flags", value: "0b00000101", note: "ビットフラグ" },
   { key: "user.sync_mode", value: "2", note: "0=off 1=wifi 2=always" },
   { key: "cache_policy.ttl_sec", value: "604800", note: "秒" },
@@ -10,8 +14,13 @@ const IMPL_FIELDS: { key: string; value: string; note: string }[] = [
   { key: "account.renewal_epoch", value: "1798761600", note: "UNIX時刻" },
   { key: "storage.local_blob_bytes", value: "184320000", note: "バイト" },
 ];
-
-const TASK_GROUPS: { title: string; rows: { label: string; value: string }[] }[] = [
+const TASK_GROUPS: {
+  title: string;
+  rows: {
+    label: string;
+    value: string;
+  }[];
+}[] = [
   {
     title: "通知",
     rows: [
@@ -35,21 +44,13 @@ const TASK_GROUPS: { title: string; rows: { label: string; value: string }[] }[]
     ],
   },
 ];
-
 export default function SettingsModelDemo() {
   const [mode, setMode] = useState<DemoMode>("before");
   const [note, setNote] = useState("項目をタップすると、ユーザーがどう受け取るかが表示されます。");
   const isAfter = mode === "after";
-
   return (
-    <div className="demo" data-demo-id="settings-model" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="設定画面の表示切替"
-      >
+    <Layout.DemoRoot demoId="settings-model" demoState={mode}>
+      <Content.Segmented label="設定画面の表示切替">
         <button
           type="button"
           role="tab"
@@ -72,23 +73,22 @@ export default function SettingsModelDemo() {
         >
           After（メンタルモデル）
         </button>
-      </div>
+      </Content.Segmented>
 
       <FeedbackDemo isAfter={isAfter} note={note} setNote={setNote} />
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before は内部フィールドと生値がそのまま並び、After
         は同じデータを「通知」「オフラインと通信量」「プラン」の用事単位にまとめています。
-      </p>
+      </Content.Caption>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         Before
         は、内部のフィールド名と保存されている生の値をそのまま並べています。エンジニアには正確ですが、ユーザーにとっては「通知を止めたい」「通信量を節約したい」という目的と結びつきません。After
         は、同じデータを「通知」「オフラインと通信量」「プラン」という用事の単位にまとめ、日常の言葉と読みやすい単位（日付、MB）に直しています。ユーザーは自分の目的から、どこを見ればよいかを予測できます。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
-
 function FeedbackDemo({
   isAfter,
   note,
@@ -99,73 +99,78 @@ function FeedbackDemo({
   setNote: (value: string) => void;
 }) {
   return (
-    <div
-      className="preview-card"
-      data-coupling="section"
-      data-inset="group"
+    <Surface.Preview
       data-spacing-exempt={isAfter ? undefined : "before-demo"}
       data-typography-exempt={isAfter ? undefined : "before-demo"}
+      gap={"section"}
+      className="preview-card"
     >
       <h3 data-salience="primary">{isAfter ? "設定" : "User Preferences"}</h3>
 
       {!isAfter ? (
-        <ul className="activity-list" data-coupling="pair">
+        <Surface.Preview gap={"pair"} className="activity-list" as="ul">
           {IMPL_FIELDS.map((field) => (
             <li key={field.key}>
-              <button
+              <Layout.Row
                 type="button"
                 className="plan-row"
-                data-layout="row"
-                data-coupling="atom"
                 onClick={() =>
                   setNote(
                     `「${field.key}」をタップしました。内部のフィールド名と生の値（${field.value}、${field.note}）がそのまま出ているため、何を変えられるのか、変えるとどうなるのかがわかりません。`,
                   )
                 }
+                gap={"atom"}
+                as="button"
               >
                 <code data-salience="secondary">{field.key}</code>
                 <span className="muted" data-salience="metadata">
                   {field.value}（{field.note}）
                 </span>
-              </button>
+              </Layout.Row>
             </li>
           ))}
-        </ul>
+        </Surface.Preview>
       ) : (
         TASK_GROUPS.map((group) => (
-          <section key={group.title} data-coupling="group" data-inset="pair">
+          <Surface.Card key={group.title} inset={"pair"} gap={"group"} as="section">
             <p className="muted" data-salience="metadata">
               {group.title}
             </p>
-            <ul className="activity-list" data-coupling="pair">
+            <Surface.Preview gap={"pair"} className="activity-list" as="ul">
               {group.rows.map((row) => (
                 <li key={row.label}>
-                  <button
+                  <Layout.Row
                     type="button"
                     className="plan-row"
-                    data-layout="row"
-                    data-coupling="atom"
                     onClick={() =>
                       setNote(
                         `「${row.label}」をタップしました。やりたいこと単位の言葉で書かれ、「${group.title}」のまとまりにあるので、探す場所を予測できます。`,
                       )
                     }
+                    gap={"atom"}
+                    as="button"
                   >
                     <span data-salience="primary">{row.label}</span>
                     <span className="muted" data-salience="secondary">
                       {row.value} ›
                     </span>
-                  </button>
+                  </Layout.Row>
                 </li>
               ))}
-            </ul>
-          </section>
+            </Surface.Preview>
+          </Surface.Card>
         ))
       )}
 
-      <p className="status" data-inset="group" data-salience="secondary" role="status">
+      <Surface.Card
+        data-salience="secondary"
+        role="status"
+        inset={"group"}
+        as="p"
+        className="status"
+      >
         {note}
-      </p>
-    </div>
+      </Surface.Card>
+    </Surface.Preview>
   );
 }

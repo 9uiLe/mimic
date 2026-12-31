@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { Content, Layout, Surface } from "../../../demo-kit";
 
 type Panel = "before" | "after";
-
 const VW = 300;
 const VH = 220;
 const TW = 76;
@@ -11,12 +11,10 @@ const PH = 100;
 const GAP = 8;
 const PAD = 8;
 const ARROW_INSET = 14;
-
 function clamp(v: number, lo: number, hi: number): number {
   if (hi < lo) return lo;
   return Math.min(hi, Math.max(lo, v));
 }
-
 type Place = {
   left: number;
   top: number;
@@ -25,7 +23,6 @@ type Place = {
   shift: number;
   arrow: number;
 };
-
 function placeBefore(tx: number, ty: number): Place {
   return {
     left: tx,
@@ -36,7 +33,6 @@ function placeBefore(tx: number, ty: number): Place {
     arrow: TW / 2,
   };
 }
-
 function placeAfter(tx: number, ty: number): Place {
   const spaceBelow = VH - PAD - (ty + TH + GAP);
   const spaceAbove = ty - GAP - PAD;
@@ -53,7 +49,6 @@ function placeAfter(tx: number, ty: number): Place {
   const arrow = clamp(center - left, ARROW_INSET, PW - ARROW_INSET);
   return { left, top, height, side, shift, arrow };
 }
-
 function ViewportPane({
   title,
   place,
@@ -72,11 +67,11 @@ function ViewportPane({
   const pctX = (v: number) => `${(v / VW) * 100}%`;
   const pctY = (v: number) => `${(v / VH) * 100}%`;
   return (
-    <div
-      className="preview-frame pmc-collision-pane"
+    <Surface.Preview
       data-salience="group"
-      data-coupling="group"
       onPointerDown={onFocusPanel}
+      gap={"group"}
+      className="pmc-collision-pane"
     >
       <p className="pmc-pane-label" data-salience="metadata">
         {title}
@@ -116,10 +111,9 @@ function ViewportPane({
           />
         ) : null}
       </div>
-    </div>
+    </Surface.Preview>
   );
 }
-
 export default function CollisionDemo() {
   const [panel, setPanel] = useState<Panel>("before");
   const [tx, setTx] = useState(196);
@@ -128,45 +122,39 @@ export default function CollisionDemo() {
   const afterPlace = placeAfter(tx, ty);
   const overflowRight = Math.max(0, Math.round(beforePlace.left + PW - VW));
   const overflowBottom = Math.max(0, Math.round(beforePlace.top + PH - VH));
-
   return (
-    <div
-      className="demo"
-      data-demo-id="collision"
-      data-demo-state={panel}
-      data-theme="69-popover-menu-micro-craft"
-    >
+    <Layout.DemoRoot demoId="collision" demoState={panel} theme="69-popover-menu-micro-craft">
+      {/* biome-ignore lint/a11y/noLabelWithoutControl: kit Field/Slider renders the native control */}
       <label className="pmc-range-label" data-salience="supporting">
         トリガーの横位置：{Math.round(tx)}px
-        <input
-          type="range"
+        <Content.Slider
           min={4}
           max={VW - TW - 4}
           value={tx}
           onChange={(e) => setTx(Number(e.currentTarget.value))}
         />
       </label>
+      {/* biome-ignore lint/a11y/noLabelWithoutControl: kit Field/Slider renders the native control */}
       <label className="pmc-range-label" data-salience="supporting">
         トリガーの縦位置：{Math.round(ty)}px
-        <input
-          type="range"
+        <Content.Slider
           min={4}
           max={VH - TH - 4}
           value={ty}
           onChange={(e) => setTy(Number(e.currentTarget.value))}
         />
       </label>
-      <button
+      <Surface.Button
         type="button"
-        className="cta-secondary"
         onClick={() => {
           setTx(196);
           setTy(150);
           setPanel("before");
         }}
+        tone="secondary"
       >
         トリガー位置を初期値に戻す
-      </button>
+      </Surface.Button>
       <ViewportPane
         title="Before：いつも下・左揃え"
         place={beforePlace}
@@ -183,17 +171,17 @@ export default function CollisionDemo() {
         showArrow
         onFocusPanel={() => setPanel("after")}
       />
-      <p className="demo-measure" data-salience="secondary">
+      <Content.Measurement salience="secondary">
         Before のはみ出し：
         {overflowRight === 0 && overflowBottom === 0
           ? "今の位置では、まだ画面内に収まっています。右端か下端へ寄せると見切れます。"
           : `右へ ${overflowRight}px、下へ ${overflowBottom}px はみ出しています。枠の外は切り取られて見えません。`}
-      </p>
-      <p className="demo-measure" data-salience="secondary">
+      </Content.Measurement>
+      <Content.Measurement salience="secondary">
         After の判断：
         {afterPlace.side === "top" ? "下に収まらないので上へ反転（Flip）。" : "下に開いています。"}
         {` 横の寄せ（Shift）は ${Math.round(afterPlace.shift)}px。矢印はメニュー左端から ${Math.round(afterPlace.arrow)}px の位置で、トリガーの中央を指します。`}
-      </p>
-    </div>
+      </Content.Measurement>
+    </Layout.DemoRoot>
   );
 }

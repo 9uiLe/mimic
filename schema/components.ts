@@ -13,7 +13,8 @@ export type InsetRole =
   | "rail"
   | "8/16"
   | "0/16"
-  | "4/8";
+  | "4/8"
+  | "preview";
 
 export type InsetContract =
   | { readonly on: "none" }

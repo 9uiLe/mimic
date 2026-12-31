@@ -348,14 +348,15 @@ function collectJsxAttribute(
     return;
   }
 
-  if (kind === "spacing" && name === "gap") {
+  if (kind === "spacing" && (name === "gap" || name === "inset")) {
     const jsxTag = node.parent?.parent;
     if (
       jsxTag &&
       (ts.isJsxOpeningElement(jsxTag) || ts.isJsxSelfClosingElement(jsxTag)) &&
       ts.isPropertyAccessExpression(jsxTag.tagName) &&
       (jsxTag.tagName.expression.getText(sourceFile) === "Layout" ||
-        jsxTag.tagName.expression.getText(sourceFile) === "Inset")
+        jsxTag.tagName.expression.getText(sourceFile) === "Inset" ||
+        jsxTag.tagName.expression.getText(sourceFile) === "Surface")
     ) {
       return;
     }

@@ -50,6 +50,23 @@ export function compileCrapCss(): string {
     lines.push("");
   }
 
+  lines.push('[data-inset="8/16"] {');
+  lines.push("  padding: var(--space-8) var(--space-16);");
+  lines.push("}");
+  lines.push("");
+  lines.push('[data-inset="4/8"] {');
+  lines.push("  padding: var(--space-4) var(--space-8);");
+  lines.push("}");
+  lines.push("");
+  lines.push('[data-inset="0/16"] {');
+  lines.push("  padding: 0 var(--space-16);");
+  lines.push("}");
+  lines.push("");
+  lines.push('[data-inset="preview"] {');
+  lines.push("  padding: var(--demo-preview-inset);");
+  lines.push("}");
+  lines.push("");
+
   lines.push('[data-layout="row"] {');
   lines.push("  display: flex;");
   lines.push("  flex-direction: row;");
@@ -154,78 +171,6 @@ export function compileCrapCss(): string {
   lines.push("  }");
   lines.push("}");
   lines.push("");
-
-  // Demo-stage isolation: preserve d77a791 coupling behavior strictly inside [data-demo-id].
-  lines.push('[data-demo-id][data-coupling="section"],');
-  lines.push('[data-demo-id] [data-coupling="section"] {');
-  lines.push("  gap: var(--space-32);");
-  lines.push("}");
-  lines.push("");
-  lines.push(
-    '[data-demo-id][data-coupling="cluster"]:not([data-layout="row"]):not([data-layout="card-grid"]),',
-  );
-  lines.push(
-    '[data-demo-id] [data-coupling="cluster"]:not([data-layout="row"]):not([data-layout="card-grid"]) {',
-  );
-  lines.push("  gap: var(--space-8);");
-  lines.push("}");
-  lines.push("");
-  lines.push(
-    '[data-demo-id][data-coupling="cluster"]:not([data-layout="row"]):not([data-layout="card-grid"])',
-  );
-  lines.push("  > *");
-  lines.push("  + *,");
-  lines.push("[data-demo-id]");
-  lines.push('  [data-coupling="cluster"]:not([data-layout="row"]):not([data-layout="card-grid"])');
-  lines.push("  > *");
-  lines.push("  + * {");
-  lines.push("  margin-block-start: var(--space-16);");
-  lines.push("}");
-  lines.push("");
-  lines.push('[data-demo-id][data-coupling="group"]:has(> h3):not([data-layout="row"]):not(');
-  lines.push('  [data-layout="card-grid"]');
-  lines.push("),");
-  lines.push("[data-demo-id]");
-  lines.push(
-    '  [data-coupling="group"]:has(> h3):not([data-layout="row"]):not([data-layout="card-grid"]) {',
-  );
-  lines.push("  gap: var(--space-8);");
-  lines.push("}");
-  lines.push("");
-  lines.push('[data-demo-id][data-coupling="group"]:has(> h3):not([data-layout="row"]):not(');
-  lines.push('    [data-layout="card-grid"]');
-  lines.push("  )");
-  lines.push("  > *");
-  lines.push("  + *,");
-  lines.push("[data-demo-id]");
-  lines.push(
-    '  [data-coupling="group"]:has(> h3):not([data-layout="row"]):not([data-layout="card-grid"])',
-  );
-  lines.push("  > *");
-  lines.push("  + * {");
-  lines.push("  margin-block-start: var(--space-8);");
-  lines.push("}");
-  lines.push("");
-  lines.push(
-    '[data-demo-id][data-coupling]:not([data-layout="row"]):not([data-layout="card-grid"]) > h3 + p,',
-  );
-  lines.push(
-    '[data-demo-id][data-coupling]:not([data-layout="row"]):not([data-layout="card-grid"]) > h3 + ul,',
-  );
-  lines.push(
-    '[data-demo-id][data-coupling]:not([data-layout="row"]):not([data-layout="card-grid"]) > h3 + ol,',
-  );
-  lines.push(
-    '[data-demo-id] [data-coupling]:not([data-layout="row"]):not([data-layout="card-grid"]) > h3 + p,',
-  );
-  lines.push(
-    '[data-demo-id] [data-coupling]:not([data-layout="row"]):not([data-layout="card-grid"]) > h3 + ul,',
-  );
-  lines.push(
-    '[data-demo-id] [data-coupling]:not([data-layout="row"]):not([data-layout="card-grid"]) > h3 + ol {',
-  );
-  lines.push("  margin-block-start: 0;");
-  lines.push("}");
 
   return `${lines.join("\n")}\n`;
 }

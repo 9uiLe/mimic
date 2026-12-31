@@ -87,7 +87,7 @@
   height: 8px;
   border-radius: 2px;
   display: inline-block;
-  margin-right: var(--space-8);
+  margin-right: 0;
 }
 
 [data-theme="28-data-visualization"] .chart-bar-track {

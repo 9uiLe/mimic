@@ -61,7 +61,7 @@
 [data-theme="29-search-filter-sort"] .shop-list li + li {
   border-top: 1px solid var(--color-line);
   padding-top: var(--space-8);
-  margin-top: var(--space-8);
+  margin-top: 0;
 }
 
 [data-theme="29-search-filter-sort"] .shop-row {

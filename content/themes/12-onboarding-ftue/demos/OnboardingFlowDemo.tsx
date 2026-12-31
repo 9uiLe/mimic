@@ -1,8 +1,11 @@
 import { type ReactNode, useState } from "react";
+import { Content, Inset, Layout, Surface } from "../../../demo-kit";
 
 type DemoMode = "before" | "after";
-
-const SLIDE_COPY: { title: string; body: string }[] = [
+const SLIDE_COPY: {
+  title: string;
+  body: string;
+}[] = [
   {
     title: "1. 起動直後に「通知を許可しますか？」が割り込み",
     body: "価値を体験する前に OS ダイアログが割り込み、「許可しない」を選ぶと以後のリマインド設計も破綻しやすく、ここでアプリを閉じる人が多い。",
@@ -24,7 +27,6 @@ const SLIDE_COPY: { title: string; body: string }[] = [
     body: "価値を1秒も体験しないままメールアドレスとパスワードを求められ、大半の初回ユーザーがアプリを閉じます。",
   },
 ];
-
 export default function OnboardingFlowDemo() {
   const [mode, setMode] = useState<DemoMode>("before");
   const [slide, setSlide] = useState(1);
@@ -34,22 +36,14 @@ export default function OnboardingFlowDemo() {
     "Before と After を切り替え、初回起動の摩擦の違いをタップで確かめてください。",
   );
   const isAfter = mode === "after";
-
   const resetAfter = () => {
     setTriedAction(false);
     setAskedNotif(false);
     setNote("After をリセットしました。もう一度、価値先出しの流れを試せます。");
   };
-
   return (
-    <div className="demo" data-demo-id="onboarding-flow" data-demo-state={mode}>
-      <div
-        className="segmented"
-        data-layout="row"
-        data-coupling="group"
-        role="tablist"
-        aria-label="オンボーディングの比較"
-      >
+    <Layout.DemoRoot demoId="onboarding-flow" demoState={mode}>
+      <Content.Segmented label="オンボーディングの比較">
         <button
           type="button"
           role="tab"
@@ -78,7 +72,7 @@ export default function OnboardingFlowDemo() {
         >
           After（価値先出し）
         </button>
-      </div>
+      </Content.Segmented>
 
       <Panel isAfter={isAfter}>
         {!isAfter ? (
@@ -115,64 +109,69 @@ export default function OnboardingFlowDemo() {
         )}
       </Panel>
 
-      <p className="status" data-inset="group" data-salience="secondary" role="status">
+      <Surface.Card
+        data-salience="secondary"
+        role="status"
+        inset={"group"}
+        as="p"
+        className="status"
+      >
         {note}
-      </p>
-      <p className="demo-note" data-salience="supporting">
+      </Surface.Card>
+      <Content.Caption salience="supporting">
         Before は起動直後の権限・カルーセル・ログイン壁が連続します。After
         はホーム相当を即表示し、成功体験の直後だけ文脈付きで通知を提案します。
-      </p>
+      </Content.Caption>
 
-      <p className="demo-note" data-salience="supporting">
+      <Content.Caption salience="supporting">
         「Before（典型的な離脱コース）」と「After（価値先出し＋文脈権限）」を実際にタップして、初回ユーザーの心理負荷の違いを体感してください。
-      </p>
-    </div>
+      </Content.Caption>
+    </Layout.DemoRoot>
   );
 }
-
 function Panel({ isAfter, children }: { isAfter: boolean; children: ReactNode }) {
   return (
-    <div
-      className="phone-frame"
-      data-coupling="cluster"
-      data-inset="group"
+    <Surface.Preview
       data-typography-exempt={isAfter ? undefined : "before-demo"}
       data-spacing-exempt={isAfter ? undefined : "before-demo"}
+      gap={"cluster"}
+      className="phone-frame"
     >
-      <div className="phone-body" data-coupling="group" data-inset="group">
+      <Surface.Card inset={"group"} gap={"group"} className="phone-body">
         <p className={isAfter ? "text-success" : "text-danger"} data-salience="supporting">
           {isAfter
             ? "After: 価値先出し（Value-First）＋ 文脈に応じた権限要求"
             : "Before: 5枚カルーセル ＋ 強制ログイン壁 ＋ 起動直後の権限ダイアログ"}
         </p>
         {children}
-      </div>
-    </div>
+      </Surface.Card>
+    </Surface.Preview>
   );
 }
-
 function BeforePanel({ slide, onAdvance }: { slide: number; onAdvance: () => void }) {
-  const fallback = SLIDE_COPY[0] as { title: string; body: string };
+  const fallback = SLIDE_COPY[0] as {
+    title: string;
+    body: string;
+  };
   const { title, body } = SLIDE_COPY[slide - 1] ?? fallback;
   return (
-    <div data-coupling="pair">
-      <div data-layout="row" data-coupling="atom" data-inset="atom">
+    <Layout.Stack gap={"pair"}>
+      <Layout.Row gap={"atom"}>
         <span data-salience="metadata">機能紹介スライド {slide} / 5</span>
-        <span className="badge text-danger" data-salience="metadata">
+        <Surface.Badge data-salience="metadata" className="text-danger">
           スキップ不可
-        </span>
-      </div>
-      <div data-inset="group" data-coupling="atom">
+        </Surface.Badge>
+      </Layout.Row>
+      <Inset.Pad inset={"group"} gap={"atom"}>
         <strong data-salience="primary">{title}</strong>
         <p data-salience="secondary">{body}</p>
-      </div>
-      <button type="button" className="cta-primary" onClick={onAdvance}>
+      </Inset.Pad>
+      <Surface.PrimaryButton onClick={onAdvance}>
         {slide < 5 ? `次へ（${slide}/5）` : "最初から見直す"}
-      </button>
-    </div>
+      </Surface.PrimaryButton>
+    </Layout.Stack>
   );
 }
-
 function AfterPanel({
   triedAction,
   askedNotif,
@@ -187,18 +186,18 @@ function AfterPanel({
   onReset: () => void;
 }) {
   return (
-    <div data-coupling="pair">
+    <Layout.Stack gap={"pair"}>
       <h3 data-salience="primary">起動即ホーム：まず1つ目のタスクを体験</h3>
       <p data-salience="secondary">
         カルーセルも会員登録壁も置かず、サンプル入りの実画面を即表示。「最初の成功体験（Aha
         Moment）」を作ってから必要な権限だけ頼みます。
       </p>
       {!triedAction ? (
-        <button type="button" className="cta-primary" onClick={onTry}>
+        <Surface.PrimaryButton onClick={onTry}>
           今日の予定を1件追加してみる（登録不要）
-        </button>
+        </Surface.PrimaryButton>
       ) : (
-        <div data-coupling="atom" data-inset="group">
+        <Inset.Pad inset={"group"} gap={"atom"}>
           <p className="text-success" data-salience="primary">
             ✓ 予定を追加しました！（Aha Moment 達成）
           </p>
@@ -208,14 +207,14 @@ function AfterPanel({
                 「開始10分前にリマインドしますか？」—
                 ユーザーが通知のメリットを理解した瞬間に初めてプリパーミッションを提示します。
               </p>
-              <div data-layout="row" className="onboarding-reminder-actions">
-                <button type="button" className="cta-primary" onClick={onEnableReminder}>
+              <Layout.Row className="onboarding-reminder-actions">
+                <Surface.PrimaryButton onClick={onEnableReminder}>
                   リマインドをONにする
-                </button>
-                <button type="button" onClick={onReset}>
+                </Surface.PrimaryButton>
+                <Surface.Button type="button" onClick={onReset}>
                   リセット
-                </button>
-              </div>
+                </Surface.Button>
+              </Layout.Row>
             </>
           ) : (
             <>
@@ -223,13 +222,13 @@ function AfterPanel({
                 ここで初めて OS
                 の通知許可ダイアログを表示。起動直後に出す場合と比べて許可率が大幅に上がります。
               </p>
-              <button type="button" onClick={onReset}>
+              <Surface.Button type="button" onClick={onReset}>
                 デモをリセット
-              </button>
+              </Surface.Button>
             </>
           )}
-        </div>
+        </Inset.Pad>
       )}
-    </div>
+    </Layout.Stack>
   );
 }
