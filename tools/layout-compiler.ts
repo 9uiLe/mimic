@@ -174,7 +174,6 @@ export function compileCrapCss(): string {
   lines.push("    grid-template-columns: 1fr;");
   lines.push("  }");
   lines.push("}");
-  lines.push("");
 
   return `${lines.join("\n")}\n`;
 }
