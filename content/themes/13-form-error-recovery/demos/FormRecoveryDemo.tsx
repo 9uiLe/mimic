@@ -25,7 +25,7 @@ export default function FormRecoveryDemo() {
   const isAfter = mode === "after";
 
   return (
-    <Layout.DemoRoot demoId="form-recovery" state={mode}>
+    <Layout.DemoRoot demoId="form-recovery" state={mode} gap="section">
       <Content.Segmented
         label="フォームエラー回復の比較"
         value={mode}

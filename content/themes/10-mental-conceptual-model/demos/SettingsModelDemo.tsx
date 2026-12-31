@@ -43,7 +43,7 @@ export default function SettingsModelDemo() {
   const isAfter = mode === "after";
 
   return (
-    <Layout.DemoRoot demoId="settings-model" state={mode}>
+    <Layout.DemoRoot demoId="settings-model" state={mode} gap="section">
       <Content.Segmented label="設定画面の表示切替">
         <button
           type="button"
@@ -95,7 +95,7 @@ function FeedbackDemo({
 }) {
   return (
     <Surface.Preview
-      gap="section"
+      gap="cluster"
       hook="preview-card"
       data-spacing-exempt={isAfter ? undefined : "before-demo"}
       data-typography-exempt={isAfter ? undefined : "before-demo"}
